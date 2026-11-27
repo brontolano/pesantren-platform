@@ -149,7 +149,7 @@ return new class extends Migration
         });
 
         DB::connection('central')->unprepared(<<<'SQL'
-            CREATE FUNCTION prevent_audit_event_mutation() RETURNS trigger
+            CREATE OR REPLACE FUNCTION prevent_audit_event_mutation() RETURNS trigger
             LANGUAGE plpgsql AS $$
             BEGIN
                 RAISE EXCEPTION 'audit_events are append-only';
