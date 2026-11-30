@@ -32,11 +32,11 @@ class TenantAnnouncementController extends Controller
         return view('tenant.announcements.index', compact('organization', 'announcements', 'archived', 'newCount'));
     }
 
-    public function show(PlatformAnnouncement $announcement, Request $request): View
+    public function show(Request $request, string $announcement): View
     {
         $organization = app('current-organization');
         $adminId = (int) $request->user('tenant')->getAuthIdentifier();
-        abort_unless($this->isVisible($announcement, $organization->getKey()), 404);
+        $announcement = $this->visibleQuery($organization->getKey())->whereKey($announcement)->firstOrFail();
 
         DB::connection('central')->transaction(function () use ($announcement, $organization, $adminId): void {
             $now = now();
@@ -61,11 +61,11 @@ class TenantAnnouncementController extends Controller
         return view('tenant.announcements.show', compact('organization', 'announcement', 'receipt'));
     }
 
-    public function archive(PlatformAnnouncement $announcement, Request $request): RedirectResponse
+    public function archive(Request $request, string $announcement): RedirectResponse
     {
         $organization = app('current-organization');
         $adminId = (int) $request->user('tenant')->getAuthIdentifier();
-        abort_unless($this->isVisible($announcement, $organization->getKey()), 404);
+        $announcement = $this->visibleQuery($organization->getKey())->whereKey($announcement)->firstOrFail();
         abort_if($announcement->urgency === 'mendesak', 422, 'Pengumuman mendesak tetap tersedia dan tidak dapat diarsipkan.');
 
         $now = now();
@@ -105,11 +105,4 @@ class TenantAnnouncementController extends Controller
             ->whereHas('recipientOrganizations', fn ($query) => $query->where('organizations.id', $organizationId));
     }
 
-    private function isVisible(PlatformAnnouncement $announcement, int $organizationId): bool
-    {
-        return $announcement->state === 'published'
-            && $announcement->starts_at?->lte(now())
-            && (! $announcement->expires_at || $announcement->expires_at->gt(now()))
-            && $announcement->recipientOrganizations()->where('organizations.id', $organizationId)->exists();
-    }
 }
