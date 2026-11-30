@@ -30,13 +30,13 @@ Rilis membutuhkan persetujuan terpisah. Jangan merge branch ke `main`, mengaktif
 
 | Keputusan | Status | Dampak |
 | --- | --- | --- |
-| Lembaga pilot dan satu alur operasional awal | TBD atas arahan pemilik produk pada 29 November 2026 | Modul operasional pilot belum dimulai. |
-| Badan penerima kontribusi sukarela dan tata kelola, komplain, serta pengembalian | TBD; model sukarela dan layanan tetap berjalan masih berlaku | Jangan terbitkan rekening atau permintaan kontribusi ke publik. |
-| Kapasitas dan jam dukungan | TBD | Belum ada janji SLA atau perluasan pilot. |
-| Retensi data | TBD | Jangan masukkan data nyata tenant ke staging/pilot. |
-| Target RPO/RTO | TBD | Backup/restore belum dapat dinyatakan memenuhi target layanan. |
+| Lembaga pilot dan satu alur operasional awal | Pondok Pesantren Islam Internasional Terpadu Asy-Syifaa Wal Mahmuudiyyah (`asy-syifaa.com`) dipilih; prioritas sekarang merapikan website internal `pesantren.online`; alur pilot berikutnya TBD | Jangan mulai modul operasional pilot sebelum alur disepakati. |
+| Badan penerima kontribusi sukarela dan tata kelola, komplain, serta pengembalian | Penerima dan penanggung jawab tata kelola TBD; komplain direncanakan melalui WhatsApp tim support; nomor belum diberikan; model sukarela dan layanan tetap berjalan berlaku | Jangan terbitkan informasi rekening atau permintaan kontribusi sebelum penerima/tata kelola disahkan dan kanal komplain siap. |
+| Dukungan AI/teknis jarak jauh dan onsite | Pemilik meminta dukungan AI dan teknis jarak jauh 24/7; onsite berdasarkan jadwal. Kapasitas, nomor WhatsApp, dan target respons/penyelesaian TBD | Jam yang dicatat bukan SLA. Jangan menjanjikan target respons sebelum kapasitas disetujui. |
+| Retensi data | Belum ditetapkan. Menu CMS akan menampung kebijakan setelah diputuskan, tetapi tidak menjalankan penghapusan otomatis | Jangan masukkan data nyata tenant ke staging/pilot sebelum kebijakan dan dasar pemrosesannya ditinjau. |
+| Target RPO/RTO | Belum dipahami/ditetapkan oleh pemilik. Menu CMS menjelaskan dan dapat mencatat target, tetapi tidak mengatur atau membuktikan backup/restore | Backup/restore belum dapat dinyatakan memenuhi target layanan. |
 
-Jawaban terakhir pemilik produk meminta pekerjaan diteruskan secara lokal. Tidak ada staging, deployment, perubahan DNS, atau migrasi data yang diizinkan oleh keputusan tersebut.
+Pemilik meminta pengaturan operasional yang dapat disunting dari CMS. Perubahan ini menambah migrasi skema untuk database pusat, tetapi migrasi tidak dijalankan di lingkungan mana pun pada tahap lokal ini. Tidak ada staging, deployment, perubahan DNS, atau migrasi data.
 
 ## Checklist pra-staging
 

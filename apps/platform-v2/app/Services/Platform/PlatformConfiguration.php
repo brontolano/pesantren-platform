@@ -2,6 +2,7 @@
 
 namespace App\Services\Platform;
 
+use App\Models\PlatformOperationalSetting;
 use App\Models\PlatformOperator;
 use App\Models\PlatformSetting;
 use App\Support\PlatformAudit;
@@ -11,9 +12,66 @@ final class PlatformConfiguration
 {
     public const TENANT_ONBOARDING_ENABLED = 'tenant_onboarding_enabled';
 
+    private const OPERATIONAL_SETTINGS_KEY = 'operational_policies';
+
+    private const OPERATIONAL_DEFAULTS = [
+        'pilot_institution_name' => 'Pondok Pesantren Islam Internasional Terpadu Asy-Syifaa Wal Mahmuudiyyah',
+        'pilot_institution_url' => 'https://asy-syifaa.com/',
+        'pilot_first_flow' => null,
+        'support_whatsapp_number' => null,
+        'support_ai_hours' => '24/7',
+        'support_remote_hours' => '24/7',
+        'support_onsite_schedule' => null,
+        'contribution_recipient_name' => null,
+        'contribution_governance_owner' => null,
+        'data_retention_policy' => null,
+        'rpo_hours' => null,
+        'rto_hours' => null,
+    ];
+
     public function onboardingEnabled(): bool
     {
         return (bool) (PlatformSetting::query()->find(self::TENANT_ONBOARDING_ENABLED)?->value ?? true);
+    }
+
+    public function operationalSettings(): array
+    {
+        $stored = PlatformOperationalSetting::query()
+            ->find(self::OPERATIONAL_SETTINGS_KEY)
+            ?->value;
+
+        return array_replace(self::OPERATIONAL_DEFAULTS, is_array($stored) ? $stored : []);
+    }
+
+    public function updateOperationalSettings(array $values, PlatformOperator $operator, PlatformAudit $audit): void
+    {
+        $values = array_replace(self::OPERATIONAL_DEFAULTS, $values);
+
+        DB::connection('central')->transaction(function () use ($values, $operator, $audit): void {
+            $setting = PlatformOperationalSetting::query()
+                ->lockForUpdate()
+                ->find(self::OPERATIONAL_SETTINGS_KEY);
+            $previous = array_replace(self::OPERATIONAL_DEFAULTS, is_array($setting?->value) ? $setting->value : []);
+
+            $changedFields = collect($values)
+                ->keys()
+                ->filter(fn (string $key): bool => ($previous[$key] ?? null) !== ($values[$key] ?? null))
+                ->values()
+                ->all();
+
+            if ($changedFields === []) {
+                return;
+            }
+
+            PlatformOperationalSetting::query()->updateOrCreate(
+                ['key' => self::OPERATIONAL_SETTINGS_KEY],
+                ['value' => $values, 'updated_by' => $operator->getKey()],
+            );
+
+            $audit->record('platform.operational_settings_changed', null, [
+                'changed_fields' => $changedFields,
+            ], PlatformOperationalSetting::class, self::OPERATIONAL_SETTINGS_KEY, $operator);
+        });
     }
 
     public function setOnboardingEnabled(bool $enabled, PlatformOperator $operator, PlatformAudit $audit): void

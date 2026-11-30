@@ -95,6 +95,7 @@ Route::prefix('platform')->name('platform.')->group(function (): void {
         Route::get('/metrik', [PlatformInsightsController::class, 'metrics'])->middleware('platform.permission:metrics.view')->name('metrics');
         Route::get('/konfigurasi', [PlatformConfigurationController::class, 'show'])->middleware('platform.permission:settings.view')->name('configuration');
         Route::patch('/konfigurasi/penerimaan-pesantren', [PlatformConfigurationController::class, 'updateOnboarding'])->middleware('platform.permission:settings.manage')->name('configuration.onboarding');
+        Route::patch('/konfigurasi/operasional', [PlatformConfigurationController::class, 'updateOperationalSettings'])->middleware('platform.permission:settings.manage')->name('configuration.operational');
         Route::get('/log-aktivitas', [PlatformConsoleController::class, 'activity'])->middleware('platform.permission:activity.view')->name('activity');
     });
 });
