@@ -103,6 +103,4 @@ class TenantAnnouncementController extends Controller
             ->where('starts_at', '<=', now())
             ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
             ->whereHas('recipientOrganizations', fn ($query) => $query->where('organizations.id', $organizationId));
-    }
-
-}
+    }}
