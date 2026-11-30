@@ -9,7 +9,7 @@ $localEnvironment = in_array(env('APP_ENV', 'production'), ['local', 'testing'],
 
 $central = [
     'driver' => $centralDriver,
-    'url' => env('DB_PROVISIONER_URL'),
+    'url' => env('DB_URL'),
     'host' => env('DB_HOST', '127.0.0.1'),
     'port' => env('DB_PORT', '5432'),
     'database' => $centralDatabase,
@@ -29,7 +29,7 @@ $central = [
 
 $pgsql = [
     'driver' => 'pgsql',
-    'url' => env('DB_URL'),
+    'url' => env('DB_PROVISIONER_URL'),
     'host' => env('DB_HOST', '127.0.0.1'),
     'port' => env('DB_PORT', '5432'),
     'database' => env('DB_DATABASE', 'pesantren_v2_central'),
