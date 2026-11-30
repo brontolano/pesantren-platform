@@ -6,9 +6,12 @@ use App\Models\Organization;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use PDO;
+use PDOException;
 use RuntimeException;
+use Throwable;
 
 class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
 {
@@ -28,6 +31,7 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
         $organization->save();
 
         $admin = DB::connection('provisioner');
+        $this->connect('provisioner', 'provisioner_authentication');
         $roleExists = $admin->selectOne('SELECT 1 FROM pg_roles WHERE rolname = ?', [$username]);
         if (! $roleExists) {
             $quotedPassword = $admin->getPdo()->quote($password, PDO::PARAM_STR);
@@ -50,13 +54,19 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
             'password' => $password,
         ]);
         DB::purge('tenant');
-        DB::connection('tenant')->getPdo();
+        $this->connect('tenant', 'tenant_authentication');
 
-        $exit = Artisan::call('migrate', [
-            '--database' => 'tenant',
-            '--path' => 'database/migrations/tenant',
-            '--force' => true,
-        ]);
+        try {
+            $exit = Artisan::call('migrate', [
+                '--database' => 'tenant',
+                '--path' => 'database/migrations/tenant',
+                '--force' => true,
+            ]);
+        } catch (Throwable $exception) {
+            $this->logConnectionFailure('tenant_migration', $exception);
+
+            throw $exception;
+        }
 
         if ($exit !== 0) {
             throw new RuntimeException('Tenant database migration failed.');
@@ -68,5 +78,25 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
         if (! preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/', $identifier)) {
             throw new RuntimeException('Generated tenant database identifier is invalid.');
         }
+    }
+
+    private function connect(string $connection, string $stage): void
+    {
+        try {
+            DB::connection($connection)->getPdo();
+        } catch (Throwable $exception) {
+            $this->logConnectionFailure($stage, $exception);
+
+            throw $exception;
+        }
+    }
+
+    private function logConnectionFailure(string $stage, Throwable $exception): void
+    {
+        Log::warning('Tenant database provisioning connection failed.', [
+            'stage' => $stage,
+            'exception_class' => $exception::class,
+            'sqlstate' => $exception instanceof PDOException ? ($exception->errorInfo[0] ?? null) : null,
+        ]);
     }
 }
