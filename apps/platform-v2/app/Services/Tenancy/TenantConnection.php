@@ -10,6 +10,8 @@ use InvalidArgumentException;
 
 class TenantConnection
 {
+    public function __construct(private readonly PostgresTenantPdoConnector $postgresTenantPdoConnector) {}
+
     public function forOrganization(Organization $organization): void
     {
         if (! $organization->tenant_database_name) {
@@ -52,6 +54,9 @@ class TenantConnection
         }
         Config::set('database.connections.tenant', $tenantConfig);
         DB::purge('tenant');
+        if (($tenantConfig['driver'] ?? null) === 'pgsql') {
+            $this->postgresTenantPdoConnector->attach('tenant', $tenantConfig);
+        }
         Config::set('filesystems.disks.tenant', [
             'driver' => 'local',
             'root' => storage_path(rtrim(config('tenancy.storage_root'), '/').'/'.$organization->id),
