@@ -44,9 +44,9 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
         }
 
         $tenantConnection = Config::get('database.connections.central');
-        // The central DB_URL contains the central database name. Keep its endpoint and TLS options,
-        // while allowing this tenant's database name and credentials to take effect.
-        $tenantConnection['url'] = null;
+        // Use a per-tenant URL so libpq environment fallbacks cannot replace the tenant role
+        // with the shared provisioner identity.
+        $tenantConnection['url'] = $this->tenantConnectionUrl($tenantConnection, $database, $username, $password);
         Config::set('database.connections.tenant', [
             ...$tenantConnection,
             'database' => $database,
@@ -71,6 +71,26 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
         if ($exit !== 0) {
             throw new RuntimeException('Tenant database migration failed.');
         }
+    }
+
+    private function tenantConnectionUrl(array $connection, string $database, string $username, string $password): string
+    {
+        $host = (string) ($connection['host'] ?? '127.0.0.1');
+        if (str_contains($host, ':') && ! str_starts_with($host, '[')) {
+            $host = '['.$host.']';
+        }
+
+        $port = isset($connection['port']) && $connection['port'] !== ''
+            ? ':'.(int) $connection['port']
+            : '';
+
+        $url = 'pgsql://'.rawurlencode($username).':'.rawurlencode($password).'@'.$host.$port.'/'.rawurlencode($database);
+        $query = array_filter([
+            'sslmode' => $connection['sslmode'] ?? null,
+            'sslrootcert' => $connection['sslrootcert'] ?? null,
+        ], static fn (mixed $value): bool => $value !== null && $value !== '');
+
+        return $query === [] ? $url : $url.'?'.http_build_query($query, '', '&', PHP_QUERY_RFC3986);
     }
 
     private function assertIdentifier(string $identifier): void
