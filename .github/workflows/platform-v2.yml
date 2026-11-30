@@ -100,7 +100,7 @@ jobs:
       - name: Run migrations and feature tests
         working-directory: apps/platform-v2
         run: |
-          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); if (config("database.connections.central.username") !== "platform_v2_test") { fwrite(STDERR, "Central PostgreSQL username was not loaded from the CI environment.\n"); exit(1); } echo "Central PostgreSQL target is configured for the disposable CI database.\n";'
+          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if (config("database.connections.central.username") !== "platform_v2_test") { fwrite(STDERR, "Central PostgreSQL username was not loaded from the CI environment.\n"); exit(1); } echo "Central PostgreSQL target is configured for the disposable CI database.\n";'
           php artisan migrate:fresh --force
           php artisan test
 
