@@ -53,6 +53,11 @@ final class PostgresTenantPdoConnector
         $connection = DB::connection($connectionName);
         $connection->setPdo($pdo);
         $connection->setReadPdo($pdo);
+        $connection->setReconnector(function ($connection) use ($config): void {
+            $pdo = $this->connect($config);
+            $connection->setPdo($pdo);
+            $connection->setReadPdo($pdo);
+        });
     }
 
     private function dsnValue(string $value): string
