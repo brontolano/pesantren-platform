@@ -39,8 +39,12 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
             $admin->unprepared('CREATE DATABASE "'.$database.'" OWNER "'.$username.'"');
         }
 
+        $tenantConnection = Config::get('database.connections.central');
+        // The central DB_URL contains the central database name. Keep its endpoint and TLS options,
+        // while allowing this tenant's database name and credentials to take effect.
+        $tenantConnection['url'] = null;
         Config::set('database.connections.tenant', [
-            ...Config::get('database.connections.central'),
+            ...$tenantConnection,
             'database' => $database,
             'username' => $username,
             'password' => $password,
