@@ -53,6 +53,7 @@ class PostgresProvisioningIntegrationTest extends TestCase
             $this->assertSame($username, $identity->current_user);
             $this->assertSame($database, $identity->current_database);
             $this->assertTrue(Schema::connection('tenant')->hasTable('tenant_admins'));
+            config(['tenancy.testing_driver' => 'pgsql']);
             app(TenantConnection::class)->forOrganization($result);
             $runtimeIdentity = DB::connection('tenant')->selectOne('SELECT current_user, current_database()');
             $this->assertSame($username, $runtimeIdentity->current_user);
