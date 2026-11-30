@@ -11,8 +11,12 @@ abstract class TestCase extends BaseTestCase
 {
     protected static bool $testingTenantAliasGuardBooted = false;
 
+    private string $memoryLimitBeforeTest = '';
+
     protected function setUp(): void
     {
+        $this->memoryLimitBeforeTest = (string) ini_get('memory_limit');
+
         parent::setUp();
 
         $this->restoreTestingTenantAlias();
@@ -32,13 +36,19 @@ abstract class TestCase extends BaseTestCase
 
     protected function tearDown(): void
     {
-        if (function_exists('tenancy') && tenancy()->initialized) {
-            tenancy()->end();
+        try {
+            if (function_exists('tenancy') && tenancy()->initialized) {
+                tenancy()->end();
+            }
+
+            $this->restoreTestingTenantAlias();
+
+            parent::tearDown();
+        } finally {
+            if ($this->memoryLimitBeforeTest !== '') {
+                ini_set('memory_limit', $this->memoryLimitBeforeTest);
+            }
         }
-
-        $this->restoreTestingTenantAlias();
-
-        parent::tearDown();
     }
 
     protected function restoreTestingTenantAlias(): void
