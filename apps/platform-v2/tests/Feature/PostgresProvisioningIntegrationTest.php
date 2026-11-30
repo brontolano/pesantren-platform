@@ -48,6 +48,9 @@ class PostgresProvisioningIntegrationTest extends TestCase
             $result = app(TenantProvisioningService::class)->retry($organization, $organization->provisioning_key, $operator);
             $this->assertSame('ready', $result->setup_state);
             $this->assertNotEmpty($result->databasePassword());
+            $identity = DB::connection('tenant')->selectOne('SELECT current_user, current_database()');
+            $this->assertSame($username, $identity->current_user);
+            $this->assertSame($database, $identity->current_database);
             $this->assertTrue(Schema::connection('tenant')->hasTable('tenant_admins'));
             $this->assertDatabaseHas('platform_invitations', [
                 'organization_id' => $result->id,
