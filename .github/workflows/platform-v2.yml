@@ -58,9 +58,7 @@ jobs:
       DB_USERNAME: platform_v2_test
       DB_PASSWORD: ci-only-password
       DB_URL: ""
-      # Keep libpq fallback scoped to the disposable CI database.
-      PGUSER: platform_v2_test
-      PGPASSWORD: ci-only-password
+      # Laravel connections, including tenant databases, use their explicit credentials.
       DB_PROVISIONER_USERNAME: platform_v2_test
       DB_PROVISIONER_PASSWORD: ci-only-password
       SESSION_DRIVER: array
