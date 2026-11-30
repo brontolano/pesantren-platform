@@ -58,7 +58,10 @@ jobs:
       DB_USERNAME: platform_v2_test
       DB_PASSWORD: ci-only-password
       DB_URL: postgres://platform_v2_test:ci-only-password@127.0.0.1:5432/platform_v2_test
-      # Laravel connections, including tenant databases, use their explicit credentials.
+      # libpq fallback is restricted to the disposable CI central database.
+      PGUSER: platform_v2_test
+      PGPASSWORD: ci-only-password
+      # Tenant connections use a per-tenant URL constructed at runtime.
       DB_PROVISIONER_USERNAME: platform_v2_test
       DB_PROVISIONER_PASSWORD: ci-only-password
       SESSION_DRIVER: array
