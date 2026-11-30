@@ -54,7 +54,7 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
             'password' => $password,
         ]);
         DB::purge('tenant');
-        $this->connect('tenant', 'tenant_authentication');
+        $this->connect('tenant', 'tenant_authentication', $username, $database);
 
         try {
             $exit = Artisan::call('migrate', [
@@ -63,7 +63,7 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
                 '--force' => true,
             ]);
         } catch (Throwable $exception) {
-            $this->logConnectionFailure('tenant_migration', $exception);
+            $this->logConnectionFailure('tenant', 'tenant_migration', $exception, $username, $database);
 
             throw $exception;
         }
@@ -80,23 +80,30 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
         }
     }
 
-    private function connect(string $connection, string $stage): void
+    private function connect(string $connection, string $stage, ?string $expectedUsername = null, ?string $expectedDatabase = null): void
     {
         try {
             DB::connection($connection)->getPdo();
         } catch (Throwable $exception) {
-            $this->logConnectionFailure($stage, $exception);
+            $this->logConnectionFailure($connection, $stage, $exception, $expectedUsername, $expectedDatabase);
 
             throw $exception;
         }
     }
 
-    private function logConnectionFailure(string $stage, Throwable $exception): void
+    private function logConnectionFailure(string $connection, string $stage, Throwable $exception, ?string $expectedUsername = null, ?string $expectedDatabase = null): void
     {
+        $connectionConfig = config('database.connections.'.$connection, []);
+
         Log::warning('Tenant database provisioning connection failed.', [
             'stage' => $stage,
             'exception_class' => $exception::class,
             'sqlstate' => $exception instanceof PDOException ? ($exception->errorInfo[0] ?? null) : null,
+            'configured_username' => $connectionConfig['username'] ?? null,
+            'configured_database' => $connectionConfig['database'] ?? null,
+            'url_configured' => ! empty($connectionConfig['url']),
+            'expected_username_matches' => $expectedUsername === null ? null : ($connectionConfig['username'] ?? null) === $expectedUsername,
+            'expected_database_matches' => $expectedDatabase === null ? null : ($connectionConfig['database'] ?? null) === $expectedDatabase,
         ]);
     }
 }
