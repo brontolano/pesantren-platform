@@ -58,8 +58,6 @@ jobs:
       DB_USERNAME: platform_v2_test
       DB_PASSWORD: ci-only-password
       DB_URL: postgres://platform_v2_test:ci-only-password@127.0.0.1:5432/platform_v2_test
-      PGUSER: platform_v2_test
-      PGPASSWORD: ci-only-password
       DB_PROVISIONER_USERNAME: platform_v2_test
       DB_PROVISIONER_PASSWORD: ci-only-password
       SESSION_DRIVER: array
