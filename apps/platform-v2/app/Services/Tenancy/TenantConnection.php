@@ -20,7 +20,7 @@ class TenantConnection
 
         $central = Config::get('database.connections.central');
         $tenantConfig = $central;
-        if (app()->environment('testing')) {
+        if (app()->environment('testing') && config('tenancy.testing_driver', 'sqlite') === 'sqlite') {
             $tenantConfig = [
                 'driver' => config('tenancy.testing_driver', 'sqlite'),
                 'database' => $organization->tenant_database_name,
