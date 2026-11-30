@@ -39,7 +39,7 @@ return new class extends Migration
     {
         // (1) Konvergensi katalog registry (idempoten, sumber kebenaran tunggal).
         if (class_exists(ModuleRegistrySeeder::class)) {
-            (new ModuleRegistrySeeder())->run();
+            (new ModuleRegistrySeeder)->run();
         }
 
         // (2) Backfill aman: kumpulkan tenant yang sudah memakai crm/koperasi.
@@ -60,7 +60,7 @@ return new class extends Migration
 
                     return $aktif;
                 });
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 // DB tenant belum termigrasi / tak terjangkau → lewati tenant ini,
                 // jangan gagalkan seluruh migrasi.
                 continue;

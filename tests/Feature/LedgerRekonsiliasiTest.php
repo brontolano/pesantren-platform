@@ -5,12 +5,13 @@ namespace Tests\Feature;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Models\Pembayaran;
 use Modules\Keuangan\Models\Tabungan;
 use Modules\Keuangan\Models\TabunganTransaksi;
 use Modules\Keuangan\Models\Tagihan;
-use Modules\Kesantrian\Models\Santri;
 use Modules\Ledger\Database\Seeders\LedgerSeeder;
 use Modules\Ledger\Models\Jurnal;
 use Modules\Ledger\Services\LedgerReconciliationService;
@@ -105,7 +106,7 @@ class LedgerRekonsiliasiTest extends TestCase
 
     private function seedTenantRow(Tenant $tenant): void
     {
-        \Illuminate\Support\Facades\DB::connection('tenant')->table('tenants')->updateOrInsert(
+        DB::connection('tenant')->table('tenants')->updateOrInsert(
             ['id' => $tenant->id],
             [
                 'name' => $tenant->name, 'is_active' => $tenant->is_active,

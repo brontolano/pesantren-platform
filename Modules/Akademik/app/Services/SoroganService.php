@@ -2,6 +2,7 @@
 
 namespace Modules\Akademik\Services;
 
+use Illuminate\Support\Collection;
 use Modules\Akademik\Models\NgajiSesiPeserta;
 use Modules\Akademik\Models\SetoranSorogan;
 use Modules\Kesantrian\Models\Santri;
@@ -37,7 +38,7 @@ class SoroganService
         return $setoran
             ->groupBy('kitab_id')
             ->map(function ($rows) {
-                /** @var \Illuminate\Support\Collection<int, SetoranSorogan> $rows */
+                /** @var Collection<int, SetoranSorogan> $rows */
                 $terakhir = $rows->last();
                 $nilai = $rows->map(fn (SetoranSorogan $s): ?float => $s->nilai_rata)->filter(fn ($v) => $v !== null);
 

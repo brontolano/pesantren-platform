@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\PanelTheme;
 use Filament\Widgets\ChartWidget;
 use Modules\Keuangan\Models\Pembayaran;
 
@@ -67,8 +68,8 @@ class KeuanganAreaChart extends ChartWidget
 
         // THEME-AWARE: tema EKSTERNAL memakai primer paletnya (mis. Nord biru
         // es, Brisk near-black) — tema bawaan tetap hijau WA persis.
-        $primer = \App\Support\PanelTheme::isEksternal()
-            ? (\App\Support\PanelTheme::primaryHex() ?? '#22c55e')
+        $primer = PanelTheme::isEksternal()
+            ? (PanelTheme::primaryHex() ?? '#22c55e')
             : '#22c55e';
         [$r, $g, $b] = sscanf(ltrim($primer, '#'), '%02x%02x%02x');
 

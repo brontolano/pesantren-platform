@@ -64,6 +64,7 @@ jobs:
           DB_DATABASE: pesantren_platform_test
           DB_USERNAME: postgres
           DB_PASSWORD: secret
+          TEST_DB_DATABASE: pesantren_platform_test
           CACHE_STORE: array
           SESSION_DRIVER: array
           QUEUE_CONNECTION: sync

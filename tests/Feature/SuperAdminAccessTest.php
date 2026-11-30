@@ -11,6 +11,7 @@ use App\Filament\Widgets\TransaksiTerbaru;
 use App\Models\User;
 use App\Providers\Filament\TenantPanelProvider;
 use App\Support\UiMode;
+use Database\Seeders\ModuleRegistrySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -87,7 +88,7 @@ class SuperAdminAccessTest extends TestCase
         // hanya truncate domains+tenants), jadi tanpa seed eksplisit test ini
         // bergantung pada apakah baris file_storage kebetulan ada — bila hilang,
         // isVisibleForTenant fail-open (true) dan assertFalse di bawah gagal.
-        $this->seed(\Database\Seeders\ModuleRegistrySeeder::class);
+        $this->seed(ModuleRegistrySeeder::class);
         $gate = new class
         {
             use ModuleGate;
@@ -125,7 +126,7 @@ class SuperAdminAccessTest extends TestCase
         // Registry deterministik (lihat catatan di test gerbang modul di atas):
         // tanpa baris file_storage di module_registry, gerbang fail-open dan
         // assertFalse di bawah rapuh terhadap drift data central.
-        $this->seed(\Database\Seeders\ModuleRegistrySeeder::class);
+        $this->seed(ModuleRegistrySeeder::class);
 
         // Tenant runtime: payroll/ledger/file_storage TANPA baris tenant_modules
         // (= nonaktif). super_admin tenant tak boleh menembusnya.

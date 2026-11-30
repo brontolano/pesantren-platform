@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\PanelTheme;
+use Filament\Support\Colors\Color;
+use Filament\Support\Facades\FilamentColor;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -140,8 +142,8 @@ class TemaEksternalRenderTest extends TestCase
 
         // Palet vendor: primer Moonlight (biru pastel #82aaff) menggantikan Emerald.
         $this->assertSame(
-            \Filament\Support\Colors\Color::generatePalette('#82aaff'),
-            \Filament\Support\Facades\FilamentColor::getColor('primary'),
+            Color::generatePalette('#82aaff'),
+            FilamentColor::getColor('primary'),
             'Primer Moonlight harus terdaftar (bukan Emerald bawaan).',
         );
 
@@ -168,8 +170,8 @@ class TemaEksternalRenderTest extends TestCase
 
         // Gray polar night #2e3440 (shade 900) — jantung look Nord.
         $this->assertSame(
-            \Filament\Support\Colors\Color::convertToOklch('#2e3440'),
-            \Filament\Support\Facades\FilamentColor::getColor('gray')[900] ?? null,
+            Color::convertToOklch('#2e3440'),
+            FilamentColor::getColor('gray')[900] ?? null,
             'Gray polar-night Nord harus menggantikan Slate bawaan.',
         );
 
@@ -187,13 +189,13 @@ class TemaEksternalRenderTest extends TestCase
         $this->assertStringContainsString('theme-brisk', $html);
         $this->assertStringContainsString('--default-theme-mode: system', $html);
         $this->assertSame(
-            \Filament\Support\Colors\Color::generatePalette('#18181b'),
-            \Filament\Support\Facades\FilamentColor::getColor('primary'),
+            Color::generatePalette('#18181b'),
+            FilamentColor::getColor('primary'),
             'Primer Brisk (near-black) harus terdaftar.',
         );
         $this->assertSame(
-            \Filament\Support\Colors\Color::Zinc,
-            \Filament\Support\Facades\FilamentColor::getColor('gray'),
+            Color::Zinc,
+            FilamentColor::getColor('gray'),
             'Gray Brisk harus Zinc (monokrom, sesuai demo Filafly).',
         );
 
@@ -210,8 +212,8 @@ class TemaEksternalRenderTest extends TestCase
         $this->assertStringContainsString('--default-theme-mode: system', $html);
         $this->assertStringNotContainsString('--secondary-500', $html, 'Tema bawaan tidak boleh kecipratan palet vendor.');
         $this->assertSame(
-            \Filament\Support\Colors\Color::Emerald,
-            \Filament\Support\Facades\FilamentColor::getColor('primary'),
+            Color::Emerald,
+            FilamentColor::getColor('primary'),
             'Bawaan harus tetap Emerald.',
         );
 

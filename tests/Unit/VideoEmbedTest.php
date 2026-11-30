@@ -16,14 +16,14 @@ class VideoEmbedTest extends TestCase
     public static function youtubeUrls(): array
     {
         return [
-            'watch?v='          => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-            'watch tanpa www'   => ['https://youtube.com/watch?v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-            'youtu.be'          => ['https://youtu.be/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-            'youtu.be + query'  => ['https://youtu.be/dQw4w9WgXcQ?t=42', 'dQw4w9WgXcQ'],
-            'embed'             => ['https://www.youtube.com/embed/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-            'nocookie embed'    => ['https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-            'shorts'            => ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
-            'watch + param lain'=> ['https://www.youtube.com/watch?list=PL&v=dQw4w9WgXcQ&t=1', 'dQw4w9WgXcQ'],
+            'watch?v=' => ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+            'watch tanpa www' => ['https://youtube.com/watch?v=dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+            'youtu.be' => ['https://youtu.be/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+            'youtu.be + query' => ['https://youtu.be/dQw4w9WgXcQ?t=42', 'dQw4w9WgXcQ'],
+            'embed' => ['https://www.youtube.com/embed/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+            'nocookie embed' => ['https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+            'shorts' => ['https://www.youtube.com/shorts/dQw4w9WgXcQ', 'dQw4w9WgXcQ'],
+            'watch + param lain' => ['https://www.youtube.com/watch?list=PL&v=dQw4w9WgXcQ&t=1', 'dQw4w9WgXcQ'],
         ];
     }
 
@@ -41,10 +41,10 @@ class VideoEmbedTest extends TestCase
     public static function vimeoUrls(): array
     {
         return [
-            'vimeo.com/id'      => ['https://vimeo.com/123456789', '123456789'],
-            'player'            => ['https://player.vimeo.com/video/123456789', '123456789'],
-            'channels'          => ['https://vimeo.com/channels/staffpicks/123456789', '123456789'],
-            'private hash'      => ['https://vimeo.com/123456789/abcdef123', '123456789'],
+            'vimeo.com/id' => ['https://vimeo.com/123456789', '123456789'],
+            'player' => ['https://player.vimeo.com/video/123456789', '123456789'],
+            'channels' => ['https://vimeo.com/channels/staffpicks/123456789', '123456789'],
+            'private hash' => ['https://vimeo.com/123456789/abcdef123', '123456789'],
         ];
     }
 
@@ -62,16 +62,16 @@ class VideoEmbedTest extends TestCase
     public static function maliciousOrUnknownUrls(): array
     {
         return [
-            'host jahat mirip yt'   => ['https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ'],
-            'host jahat mirip vimeo'=> ['https://vimeo.com.evil.com/123456789'],
-            'javascript scheme'     => ['javascript:alert(1)'],
-            'data uri'              => ['data:text/html,<script>alert(1)</script>'],
-            'situs lain'            => ['https://evil.example.com/watch?v=dQw4w9WgXcQ'],
-            'dailymotion'           => ['https://www.dailymotion.com/video/x7tgad0'],
-            'kosong'                => [''],
-            'spasi'                 => ['   '],
-            'bukan url'             => ['halo dunia'],
-            'yt tanpa id'           => ['https://www.youtube.com/'],
+            'host jahat mirip yt' => ['https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ'],
+            'host jahat mirip vimeo' => ['https://vimeo.com.evil.com/123456789'],
+            'javascript scheme' => ['javascript:alert(1)'],
+            'data uri' => ['data:text/html,<script>alert(1)</script>'],
+            'situs lain' => ['https://evil.example.com/watch?v=dQw4w9WgXcQ'],
+            'dailymotion' => ['https://www.dailymotion.com/video/x7tgad0'],
+            'kosong' => [''],
+            'spasi' => ['   '],
+            'bukan url' => ['halo dunia'],
+            'yt tanpa id' => ['https://www.youtube.com/'],
         ];
     }
 

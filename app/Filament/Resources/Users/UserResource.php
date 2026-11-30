@@ -6,6 +6,7 @@ use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\User;
+use App\Support\RoleLabel;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -98,7 +99,7 @@ class UserResource extends Resource
                         ->whereNotIn('name', ['santri', 'wali', 'jemaah', 'peserta', 'keuangan'])
                         ->orderBy('name'),
                 )
-                ->getOptionLabelFromRecordUsing(fn (Model $record): string => \App\Support\RoleLabel::for($record->name))
+                ->getOptionLabelFromRecordUsing(fn (Model $record): string => RoleLabel::for($record->name))
                 ->multiple()
                 ->preload()
                 ->searchable()
@@ -123,7 +124,7 @@ class UserResource extends Resource
                     ->badge()
                     ->separator(',')
                     // Tampilkan label ramah yang sama dgn dropdown (slug → bahasa staf).
-                    ->formatStateUsing(fn (string $state): string => \App\Support\RoleLabel::for($state)),
+                    ->formatStateUsing(fn (string $state): string => RoleLabel::for($state)),
                 TextColumn::make('created_at')
                     ->label('Dibuat')
                     ->dateTime('d M Y H:i')

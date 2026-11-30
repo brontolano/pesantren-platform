@@ -14,6 +14,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Modules\Kesantrian\Models\Kelas;
 use Modules\Keuangan\Filament\Resources\Tagihan\TagihanResource;
+use Modules\Keuangan\Models\Tagihan;
 use Modules\Keuangan\Services\KeuanganImportService;
 use Modules\Keuangan\Services\TagihanService;
 
@@ -136,11 +137,11 @@ class ListTagihan extends ListRecords
                 // bisa unduh tagihan → sunting di Excel → impor ulang (idempoten). Kolom
                 // pembayaran (tanggal_pembayaran/metode/nomor_bukti) sengaja KOSONG: itu
                 // jalur "tandai lunas" saat impor, bukan atribut tagihan itu sendiri.
-                'export' => fn (Tenant $t) => \Modules\Keuangan\Models\Tagihan::query()
+                'export' => fn (Tenant $t) => Tagihan::query()
                     ->with('santri:id,nis')
                     ->orderByDesc('id')
                     ->lazy()
-                    ->map(fn (\Modules\Keuangan\Models\Tagihan $tg): array => [
+                    ->map(fn (Tagihan $tg): array => [
                         'nis' => (string) ($tg->santri?->nis ?? ''),
                         'jenis_tagihan' => (string) ($tg->jenis_tagihan ?? ''),
                         'nominal' => $tg->nominal !== null ? (string) (int) $tg->nominal : '',

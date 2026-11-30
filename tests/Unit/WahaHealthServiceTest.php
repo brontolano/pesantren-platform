@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Modules\Notifikasi\Services\WahaHealthService;
 use Tests\TestCase;
@@ -84,7 +85,7 @@ class WahaHealthServiceTest extends TestCase
     public function test_timeout_tidak_sehat_tanpa_throw(): void
     {
         Http::fake([
-            'waha.test/api/sessions*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('timeout'),
+            'waha.test/api/sessions*' => fn () => throw new ConnectionException('timeout'),
         ]);
 
         $r = app(WahaHealthService::class)->check(1);
