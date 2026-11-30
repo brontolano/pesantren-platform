@@ -44,6 +44,7 @@ class TenantConnection
         } else {
             $tenantConfig = [
                 ...$central,
+                'url' => null,
                 'database' => $organization->tenant_database_name,
                 'username' => $organization->tenant_database_username,
                 'password' => $organization->databasePassword(),
