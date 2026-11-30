@@ -7,6 +7,7 @@ use App\Models\Organization;
 use App\Models\PlatformOperator;
 use App\Models\TenantDomain;
 use App\Services\Provisioning\TenantProvisioningService;
+use App\Services\Tenancy\TenantConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -52,6 +53,10 @@ class PostgresProvisioningIntegrationTest extends TestCase
             $this->assertSame($username, $identity->current_user);
             $this->assertSame($database, $identity->current_database);
             $this->assertTrue(Schema::connection('tenant')->hasTable('tenant_admins'));
+            app(TenantConnection::class)->forOrganization($result);
+            $runtimeIdentity = DB::connection('tenant')->selectOne('SELECT current_user, current_database()');
+            $this->assertSame($username, $runtimeIdentity->current_user);
+            $this->assertSame($database, $runtimeIdentity->current_database);
             $this->assertDatabaseHas('platform_invitations', [
                 'organization_id' => $result->id,
                 'email' => 'admin@example.invalid',
