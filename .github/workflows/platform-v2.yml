@@ -97,11 +97,10 @@ jobs:
         working-directory: apps/platform-v2
         run: cp .env.example .env
 
-      - name: Run migrations and feature tests
+      - name: Run feature tests against disposable PostgreSQL
         working-directory: apps/platform-v2
         run: |
-          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if (config("database.connections.central.username") !== "platform_v2_test" || config("database.connections.central.password") !== getenv("DB_PASSWORD") || config("database.connections.central.url")) { fwrite(STDERR, "Central PostgreSQL credentials or URL isolation failed.\n"); exit(1); } echo "Central PostgreSQL credentials are explicitly configured for the disposable CI database.\n";'
-          php artisan migrate:fresh --force
+          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if (config("database.connections.central.username") !== "platform_v2_test" || config("database.connections.central.password") !== getenv("DB_PASSWORD") || config("database.connections.central.url")) { fwrite(STDERR, "Central PostgreSQL credentials or URL isolation failed.\n"); exit(1); } $identity = \Illuminate\Support\Facades\DB::connection("central")->selectOne("SELECT current_user, current_database()"); if ($identity->current_user !== "platform_v2_test" || $identity->current_database !== "platform_v2_test") { fwrite(STDERR, "Central PostgreSQL identity did not match the disposable CI target.\n"); exit(1); } echo "Central PostgreSQL identity is verified for the disposable CI database.\n";'
           php artisan test
 
       - name: Set up Node
