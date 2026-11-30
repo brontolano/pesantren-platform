@@ -9,11 +9,18 @@ class TenantDomain extends Model
 {
     protected $connection = 'central';
 
-    protected $fillable = ['organization_id', 'domain', 'is_canonical', 'verified_at'];
+    protected $fillable = ['organization_id', 'domain', 'purpose', 'is_canonical', 'verified_at', 'verification_token_hash', 'verification_issued_at', 'verification_expires_at'];
+
+    protected $hidden = ['verification_token_hash'];
 
     protected function casts(): array
     {
-        return ['is_canonical' => 'boolean', 'verified_at' => 'immutable_datetime'];
+        return [
+            'is_canonical' => 'boolean',
+            'verified_at' => 'immutable_datetime',
+            'verification_issued_at' => 'immutable_datetime',
+            'verification_expires_at' => 'immutable_datetime',
+        ];
     }
 
     public function organization(): BelongsTo

@@ -2,7 +2,7 @@
   "name": "@pesantren-online/platform-v2",
   "private": true,
   "type": "module",
-  "scripts": { "build": "vite build" },
+  "scripts": { "build": "vite build --configLoader native" },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
     "laravel-vite-plugin": "^2.0.0",

@@ -7,6 +7,11 @@
         "dev": "vite --configLoader native"
     },
     "devDependencies": {
+        "@cobusgreyling/loop": "^0.2.0",
+        "@cobusgreyling/loop-audit": "^1.9.0",
+        "@cobusgreyling/loop-gate": "^1.0.0",
+        "@cobusgreyling/loop-init": "^1.7.0",
+        "@cobusgreyling/loop-sync": "^1.0.0",
         "@tailwindcss/vite": "^4.0.0",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^3.1",

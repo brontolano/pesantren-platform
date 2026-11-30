@@ -4,8 +4,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$workspaceRoot = Split-Path $projectRoot -Parent
+$repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$projectRoot = (Resolve-Path (Join-Path $repositoryRoot 'apps/platform-v2')).Path
+$workspaceRoot = Split-Path $repositoryRoot -Parent
 $runtimeRoot = Join-Path $workspaceRoot '.runtime'
 $php = Join-Path $runtimeRoot 'php-8.3.37/php.exe'
 $postgresRoot = Join-Path $runtimeRoot 'postgresql-16.16/pgsql'
@@ -68,17 +69,28 @@ finally {
 }
 
 $env:APP_ENV = 'testing'
-$env:DB_CONNECTION = 'pgsql'
+$env:DB_CONNECTION = 'central'
+$env:DB_CENTRAL_DRIVER = 'pgsql'
+$env:DB_CENTRAL_DATABASE = $databaseName
 $env:DB_HOST = '127.0.0.1'
 $env:DB_PORT = '5432'
 $env:DB_DATABASE = $databaseName
 $env:DB_USERNAME = 'postgres'
 $env:DB_PASSWORD = $databasePassword
+$env:DB_URL = ''
+$env:DB_PROVISIONER_USERNAME = 'postgres'
+$env:DB_PROVISIONER_PASSWORD = $databasePassword
 $env:TEST_DB_DATABASE = $databaseName
+
+$pdoProbe = Join-Path $projectRoot 'scripts/assert-local-test-database.php'
+& $php $pdoProbe
+if ($LASTEXITCODE -ne 0) {
+    throw "PHP PDO must authenticate as postgres to the dedicated database $databaseName on 127.0.0.1 before running tests. Do not change production database roles to work around this local runner."
+}
 
 Push-Location $projectRoot
 try {
-    & $php -d memory_limit=512M artisan test @TestArguments
+    & $php -d memory_limit=512M vendor/bin/phpunit @TestArguments
     exit $LASTEXITCODE
 }
 finally {

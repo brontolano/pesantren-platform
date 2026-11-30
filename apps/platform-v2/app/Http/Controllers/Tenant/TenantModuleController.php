@@ -6,10 +6,22 @@ use App\Http\Controllers\Controller;
 use App\Models\ModuleCatalogItem;
 use App\Models\TenantModuleEntitlement;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class TenantModuleController extends Controller
 {
-    public function show(string $moduleKey, Request $request): never
+    public function catalog(): View
+    {
+        $organization = app('current-organization');
+        $modules = ModuleCatalogItem::query()
+            ->with(['entitlements' => fn ($query) => $query->where('organization_id', $organization->getKey())])
+            ->orderBy('name')
+            ->get();
+
+        return view('tenant.modules.catalog', compact('organization', 'modules'));
+    }
+
+    public function show(string $moduleKey, Request $request): View
     {
         $organization = app('current-organization');
         $module = ModuleCatalogItem::query()->where('key', $moduleKey)->first();
@@ -21,7 +33,10 @@ class TenantModuleController extends Controller
             ->exists();
         abort_unless($enabled, 404, 'Modul ini belum diaktifkan untuk organisasi Anda.');
 
-        // A module route is only added when its implementation and its tests ship.
+        if ($module->key === 'identity') {
+            return view('tenant.module-identity', ['organization' => $organization, 'module' => $module]);
+        }
+
         abort(404, 'Modul ini belum tersedia.');
     }
 }

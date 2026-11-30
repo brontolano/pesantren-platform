@@ -6,7 +6,9 @@ on:
       - 'apps/platform-v2/**'
       - 'packages/pesantren-design-system/**'
       - 'docs/v2/**'
+      - 'docs/PRD-REDESIGN-PESANTREN-ONLINE.md'
       - 'scripts/v2-docs-check.mjs'
+      - 'scripts/verify-release-workflow.mjs'
       - 'README-V2.md'
       - '.github/workflows/platform-v2.yml'
   pull_request:
@@ -14,7 +16,9 @@ on:
       - 'apps/platform-v2/**'
       - 'packages/pesantren-design-system/**'
       - 'docs/v2/**'
+      - 'docs/PRD-REDESIGN-PESANTREN-ONLINE.md'
       - 'scripts/v2-docs-check.mjs'
+      - 'scripts/verify-release-workflow.mjs'
       - 'README-V2.md'
       - '.github/workflows/platform-v2.yml'
 
@@ -47,11 +51,14 @@ jobs:
       APP_ENV: testing
       APP_KEY: base64:cGVzYW50cmVuLXYyLWNpLXRlc3Qta2V5LTMyLWJ5dGU=
       DB_CONNECTION: central
+      DB_CENTRAL_DRIVER: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
       DB_DATABASE: platform_v2_test
       DB_USERNAME: platform_v2_test
       DB_PASSWORD: ci-only-password
+      DB_PROVISIONER_USERNAME: platform_v2_test
+      DB_PROVISIONER_PASSWORD: ci-only-password
       SESSION_DRIVER: array
       CACHE_STORE: array
       QUEUE_CONNECTION: sync
@@ -72,6 +79,7 @@ jobs:
         working-directory: apps/platform-v2
         run: |
           composer validate --no-check-publish
+          composer audit --locked
           composer install --no-interaction --prefer-dist --no-progress
 
       - name: Install Laravel Boost developer assistant
@@ -82,10 +90,7 @@ jobs:
 
       - name: Check formatting
         working-directory: apps/platform-v2
-        run: |
-          vendor/bin/pint
-          vendor/bin/pint --test
-          git -C ../.. diff --binary -- apps/platform-v2 > pint-fixes.patch
+        run: vendor/bin/pint --test
 
       - name: Prepare testing environment
         working-directory: apps/platform-v2
@@ -106,12 +111,30 @@ jobs:
       - name: Install frontend dependencies
         if: hashFiles('apps/platform-v2/package.json') != ''
         working-directory: apps/platform-v2
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit production frontend dependencies
+        if: hashFiles('apps/platform-v2/package-lock.json') != ''
+        working-directory: apps/platform-v2
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Build frontend assets
         if: hashFiles('apps/platform-v2/package.json') != ''
         working-directory: apps/platform-v2
         run: npm run build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build release container (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/platform-v2/Dockerfile
+          push: false
+          tags: pesantren-online/platform-v2:ci
+          build-args: |
+            VCS_REF=${{ github.sha }}
 
       - name: Save generated dependency locks for review
         if: always()
@@ -121,6 +144,5 @@ jobs:
           path: |
             apps/platform-v2/composer.lock
             apps/platform-v2/package-lock.json
-            apps/platform-v2/pint-fixes.patch
           if-no-files-found: ignore
           retention-days: 7

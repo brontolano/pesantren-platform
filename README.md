@@ -1,6 +1,8 @@
 # Pesantren Platform
 
-Platform ERP pesantren white-label berbasis Laravel multi-tenant sesuai konstitusi di [`docs/BLUEPRINT-ARSITEKTUR.md`](C:\Users\maula\Downloads\ABDM\_Agent Manager\_PESANTREN\pesantren-platform\docs\BLUEPRINT-ARSITEKTUR.md).
+Platform ERP pesantren white-label berbasis Laravel multi-tenant. Repo ini memuat aplikasi operasional lama dan fondasi SaaS v2 yang masih dikembangkan terpisah.
+
+Untuk status, instalasi, arsitektur, dan batas rilis v2, mulai dari [README Pesantren.online v2](README-V2.md).
 
 ## Stack
 

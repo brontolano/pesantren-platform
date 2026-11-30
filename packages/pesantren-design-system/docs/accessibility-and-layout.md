@@ -2,7 +2,7 @@
 
 ## Desktop dan ponsel
 
-Shell menempatkan navigasi desktop di sisi kiri dan membatasi lebar konten. Pada lebar 768 px ke bawah, sidebar disembunyikan dan slot navigasi ponsel ditampilkan. Aplikasi mengisi slot itu dengan menu yang bisa dibuka lewat keyboard.
+Shell menempatkan navigasi desktop di sisi kiri dan membatasi lebar konten. Pada lebar 768 px ke bawah, sidebar disembunyikan dan navigasi di dalam dialog ponsel ditampilkan. Aplikasi dapat memberi slot navigasi ponsel yang berbeda; jika tidak, shell memakai sidebar sebagai cadangan. Paket menyediakan markup dan gaya, bukan JavaScript. Aplikasi host harus menghubungkan tombol buka/tutup, perangkap fokus, Escape, pemulihan fokus, dan status inert konten latar. Aplikasi v2 menjadi contoh integrasi tersebut.
 
 data-table menerima dua representasi data. Desktop memakai tabel HTML dengan caption dan header semantik. Tabel lebar dapat digulir lewat area yang fokusable. Ponsel memakai daftar kartu dengan pasangan label dan nilai. Tidak ada kolom yang terpotong atau diganti singkatan tersembunyi.
 

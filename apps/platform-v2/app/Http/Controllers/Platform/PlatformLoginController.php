@@ -25,12 +25,29 @@ class PlatformLoginController extends Controller
             throw ValidationException::withMessages(['email' => 'Terlalu banyak percobaan. Coba kembali beberapa menit lagi.']);
         }
 
-        if (! Auth::guard('platform')->attempt($credentials, false)) {
+        $guard = Auth::guard('platform');
+        if (! $guard->attempt($credentials, false) || ! $guard->user()?->is_active) {
+            $guard->logout();
             RateLimiter::hit($key, 300);
             throw ValidationException::withMessages(['email' => 'Email atau kata sandi tidak cocok.']);
         }
 
+        $operator = $guard->user();
+        if ($operator->mfa_enabled) {
+            $guard->logout();
+            $request->session()->regenerate();
+            $request->session()->put([
+                'platform_mfa_pending_operator_id' => $operator->getKey(),
+                'platform_mfa_pending_access_version' => $operator->access_version,
+                'platform_mfa_challenge_at' => now()->timestamp,
+            ]);
+            RateLimiter::clear($key);
+
+            return redirect()->route('platform.mfa.challenge');
+        }
+
         $request->session()->regenerate();
+        $request->session()->put('platform_access_version', $operator->access_version);
         RateLimiter::clear($key);
 
         return redirect()->intended(route('platform.dashboard'));

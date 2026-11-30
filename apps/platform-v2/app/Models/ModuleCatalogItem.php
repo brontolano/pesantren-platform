@@ -9,11 +9,11 @@ class ModuleCatalogItem extends Model
 {
     protected $connection = 'central';
 
-    protected $fillable = ['key', 'name', 'description', 'available', 'implemented'];
+    protected $fillable = ['key', 'name', 'description', 'primary_users', 'prerequisites', 'available', 'implemented'];
 
     protected function casts(): array
     {
-        return ['available' => 'boolean', 'implemented' => 'boolean'];
+        return ['available' => 'boolean', 'implemented' => 'boolean', 'prerequisites' => 'array'];
     }
 
     public function entitlements(): HasMany

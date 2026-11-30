@@ -12,22 +12,41 @@ class TenantConnection
 {
     public function forOrganization(Organization $organization): void
     {
-        if (! $organization->tenant_database_name || ! $organization->tenant_database_username || ! $organization->databasePassword()) {
+        if (! $organization->tenant_database_name) {
             throw new InvalidArgumentException('Konfigurasi database tenant belum lengkap.');
         }
 
-        $tenantConfig = [
-            ...Config::get('database.connections.central'),
-            'database' => $organization->tenant_database_name,
-            'username' => $organization->tenant_database_username,
-            'password' => $organization->databasePassword(),
-        ];
+        $central = Config::get('database.connections.central');
+        $tenantConfig = $central;
         if (app()->environment('testing')) {
             $tenantConfig = [
                 'driver' => config('tenancy.testing_driver', 'sqlite'),
                 'database' => $organization->tenant_database_name,
                 'prefix' => '',
                 'foreign_key_constraints' => true,
+            ];
+        } elseif (($central['driver'] ?? null) === 'sqlite') {
+            if (! app()->environment('local')) {
+                throw new InvalidArgumentException('SQLite tenant connections are restricted to local development.');
+            }
+
+            $tenantConfig = [
+                'driver' => 'sqlite',
+                'database' => $organization->tenant_database_name,
+                'prefix' => '',
+                'foreign_key_constraints' => true,
+                'busy_timeout' => 5000,
+                'journal_mode' => 'WAL',
+                'synchronous' => 'NORMAL',
+            ];
+        } elseif (! $organization->tenant_database_username || ! $organization->databasePassword()) {
+            throw new InvalidArgumentException('Kredensial database tenant belum lengkap.');
+        } else {
+            $tenantConfig = [
+                ...$central,
+                'database' => $organization->tenant_database_name,
+                'username' => $organization->tenant_database_username,
+                'password' => $organization->databasePassword(),
             ];
         }
         Config::set('database.connections.tenant', $tenantConfig);
@@ -38,5 +57,19 @@ class TenantConnection
             'serve' => false,
             'throw' => true,
         ]);
+        Storage::forgetDisk('tenant');
+    }
+
+    public function clear(): void
+    {
+        Config::set('database.connections.tenant', Config::get('database.connections.central'));
+        DB::purge('tenant');
+        Config::set('filesystems.disks.tenant', [
+            'driver' => 'local',
+            'root' => storage_path(rtrim(config('tenancy.storage_root'), '/')),
+            'serve' => false,
+            'throw' => true,
+        ]);
+        Storage::forgetDisk('tenant');
     }
 }

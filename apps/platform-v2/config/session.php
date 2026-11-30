@@ -15,7 +15,9 @@ return [
     'tenant_cookie' => env('TENANT_SESSION_COOKIE', 'po_v2_tenant_session'),
     'path' => '/',
     'domain' => env('SESSION_DOMAIN'),
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)
+        ? (bool) env('SESSION_SECURE_COOKIE', false)
+        : true,
     'http_only' => true,
     'same_site' => 'lax',
     'partitioned' => false,

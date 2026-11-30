@@ -12,7 +12,15 @@ use RuntimeException;
 class FakeTenantDatabaseProvisioner implements TenantDatabaseProvisioner
 {
     public int $calls = 0;
+
     public bool $failNext = false;
+
+    private readonly string $runId;
+
+    public function __construct()
+    {
+        $this->runId = bin2hex(random_bytes(8));
+    }
 
     public function provision(Organization $organization): void
     {
@@ -22,7 +30,7 @@ class FakeTenantDatabaseProvisioner implements TenantDatabaseProvisioner
             throw new RuntimeException('Synthetic provisioning failure.');
         }
 
-        $directory = storage_path('framework/testing-tenants');
+        $directory = storage_path('framework/testing-tenants/'.$this->runId);
         if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
             throw new RuntimeException('Could not create disposable tenant database directory.');
         }

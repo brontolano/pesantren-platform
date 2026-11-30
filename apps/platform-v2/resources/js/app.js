@@ -1,10 +1,97 @@
-document.addEventListener('click', (event) => {
-  const button = event.target.closest('[data-menu-toggle]');
-  const menu = document.querySelector('[data-mobile-menu]');
-  if (!button || !menu) return;
-  const expanded = button.getAttribute('aria-expanded') === 'true';
-  button.setAttribute('aria-expanded', String(!expanded));
-  menu.hidden = expanded;
+const mobileDrawer = document.querySelector('[data-mobile-drawer]');
+const drawerToggle = document.querySelector('[data-drawer-toggle]');
+const drawerPanel = mobileDrawer?.querySelector('[role="dialog"]');
+const shellBackground = [...(document.querySelector('[data-app-shell]')?.querySelectorAll(':scope > .pu-shell__sidebar, :scope > .pu-shell__workspace') ?? [])];
+let previousBackgroundInertState = [];
+const drawerFocusables = () => [...(drawerPanel?.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [])]
+  .filter((element) => !element.hidden && element.getAttribute('aria-hidden') !== 'true');
+
+const setShellBackgroundInert = (inert) => {
+  if (inert) {
+    previousBackgroundInertState = shellBackground.map((element) => [element, element.inert]);
+    shellBackground.forEach((element) => { element.inert = true; });
+    return;
+  }
+  previousBackgroundInertState.forEach(([element, wasInert]) => { element.inert = wasInert; });
+  previousBackgroundInertState = [];
+};
+
+const closeDrawer = (restoreFocus = true) => {
+  if (!mobileDrawer || mobileDrawer.hidden) return;
+  mobileDrawer.hidden = true;
+  drawerToggle?.setAttribute('aria-expanded', 'false');
+  document.documentElement.classList.remove('pu-drawer-open');
+  setShellBackgroundInert(false);
+  if (restoreFocus) drawerToggle?.focus({ preventScroll: true });
+};
+
+drawerToggle?.addEventListener('click', () => {
+  if (!mobileDrawer || !drawerPanel) return;
+  mobileDrawer.hidden = false;
+  drawerToggle.setAttribute('aria-expanded', 'true');
+  document.documentElement.classList.add('pu-drawer-open');
+  setShellBackgroundInert(true);
+  (drawerFocusables()[0] ?? drawerPanel).focus({ preventScroll: true });
+});
+
+mobileDrawer?.addEventListener('click', (event) => {
+  if (event.target.closest('[data-drawer-close]')) closeDrawer();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (!mobileDrawer || mobileDrawer.hidden) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeDrawer();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const focusables = drawerFocusables();
+  if (!focusables.length) {
+    event.preventDefault();
+    drawerPanel?.focus();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
+const platformLoginForm = document.querySelector('[data-platform-login]');
+const platformLoginSubmit = platformLoginForm?.querySelector('[data-login-submit]');
+const platformLoginLabel = platformLoginSubmit?.querySelector('[data-login-label]');
+const platformLoginStatus = platformLoginForm?.querySelector('[data-login-status]');
+
+const resetPlatformLogin = () => {
+  if (!platformLoginSubmit || !platformLoginLabel) return;
+  platformLoginSubmit.disabled = false;
+  platformLoginSubmit.removeAttribute('aria-busy');
+  platformLoginLabel.textContent = 'Masuk';
+  if (platformLoginStatus) platformLoginStatus.textContent = '';
+};
+
+platformLoginForm?.addEventListener('submit', () => {
+  if (!platformLoginSubmit || !platformLoginLabel) return;
+  platformLoginSubmit.disabled = true;
+  platformLoginSubmit.setAttribute('aria-busy', 'true');
+  platformLoginLabel.textContent = 'Memeriksa akses…';
+  if (platformLoginStatus) platformLoginStatus.textContent = 'Memeriksa akses operator.';
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) resetPlatformLogin();
+});
+
+window.matchMedia('(min-width: 48.001rem)').addEventListener('change', (event) => {
+  if (!event.matches || !mobileDrawer || mobileDrawer.hidden) return;
+  closeDrawer(false);
+  document.querySelector('.pu-shell__sidebar a[href], .pu-shell__sidebar button:not([disabled])')?.focus({ preventScroll: true });
 });
 
 document.querySelectorAll('[data-onboarding-wizard]').forEach((form) => {
@@ -24,12 +111,14 @@ document.querySelectorAll('[data-onboarding-wizard]').forEach((form) => {
   };
 
   const updateReview = () => {
-    for (const field of ['name', 'organization_type', 'canonical_domain', 'first_admin_email']) {
+    for (const field of ['name', 'official_name', 'organization_type', 'contact_name', 'contact_email', 'contact_phone', 'primary_address', 'canonical_domain', 'public_domain', 'first_admin_email']) {
       const output = form.querySelector(`[data-review="${field}"]`);
       const input = form.elements.namedItem(field);
       if (!output || !input) continue;
       const value = input.value.trim();
-      output.textContent = field === 'organization_type' ? (typeLabels[value] ?? 'Belum dipilih') : (value || 'Belum diisi');
+      output.textContent = field === 'organization_type'
+        ? (typeLabels[value] ?? 'Belum dipilih')
+        : (value || (['official_name', 'contact_name', 'contact_email', 'contact_phone', 'primary_address', 'public_domain'].includes(field) ? 'Tidak diisi' : 'Belum diisi'));
     }
   };
 

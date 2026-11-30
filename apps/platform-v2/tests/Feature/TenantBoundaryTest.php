@@ -2,9 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\ModuleCatalogItem;
 use App\Models\Organization;
 use App\Models\PlatformInvitation;
+use App\Models\TenantAdmin;
 use App\Models\TenantDomain;
+use App\Models\TenantModuleEntitlement;
+use App\Services\Provisioning\TenantDatabaseProvisioner;
+use App\Services\Tenancy\TenantConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\FakeTenantDatabaseProvisioner;
@@ -26,10 +31,10 @@ class TenantBoundaryTest extends TestCase
         ]);
 
         $this->post('http://'.$organization->canonical_domain.'/pondok/invitation/'.$token, [
-                'name' => 'Admin Demo',
-                'password' => 'password-test-1234',
-                'password_confirmation' => 'password-test-1234',
-            ])
+            'name' => 'Admin Demo',
+            'password' => 'password-test-1234',
+            'password_confirmation' => 'password-test-1234',
+        ])
             ->assertRedirect('/pondok/beranda');
 
         $this->assertNotNull($invitation->fresh()->used_at);
@@ -40,10 +45,10 @@ class TenantBoundaryTest extends TestCase
             ->assertDontSee('data santri');
 
         $this->post('http://'.$organization->canonical_domain.'/pondok/invitation/'.$token, [
-                'name' => 'Admin Kedua',
-                'password' => 'password-test-1234',
-                'password_confirmation' => 'password-test-1234',
-            ])
+            'name' => 'Admin Kedua',
+            'password' => 'password-test-1234',
+            'password_confirmation' => 'password-test-1234',
+        ])
             ->assertStatus(410);
     }
 
@@ -81,7 +86,7 @@ class TenantBoundaryTest extends TestCase
     {
         $organization = $this->readyOrganization('inactive-pesantren.test', 'Pondok Admin Nonaktif');
         $this->createTenantAdmin($organization, 'admin@inactive-pesantren.test', 'password-test-1234');
-        \App\Models\TenantAdmin::query()->where('email', 'admin@inactive-pesantren.test')->update(['is_active' => false]);
+        $this->updateTenantAdmin($organization, 'admin@inactive-pesantren.test', ['is_active' => false]);
 
         $this->post('http://'.$organization->canonical_domain.'/pondok/login', ['email' => 'admin@inactive-pesantren.test', 'password' => 'password-test-1234'])
             ->assertRedirect('/pondok/login')
@@ -94,7 +99,7 @@ class TenantBoundaryTest extends TestCase
         $this->createTenantAdmin($organization, 'admin@revoked-pesantren.test', 'password-test-1234');
         $this->post('http://'.$organization->canonical_domain.'/pondok/login', ['email' => 'admin@revoked-pesantren.test', 'password' => 'password-test-1234'])
             ->assertRedirect('/pondok/beranda');
-        \App\Models\TenantAdmin::query()->where('email', 'admin@revoked-pesantren.test')->update(['is_active' => false]);
+        $this->updateTenantAdmin($organization, 'admin@revoked-pesantren.test', ['is_active' => false]);
 
         $this->get('http://'.$organization->canonical_domain.'/pondok/beranda')
             ->assertForbidden();
@@ -104,12 +109,61 @@ class TenantBoundaryTest extends TestCase
     {
         $organization = $this->readyOrganization('modules-pesantren.test', 'Pondok Modul Fiktif');
         $this->createTenantAdmin($organization, 'admin@modules-pesantren.test', 'password-test-1234');
-        \App\Models\ModuleCatalogItem::query()->create(['key' => 'ppdb', 'name' => 'PPDB', 'description' => 'Belum tersedia.', 'available' => false, 'implemented' => false]);
+        ModuleCatalogItem::query()->create(['key' => 'ppdb', 'name' => 'PPDB', 'description' => 'Belum tersedia.', 'available' => false, 'implemented' => false]);
 
         $this->post('http://'.$organization->canonical_domain.'/pondok/login', ['email' => 'admin@modules-pesantren.test', 'password' => 'password-test-1234'])
             ->assertRedirect('/pondok/beranda');
         $this->get('http://'.$organization->canonical_domain.'/pondok/modul/ppdb')
             ->assertStatus(404);
+    }
+
+    public function test_enabled_identity_module_is_available_to_the_tenant_admin(): void
+    {
+        $organization = $this->readyOrganization('identity-pesantren.test', 'Pondok Identitas Fiktif');
+        $module = ModuleCatalogItem::query()->create([
+            'key' => 'identity',
+            'name' => 'Identitas',
+            'description' => 'Ringkasan ruang kerja.',
+            'available' => true,
+            'implemented' => true,
+        ]);
+        TenantModuleEntitlement::query()->create([
+            'organization_id' => $organization->id,
+            'module_catalog_item_id' => $module->id,
+            'enabled_at' => now(),
+        ]);
+        $this->createTenantAdmin($organization, 'admin@identity-pesantren.test', 'password-test-1234');
+
+        $this->post('http://'.$organization->canonical_domain.'/pondok/login', [
+            'email' => 'admin@identity-pesantren.test',
+            'password' => 'password-test-1234',
+        ])->assertRedirect('/pondok/beranda');
+
+        $this->get('http://'.$organization->canonical_domain.'/pondok/modul/identity')
+            ->assertOk()
+            ->assertSee('Identitas')
+            ->assertSee('Pondok Identitas Fiktif')
+            ->assertDontSee('Superadmin');
+    }
+
+    public function test_identity_module_is_denied_without_an_organization_entitlement(): void
+    {
+        $organization = $this->readyOrganization('no-identity-pesantren.test', 'Pondok Tanpa Entitlement');
+        ModuleCatalogItem::query()->create([
+            'key' => 'identity',
+            'name' => 'Identitas',
+            'description' => 'Ringkasan ruang kerja.',
+            'available' => true,
+            'implemented' => true,
+        ]);
+        $this->createTenantAdmin($organization, 'admin@no-identity-pesantren.test', 'password-test-1234');
+        $this->post('http://'.$organization->canonical_domain.'/pondok/login', [
+            'email' => 'admin@no-identity-pesantren.test',
+            'password' => 'password-test-1234',
+        ])->assertRedirect('/pondok/beranda');
+
+        $this->get('http://'.$organization->canonical_domain.'/pondok/modul/identity')
+            ->assertNotFound();
     }
 
     private function readyOrganization(string $domain, string $name): Organization
@@ -123,9 +177,9 @@ class TenantBoundaryTest extends TestCase
             'setup_state' => 'ready',
             'service_state' => 'active',
         ]);
-        TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => $domain, 'is_canonical' => true]);
-        $this->app->instance(\App\Services\Provisioning\TenantDatabaseProvisioner::class, new FakeTenantDatabaseProvisioner);
-        app(\App\Services\Provisioning\TenantDatabaseProvisioner::class)->provision($organization);
+        TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => $domain, 'is_canonical' => true, 'verified_at' => now()]);
+        $this->app->instance(TenantDatabaseProvisioner::class, new FakeTenantDatabaseProvisioner);
+        app(TenantDatabaseProvisioner::class)->provision($organization);
 
         return $organization->fresh();
     }
@@ -134,6 +188,26 @@ class TenantBoundaryTest extends TestCase
     {
         $this->get('http://'.$organization->canonical_domain.'/pondok/login')
             ->assertOk();
-        \App\Models\TenantAdmin::query()->create(['name' => 'Admin Demo', 'email' => $email, 'password' => $password, 'is_active' => true]);
+
+        $tenantConnection = app(TenantConnection::class);
+        $tenantConnection->forOrganization($organization);
+
+        try {
+            TenantAdmin::query()->create(['name' => 'Admin Demo', 'email' => $email, 'password' => $password, 'is_active' => true]);
+        } finally {
+            $tenantConnection->clear();
+        }
+    }
+
+    private function updateTenantAdmin(Organization $organization, string $email, array $attributes): void
+    {
+        $tenantConnection = app(TenantConnection::class);
+        $tenantConnection->forOrganization($organization);
+
+        try {
+            TenantAdmin::query()->where('email', $email)->update($attributes);
+        } finally {
+            $tenantConnection->clear();
+        }
     }
 }

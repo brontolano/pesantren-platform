@@ -1,20 +1,29 @@
 # Pesantren.online v2
 
-Fondasi platform SaaS baru yang terpisah dari aplikasi lama. Kode aplikasi v2 berada di `apps/platform-v2`. Slice ini memprioritaskan workspace Superadmin: ringkasan operator, daftar dan draf organisasi, penyiapan tenant, undangan admin pertama, katalog modul, status layanan, pemantauan teknis, dan log aktivitas.
+Pesantren.online v2 adalah fondasi SaaS multi-tenant berbasis Laravel 13 yang dikembangkan terpisah dari aplikasi lama. Aplikasi berada di `apps/platform-v2`; data pusat dan basis data tenant terpisah. Paket UI Laravel ada di `packages/pesantren-design-system` dan juga diterbitkan di [brontolano/pesantren-online-design-system](https://github.com/brontolano/pesantren-online-design-system).
 
-V2 memakai Laravel 13, Blade/Livewire, dan PostgreSQL 16 dalam modular monolith. Antarmuka memakai paket Composer Laravel yang berdiri sendiri di `packages/pesantren-design-system`; paket ini tidak bergantung pada Filament. Repo UI terpisah sedang disiapkan untuk publikasi. Data registri platform berada di basis data pusat; setiap organisasi memiliki basis data tenant sendiri. Panel pusat dan tenant memiliki identitas, otorisasi, konfigurasi sesi, serta penyimpanan terpisah.
+## Status rilis
 
-## Batas fase awal
+V2 masih dalam tahap pengembangan dan validasi lokal. Belum tersedia staging publik yang disetujui, dan aplikasi belum dinyatakan siap untuk produksi. Pilot, penerima dan tata kelola kontribusi sukarela, retensi data, target pemulihan, serta kapasitas dukungan masih menunggu keputusan. Lihat [status rilis dan batas yang belum dipenuhi](docs/v2/README.md#status-kesiapan).
 
-PPDB, kesantrian, keuangan, dan Portal Orang Tua belum dibangun. Modul tersebut hanya dapat tampil sebagai katalog nonaktif dan harus ditolak oleh otorisasi server. Panel pusat tidak membaca data santri. Penghapusan permanen dan impersonasi belum tersedia.
+## Mulai membaca
 
-## Mulai
+- [Indeks dokumentasi v2](docs/v2/README.md)
+- [Panduan instalasi lokal](docs/v2/operations/installation.md)
+- [Arsitektur dan tenancy](docs/v2/architecture/ADR-001-stack-tenancy.md)
+- [Panduan UI dan paket desain](docs/v2/design-system/guide.md)
+- [Model izin dan batas tenant](docs/v2/product/permissions-and-tenancy.md)
+- [Prosedur verifikasi](docs/v2/testing/verification.md)
+- [Batas staging dan rilis](docs/v2/operations/staging.md)
 
-Baca [panduan sistem desain dan batas paket](docs/v2/design-system/guide.md), [panduan instalasi dan konfigurasi](docs/v2/operations/installation.md), serta [model izin](docs/v2/product/permissions-and-tenancy.md). Arsitektur dan pilihan tenancy dijelaskan di [ADR-001](docs/v2/architecture/ADR-001-stack-tenancy.md). Panduan tes dan CI tersedia di [verification.md](docs/v2/testing/verification.md).
+## Cakupan saat ini
 
-**Jangan arahkan v2 ke basis data, bucket, antrean, sesi, atau domain aplikasi lama. Laravel Boost bersifat opsional untuk integrasi IDE pengembangan; jangan aktifkan tool Boost di staging. SDK runtime `laravel/ai` dan kredensial provider AI tidak termasuk fondasi ini.** Gunakan hanya `.env` lokal yang diabaikan Git dan data sintetis. Jangan membuka staging internet sebelum MFA operator, validasi keamanan, dan pemulihan cadangan lulus.
+Fondasi mencakup konsol operator platform, penyiapan tenant, undangan admin, katalog modul, domain, dukungan, pengumuman, kontribusi sukarela manual, dan profil situs publik tenant. Detail kemampuan serta backlog berada di [roadmap](docs/v2/product/roadmap.md).
 
+PPDB, kesantrian, keuangan, dan Portal Orang Tua belum menjadi fitur aktif v2. Panel pusat tidak membaca data santri; modul yang belum dirilis harus tetap ditolak oleh otorisasi server. Penghapusan permanen dan impersonasi belum tersedia.
 
+## Prinsip operasional
 
+Pakai data sintetis dan kredensial lokal. Jangan hubungkan v2 ke basis data, bucket, sesi, antrean, atau domain aplikasi lama. Jangan mengaktifkan layanan publik sebelum semua gerbang keamanan, pencadangan/pemulihan, operasi, dan penerimaan staging dibuktikan lulus.
 
-\n
+Laravel Boost bersifat opsional untuk bantuan IDE saat pengembangan. SDK runtime `laravel/ai` dan kredensial provider AI bukan bagian dari fondasi v2.

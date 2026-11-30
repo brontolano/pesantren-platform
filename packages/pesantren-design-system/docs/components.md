@@ -15,7 +15,7 @@ app-shell menyediakan sidebar desktop, slot navigasi ponsel, bar atas, area utam
 </x-pesantren-ui::app-shell>
 ~~~
 
-Isi sidebar dan mobileNav secara terpisah agar ponsel dapat memakai navigasi berbeda. Pastikan setiap id unik. page-header menerima judul, deskripsi, dan slot actions.
+Isi sidebar dan mobileNav secara terpisah agar ponsel dapat memakai navigasi berbeda. Jika mobileNav tidak diisi, shell memakai sidebar sebagai cadangan. Pastikan setiap id unik karena kedua navigasi dirender bersamaan. page-header menerima judul, deskripsi, dan slot actions.
 
 ## Tombol, badge, kartu, formulir, status
 
@@ -29,6 +29,18 @@ Isi sidebar dan mobileNav secara terpisah agar ponsel dapat memakai navigasi ber
 ~~~
 
 Varian tombol: primary, secondary, quiet, danger. Ukuran: sm, md, lg. Nada badge/status: neutral, info, success, warning, danger. Aplikasi tetap bertanggung jawab atas validasi server, izin, dan penyimpanan.
+
+## Ikon, metrik, dan keadaan kosong
+
+~~~blade
+<x-pesantren-ui::icon name="mosque" size="lg" />
+<x-pesantren-ui::metric-card label="Pesantren aktif" :value="$activeCount" hint="Layanan berjalan" icon="mosque" />
+<x-pesantren-ui::empty-state title="Belum ada pesantren" description="Tambahkan pesantren untuk mulai mengelola layanan." icon="mosque">
+    <x-slot:action><a class="pu-button pu-button--primary" href="{{ route('organizations.create') }}">Tambah pesantren</a></x-slot:action>
+</x-pesantren-ui::empty-state>
+~~~
+
+Ikon adalah SVG dekoratif bagi pembaca layar; pasangan label dan teks tetap wajib menjelaskan tujuan. Pakai ikon masjid untuk konteks pesantren, dan ikon gedung beratap datar hanya untuk bangunan generik.
 
 ## Daftar data responsif
 

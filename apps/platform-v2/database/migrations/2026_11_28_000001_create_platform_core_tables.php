@@ -32,7 +32,7 @@ return new class extends Migration
             $table->string('service_state', 24)->default('inactive')->index();
             $table->string('first_admin_email');
             $table->uuid('provisioning_key')->unique();
-            $table->jsonb('setup_steps')->default('{}');
+            $table->json('setup_steps')->default('{}');
             $table->string('tenant_database_name')->nullable()->unique();
             $table->string('tenant_database_username')->nullable()->unique();
             $table->text('tenant_database_password')->nullable();
@@ -69,7 +69,7 @@ return new class extends Migration
             $table->foreignId('organization_id')->constrained()->cascadeOnUpdate()->restrictOnDelete();
             $table->uuid('idempotency_key');
             $table->string('state', 24);
-            $table->jsonb('steps')->default('{}');
+            $table->json('steps')->default('{}');
             $table->string('error_code')->nullable();
             $table->timestampTz('started_at');
             $table->timestampTz('finished_at')->nullable();
@@ -85,10 +85,11 @@ return new class extends Migration
             $table->string('event');
             $table->string('subject_type')->nullable();
             $table->string('subject_id')->nullable();
-            $table->jsonb('metadata')->default('{}');
+            $table->json('metadata')->default('{}');
             $table->timestampTz('created_at')->useCurrent();
             $table->index(['organization_id', 'created_at']);
             $table->index(['actor_type', 'actor_id', 'created_at']);
+            $table->index('created_at');
         });
 
         Schema::connection('central')->create('module_catalog_items', function (Blueprint $table): void {
@@ -148,23 +149,43 @@ return new class extends Migration
             $table->timestamp('created_at')->nullable();
         });
 
-        DB::connection('central')->unprepared(<<<'SQL'
-            CREATE OR REPLACE FUNCTION prevent_audit_event_mutation() RETURNS trigger
-            LANGUAGE plpgsql AS $$
-            BEGIN
-                RAISE EXCEPTION 'audit_events are append-only';
-            END;
-            $$;
-            CREATE TRIGGER audit_events_no_update_delete
-                BEFORE UPDATE OR DELETE ON audit_events
-                FOR EACH ROW EXECUTE FUNCTION prevent_audit_event_mutation();
-            SQL);
+        $connection = DB::connection('central');
+        if ($connection->getDriverName() === 'pgsql') {
+            $connection->unprepared(<<<'SQL'
+                CREATE OR REPLACE FUNCTION prevent_audit_event_mutation() RETURNS trigger
+                LANGUAGE plpgsql AS $$
+                BEGIN
+                    RAISE EXCEPTION 'audit_events are append-only';
+                END;
+                $$;
+                CREATE TRIGGER audit_events_no_update_delete
+                    BEFORE UPDATE OR DELETE ON audit_events
+                    FOR EACH ROW EXECUTE FUNCTION prevent_audit_event_mutation();
+                SQL);
+        } elseif ($connection->getDriverName() === 'sqlite') {
+            $connection->unprepared(<<<'SQL'
+                CREATE TRIGGER audit_events_no_update
+                    BEFORE UPDATE ON audit_events BEGIN
+                    SELECT RAISE(ABORT, 'audit_events are append-only');
+                END;
+                CREATE TRIGGER audit_events_no_delete
+                    BEFORE DELETE ON audit_events BEGIN
+                    SELECT RAISE(ABORT, 'audit_events are append-only');
+                END;
+                SQL);
+        }
     }
 
     public function down(): void
     {
-        DB::connection('central')->unprepared('DROP TRIGGER IF EXISTS audit_events_no_update_delete ON audit_events');
-        DB::connection('central')->unprepared('DROP FUNCTION IF EXISTS prevent_audit_event_mutation()');
+        $connection = DB::connection('central');
+        if ($connection->getDriverName() === 'pgsql') {
+            $connection->unprepared('DROP TRIGGER IF EXISTS audit_events_no_update_delete ON audit_events');
+            $connection->unprepared('DROP FUNCTION IF EXISTS prevent_audit_event_mutation()');
+        } elseif ($connection->getDriverName() === 'sqlite') {
+            $connection->unprepared('DROP TRIGGER IF EXISTS audit_events_no_update');
+            $connection->unprepared('DROP TRIGGER IF EXISTS audit_events_no_delete');
+        }
         foreach (['password_reset_tokens', 'cache_locks', 'cache', 'sessions', 'technical_checks', 'tenant_module_entitlements', 'module_catalog_items', 'audit_events', 'provisioning_attempts', 'platform_invitations', 'tenant_domains', 'organizations', 'platform_operators'] as $table) {
             Schema::connection('central')->dropIfExists($table);
         }

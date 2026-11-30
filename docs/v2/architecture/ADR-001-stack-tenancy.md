@@ -59,7 +59,7 @@ URL yang dikirim pengguna adalah halaman AI Assisted Development Laravel. Halama
 
 ## Kapasitas dan staging
 
-VPS yang terhubung mempunyai 2 vCPU, RAM 8 GiB dan disk 100 GiB; container aplikasi, PostgreSQL 16, Redis dan beberapa servis lain berjalan. Snapshot metrik Hostinger 7 hari (21–28 November 2026, 331 sampel) menunjukkan CPU 4,33–9,45% (rata-rata 4,68%), RAM 2,30–2,40 GiB (rata-rata 2,35 GiB), dan ruang disk terpakai sekitar 32,00–32,10 GiB. Ini metrik host agregat, bukan alokasi proyek atau beban puncak/pengguna; maka **kapasitas headroom dan kemampuan menambah v2 belum terbukti**. V2 memerlukan runtime PHP 8.3 terpisah; tidak boleh ditambahkan ke produksi sebelum beban diukur, demo database diuji, MFA operator aktif, restore teruji, dan persetujuan staging diperoleh. Tidak ada konfigurasi VPS, DNS, secret, atau deploy yang diubah.
+VPS yang terhubung mempunyai 2 vCPU, RAM 8 GiB dan disk 100 GiB; container aplikasi, PostgreSQL 16, Redis dan beberapa servis lain berjalan. Metrik Hostinger Connector untuk 22–29 November 2026 (336 sampel) menunjukkan CPU 4,33–9,45% (rata-rata 4,66%, p95 5,03%), RAM 2,30–2,42 GiB (rata-rata 2,36 GiB, p95 2,40 GiB), dan ruang disk terpakai 31,99–32,08 GiB. Ini metrik host agregat dari beban yang sudah ada, bukan alokasi Pesantren.online v2, uji beban puncak, atau ukuran kebutuhan pengguna baru; maka **kapasitas headroom dan kemampuan menambah v2 belum terbukti**. Inventaris read-only Hostinger pada tanggal yang sama hanya menunjukkan project Docker lama `pesantren-platform`; project/container atau lingkungan staging v2 tidak terlihat. V2 memerlukan runtime PHP 8.3 terpisah; jangan menambahkannya ke produksi sebelum staging terisolasi, beban v2 diukur, demo database diuji, MFA operator aktif, restore teruji, dan persetujuan staging diperoleh. Tidak ada konfigurasi VPS, DNS, secret, atau deploy yang diubah.
 
 ## Sumber resmi yang ditinjau
 
@@ -82,3 +82,5 @@ VPS yang terhubung mempunyai 2 vCPU, RAM 8 GiB dan disk 100 GiB; container aplik
 - Test otomatis: izin operator, penolakan admin tenant di panel pusat, pembuatan draf, domain unik, setup sukses/gagal/retry, undangan expiry/sekali pakai, login admin, batas dua tenant, status/modul/monitor/audit.
 - Browser/manual: alur demo end-to-end; keyboard/fokus/kontras; lebar ponsel; teks/form; tabel tanpa potong; status/error jelas.
 - Lab: LCP/INP/CLS serta p95 untuk daftar organisasi pada fixture sintetis. Catat lingkungan dan pisahkan dari target serta data pengguna nyata.
+
+Peta hubungan kode v2, batas cakupan Graphify, dan cara membuat ulang hasilnya tersedia di [peta Graphify](graphify.md).

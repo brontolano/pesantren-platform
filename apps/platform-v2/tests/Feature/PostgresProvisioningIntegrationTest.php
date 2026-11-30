@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Mail\TenantAdminInvitationMail;
+use App\Models\Organization;
+use App\Models\PlatformOperator;
+use App\Models\TenantDomain;
+use App\Services\Provisioning\TenantProvisioningService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+class PostgresProvisioningIntegrationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_postgres_provisioning_creates_a_tenant_database_migrates_and_invites_once(): void
+    {
+        if (DB::connection('central')->getDriverName() !== 'pgsql') {
+            $this->markTestSkipped('This integration test requires the disposable PostgreSQL test database.');
+        }
+
+        config(['tenancy.database_prefix' => 'po_v2_it_']);
+        Mail::fake();
+
+        $operator = PlatformOperator::query()->create([
+            'name' => 'Operator Integrasi',
+            'email' => 'operator-'.bin2hex(random_bytes(4)).'@example.test',
+            'password' => 'correct-password',
+            'is_active' => true,
+        ]);
+        $organization = Organization::query()->create([
+            'name' => 'Pondok Integrasi Fiktif',
+            'slug' => 'pondok-integrasi-'.bin2hex(random_bytes(4)),
+            'organization_type' => 'pesantren',
+            'canonical_domain' => 'integrasi-'.bin2hex(random_bytes(4)).'.test',
+            'first_admin_email' => 'admin@example.invalid',
+        ]);
+        TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => $organization->canonical_domain, 'is_canonical' => true, 'verified_at' => now()]);
+        $suffix = str_replace('-', '', (string) $organization->getKey());
+        $database = 'po_v2_it_'.$suffix;
+        $username = 'po_v2_it_u_'.$suffix;
+
+        try {
+            $result = app(TenantProvisioningService::class)->retry($organization, $organization->provisioning_key, $operator);
+            $this->assertSame('ready', $result->setup_state);
+            $this->assertNotEmpty($result->databasePassword());
+            $this->assertTrue(Schema::connection('tenant')->hasTable('tenant_admins'));
+            $this->assertDatabaseHas('platform_invitations', [
+                'organization_id' => $result->id,
+                'email' => 'admin@example.invalid',
+            ], 'central');
+            $this->assertDatabaseHas('audit_events', [
+                'organization_id' => $result->id,
+                'event' => 'organization.setup_ready',
+            ], 'central');
+            Mail::assertSent(TenantAdminInvitationMail::class);
+        } finally {
+            DB::purge('tenant');
+            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/', $database)) {
+                DB::connection('provisioner')->statement('DROP DATABASE IF EXISTS "'.$database.'" WITH (FORCE)');
+            }
+            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/', $username)) {
+                DB::connection('provisioner')->statement('DROP ROLE IF EXISTS "'.$username.'"');
+            }
+        }
+    }
+}

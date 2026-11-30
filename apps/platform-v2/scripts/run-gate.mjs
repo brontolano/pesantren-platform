@@ -42,6 +42,9 @@ const key = process.argv[2] ?? ({
 const gate = gates[key];
 assert.ok(gate, `Unknown verification gate: ${key ?? '(missing)'}`);
 
+const bundledPhp = resolve(appDirectory, '../../../.runtime/php-8.3.37/php.exe');
+const phpBinary = process.env.PHP_BINARY || (existsSync(bundledPhp) ? bundledPhp : 'php');
+
 for (const relativePath of [...gate.tests, ...gate.source]) {
     const absolutePath = resolve(appDirectory, relativePath);
     assert.ok(existsSync(absolutePath), `Required gate file is missing: ${relativePath}`);
@@ -51,7 +54,7 @@ for (const relativePath of [...gate.tests, ...gate.source]) {
     }
 }
 
-const result = spawnSync('php', ['artisan', 'test', '--filter', gate.filter], {
+const result = spawnSync(phpBinary, ['artisan', 'test', '--filter', gate.filter], {
     cwd: appDirectory,
     encoding: 'utf8',
     windowsHide: true,

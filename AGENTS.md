@@ -44,3 +44,13 @@
 5. Setelah pekerjaan, sebutkan berkas, perilaku yang berubah, pemeriksaan yang benar-benar dijalankan, hal yang belum terverifikasi, dan langkah berikutnya.
 
 Bahas pekerjaan dengan pemilik produk dalam bahasa Indonesia yang jelas. Pertahankan nama file, kelas, perintah, dan istilah teknis dalam bentuk aslinya.
+
+## Loop Engineering — automatic coding-task preflight
+
+For every new task that will inspect, review, or change code in this repository, perform one brief Loop Engineering preflight before implementation:
+
+1. Read `loop-constraints.md` and `STATE.md`; stop if `loop-pause-all` is present.
+2. Follow `.codex/skills/loop-constraints/SKILL.md`, then `.codex/skills/loop-triage/SKILL.md`.
+3. Run one L1, read-only triage using only the local evidence allowed by those files. Briefly report important findings—or say there are none—and then continue with the user's task.
+
+Run this once at the start of a new coding task, not on every follow-up message. Do not run it for unrelated questions or design-only discussion. The preflight must not write `STATE.md`, the run log, or source files. A full user-requested triage may update only the state and run-log files as specified by the skills. Do not create or use a scheduled Automation; this is a task-start instruction, not a background watcher.

@@ -11,13 +11,14 @@ class Organization extends Model
     protected $connection = 'central';
 
     protected $fillable = [
-        'name', 'slug', 'organization_type', 'canonical_domain', 'setup_state', 'service_state',
+        'name', 'official_name', 'contact_name', 'contact_email', 'contact_phone', 'slug', 'organization_type', 'canonical_domain', 'setup_state', 'service_state',
+        'primary_address',
         'first_admin_email', 'provisioning_key', 'setup_steps', 'tenant_database_name',
         'tenant_database_username', 'tenant_database_password', 'last_setup_error_code',
         'last_setup_at', 'last_technical_check_at', 'last_technical_check_state',
     ];
 
-    protected $hidden = ['tenant_database_password', 'provisioning_key'];
+    protected $hidden = ['tenant_database_password', 'provisioning_key', 'primary_address', 'official_name', 'contact_name', 'contact_email', 'contact_phone'];
 
     protected function casts(): array
     {

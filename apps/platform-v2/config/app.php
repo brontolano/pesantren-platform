@@ -3,7 +3,8 @@
 return [
     'name' => env('APP_NAME', 'Pesantren.online v2'),
     'env' => env('APP_ENV', 'production'),
-    'debug' => (bool) env('APP_DEBUG', false),
+    'debug' => in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)
+        && (bool) env('APP_DEBUG', false),
     'url' => env('APP_URL', 'http://localhost'),
     'timezone' => env('APP_TIMEZONE', 'Asia/Jakarta'),
     'locale' => env('APP_LOCALE', 'id'),

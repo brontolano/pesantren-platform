@@ -5,7 +5,15 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
-/.codex
+/.codex/*
+!/.codex/skills/
+/.codex/skills/*
+!/.codex/skills/loop-triage/
+/.codex/skills/loop-triage/*
+!/.codex/skills/loop-triage/SKILL.md
+!/.codex/skills/loop-constraints/
+/.codex/skills/loop-constraints/*
+!/.codex/skills/loop-constraints/SKILL.md
 /.cursor/
 /.idea
 /.nova

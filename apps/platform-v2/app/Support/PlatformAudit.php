@@ -3,11 +3,12 @@
 namespace App\Support;
 
 use App\Models\AuditEvent;
+use App\Models\PlatformOperator;
 use Illuminate\Support\Facades\Auth;
 
 final class PlatformAudit
 {
-    public function record(string $event, ?int $organizationId = null, array $metadata = [], ?string $subjectType = null, int|string|null $subjectId = null, ?\App\Models\PlatformOperator $operator = null): AuditEvent
+    public function record(string $event, ?int $organizationId = null, array $metadata = [], ?string $subjectType = null, int|string|null $subjectId = null, ?PlatformOperator $operator = null): AuditEvent
     {
         $actor = $operator ?? Auth::guard('platform')->user();
 

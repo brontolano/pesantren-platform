@@ -4,8 +4,8 @@ namespace App\Services\Provisioning;
 
 use App\Models\Organization;
 use App\Models\PlatformOperator;
-use App\Models\PlatformInvitation;
 use App\Models\ProvisioningAttempt;
+use App\Models\TenantDomain;
 use App\Support\PlatformAudit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -24,6 +24,15 @@ class TenantProvisioningService
         if (! hash_equals((string) $organization->provisioning_key, $idempotencyKey)) {
             abort(409, 'Kunci setup tidak cocok. Muat ulang halaman sebelum mencoba lagi.');
         }
+
+        $verifiedCanonicalDomain = TenantDomain::query()
+            ->where('organization_id', $organization->id)
+            ->where('domain', $organization->canonical_domain)
+            ->where('purpose', 'login')
+            ->where('is_canonical', true)
+            ->whereNotNull('verified_at')
+            ->exists();
+        abort_unless($verifiedCanonicalDomain, 409, 'Verifikasi domain kanonis sebelum menyiapkan tenant dan mengirim undangan admin.');
 
         $central = DB::connection('central');
         $lockKey = 'pesantren-v2-tenant-setup:'.$organization->getKey();
@@ -80,7 +89,7 @@ class TenantProvisioningService
 
             $this->invitations->issueForSetup($organization);
 
-            DB::connection('central')->transaction(function () use ($organization, $attempt): void {
+            DB::connection('central')->transaction(function () use ($organization, $attempt, $operator): void {
                 $locked = Organization::query()->lockForUpdate()->findOrFail($organization->id);
                 $locked->forceFill([
                     'setup_state' => 'ready',
@@ -89,13 +98,12 @@ class TenantProvisioningService
                     'setup_steps' => array_merge($locked->setup_steps ?? [], ['administrator_invited' => true, 'reviewed' => true]),
                 ])->save();
                 $attempt->forceFill(['state' => 'ready', 'steps' => $locked->setup_steps, 'finished_at' => now()])->save();
+                $this->audit->record('organization.setup_ready', $locked->id, ['attempt_id' => $attempt->id], Organization::class, $locked->id, $operator);
             });
-
-            $this->audit->record('organization.setup_ready', $organization->id, ['attempt_id' => $attempt->id], Organization::class, $organization->id, $operator);
 
             return $organization->fresh();
         } catch (Throwable $exception) {
-            DB::connection('central')->transaction(function () use ($organization, $attempt): void {
+            DB::connection('central')->transaction(function () use ($organization, $attempt, $operator): void {
                 $locked = Organization::query()->lockForUpdate()->findOrFail($organization->id);
                 $locked->forceFill([
                     'setup_state' => 'failed',
@@ -103,8 +111,8 @@ class TenantProvisioningService
                     'setup_steps' => array_merge($locked->setup_steps ?? [], ['failed_at' => now()->toIso8601String()]),
                 ])->save();
                 $attempt->forceFill(['state' => 'failed', 'error_code' => 'setup_step_failed', 'steps' => $locked->setup_steps, 'finished_at' => now()])->save();
+                $this->audit->record('organization.setup_failed', $locked->id, ['attempt_id' => $attempt->id, 'failure_code' => 'setup_step_failed'], Organization::class, $locked->id, $operator);
             });
-            $this->audit->record('organization.setup_failed', $organization->id, ['attempt_id' => $attempt->id, 'failure_code' => 'setup_step_failed'], Organization::class, $organization->id, $operator);
 
             Log::warning('Tenant setup step failed.', [
                 'organization_id' => $organization->id,

@@ -7,9 +7,10 @@ use App\Models\Organization;
 use App\Models\PlatformOperator;
 use App\Models\TenantDomain;
 use App\Services\Provisioning\TenantDatabaseProvisioner;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\FakeTenantDatabaseProvisioner;
 use Tests\TestCase;
 
@@ -29,7 +30,7 @@ class PlatformOperationsTest extends TestCase
             'setup_state' => 'ready',
             'service_state' => 'inactive',
         ]);
-        TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => $organization->canonical_domain, 'is_canonical' => true]);
+        TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => $organization->canonical_domain, 'is_canonical' => true, 'verified_at' => now()]);
         $this->app->instance(TenantDatabaseProvisioner::class, new FakeTenantDatabaseProvisioner);
         app(TenantDatabaseProvisioner::class)->provision($organization);
 
@@ -61,8 +62,100 @@ class PlatformOperationsTest extends TestCase
             ->assertOk()
             ->assertDontSee('Nama santri uji');
 
-        $this->assertFalse(\Illuminate\Support\Facades\Schema::connection('central')->hasTable('students'));
-        $this->assertFalse(\Illuminate\Support\Facades\Schema::connection('central')->hasTable('santri'));
+        $this->assertFalse(Schema::connection('central')->hasTable('students'));
+        $this->assertFalse(Schema::connection('central')->hasTable('santri'));
+    }
+
+    public function test_organization_primary_address_is_optional_internal_and_audited_on_update(): void
+    {
+        $operator = PlatformOperator::query()->create(['name' => 'Operator Alamat', 'email' => 'address-operator@example.test', 'password' => 'test-password', 'role' => 'operations', 'is_active' => true]);
+        $address = 'Jalan Pesantren No. 10, Sumedang';
+
+        $this->actingAs($operator, 'platform')->post(route('platform.organizations.store'), [
+            'name' => 'Pondok Alamat Fiktif',
+            'organization_type' => 'pesantren',
+            'primary_address' => $address,
+            'canonical_domain' => 'alamat-fiktif.test',
+            'first_admin_email' => 'admin@alamat-fiktif.test',
+        ])->assertRedirect();
+
+        $organization = Organization::query()->where('canonical_domain', 'alamat-fiktif.test')->firstOrFail();
+        $this->assertSame($address, $organization->primary_address);
+        $this->assertArrayNotHasKey('primary_address', $organization->toArray());
+        $this->assertDatabaseHas('audit_events', [
+            'event' => 'organization.draft_created',
+            'organization_id' => $organization->id,
+        ], 'central');
+
+        $this->get(route('platform.organizations.address.edit', $organization))
+            ->assertOk()->assertSee('Alamat ini hanya untuk kebutuhan internal platform.')->assertSee($address);
+
+        $updatedAddress = 'Jalan Pesantren No. 12, Sumedang';
+        $this->patch(route('platform.organizations.address.update', $organization), ['primary_address' => $updatedAddress])
+            ->assertRedirect(route('platform.organizations.index'));
+
+        $this->assertSame($updatedAddress, $organization->fresh()->primary_address);
+        $event = AuditEvent::query()->where('event', 'organization.primary_address_updated')->firstOrFail();
+        $this->assertSame(['from_set' => true, 'to_set' => true], $event->metadata);
+        $this->assertStringNotContainsString($updatedAddress, json_encode($event->metadata, JSON_THROW_ON_ERROR));
+
+        $productOperator = PlatformOperator::query()->create(['name' => 'Operator Produk', 'email' => 'address-product@example.test', 'password' => 'test-password', 'role' => 'product', 'is_active' => true]);
+        $this->flushSession();
+        $this->actingAs($productOperator, 'platform')
+            ->get(route('platform.organizations.address.edit', $organization))
+            ->assertForbidden();
+    }
+
+    public function test_organization_identity_captures_distinct_names_and_contact_without_auditing_pii(): void
+    {
+        $operator = PlatformOperator::query()->create(['name' => 'Operator Identitas', 'email' => 'identity-operator@example.test', 'password' => 'test-password', 'role' => 'operations', 'is_active' => true]);
+        $contactEmail = 'penanggung-jawab@pondok-identitas.test';
+        $contactPhone = '+62 812-3456-7890';
+
+        $this->actingAs($operator, 'platform')->post(route('platform.organizations.store'), [
+            'name' => 'Pondok Identitas Publik',
+            'official_name' => 'Yayasan Pendidikan Pondok Identitas',
+            'organization_type' => 'pesantren',
+            'contact_name' => 'Ustazah Aminah',
+            'contact_email' => $contactEmail,
+            'contact_phone' => $contactPhone,
+            'canonical_domain' => 'identitas-fiktif.test',
+            'first_admin_email' => 'admin@identitas-fiktif.test',
+        ])->assertRedirect();
+
+        $organization = Organization::query()->where('canonical_domain', 'identitas-fiktif.test')->firstOrFail();
+        $this->assertSame('Pondok Identitas Publik', $organization->name);
+        $this->assertSame('Yayasan Pendidikan Pondok Identitas', $organization->official_name);
+        $this->assertSame($contactEmail, $organization->contact_email);
+        $this->assertSame($contactPhone, $organization->contact_phone);
+        $serialized = json_encode($organization->toArray(), JSON_THROW_ON_ERROR);
+        $this->assertStringNotContainsString($contactEmail, $serialized);
+        $this->assertStringNotContainsString($contactPhone, $serialized);
+
+        $this->get(route('platform.organizations.identity.edit', $organization))
+            ->assertOk()->assertSee('Kontak ini dipakai untuk koordinasi internal platform.')->assertSee($contactEmail);
+
+        $updatedEmail = 'sekretariat@pondok-identitas.test';
+        $this->patch(route('platform.organizations.identity.update', $organization), [
+            'name' => 'Pondok Identitas Baru',
+            'official_name' => 'Yayasan Pendidikan Identitas Baru',
+            'contact_name' => 'Ustazah Salma',
+            'contact_email' => $updatedEmail,
+            'contact_phone' => '+62 812-9876-5432',
+        ])->assertRedirect(route('platform.organizations.index'));
+
+        $this->assertSame('Pondok Identitas Baru', $organization->fresh()->name);
+        $event = AuditEvent::query()->where('event', 'organization.identity_updated')->firstOrFail();
+        $this->assertSame(['changed_fields' => ['name', 'official_name', 'contact_name', 'contact_email', 'contact_phone']], $event->metadata);
+        $metadata = json_encode($event->metadata, JSON_THROW_ON_ERROR);
+        $this->assertStringNotContainsString($updatedEmail, $metadata);
+        $this->assertStringNotContainsString('+62 812-9876-5432', $metadata);
+
+        $productOperator = PlatformOperator::query()->create(['name' => 'Operator Produk Identitas', 'email' => 'identity-product@example.test', 'password' => 'test-password', 'role' => 'product', 'is_active' => true]);
+        $this->flushSession();
+        $this->actingAs($productOperator, 'platform')
+            ->get(route('platform.organizations.identity.edit', $organization))
+            ->assertForbidden();
     }
 
     public function test_audit_events_cannot_be_rewritten_through_direct_database_queries(): void

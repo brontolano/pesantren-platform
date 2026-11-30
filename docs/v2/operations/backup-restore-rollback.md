@@ -20,6 +20,12 @@ Backup v2 tidak pernah mengambil kredensial dari aplikasi lama. Inventaris menca
 4. Jalankan smoke test login operator dan admin tenant serta uji penolakan tenant kedua.
 5. Catat RPO/RTO yang terukur, tindakan operator, kegagalan dan persetujuan sebelum pertukaran traffic.
 
+## Verifikasi lokal terbatas
+
+`scripts/verify-postgres-restore.ps1` memeriksa jalur `pg_dump`/`pg_restore` untuk database pusat pada PostgreSQL lokal. Skrip hanya menerima host loopback dan database sumber bernama `pesantren_test_*`, membuat database scratch dengan data tenant sintetis, memulihkan dump ke database scratch baru, membandingkan tabel migrasi serta data fixture, lalu menghapus database dan arsip sementara. Atur `PGPASSWORD` untuk akun lokal sebelum menjalankannya; skrip tidak membaca `.env`.
+
+Latihan ini hanya membuktikan mekanisme dump/restore database pusat pada mesin pengembang. Ia tidak membuktikan backup seluruh database tenant, file privat, enkripsi, penyimpanan offsite, kontrol akses backup, retensi, isolasi pemulihan tenant, RPO/RTO, atau keberhasilan pada staging. Karena itu hasil lokal tidak memenuhi gerbang G36.
+
 ## Rollback kode/skema
 
 V2 belum dirilis. Sebelum rilis, tetapkan prosedur versi sebelumnya, kompatibilitas migrasi expand/contract, backup pra-rilis, waktu freeze, dan pemilik keputusan. Bila aplikasi gagal, kembalikan traffic/kode ke artefak sebelumnya dan pulihkan DB hanya sesuai RPO/RTO yang telah diuji; jangan jalankan `migrate:rollback` membabi buta jika migrasi menghapus data. Perubahan skema bersifat additive hingga rencana pemulihan tervalidasi. Tidak ada prosedur ini yang memberi izin untuk memindahkan data v1 ke v2.

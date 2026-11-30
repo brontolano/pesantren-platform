@@ -9,6 +9,18 @@ class TenantConsoleController extends Controller
 {
     public function dashboard(): View
     {
-        return view('tenant.dashboard', ['organization' => app('current-organization'), 'admin' => request()->user('tenant')]);
+        $organization = app('current-organization');
+        $modules = $organization->moduleEntitlements()
+            ->with('module')
+            ->get()
+            ->pluck('module')
+            ->filter(fn ($module) => $module && $module->available && $module->implemented)
+            ->values();
+
+        return view('tenant.dashboard', [
+            'organization' => $organization,
+            'admin' => request()->user('tenant'),
+            'modules' => $modules,
+        ]);
     }
 }

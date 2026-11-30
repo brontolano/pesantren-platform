@@ -57,6 +57,7 @@ return [
     */
 
     'url' => env('APP_URL', 'http://localhost'),
+    'platform_v2_url' => env('PLATFORM_V2_URL'),
 
     /*
     |--------------------------------------------------------------------------
