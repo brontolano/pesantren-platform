@@ -94,6 +94,7 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
     private function logConnectionFailure(string $connection, string $stage, Throwable $exception, ?string $expectedUsername = null, ?string $expectedDatabase = null): void
     {
         $connectionConfig = config('database.connections.'.$connection, []);
+        $resolvedConfig = DB::connection($connection)->getConfig();
 
         Log::warning('Tenant database provisioning connection failed.', [
             'stage' => $stage,
@@ -101,6 +102,8 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
             'sqlstate' => $exception instanceof PDOException ? ($exception->errorInfo[0] ?? null) : null,
             'configured_username' => $connectionConfig['username'] ?? null,
             'configured_database' => $connectionConfig['database'] ?? null,
+            'resolved_username' => $resolvedConfig['username'] ?? null,
+            'resolved_database' => $resolvedConfig['database'] ?? null,
             'url_configured' => ! empty($connectionConfig['url']),
             'expected_username_matches' => $expectedUsername === null ? null : ($connectionConfig['username'] ?? null) === $expectedUsername,
             'expected_database_matches' => $expectedDatabase === null ? null : ($connectionConfig['database'] ?? null) === $expectedDatabase,
