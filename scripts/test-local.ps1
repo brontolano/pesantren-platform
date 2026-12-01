@@ -17,6 +17,7 @@ $pgData = Join-Path $runtimeRoot 'postgresql-16.16/data'
 $pgLog = Join-Path $runtimeRoot 'postgresql-16.16/postgres-test.log'
 $databaseName = 'pesantren_test_asrama_solo'
 $databasePassword = 'secret'
+$provisionerUsername = 'platform_v2_test_provisioner'
 
 if (-not (Test-Path -LiteralPath $php)) {
     $phpCommand = Get-Command php -ErrorAction SilentlyContinue
@@ -59,6 +60,19 @@ try {
             throw "Tidak dapat membuat database khusus pengujian $databaseName."
         }
     }
+
+    $provisionerExists = ((& $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = '$provisionerUsername'") -join '').Trim()
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Tidak dapat memeriksa role provisioner pada database khusus pengujian.'
+    }
+    if ($provisionerExists -eq '1') {
+        & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER ROLE $provisionerUsername WITH LOGIN NOSUPERUSER CREATEROLE CREATEDB PASSWORD '$databasePassword'"
+    } else {
+        & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE ROLE $provisionerUsername WITH LOGIN NOSUPERUSER CREATEROLE CREATEDB PASSWORD '$databasePassword'"
+    }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Tidak dapat menyiapkan role provisioner terbatas pada database khusus pengujian.'
+    }
 }
 finally {
     if ($null -eq $previousPassword) {
@@ -78,8 +92,9 @@ $env:DB_DATABASE = $databaseName
 $env:DB_USERNAME = 'postgres'
 $env:DB_PASSWORD = $databasePassword
 $env:DB_URL = ''
-$env:DB_PROVISIONER_USERNAME = 'postgres'
+$env:DB_PROVISIONER_USERNAME = $provisionerUsername
 $env:DB_PROVISIONER_PASSWORD = $databasePassword
+$env:DB_PROVISIONER_URL = ''
 $env:TEST_DB_DATABASE = $databaseName
 
 $pdoProbe = Join-Path $projectRoot 'scripts/assert-local-test-database.php'
@@ -89,10 +104,29 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Push-Location $projectRoot
+$testExitCode = 0
 try {
     & $php -d memory_limit=512M vendor/bin/phpunit @TestArguments
-    exit $LASTEXITCODE
+    $testExitCode = $LASTEXITCODE
 }
 finally {
     Pop-Location
+
+    $cleanupPreviousPassword = $env:PGPASSWORD
+    try {
+        $env:PGPASSWORD = $databasePassword
+        & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DROP ROLE IF EXISTS $provisionerUsername"
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning 'Role provisioner uji lokal belum berhasil dibersihkan.'
+        }
+    }
+    finally {
+        if ($null -eq $cleanupPreviousPassword) {
+            Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+        } else {
+            $env:PGPASSWORD = $cleanupPreviousPassword
+        }
+    }
 }
+
+exit $testExitCode
