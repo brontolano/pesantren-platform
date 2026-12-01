@@ -46,4 +46,3 @@ class WebsiteHealthProbeTest extends TestCase
         $this->assertTrue($addresses->isPublicAddress('2001:4860:4860::8888'));
     }
 }
-
