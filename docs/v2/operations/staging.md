@@ -10,9 +10,9 @@ Pemilik memilih provider SMTP yang sudah tersedia. Pengaturan resmi Hostinger Em
 
 Migrasi v2 kini membuat tabel antrean pusat `jobs`, `job_batches`, dan `failed_jobs`. Jalankan worker dengan `php artisan queue:work database --queue=default --tries=3 --timeout=60`; `retry_after` database adalah 90 detik. Scheduler harus berjalan terpisah dan terus-menerus dengan `php artisan schedule:work`, atau memakai cron terkontrol. Pantau heartbeat, antrean tertunda, pekerjaan gagal, serta keberhasilan pengiriman email. Jadwal/perintah worker belum dibuktikan di staging.
 
-Pemilik memastikan aplikasi yang sekarang live pada akhirnya akan diganti, sehingga pekerjaan pengembangan v2 tidak perlu dibatasi oleh struktur kode lama. Pengembangan dan pengujian tetap berjalan pada project v2 yang terpisah; cutover host utama dilakukan setelah penerimaan rilis dan pemetaan domain/data selesai, agar ruang lembaga serta situs yang harus dipertahankan tidak hilang. Per 1 Desember 2026, Hostinger Connector menunjukkan project Compose `pesantren-platform` dan project terpisah `pesantren-v2-stage` aktif; container web staging sehat dan memakai image `pesantren-online-v2:bc892fe`. GitHub mengidentifikasi image tag itu sebagai commit `bc892fe0c369003b1d9f063402a399ad482a1df2`; delapan commit sampai head PR `9741f3474289c794749518fc2cb622380a91834e` hanya mengubah dokumentasi, sehingga kode aplikasi pada staging cocok dengan kode di PR. Browser berhasil membuka `https://v2-staging.pesantren.online/platform/login`. Ini membuktikan staging terpisah dapat diakses, belum berarti penerimaan rilis selesai. Gunakan URL staging untuk uji manual saja.
+Pemilik mengarahkan agar arsitektur lama tidak menghambat pengembangan dan menyetujui penggunaan VPS yang ada dengan project baru yang terisolasi. Pada 1 Desember 2026, PR v2 digabung ke `main`, CI v2 dan lint lulus, image terbit ke GHCR, dan v2 dialihkan ke `https://pesantren.online`. Landing page dan login memberikan HTTP 200; dashboard mengarahkan tamu ke login; `/up` sehat. Container Caddy dihubungkan hanya ke network ingress v2, sedangkan database dan storage memakai project baru. Project lama dan domain lembaga tetap berjalan. Staging `https://v2-staging.pesantren.online` tetap terpisah.
 
-Agar layanan pesantren lain tidak terganggu, v2 wajib memakai project Compose, database, storage, network, dan secrets terpisah. Proxy yang melayani domain produksi harus dipertahankan; cutover hanya boleh mengubah upstream host `pesantren.online` setelah seluruh gate rilis disetujui. Domain tenant, DNS, `asy-syifaa.com`, n8n, WhatsApp, dan layanan lain tidak boleh diganti atau dihentikan. Karena keduanya berbagi VPS, ukur dan batasi resource sebelum cutover.
+Agar layanan pesantren lain tidak terganggu, v2 memakai project Compose, database, storage, worker, scheduler, dan secret terpisah. Caddy tetap melayani domain tenant; route khusus hanya mengalihkan host `pesantren.online`. DNS tidak diubah. `asy-syifaa.com`, n8n, WAHA, volume, dan project lama tetap aktif. Karena keduanya berbagi VPS, pantau kapasitas dan health check sesudah rilis.
 
 Middleware v2 memberi `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, dan `Permissions-Policy` pada seluruh respons. Di luar `local`/`testing`, CSP membatasi skrip, koneksi, formulir, dan aset ke origin sendiri; style inline tetap diizinkan untuk tema situs publik tenant. HSTS hanya diberikan pada request HTTPS di luar `local`/`testing`; rute `/platform/*` dan `/pondok/*` diberi `private, no-store`. Kebijakan ini tetap perlu diuji pada staging terhadap aset aktual, proxy/TLS, serta laporan pelanggaran browser; ia belum menggantikan audit keamanan independen.
 
@@ -28,7 +28,7 @@ Snapshot metrik Hostinger 24 November–1 Desember 2026 (332 sampel) mencatat CP
 
 Kapasitas produksi v2 belum diketahui: snapshot Docker pada 1 Desember menunjukkan container ClamAV staging memakai sekitar 0,94 GiB dari batas 1,5 GiB (62,68%); database pusat memakai 5,67% dari 1 GiB, web 7,34% dari 768 MiB, dan scheduler 13,65% dari 256 MiB. Angka container ini hanya satu sampel tanpa uji beban dan bukan bukti kapasitas produksi. Sebelum cutover, ukur p95/peak CPU, RAM, I/O dan respons aplikasi, lalu tetapkan headroom; batalkan cutover bila layanan lama mendekati batas atau health check domain lain berubah.
 
-Pemilik sudah mengarahkan uji coba staging ke VPS yang ada. Cutover produksi tetap belum dilakukan. Sebelum mengubah proxy, buat backup mutakhir dan bukti restore, siapkan image rilis v2 dan secrets baru, jalankan migrasi hanya pada database v2, uji `/up` dan login/MFA, lalu alihkan host `pesantren.online` sambil memantau domain lain. Rollback harus mengembalikan upstream ke aplikasi lama; jangan menghapus volume atau menghentikan layanan lama selama masa observasi. Tidak ada perubahan DNS yang diperlukan untuk pengalihan pada proxy yang sama.
+Cutover produksi telah dilakukan dengan image bertag commit dan database v2 baru yang kosong. Rollback route tetap tersedia: hapus `/opt/pesantren-platform/caddy/tenants/pesantren-online-v2.caddy`, validasi konfigurasi, lalu reload FrankenPHP/Caddy; jangan hapus project atau volume v2 maupun project lama. Backup Hostinger yang terdaftar terakhir mendahului cutover. Backup/restore khusus v2, backup eksternal berjadwal, dan pemulihan penuh belum diuji, jadi jangan masukkan data santri atau data lembaga nyata dulu.
 
 ## Keputusan pemilik yang belum tersedia
 
@@ -40,13 +40,17 @@ Pemilik sudah mengarahkan uji coba staging ke VPS yang ada. Cutover produksi tet
 | Retensi data | Data direncanakan dihapus satu tahun setelah layanan/langganan berakhir; penghapusan otomatis termasuk salinan backup belum dibangun atau dibuktikan. | Bangun jadwal purge yang dapat diaudit dan tetapkan pengecualian/hukum sebelum memasukkan data produksi. |
 | Backup dan pemulihan | Pemilik meminta ruang lembaga terisolasi, backup, rollback, dan risiko kehilangan data diminimalkan. Nilai RPO numerik TBD; target 1–2 jam adalah penanganan gangguan, bukan waktu pemulihan layanan. | Uji backup/restore per tenant untuk database dan berkas, lifecycle salinan backup, dan rollback. Jangan mengklaim RPO/RTO sebelum dibuktikan. |
 
-Pemilik meminta pengaturan operasional yang dapat disunting dari CMS. Formulir mencatat pilot/alur uji, kanal dan jadwal dukungan, penerima/tata kelola serta tujuan kontribusi, retensi satu tahun, target penanganan gangguan dan batas pemeliharaan. RPO numerik tetap kosong. Penyimpanan nilai tidak menjalankan penghapusan data, backup, atau pemulihan otomatis. Migrasi tabel pengaturan pusat perlu diverifikasi pada staging sebelum dipakai. Tidak ada cutover produksi, perubahan DNS, atau migrasi data produksi.
+CMS menyediakan pengaturan operasional untuk pilot/alur uji, kanal dan jadwal dukungan, tata kelola serta tujuan kontribusi, retensi satu tahun, target penanganan gangguan, dan batas pemeliharaan. Nilai konfigurasi tidak dengan sendirinya menjalankan purge, backup, atau pemulihan otomatis. Penerima/tata kelola kontribusi dan target RPO/RTO numerik masih perlu diputuskan; SMTP belum memiliki password mailbox. Database v2 tidak berisi migrasi data produksi lama.
 
-## Checklist pra-staging
+## Pekerjaan sebelum menerima data lembaga nyata
 
 - Semua tes izin, retry, invite, login tenant dan isolation lulus pada PostgreSQL disposable.
 - MFA operator aktif, akun bootstrap aman, tidak ada endpoint daftar publik operator.
-- Restore database pusat, tenant, dan berkas diuji dari backup baru.
+- Jadwalkan backup eksternal untuk database pusat, seluruh database tenant, dan berkas; uji restore dengan data sintetis.
+- Tetapkan RPO/RTO yang dipahami tim dan ukur waktu pemulihan.
+- Implementasikan retensi satu tahun termasuk salinan backup dan bukti penghapusan yang dapat diaudit.
+- Simpan password SMTP secara rahasia dan uji undangan serta pemulihan akun.
+- Owner menyelesaikan MFA dan pemilik produk melakukan uji penerimaan dashboard.
 - Probe teknis tidak membaca isi data tenant.
 - Review keamanan dilakukan pada domain canonicalization, dynamic connection, cookie/session, idempotency, race condition, token, audit, dan upload.
 

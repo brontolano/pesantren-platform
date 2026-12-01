@@ -1,6 +1,6 @@
 # Dokumentasi Pesantren.online v2
 
-Dokumentasi ini menjelaskan fondasi SaaS v2 yang berada di `apps/platform-v2`. V2 masih divalidasi secara lokal; belum ada staging publik yang disetujui atau klaim kesiapan produksi.
+Dokumentasi ini menjelaskan fondasi SaaS v2 yang berada di `apps/platform-v2`. Sejak 1 Desember 2026, landing page dan konsol tim v2 live di `https://pesantren.online` sebagai rilis pilot. V2 menggunakan database, storage, worker, scheduler, dan jalur aplikasi terpisah dari project lama.
 
 ## Mulai di sini
 
@@ -21,9 +21,11 @@ Dokumentasi ini menjelaskan fondasi SaaS v2 yang berada di `apps/platform-v2`. V
 
 ## Status kesiapan
 
-Pengembangan lokal belum membuktikan kesiapan operasi publik. Suite PostgreSQL lengkap belum lulus pada workstation; build dan runtime image produksi belum diverifikasi; staging publik, DNS/TLS, prosedur pemulihan, dan uji penerimaan pengguna belum tersedia.
+**Yang sudah live:** halaman landing, `/platform/login`, dashboard dengan autentikasi, health check `/up`, dan TLS. Owner pertama `admin@pesantren.online` sudah dibuat; aktifkan MFA saat masuk. CI PostgreSQL, audit dependency, build aset, validasi Compose, build image, serta lint lulus pada commit rilis. Pemeriksaan langsung juga memastikan `asy-syifaa.com` dan `v2-staging.pesantren.online/up` tetap merespons.
 
-Keputusan pemilik produk yang masih terbuka mencakup pesantren pilot, penerima serta tata kelola kontribusi sukarela, retensi data, RPO/RTO, SLA, dan kapasitas dukungan. Catat keputusan dan bukti penerimaan dalam dokumen produk/operasi setelah dikonfirmasi. Jangan gunakan ledger kerja lokal sebagai bukti rilis publik.
+**Batas rilis saat ini:** pakai data sintetis untuk uji. Password SMTP belum tersedia sehingga undangan dan pemulihan lewat email belum berfungsi. Backup yang tersedia dari Hostinger mendahului rilis; backup/restore database dan file v2 belum dijadwalkan atau diuji. Penghapusan otomatis satu tahun setelah layanan berhenti belum dibangun. Nilai RPO/RTO belum ditetapkan, penerima serta tata kelola kontribusi masih perlu disahkan, dan owner perlu menyelesaikan MFA serta uji penerimaan.
+
+Project lama, domain tenant, volume, n8n, WAHA, dan layanan lain tetap berjalan. Database v2 baru dimulai kosong; tidak ada data produksi lama yang dipindahkan. Jangan masukkan data santri atau data lembaga nyata sebelum backup eksternal dan pemulihan teruji, SMTP aktif, MFA owner, serta kebijakan retensi operasional tersedia.
 
 ## Batas fase
 
@@ -31,4 +33,4 @@ Keputusan pemilik produk yang masih terbuka mencakup pesantren pilot, penerima s
 - Panel platform tidak membaca data santri.
 - Kontribusi platform bersifat sukarela dan tidak boleh menghentikan layanan tenant.
 - Modul yang belum dirilis harus ditolak oleh server meski tautan atau antarmuka terlihat.
-- Gunakan data sintetis untuk pengembangan dan dokumentasi.
+- Gunakan data sintetis untuk pengembangan, dokumentasi, dan uji coba awal.

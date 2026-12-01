@@ -4,7 +4,7 @@ Pesantren.online v2 adalah fondasi SaaS multi-tenant berbasis Laravel 13 yang di
 
 ## Status rilis
 
-V2 masih dalam tahap pengembangan dan validasi lokal. Belum tersedia staging publik yang disetujui, dan aplikasi belum dinyatakan siap untuk produksi. Pilot, penerima dan tata kelola kontribusi sukarela, retensi data, target pemulihan, serta kapasitas dukungan masih menunggu keputusan. Lihat [status rilis dan batas yang belum dipenuhi](docs/v2/README.md#status-kesiapan).
+V2 sudah live di [pesantren.online](https://pesantren.online) sejak 1 Desember 2026 sebagai rilis pilot yang dapat dicoba. Landing page, login tim, dashboard terlindungi, TLS, dan health check telah diverifikasi. Stack v2 memakai database, storage, worker, scheduler, dan jaringan ingress terpisah; aplikasi lama serta website pesantren lain tetap berjalan. Ini belum berarti operasi siap menerima data santri. Lihat [status rilis dan pekerjaan tersisa](docs/v2/README.md#status-kesiapan).
 
 ## Mulai membaca
 
@@ -24,6 +24,6 @@ PPDB, kesantrian, keuangan, dan Portal Orang Tua belum menjadi fitur aktif v2. P
 
 ## Prinsip operasional
 
-Pakai data sintetis dan kredensial lokal. Jangan hubungkan v2 ke basis data, bucket, sesi, antrean, atau domain aplikasi lama. Jangan mengaktifkan layanan publik sebelum semua gerbang keamanan, pencadangan/pemulihan, operasi, dan penerimaan staging dibuktikan lulus.
+Untuk mencoba dashboard, gunakan data sintetis. Jangan hubungkan v2 ke basis data, bucket, sesi, antrean, atau domain aplikasi lama. Sebelum lembaga memasukkan data nyata, aktifkan MFA owner, SMTP, backup eksternal dan pemulihan teruji, serta jadwal penghapusan data yang dapat diaudit.
 
 Laravel Boost bersifat opsional untuk bantuan IDE saat pengembangan. SDK runtime `laravel/ai` dan kredensial provider AI bukan bagian dari fondasi v2.

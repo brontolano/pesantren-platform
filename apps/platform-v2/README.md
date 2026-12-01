@@ -32,9 +32,9 @@ npm run build
 php artisan serve
 ```
 
-Perintah di atas hanya untuk pengembangan lokal. Jangan menjalankan `db:seed`, `php artisan serve`, atau build Node di server publik. Untuk staging/produksi, bangun image melalui `apps/platform-v2/Dockerfile`, sediakan konfigurasi dan secret terpisah, jalankan migrasi lewat prosedur rilis, lalu ikuti [gerbang staging dan rilis](../../docs/v2/operations/staging.md). Saat ini belum ada berkas Compose atau target staging v2 yang disetujui.
+Perintah di atas hanya untuk pengembangan lokal. Jangan menjalankan `db:seed`, `php artisan serve`, atau build Node di server publik. Untuk staging/produksi, gunakan image melalui `apps/platform-v2/Dockerfile`, konfigurasi dan secret terpisah, serta manifest terisolasi [`compose.production.yml`](compose.production.yml). Lihat [panduan cutover produksi](../../docs/v2/operations/production-cutover.md) dan [batas staging/rilis](../../docs/v2/operations/staging.md). v2 kini live di `https://pesantren.online`; perubahan infrastruktur harus mempertahankan batas isolasi dan jalur rollback.
 
-Jalankan `platform:bootstrap-owner` secara interaktif setelah migrasi pertama dan sebelum aplikasi dibuka ke operator. Perintah ini hanya berjalan saat belum ada pemilik aktif, meminta kata sandi tanpa mencetaknya, serta menulis jejak audit. Pemilik berikutnya diundang lewat menu **Akun Operator**. Terapkan MFA sebelum akses jaringan publik.
+Jalankan `platform:bootstrap-owner` secara interaktif setelah migrasi pertama dan sebelum aplikasi dibuka ke operator. Perintah ini hanya berjalan saat belum ada pemilik aktif, meminta kata sandi tanpa mencetaknya, serta menulis jejak audit. Pemilik berikutnya diundang lewat menu **Akun Operator**. Owner pertama mengaktifkan MFA saat masuk sebelum mulai mengelola platform; kebijakan runtime produksi mewajibkan MFA.
 
 ### Pratinjau lokal tanpa server PostgreSQL
 
@@ -60,7 +60,7 @@ php artisan serve --host=127.0.0.1 --port=8001
 
 Login Konsol Superadmin tersedia langsung di `http://127.0.0.1:8001/platform/login`; dashboard setelah autentikasi ada di `http://127.0.0.1:8001/platform`. Landing utama lokal di `http://127.0.0.1:8000` menautkan ke halaman login itu melalui `PLATFORM_V2_URL`. Gunakan operator lokal yang diatur melalui `DEMO_OPERATOR_EMAIL` dan `DEMO_OPERATOR_PASSWORD`.
 
-Halaman login platform dan admin pesantren menyediakan tautan **Lupa kata sandi?**. Permintaan pemulihan menampilkan respons generik untuk mencegah enumerasi akun, dibatasi lajunya, dan memakai token sekali pakai yang disimpan pada database akun terkait. Pemulihan admin pesantren hanya dapat dipakai melalui domain tenant yang benar. Pengiriman email mengikuti konfigurasi mail Laravel; gunakan `MAIL_MAILER=log` untuk pratinjau lokal. Sebelum rilis, SMTP produksi, domain pengirim, SPF/DKIM/DMARC, pemantauan antrean, dan pengiriman staging masih harus diverifikasi.
+Halaman login platform dan admin pesantren menyediakan tautan **Lupa kata sandi?**. Permintaan pemulihan menampilkan respons generik untuk mencegah enumerasi akun, dibatasi lajunya, dan memakai token sekali pakai yang disimpan pada database akun terkait. Pemulihan admin pesantren hanya dapat dipakai melalui domain tenant yang benar. Pengiriman email mengikuti konfigurasi mail Laravel; gunakan `MAIL_MAILER=log` untuk pratinjau lokal. SMTP produksi sudah diarahkan ke Hostinger Email, tetapi password mailbox belum dimasukkan dan uji kirim/terima, SPF/DKIM/DMARC, serta pemantauan antrean belum diverifikasi; undangan dan pemulihan email belum aktif.
 
 Untuk menghubungkan landing utama ke aplikasi pratinjau, setel `PLATFORM_V2_URL=http://127.0.0.1:8001` pada `.env` aplikasi utama, lalu mulai ulang server utama. Akses masuk operator lokal menggunakan nilai `DEMO_OPERATOR_EMAIL` dan `DEMO_OPERATOR_PASSWORD` yang Anda set sendiri. Jangan memakai kredensial demo lokal pada staging atau produksi.
 
@@ -102,7 +102,7 @@ node scripts/verify-tenant-boundary.mjs
 node scripts/verify-operations.mjs
 ```
 
-Setiap verifier menjalankan feature test terkait dan hanya mencetak marker sukses bila proses test berakhir sukses. Operator wajib mengaktifkan MFA sebelum aplikasi dibuka ke staging publik.
+Setiap verifier menjalankan feature test terkait dan hanya mencetak marker sukses bila proses test berakhir sukses. Operator produksi harus menyelesaikan pendaftaran MFA pada sesi masuk pertama.
 
 ## Sistem desain lokal
 
