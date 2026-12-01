@@ -11,7 +11,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && install-php-extensions bcmath gd intl opcache pcntl pdo_pgsql zip \
-    && printf '%s\n' \
+    && printf '%s\\n' \
         'memory_limit=256M' \
         'upload_max_filesize=12M' \
         'post_max_size=16M' \
@@ -20,7 +20,7 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
         'opcache.max_accelerated_files=20000' \
         > "$PHP_INI_DIR/conf.d/zz-platform-v2.ini"
 
-COPY --from=composer:2@sha256:5b2137f112f939a92788ecb5e55f54859d9dbf467a44037fc7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.3@sha256:0049ce90b432795bf413a738b073963ada1a689e1a8708104684baafe94586ec /usr/bin/composer /usr/local/bin/composer
 
 FROM php-base AS vendor
 
