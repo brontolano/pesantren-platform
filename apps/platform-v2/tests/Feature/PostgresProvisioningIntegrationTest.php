@@ -27,7 +27,7 @@ class PostgresProvisioningIntegrationTest extends TestCase
         config([
             'database.connections.provisioner.username' => 'platform_v2_provisioner',
             'database.connections.provisioner.password' => 'ci-only-password',
-            'database.connections.provisioner.url' => null,
+            'database.connections.provisioner.url' => 'pgsql://platform_v2_provisioner:ci-only-password@127.0.0.1:5432/postgres',
         ]);
         DB::purge('provisioner');
 
