@@ -16,7 +16,7 @@ $pgReady = Join-Path $postgresRoot 'bin/pg_isready.exe'
 $pgData = Join-Path $runtimeRoot 'postgresql-16.16/data'
 $pgLog = Join-Path $runtimeRoot 'postgresql-16.16/postgres-test.log'
 $databaseName = 'pesantren_test_asrama_solo'
-$databasePassword = 'secret'
+$databasePassword = 'ci-only-password'
 $provisionerUsername = 'platform_v2_provisioner'
 
 if (-not (Test-Path -LiteralPath $php)) {
