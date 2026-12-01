@@ -26,7 +26,7 @@ Laravel hanya mempercayai X-Forwarded-* dari alamat atau rentang CIDR di TRUSTED
 
 Pasang v2 sebagai lingkungan aplikasi terpisah dengan basis data, penyimpanan, jaringan, dan rahasia tersendiri. Pertahankan layanan yang sudah ada selama uji staging. Jangan mengubah lalu lintas produksi sebelum pemeriksaan kapasitas, pemulihan, dan rollback selesai.
 
-Status staging 1 Desember 2026: inventori Hostinger mengonfirmasi project Compose `pesantren-v2-stage` terpisah dan berjalan dengan lima container; container web sehat memakai image tag `pesantren-online-v2:bc892fe`. Browser membuka halaman login di `https://v2-staging.pesantren.online/platform/login`. Ini hanya membuktikan staging dapat diakses; image belum dicocokkan dengan branch/worktree terbaru dan belum lulus penerimaan pra-rilis. Project lama `pesantren-platform` tetap berjalan, dan belum ada cutover ke `pesantren.online`.
+Status staging 1 Desember 2026: inventori Hostinger mengonfirmasi project Compose `pesantren-v2-stage` terpisah dan berjalan dengan lima container; container web sehat memakai image tag `pesantren-online-v2:bc892fe`. Browser membuka halaman login di `https://v2-staging.pesantren.online/platform/login`. GitHub mengidentifikasi image tag sebagai commit `bc892fe0c369003b1d9f063402a399ad482a1df2`; enam commit sampai head PR `b31ae994ae06acaa44f0269ff4ac153ff172f252` hanya mengubah dua dokumen, sehingga kode aplikasi pada image cocok dengan kode aplikasi di PR. Ini membuktikan versi kode staging, bukan penerimaan pra-rilis. Project lama `pesantren-platform` tetap berjalan, dan belum ada cutover ke `pesantren.online`.
 
 ## Keamanan dan lampiran
 
