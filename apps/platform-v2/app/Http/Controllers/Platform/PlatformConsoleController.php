@@ -72,7 +72,7 @@ class PlatformConsoleController extends Controller
         $end = now();
         $databaseDriver = DB::connection('central')->getDriverName();
         $dateExpression = $databaseDriver === 'pgsql'
-            ? "TO_CHAR(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD')"
+            ? "TO_CHAR(created_at, 'YYYY-MM-DD')"
             : 'DATE(created_at)';
         $dailyTotals = AuditEvent::query()
             ->selectRaw($dateExpression.' as activity_day, COUNT(*) as total')
