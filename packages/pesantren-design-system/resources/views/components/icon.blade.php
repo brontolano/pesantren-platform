@@ -24,7 +24,7 @@
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
             @break
         @case('mosque')
-            <path d="M2 21h20M4 21V8m14 13V8M6 21v-9a6 6 0 0 1 12 0v9M9 21v-5a3 3 0 0 1 6 0v5"/><circle cx="4" cy="6.5" r="1"/><circle cx="18" cy="6.5" r="1"/>
+            <path d="M2.5 21h19M4.5 21v-9.5h15V21M8.5 11.5c.6-3.2 2-5.6 3.5-6.8 1.5 1.2 2.9 3.6 3.5 6.8M12 4.7V2.5M5 11.5V7.5H3.5v4M19 11.5V7.5h1.5v4M8 15v2.5M16 15v2.5M10.5 21v-4h3v4"/>
             @break
         @case('mail')
             <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>
