@@ -1,6 +1,6 @@
 # Build from the repository root so the local design-system path repository is available.
 # Pin FRANKENPHP_IMAGE to an approved digest for each release build.
-ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1-php8.3-bookworm
+ARG FRANKENPHP_IMAGE=dunglas/frankenphp:1-php8.3-bookworm@sha256:d46fef2548880615242a25abfde8a8d36dd76ae328e513f43aa18363062180f6
 
 FROM ${FRANKENPHP_IMAGE} AS php-base
 
@@ -20,7 +20,7 @@ RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
         'opcache.max_accelerated_files=20000' \
         > "$PHP_INI_DIR/conf.d/zz-platform-v2.ini"
 
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2@sha256:5b2137f112f939a92788ecbe5e55f54859d9dbf467a44037fc7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
 
 FROM php-base AS vendor
 
@@ -35,7 +35,7 @@ COPY packages/pesantren-design-system/ /workspace/packages/pesantren-design-syst
 
 RUN composer install --no-dev --prefer-dist --no-progress --classmap-authoritative
 
-FROM node:24-bookworm-slim AS assets
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS assets
 
 WORKDIR /workspace/apps/platform-v2
 COPY apps/platform-v2/package.json apps/platform-v2/package-lock.json ./
