@@ -175,9 +175,9 @@ class PlatformConsoleController extends Controller
             $nextActive = (bool) $data['is_active'];
             $nextRole = (string) $data['role'];
 
-            abort_if($lockedOperator->is($actor) && (! $nextActive || $nextRole !== 'owner'), 409, 'Minta pemilik platform lain mengubah akses akun Anda.');
+            abort_if($lockedOperator->is($actor) && ($nextActive === false || $nextRole !== 'owner'), 409, 'Minta pemilik platform lain mengubah akses akun Anda.');
 
-            if ($lockedOperator->role === 'owner' && $lockedOperator->is_active && ($nextRole !== 'owner' || ! $nextActive)) {
+            if ($lockedOperator->role === 'owner' && $lockedOperator->is_active && ($nextRole !== 'owner' || $nextActive === false)) {
                 $otherActiveOwners = PlatformOperator::query()
                     ->where('id', '<>', $lockedOperator->getKey())
                     ->where('role', 'owner')
@@ -219,12 +219,12 @@ class PlatformConsoleController extends Controller
             ->when(trim((string) ($filters['q'] ?? '')) !== '', function ($builder) use ($filters, $operator): void {
                 $term = '%'.trim($filters['q']).'%';
                 $builder->where(fn ($nested) => $nested->where('name', $operator, $term)->orWhere('canonical_domain', $operator, $term));
-            })->when(! empty($filters['setup_state']), fn ($builder) => $builder->where('setup_state', $filters['setup_state']))
-            ->when(! empty($filters['service_state']), fn ($builder) => $builder->where('service_state', $filters['service_state']))
+            })->when(filled($filters['setup_state'] ?? null), fn ($builder) => $builder->where('setup_state', $filters['setup_state']))
+            ->when(filled($filters['service_state'] ?? null), fn ($builder) => $builder->where('service_state', $filters['service_state']))
             ->when(($filters['domain_status'] ?? null) === 'unverified', fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('is_canonical', true)->whereNull('verified_at')))
             ->when(($filters['domain_status'] ?? null) === 'verified', fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('is_canonical', true)->whereNotNull('verified_at')))
             ->when(($filters['domain_status'] ?? null) === 'missing', fn ($builder) => $builder->whereDoesntHave('domains', fn ($domains) => $domains->where('is_canonical', true)))
-            ->when(! empty($filters['module_id']) && $modules->contains('id', (int) $filters['module_id']), function ($builder) use ($filters): void {
+            ->when(filled($filters['module_id'] ?? null) && $modules->contains('id', (int) $filters['module_id']), function ($builder) use ($filters): void {
                 $builder->whereHas('moduleEntitlements', fn ($entitlements) => $entitlements->where('module_catalog_item_id', (int) $filters['module_id']));
             });
 
@@ -238,7 +238,7 @@ class PlatformConsoleController extends Controller
 
     public function storeDraft(Request $request, CreateTenantDraft $drafts, PlatformConfiguration $configuration): RedirectResponse
     {
-        if (! $configuration->onboardingEnabled()) {
+        if ($configuration->onboardingEnabled() === false) {
             return redirect()->route('platform.organizations.index')->with('error', 'Pembuatan draf pesantren sedang dihentikan sementara.');
         }
 
@@ -396,8 +396,8 @@ class PlatformConsoleController extends Controller
         $available = (bool) $data['available'];
         $changed = DB::connection('central')->transaction(function () use ($module, $available, $audit): bool {
             $locked = ModuleCatalogItem::query()->lockForUpdate()->findOrFail($module->getKey());
-            abort_if($available && ! $locked->implemented, 409, 'Modul belum memiliki implementasi yang dapat diaktifkan.');
-            abort_if($locked->key === 'identity' && ! $available, 409, 'Modul identitas wajib tersedia untuk setiap organisasi.');
+            abort_if($available && $locked->implemented === false, 409, 'Modul belum memiliki implementasi yang dapat diaktifkan.');
+            abort_if($locked->key === 'identity' && $available === false, 409, 'Modul identitas wajib tersedia untuk setiap organisasi.');
 
             $previous = $locked->available;
             if ($previous === $available) {
@@ -414,7 +414,7 @@ class PlatformConsoleController extends Controller
             return true;
         });
 
-        if (! $changed) {
+        if ($changed === false) {
             return back()->with('success', 'Ketersediaan modul tidak berubah.');
         }
 
@@ -440,22 +440,22 @@ class PlatformConsoleController extends Controller
         $data = $request->validate(['enabled' => ['required', 'boolean']]);
         $enabled = (bool) $data['enabled'];
         abort_unless($organization->setup_state === 'ready', 409, 'Siapkan tenant sebelum mengatur modul organisasi.');
-        abort_if($module->key === 'identity' && ! $enabled, 409, 'Modul identitas wajib tersedia untuk setiap organisasi.');
-        abort_if($enabled && (! $module->available || ! $module->implemented), 409, 'Modul belum tersedia untuk diaktifkan.');
+        abort_if($module->key === 'identity' && $enabled === false, 409, 'Modul identitas wajib tersedia untuk setiap organisasi.');
+        abort_if($enabled && ($module->available === false || $module->implemented === false), 409, 'Modul belum tersedia untuk diaktifkan.');
 
         DB::connection('central')->transaction(function () use ($organization, $module, $enabled, $request, $audit): void {
             $lockedOrganization = Organization::query()->lockForUpdate()->findOrFail($organization->id);
             $lockedModule = ModuleCatalogItem::query()->lockForUpdate()->findOrFail($module->id);
             abort_unless($lockedOrganization->setup_state === 'ready', 409, 'Siapkan tenant sebelum mengatur modul organisasi.');
-            abort_if($lockedModule->key === 'identity' && ! $enabled, 409, 'Modul identitas wajib tersedia untuk setiap organisasi.');
-            abort_if($enabled && (! $lockedModule->available || ! $lockedModule->implemented), 409, 'Modul belum tersedia untuk diaktifkan.');
+            abort_if($lockedModule->key === 'identity' && $enabled === false, 409, 'Modul identitas wajib tersedia untuk setiap organisasi.');
+            abort_if($enabled && ($lockedModule->available === false || $lockedModule->implemented === false), 409, 'Modul belum tersedia untuk diaktifkan.');
 
             $entitlement = TenantModuleEntitlement::query()
                 ->where('organization_id', $lockedOrganization->id)
                 ->where('module_catalog_item_id', $lockedModule->id)
                 ->first();
 
-            if ($enabled && ! $entitlement) {
+            if ($enabled && $entitlement === null) {
                 TenantModuleEntitlement::query()->create([
                     'organization_id' => $lockedOrganization->id,
                     'module_catalog_item_id' => $lockedModule->id,
@@ -463,7 +463,7 @@ class PlatformConsoleController extends Controller
                     'enabled_at' => now(),
                 ]);
                 $audit->record('organization.module_enabled', $lockedOrganization->id, ['module_key' => $lockedModule->key], Organization::class, $lockedOrganization->id);
-            } elseif (! $enabled && $entitlement) {
+            } elseif ($enabled === false && $entitlement !== null) {
                 $entitlement->delete();
                 $audit->record('organization.module_disabled', $lockedOrganization->id, ['module_key' => $lockedModule->key], Organization::class, $lockedOrganization->id);
             }
@@ -477,4 +477,3 @@ class PlatformConsoleController extends Controller
         return view('platform.activity', ['events' => AuditEvent::query()->latest('created_at')->paginate(25)]);
     }
 }
-
