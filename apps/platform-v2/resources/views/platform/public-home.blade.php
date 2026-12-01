@@ -70,7 +70,6 @@
     <main id="konten">
         <section class="platform-home__hero" aria-labelledby="home-title">
             <img class="platform-home__hero-image" src="{{ asset('images/landing/pesantren-campus.webp') }}" alt="" aria-hidden="true" width="1536" height="1024" fetchpriority="high" decoding="async">
-            <span class="platform-home__hero-overlay" aria-hidden="true"></span>
             <div class="platform-home__hero-copy">
                 <p class="platform-home__eyebrow"><span></span> RUANG DIGITAL UNTUK PESANTREN</p>
                 <h1 id="home-title">Satu ruang kerja untuk urusan digital <em>pesantren.</em></h1>
