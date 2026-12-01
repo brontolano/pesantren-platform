@@ -16,7 +16,13 @@
         @if($domains->isNotEmpty())
             <ul class="tenant-domain-list">
                 @foreach($domains as $domain)
-                    <li><span class="tenant-domain-list__icon"><x-pesantren-ui::icon name="globe" /></span><span class="tenant-domain-list__copy"><strong>{{ $domain->domain }}</strong><span>{{ $domain->purpose === 'login' ? ($domain->is_canonical ? 'Domain login utama' : 'Domain login') : 'Situs publik' }}</span></span><x-pesantren-ui::badge :tone="$domain->verified_at ? 'success' : 'warning'">{{ $domain->verified_at ? 'Terverifikasi' : 'Menunggu verifikasi' }}</x-pesantren-ui::badge></li>
+                    <li><span class="tenant-domain-list__icon"><x-pesantren-ui::icon name="globe" /></span><span class="tenant-domain-list__copy"><strong>{{ $domain->domain }}</strong><span>{{ $domain->purpose === 'login' ? ($domain->is_canonical ? 'Domain login utama' : 'Domain login') : 'Situs publik' }}</span>
+                        @if($domain->purpose === 'public')
+                            @php($siteCheck = $domain->latestWebsiteCheck)
+                            <span class="tenant-domain-list__health">Kesehatan situs · {{ ! $domain->verified_at ? 'Belum terverifikasi' : (['healthy' => 'Sehat', 'degraded' => 'Dialihkan', 'failed' => 'Bermasalah'][$siteCheck?->state ?? ''] ?? 'Belum diperiksa') }}</span>
+                            @if($siteCheck)<small>Terakhir diperiksa {{ $siteCheck->checked_at->timezone(config('app.timezone'))->format('d M Y, H:i') }}</small>@endif
+                        @endif
+                    </span></span><x-pesantren-ui::badge :tone="$domain->verified_at ? 'success' : 'warning'">{{ $domain->verified_at ? 'Terverifikasi' : 'Menunggu verifikasi' }}</x-pesantren-ui::badge></li>
                 @endforeach
             </ul>
         @else
