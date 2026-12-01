@@ -6,6 +6,8 @@ Pada lingkungan selain `local` dan `testing`, bootstrap v2 menolak konfigurasi y
 
 Pasang sertifikat CA PostgreSQL yang sesuai pada host/container dan isi `DB_SSLROOTCERT` bila CA tidak ada di trust store sistem. Simpan `APP_KEY`, kredensial database, kredensial mail, dan nilai ClamAV melalui pengelola secret. Jangan membangun image dengan secret produksi. Image membuat struktur direktori dan symlink storage tanpa menjalankan aplikasi memakai kredensial palsu; konfigurasi runtime harus sudah lengkap sebelum web, scheduler, atau worker dinyalakan.
 
+Pemilik memilih provider SMTP yang sudah tersedia. Pemeriksaan hPanel dan Hostinger Connector mengonfirmasi order email aktif serta mailbox administrasi domain aktif dengan SMTP masuk/keluar diizinkan. Endpointnya `smtp.hostinger.com:465`; gunakan `MAIL_SCHEME=smtps`, username mailbox yang disetujui, dan alamat pengirim mailbox yang sama. DNS zone memuat MX, SPF, tiga CNAME DKIM, dan DMARC; hPanel menandai langkah koneksi domain selesai. Uji kirim/terima SMTP belum dilakukan. Password tidak disimpan di repository atau dikirim lewat chat; masukkan melalui pengelola secret saat menyiapkan runtime.
+
 Migrasi v2 kini membuat tabel antrean pusat `jobs`, `job_batches`, dan `failed_jobs`. Jalankan worker dengan `php artisan queue:work database --queue=default --tries=3 --timeout=60`; `retry_after` database adalah 90 detik. Scheduler harus berjalan terpisah dan terus-menerus dengan `php artisan schedule:work`, atau memakai cron terkontrol. Pantau heartbeat, antrean tertunda, pekerjaan gagal, serta keberhasilan pengiriman email. Jadwal/perintah worker belum dibuktikan di staging.
 
 V2 belum punya staging publik dari workflow repository. Pemilik mengarahkan rilis ke VPS yang sudah ada dan menjelaskan bahwa stack saat ini adalah proyek lama. Agar layanan pesantren lain tidak ikut terganggu, v2 harus dipasang sebagai project Compose terpisah dengan database, storage, network, dan secrets sendiri. Proxy yang sudah melayani domain tetap dipertahankan; cutover hanya mengubah upstream host `pesantren.online`. Domain tenant, DNS, `asy-syifaa.com`, n8n, WhatsApp, dan layanan lain tidak boleh diganti atau dihentikan. Karena keduanya berbagi VPS, tetap ukur dan batasi resource sebelum cutover.
@@ -54,3 +56,4 @@ Fixture demo lokal dapat menandai domain demo sebagai terverifikasi agar login l
 - Uji keyboard, fokus, screen reader dasar, kontras, error form, dan viewport kecil selesai.
 - LCP/INP/CLS dan p95 dicatat sebagai hasil lab beserta versi browser, server, ukuran fixture dan konfigurasi.
 - Pemilik produk menyetujui host, akun operator, RPO/RTO, retensi, dan waktu staging.
+
