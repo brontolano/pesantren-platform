@@ -13,6 +13,9 @@ apps/platform-v2/node_modules/**
 apps/platform-v2/graphify-out/**
 apps/platform-v2/tests/**
 apps/platform-v2/scripts/**
+apps/platform-v2/docker/**
+apps/platform-v2/compose.production.yml
+apps/platform-v2/.env.production.example
 apps/platform-v2/.phpunit.result.cache
 apps/platform-v2/storage/app/private/**
 apps/platform-v2/storage/app/public/**

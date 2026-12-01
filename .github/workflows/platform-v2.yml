@@ -133,6 +133,18 @@ jobs:
         working-directory: apps/platform-v2
         run: npm run build
 
+      - name: Validate isolated production Compose manifest
+        env:
+          DB_ADMIN_PASSWORD: ci-only-admin-password
+          DB_DATABASE: platform_v2_test
+          DB_USERNAME: platform_v2_app
+          DB_PASSWORD: ci-only-app-password
+          DB_PROVISIONER_USERNAME: platform_v2_provisioner
+          DB_PROVISIONER_PASSWORD: ci-only-provisioner-password
+          PLATFORM_V2_IMAGE: ghcr.io/brontolano/pesantren-platform-v2:ci
+          TRUSTED_PROXIES: 172.30.0.2/32
+        run: docker compose --env-file apps/platform-v2/.env.production.example -f apps/platform-v2/compose.production.yml config --quiet
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 

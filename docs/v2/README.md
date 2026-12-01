@@ -13,6 +13,7 @@ Dokumentasi ini menjelaskan fondasi SaaS v2 yang berada di `apps/platform-v2`. V
 | Kemampuan, prioritas, dan pekerjaan berikutnya | [Roadmap produk](product/roadmap.md) |
 | Pengujian lokal dan CI | [Verifikasi](testing/verification.md) |
 | Persyaratan staging, deployment, dan batas rilis | [Panduan staging](operations/staging.md) |
+| Manifest project produksi v2 dan langkah cutover yang dapat dibalik | [Cutover produksi](operations/production-cutover.md) |
 | Pencadangan, pemulihan, dan rollback | [Prosedur pemulihan](operations/backup-restore-rollback.md) |
 | Dukungan operator dan tenant | [Tiket dukungan](operations/support-tickets.md) |
 | Peta modul, halaman, dan dependensi kode | [Peta Graphify](architecture/graphify.md) |
