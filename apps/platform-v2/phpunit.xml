@@ -18,8 +18,9 @@
     <env name="DB_HOST" value="127.0.0.1"/>
     <env name="DB_PORT" value="5432"/>
     <env name="DB_DATABASE" value="pesantren_v2_test"/>
-    <env name="DB_USERNAME" value="platform_v2_test"/>
+    <env name="DB_USERNAME" value="platform_v2_provisioner"/>
     <env name="DB_PASSWORD" value="ci-only-password"/>
+    <env name="DB_URL" value="postgres://platform_v2_provisioner:ci-only-password@127.0.0.1:5432/platform_v2_test"/>
     <env name="DB_PROVISIONER_USERNAME" value="platform_v2_provisioner" force="true"/>
     <env name="DB_PROVISIONER_PASSWORD" value="ci-only-password" force="true"/>
     <env name="TENANT_TEST_DRIVER" value="sqlite" force="true"/>
