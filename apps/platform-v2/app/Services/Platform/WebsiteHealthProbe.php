@@ -67,4 +67,3 @@ class WebsiteHealthProbe
         return ['state' => 'failed', 'failure_code' => $failureCode, 'recovery_step' => $recoveryStep];
     }
 }
-
