@@ -9,7 +9,7 @@ class TechnicalCheck extends Model
 {
     protected $connection = 'central';
 
-    protected $fillable = ['organization_id', 'check_key', 'state', 'checked_at', 'failure_code', 'recovery_step'];
+    protected $fillable = ['organization_id', 'tenant_domain_id', 'check_key', 'state', 'checked_at', 'failure_code', 'recovery_step'];
 
     protected function casts(): array
     {
@@ -19,5 +19,10 @@ class TechnicalCheck extends Model
     public function organization(): BelongsTo
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function tenantDomain(): BelongsTo
+    {
+        return $this->belongsTo(TenantDomain::class);
     }
 }

@@ -10,6 +10,7 @@ use App\Models\Organization;
 use App\Models\PlatformOperator;
 use App\Models\PlatformOperatorInvitation;
 use App\Models\SupportTicket;
+use App\Models\TenantDomain;
 use App\Models\TenantModuleEntitlement;
 use App\Services\Platform\PlatformConfiguration;
 use App\Services\Platform\PlatformOwnerAccessLock;
@@ -41,6 +42,7 @@ class PlatformConsoleController extends Controller
             'suspended_service' => 0,
             'unverified_domains' => 0,
         ];
+        $websiteHealthCounts = ['healthy' => 0, 'degraded' => 0, 'failed' => 0, 'not_checked' => 0];
 
         if ($canViewOrganizations) {
             $setupCounts = Organization::query()
@@ -58,6 +60,17 @@ class PlatformConsoleController extends Controller
                 'failed_setup' => (int) $setupCounts->failed_setup,
                 'suspended_service' => (int) $setupCounts->suspended_service,
                 'unverified_domains' => Organization::query()->whereHas('domains', fn ($domains) => $domains->where('is_canonical', true)->whereNull('verified_at'))->count(),
+            ];
+
+            $publicDomains = TenantDomain::query()
+                ->where('purpose', 'public')
+                ->whereNotNull('verified_at')
+                ->whereHas('organization', fn ($organizations) => $organizations->where('setup_state', 'ready')->where('service_state', 'active'));
+            $websiteHealthCounts = [
+                'healthy' => (clone $publicDomains)->whereHas('latestWebsiteCheck', fn ($checks) => $checks->where('state', 'healthy'))->count(),
+                'degraded' => (clone $publicDomains)->whereHas('latestWebsiteCheck', fn ($checks) => $checks->where('state', 'degraded'))->count(),
+                'failed' => (clone $publicDomains)->whereHas('latestWebsiteCheck', fn ($checks) => $checks->where('state', 'failed'))->count(),
+                'not_checked' => (clone $publicDomains)->whereDoesntHave('latestWebsiteCheck')->count(),
             ];
         }
 
@@ -108,6 +121,7 @@ class PlatformConsoleController extends Controller
             'organization.setup_ready' => 'Penyiapan pesantren selesai',
             'organization.setup_failed' => 'Penyiapan pesantren gagal',
             'organization.technical_check' => 'Pemeriksaan teknis selesai',
+            'organization.website_check' => 'Kondisi website berubah',
             'organization.admin_invitation_sent' => 'Undangan admin dikirim',
             'organization.domain_verification_issued' => 'Tantangan verifikasi domain dibuat',
             'organization.domain_verified' => 'Domain organisasi terverifikasi',
@@ -139,6 +153,7 @@ class PlatformConsoleController extends Controller
             'recentActivities' => $recentActivities,
             'canViewOrganizations' => $canViewOrganizations,
             'followUpCounts' => $followUpCounts,
+            'websiteHealthCounts' => $websiteHealthCounts,
             'canViewSupportTickets' => $canViewSupportTickets,
             'openSupportTicketCount' => $openSupportTicketCount,
             'role' => $role,
@@ -207,12 +222,13 @@ class PlatformConsoleController extends Controller
             'service_state' => ['nullable', 'in:inactive,active,suspended'],
             'module_id' => ['nullable', 'integer', 'min:1'],
             'domain_status' => ['nullable', 'in:unverified,verified,missing'],
+            'website_health' => ['nullable', 'in:healthy,degraded,failed,not_checked'],
         ]);
         $modules = ModuleCatalogItem::query()->where('available', true)->orderBy('name')->get(['id', 'name']);
 
         $operator = DB::connection('central')->getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = Organization::query()
-            ->with('domains')
+            ->with('domains.latestWebsiteCheck')
             ->withCount(['moduleEntitlements as enabled_modules_count' => fn ($query) => $query->whereHas('module', fn ($module) => $module->where('available', true)->where('implemented', true))])
             ->withExists(['domains as has_unverified_canonical_domain' => fn ($domains) => $domains->where('is_canonical', true)->whereNull('verified_at')])
             ->withExists(['domains as has_verified_canonical_domain' => fn ($domains) => $domains->where('is_canonical', true)->whereNotNull('verified_at')])
@@ -224,6 +240,8 @@ class PlatformConsoleController extends Controller
             ->when(($filters['domain_status'] ?? null) === 'unverified', fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('is_canonical', true)->whereNull('verified_at')))
             ->when(($filters['domain_status'] ?? null) === 'verified', fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('is_canonical', true)->whereNotNull('verified_at')))
             ->when(($filters['domain_status'] ?? null) === 'missing', fn ($builder) => $builder->whereDoesntHave('domains', fn ($domains) => $domains->where('is_canonical', true)))
+            ->when(in_array($filters['website_health'] ?? null, ['healthy', 'degraded', 'failed'], true), fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('purpose', 'public')->whereNotNull('verified_at')->whereHas('latestWebsiteCheck', fn ($checks) => $checks->where('state', $filters['website_health']))))
+            ->when(($filters['website_health'] ?? null) === 'not_checked', fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('purpose', 'public')->whereNotNull('verified_at')->whereDoesntHave('latestWebsiteCheck')))
             ->when(filled($filters['module_id'] ?? null) && $modules->contains('id', (int) $filters['module_id']), function ($builder) use ($filters): void {
                 $builder->whereHas('moduleEntitlements', fn ($entitlements) => $entitlements->where('module_catalog_item_id', (int) $filters['module_id']));
             });
@@ -378,8 +396,18 @@ class PlatformConsoleController extends Controller
     public function check(Organization $organization, TechnicalMonitor $monitor): RedirectResponse
     {
         $result = $monitor->check($organization);
+        $websiteStates = $organization->domains()
+            ->where('purpose', 'public')
+            ->whereNotNull('verified_at')
+            ->with('latestWebsiteCheck')
+            ->get()
+            ->map(fn ($domain) => $domain->latestWebsiteCheck?->state ?? 'not_checked');
+        $websiteFailed = $websiteStates->contains('failed') || $websiteStates->contains('degraded');
+        $websiteSummary = $websiteStates->isEmpty()
+            ? 'Belum ada domain situs publik terverifikasi.'
+            : ($websiteFailed ? 'Ada domain situs yang perlu ditinjau.' : 'Domain situs merespons melalui HTTPS.');
 
-        return back()->with($result->state === 'healthy' ? 'success' : 'error', 'Pemeriksaan teknis: '.$result->state.'. '.$result->recovery_step);
+        return back()->with($result->state === 'healthy' && ! $websiteFailed ? 'success' : 'error', 'Database tenant: '.$result->state.'. '.$websiteSummary);
     }
 
     public function modules(): View
