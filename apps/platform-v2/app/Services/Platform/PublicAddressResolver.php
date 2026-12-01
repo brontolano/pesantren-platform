@@ -104,4 +104,3 @@ class PublicAddressResolver
         return (ord($packedAddress[$wholeBytes]) & $mask) === (ord($packedNetwork[$wholeBytes]) & $mask);
     }
 }
-
