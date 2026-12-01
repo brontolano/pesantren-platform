@@ -8,7 +8,7 @@ Di luar lingkungan lokal dan pengujian, aplikasi menolak konfigurasi dasar yang 
 
 Pasang sertifikat CA PostgreSQL yang sesuai dan atur DB_SSLROOTCERT bila sertifikat tidak tersedia di trust store sistem. Simpan APP_KEY, kredensial database dan email, serta nilai pemindai lampiran di pengelola rahasia. Jangan masukkan rahasia produksi ke image atau repositori. Lengkapi konfigurasi runtime sebelum menyalakan aplikasi, penjadwal, atau pekerja antrean.
 
-Pengiriman email undangan dan pemulihan akun harus memakai akun SMTP yang disetujui pemilik. Gunakan MAIL_SCHEME=smtps, port 465, nama pengguna dan alamat pengirim yang sesuai dengan akun tersebut. Simpan kata sandi hanya di pengelola rahasia. Uji pengiriman dan penerimaan email dari lingkungan staging sebelum mengaktifkan alur akun.
+Pengiriman email undangan dan pemulihan akun harus memakai akun SMTP yang disetujui pemilik. Untuk Hostinger Email, gunakan `smtp.hostinger.com` dengan SSL pada port `465` (STARTTLS port `587` dapat digunakan bila ada masalah enkripsi), `MAIL_SCHEME=smtps`, username mailbox penuh, dan alamat pengirim yang sama ([panduan resmi Hostinger](https://www.hostinger.com/support/1575756-how-to-get-email-account-configuration-details-for-hostinger-email/)). Mailbox `admin@pesantren.online` sudah dibuat, tetapi password SMTP belum disiapkan untuk aplikasi dan uji kirim/terima belum dilakukan. Simpan password hanya di pengelola rahasia.
 
 ## Proses aplikasi
 
@@ -26,6 +26,8 @@ Laravel hanya mempercayai X-Forwarded-* dari alamat atau rentang CIDR di TRUSTED
 
 Pasang v2 sebagai lingkungan aplikasi terpisah dengan basis data, penyimpanan, jaringan, dan rahasia tersendiri. Pertahankan layanan yang sudah ada selama uji staging. Jangan mengubah lalu lintas produksi sebelum pemeriksaan kapasitas, pemulihan, dan rollback selesai.
 
+Status staging 1 Desember 2026: inventori Hostinger mengonfirmasi project Compose `pesantren-v2-stage` terpisah dan berjalan dengan lima container; container web sehat memakai image tag `pesantren-online-v2:bc892fe`. Browser membuka halaman login di `https://v2-staging.pesantren.online/platform/login`. Ini hanya membuktikan staging dapat diakses; image belum dicocokkan dengan branch/worktree terbaru dan belum lulus penerimaan pra-rilis. Project lama `pesantren-platform` tetap berjalan, dan belum ada cutover ke `pesantren.online`.
+
 ## Keamanan dan lampiran
 
 Middleware mengatur X-Content-Type-Options, X-Frame-Options, Referrer-Policy, dan Permissions-Policy. CSP produksi membatasi skrip, koneksi, formulir, dan aset ke origin yang disetujui. HSTS hanya berlaku pada permintaan HTTPS di luar lingkungan lokal dan pengujian. Rute konsol dan tenant menggunakan private, no-store.
@@ -38,7 +40,7 @@ Lampiran tiket dukungan hanya boleh aktif bila pemindai ClamAV privat tersedia d
 
 | Keputusan | Status | Dampak |
 | --- | --- | --- |
-| Mitra pilot dan alur operasional awal | Belum ditetapkan | Jangan memulai modul pilot sebelum alur dan pemilik penerimaannya disetujui. |
+| Mitra pilot dan alur operasional awal | Pondok Pesantren Islam Internasional Terpadu Asy-Syifaa Wal Mahmuudiyyah dipilih sebagai calon pilot; pemilik ingin memperbaiki website internal `pesantren.online` lebih dahulu, sehingga alur uji operasional berikutnya masih TBD. | Jangan mulai modul operasional pilot sebelum alur dan pemilik penerimaannya disetujui. |
 | Penerima kontribusi sukarela, tata kelola, syarat, pengembalian, dan koreksi | Belum ditetapkan. Kontribusi manual bersifat sukarela dan layanan tetap berjalan bila tidak ada kontribusi. | Jangan menerbitkan rekening atau permintaan kontribusi sampai penerima, tata kelola, dan kanal komplain disahkan. |
 | Dukungan jarak jauh dan kunjungan langsung | Dukungan AI dan teknis jarak jauh diminta 24/7; dukungan langsung perlu jadwal. Kapasitas, kanal kontak, dan target respons belum ditetapkan. | Jangan menyebut target respons sebagai SLA sebelum kapasitas disetujui. |
 | Retensi data | Belum ditetapkan | Jangan memasukkan data nyata ke staging atau pilot sebelum kebijakan dan dasar pemrosesan ditinjau. |
