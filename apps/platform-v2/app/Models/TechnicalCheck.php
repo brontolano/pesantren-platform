@@ -26,4 +26,3 @@ class TechnicalCheck extends Model
         return $this->belongsTo(TenantDomain::class);
     }
 }
-
