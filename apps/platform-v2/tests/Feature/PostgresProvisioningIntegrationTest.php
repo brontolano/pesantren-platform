@@ -91,11 +91,25 @@ class PostgresProvisioningIntegrationTest extends TestCase
             Mail::assertSent(TenantAdminInvitationMail::class);
         } finally {
             DB::purge('tenant');
-            if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/', $database)) {
-                DB::connection('provisioner')->statement('DROP DATABASE IF EXISTS "'.$database.'" WITH (FORCE)');
+
+            $provisioner = DB::connection('provisioner');
+            $canDropDatabase = preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/', $database)
+                && preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/', $username);
+
+            if ($canDropDatabase) {
+                $provisioner->unprepared('GRANT "'.$username.'" TO CURRENT_USER WITH SET TRUE, INHERIT FALSE');
+
+                try {
+                    $provisioner->unprepared('SET ROLE "'.$username.'"');
+                    $provisioner->unprepared('DROP DATABASE IF EXISTS "'.$database.'" WITH (FORCE)');
+                } finally {
+                    $provisioner->unprepared('RESET ROLE');
+                    $provisioner->unprepared('REVOKE "'.$username.'" FROM CURRENT_USER');
+                }
             }
+
             if (preg_match('/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/', $username)) {
-                DB::connection('provisioner')->statement('DROP ROLE IF EXISTS "'.$username.'"');
+                $provisioner->statement('DROP ROLE IF EXISTS "'.$username.'"');
             }
         }
     }
