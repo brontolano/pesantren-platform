@@ -69,6 +69,8 @@
 
     <main id="konten">
         <section class="platform-home__hero" aria-labelledby="home-title">
+            <img class="platform-home__hero-image" src="{{ asset('images/landing/pesantren-campus.webp') }}" alt="" aria-hidden="true" width="1536" height="1024" fetchpriority="high" decoding="async">
+            <span class="platform-home__hero-overlay" aria-hidden="true"></span>
             <div class="platform-home__hero-copy">
                 <p class="platform-home__eyebrow"><span></span> RUANG DIGITAL UNTUK PESANTREN</p>
                 <h1 id="home-title">Satu ruang kerja untuk urusan digital <em>pesantren.</em></h1>
@@ -78,15 +80,6 @@
                     <a class="platform-home__secondary" href="{{ route('tenant-access.create') }}">Masuk pesantren</a>
                 </div>
                 <div class="platform-home__trust"><span class="platform-home__trust-icon"><x-pesantren-ui::icon name="shield-check" /></span><span><strong>Ruang kerja tiap lembaga terpisah</strong><small>Akses mengikuti akun dan pesantren masing-masing.</small></span></div>
-            </div>
-
-            <div class="platform-home__visual">
-                <figure class="platform-home__campus-photo">
-                    <img src="{{ asset('images/landing/pesantren-campus.webp') }}" alt="Suasana halaman pesantren dengan pepohonan rindang dan santri berjalan menuju bangunan belajar" width="1536" height="1024" fetchpriority="high" decoding="async">
-                    <figcaption><span class="platform-home__photo-mark"><x-pesantren-ui::icon name="mosque" /></span><span><strong>Suasana belajar di pesantren</strong><small>Teknologi mendukung pengelolaan lembaga</small></span></figcaption>
-                </figure>
-                <div class="platform-home__floating-note"><span><x-pesantren-ui::icon name="shield-check" /></span><div><strong>Ruang lembaga terpisah</strong><small>Pengelolaan sesuai akses masing-masing</small></div></div>
-                <span class="platform-home__visual-index" aria-hidden="true">PESANTREN · 01</span>
             </div>
         </section>
 
