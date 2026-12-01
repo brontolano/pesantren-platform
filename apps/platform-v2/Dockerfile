@@ -11,7 +11,7 @@ ENV COMPOSER_ALLOW_SUPERUSER=1 \
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && install-php-extensions bcmath gd intl opcache pcntl pdo_pgsql zip \
-    && printf '%s\\n' \
+    && printf '%s\n' \
         'memory_limit=256M' \
         'upload_max_filesize=12M' \
         'post_max_size=16M' \
