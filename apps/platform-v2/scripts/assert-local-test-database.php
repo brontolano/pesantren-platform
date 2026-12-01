@@ -8,8 +8,8 @@ $database = (string) getenv('DB_DATABASE');
 $expectedDatabase = (string) getenv('TEST_DB_DATABASE');
 $username = (string) getenv('DB_USERNAME');
 
-if ($host !== '127.0.0.1' || $database !== 'pesantren_test_asrama_solo' || $expectedDatabase !== $database || $username !== 'postgres') {
-    fwrite(STDERR, "Refusing PostgreSQL tests: connection must use postgres on 127.0.0.1 and the dedicated pesantren_test_asrama_solo database.\n");
+if ($host !== '127.0.0.1' || $database !== 'pesantren_test_asrama_solo' || $expectedDatabase !== $database || $username !== 'platform_v2_provisioner') {
+    fwrite(STDERR, "Refusing PostgreSQL tests: connection must use platform_v2_provisioner on 127.0.0.1 and the dedicated pesantren_test_asrama_solo database.\n");
     exit(1);
 }
 
@@ -26,7 +26,7 @@ try {
     exit(1);
 }
 
-if ($actualUser !== 'postgres' || $actualDatabase !== $database) {
+if ($actualUser !== 'platform_v2_provisioner' || $actualDatabase !== $database) {
     fwrite(STDERR, "Refusing PostgreSQL tests: server identity did not match the isolated test database.\n");
     exit(1);
 }
