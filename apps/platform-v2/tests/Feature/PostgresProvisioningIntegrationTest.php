@@ -24,9 +24,17 @@ class PostgresProvisioningIntegrationTest extends TestCase
             $this->markTestSkipped('This integration test requires the disposable PostgreSQL test database.');
         }
 
+        config([
+            'database.connections.provisioner.username' => getenv('DB_PROVISIONER_USERNAME') ?: 'platform_v2_provisioner',
+            'database.connections.provisioner.password' => getenv('DB_PROVISIONER_PASSWORD') ?: 'ci-only-password',
+            'database.connections.provisioner.url' => null,
+        ]);
+        DB::purge('provisioner');
+
         $provisionerIdentity = DB::connection('provisioner')->selectOne(
-            'SELECT rolsuper, rolcreaterole, rolcreatedb FROM pg_roles WHERE rolname = current_user',
+            'SELECT current_user AS username, rolsuper, rolcreaterole, rolcreatedb FROM pg_roles WHERE rolname = current_user',
         );
+        $this->assertSame(getenv('DB_PROVISIONER_USERNAME') ?: 'platform_v2_provisioner', $provisionerIdentity->username);
         $this->assertFalse($provisionerIdentity->rolsuper);
         $this->assertTrue($provisionerIdentity->rolcreaterole);
         $this->assertTrue($provisionerIdentity->rolcreatedb);
