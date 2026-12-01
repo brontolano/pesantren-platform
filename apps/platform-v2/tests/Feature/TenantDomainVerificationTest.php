@@ -196,4 +196,3 @@ class TenantDomainVerificationTest extends TestCase
         return [$organization, $domain, $operator];
     }
 }
-

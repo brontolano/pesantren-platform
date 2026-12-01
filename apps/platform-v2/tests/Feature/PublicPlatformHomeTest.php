@@ -23,4 +23,3 @@ class PublicPlatformHomeTest extends TestCase
         $this->get(route('tenant-access.create'))->assertOk();
     }
 }
-
