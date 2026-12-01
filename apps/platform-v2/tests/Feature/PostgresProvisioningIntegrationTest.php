@@ -24,6 +24,13 @@ class PostgresProvisioningIntegrationTest extends TestCase
             $this->markTestSkipped('This integration test requires the disposable PostgreSQL test database.');
         }
 
+        $provisionerIdentity = DB::connection('provisioner')->selectOne(
+            'SELECT rolsuper, rolcreaterole, rolcreatedb FROM pg_roles WHERE rolname = current_user',
+        );
+        $this->assertFalse($provisionerIdentity->rolsuper);
+        $this->assertTrue($provisionerIdentity->rolcreaterole);
+        $this->assertTrue($provisionerIdentity->rolcreatedb);
+
         config(['tenancy.database_prefix' => 'po_v2_it_']);
         Mail::fake();
 
@@ -58,6 +65,11 @@ class PostgresProvisioningIntegrationTest extends TestCase
             $runtimeIdentity = DB::connection('tenant')->selectOne('SELECT current_user, current_database()');
             $this->assertSame($username, $runtimeIdentity->current_user);
             $this->assertSame($database, $runtimeIdentity->current_database);
+            $membership = DB::connection('provisioner')->selectOne(
+                "SELECT pg_has_role(current_user, ?, 'SET') AS can_set_tenant_role",
+                [$username],
+            );
+            $this->assertFalse($membership->can_set_tenant_role);
             $this->assertDatabaseHas('platform_invitations', [
                 'organization_id' => $result->id,
                 'email' => 'admin@example.invalid',
