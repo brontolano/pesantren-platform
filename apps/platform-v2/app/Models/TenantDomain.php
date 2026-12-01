@@ -35,4 +35,3 @@ class TenantDomain extends Model
             ->ofMany(['checked_at' => 'max', 'id' => 'max'], fn ($query) => $query->where('check_key', 'public_website'));
     }
 }
-
