@@ -3,7 +3,7 @@
 
 @section('content')
 @php($domainVerification = session('domain_verification', []))
-<x-pesantren-ui::page-header title="Pesantren" description="Kelola pesantren yang terdaftar dan pantau status layanannya.">
+<x-pesantren-ui::page-header title="Pesantren" description="Kelola lembaga dan domain, lalu pantau status layanan serta kesehatan website.">
     @if(auth('platform')->user()->hasPlatformPermission('organizations.manage'))
         <x-slot:actions>@if($onboardingEnabled)<a class="pu-button pu-button--primary" href="{{ route('platform.organizations.index') }}#add-pesantren"><x-pesantren-ui::icon name="plus" size="sm" />Tambah Pesantren</a>@else<span class="pu-button pu-button--secondary" aria-disabled="true">Penerimaan dihentikan</span>@endif</x-slot:actions>
     @endif
@@ -56,6 +56,7 @@
             <div class="field organization-filters__setup"><label for="setup_state">Status penyiapan</label><select class="pu-input" id="setup_state" name="setup_state"><option value="">Semua status</option><option value="draft" @selected(($filters['setup_state'] ?? '') === 'draft')>Draf</option><option value="pending" @selected(($filters['setup_state'] ?? '') === 'pending')>Menunggu</option><option value="running" @selected(($filters['setup_state'] ?? '') === 'running')>Sedang disiapkan</option><option value="ready" @selected(($filters['setup_state'] ?? '') === 'ready')>Siap</option><option value="failed" @selected(($filters['setup_state'] ?? '') === 'failed')>Perlu ditinjau</option></select></div>
             <div class="field organization-filters__module"><label for="module_id">Layanan</label><select class="pu-input" id="module_id" name="module_id"><option value="">Semua layanan</option>@foreach($modules as $module)<option value="{{ $module->id }}" @selected((string) ($filters['module_id'] ?? '') === (string) $module->id)>{{ $module->name }}</option>@endforeach</select></div>
             <div class="field organization-filters__domain"><label for="domain_status">Verifikasi domain</label><select class="pu-input" id="domain_status" name="domain_status"><option value="">Semua status</option><option value="unverified" @selected(($filters['domain_status'] ?? '') === 'unverified')>Belum diverifikasi</option><option value="verified" @selected(($filters['domain_status'] ?? '') === 'verified')>Terverifikasi</option><option value="missing" @selected(($filters['domain_status'] ?? '') === 'missing')>Belum tercatat</option></select></div>
+            <div class="field organization-filters__domain"><label for="website_health">Kesehatan situs</label><select class="pu-input" id="website_health" name="website_health"><option value="">Semua status</option><option value="healthy" @selected(($filters['website_health'] ?? '') === 'healthy')>Sehat</option><option value="degraded" @selected(($filters['website_health'] ?? '') === 'degraded')>Dialihkan</option><option value="failed" @selected(($filters['website_health'] ?? '') === 'failed')>Bermasalah</option><option value="not_checked" @selected(($filters['website_health'] ?? '') === 'not_checked')>Belum diperiksa</option></select></div>
             <x-pesantren-ui::button type="submit" variant="secondary"><x-pesantren-ui::icon name="search" size="sm" />Terapkan</x-pesantren-ui::button>
             @if(!empty($filters))<a class="pu-button pu-button--quiet" href="{{ route('platform.organizations.index') }}">Atur ulang</a>@endif
         </form>
@@ -71,8 +72,8 @@
         <x-pesantren-ui::data-table label="Daftar Pesantren">
             <x-slot:desktop>
                 <table>
-                    <caption class="pu-sr-only">Pesantren terdaftar, domain, layanan, dan modul</caption>
-                    <thead><tr><th scope="col">No.</th><th scope="col">Pesantren</th><th scope="col">Domain</th><th scope="col">Status layanan</th><th scope="col">Layanan aktif</th><th scope="col">Aksi</th></tr></thead>
+                    <caption class="pu-sr-only">Pesantren terdaftar, status layanan, domain, kesehatan situs, dan layanan aktif</caption>
+                    <thead><tr><th scope="col">No.</th><th scope="col">Pesantren</th><th scope="col">Domain</th><th scope="col">Status layanan</th><th scope="col">Kesehatan situs</th><th scope="col">Layanan aktif</th><th scope="col">Aksi</th></tr></thead>
                     <tbody>
                         @foreach($organizations as $organization)
                             <tr>
@@ -80,6 +81,7 @@
                                 <td><div class="organization-row-name"><span class="organization-row-icon"><x-pesantren-ui::icon name="mosque" size="sm" /></span><div><strong>{{ $organization->name }}</strong><span>{{ ucfirst(str_replace('_', ' ', $organization->organization_type)) }}</span></div></div></td>
                                 <td><div class="organization-domain-list"><span class="organization-domain">Login · {{ $organization->canonical_domain }}</span><span class="organization-domain-status">{{ $organization->has_verified_canonical_domain ? 'Terverifikasi' : 'Belum diverifikasi' }}</span>@foreach($organization->domains->where('purpose', 'public') as $publicDomain)<span class="organization-domain">Situs publik · {{ $publicDomain->domain }}</span><span class="organization-domain-status">{{ $publicDomain->verified_at ? 'Terverifikasi' : 'Belum diverifikasi' }}</span>@endforeach</div></td>
                                 <td><div class="organization-status-stack"><x-pesantren-ui::badge :tone="$organization->service_state==='active'?'success':($organization->service_state==='suspended'?'danger':'neutral')">{{ ['inactive'=>'Nonaktif','active'=>'Aktif','suspended'=>'Ditangguhkan'][$organization->service_state] ?? $organization->service_state }}</x-pesantren-ui::badge><span>{{ ['draft'=>'Draf','pending'=>'Menunggu','running'=>'Disiapkan','ready'=>'Siap','failed'=>'Perlu ditinjau'][$organization->setup_state] ?? $organization->setup_state }}</span></div></td>
+                                <td><div class="organization-domain-list">@forelse($organization->domains->where('purpose', 'public') as $publicDomain)@php($siteCheck = $publicDomain->latestWebsiteCheck)<span>{{ $publicDomain->domain }}</span>@if($publicDomain->verified_at)<x-pesantren-ui::badge :tone="['healthy'=>'success','degraded'=>'warning','failed'=>'danger'][$siteCheck?->state ?? ''] ?? 'neutral'">{{ ['healthy'=>'Sehat','degraded'=>'Dialihkan','failed'=>'Bermasalah'][$siteCheck?->state ?? ''] ?? 'Belum diperiksa' }}</x-pesantren-ui::badge>@if($siteCheck)<small class="organization-domain-status">Diperiksa {{ $siteCheck->checked_at->timezone('Asia/Jakarta')->format('d M H:i') }}</small>@endif @else<small class="organization-domain-status">Verifikasi domain untuk memantau</small>@endif @empty <span class="organization-domain-status">Belum ada domain publik</span> @endforelse</div></td>
                                 <td>{{ number_format($organization->enabled_modules_count, 0, ',', '.') }}</td>
                                 <td><div class="actions">@include('platform.partials.organization-actions', ['organization' => $organization])</div></td>
                             </tr>
@@ -92,7 +94,7 @@
                     @foreach($organizations as $organization)
                         <li class="pu-data-table__mobile-card organization-mobile-card">
                             <div class="organization-mobile-card__head"><span class="organization-row-icon"><x-pesantren-ui::icon name="mosque" size="sm" /></span><div><strong>{{ $organization->name }}</strong><span>Login · {{ $organization->canonical_domain }}</span><small class="organization-domain-status">{{ $organization->has_verified_canonical_domain ? 'Login terverifikasi' : 'Login belum diverifikasi' }}</small>@foreach($organization->domains->where('purpose', 'public') as $publicDomain)<span>Situs publik · {{ $publicDomain->domain }}</span><small class="organization-domain-status">{{ $publicDomain->verified_at ? 'Domain publik terverifikasi' : 'Domain publik belum diverifikasi' }}</small>@endforeach</div><x-pesantren-ui::badge :tone="$organization->service_state==='active'?'success':($organization->service_state==='suspended'?'danger':'neutral')">{{ ['inactive'=>'Nonaktif','active'=>'Aktif','suspended'=>'Ditangguhkan'][$organization->service_state] ?? $organization->service_state }}</x-pesantren-ui::badge></div>
-                            <dl><dt>Penyiapan</dt><dd>{{ ['draft'=>'Draf','pending'=>'Menunggu','running'=>'Disiapkan','ready'=>'Siap','failed'=>'Perlu ditinjau'][$organization->setup_state] ?? $organization->setup_state }}</dd><dt>Layanan aktif</dt><dd>{{ number_format($organization->enabled_modules_count, 0, ',', '.') }}</dd></dl>
+                            <dl><dt>Penyiapan</dt><dd>{{ ['draft'=>'Draf','pending'=>'Menunggu','running'=>'Disiapkan','ready'=>'Siap','failed'=>'Perlu ditinjau'][$organization->setup_state] ?? $organization->setup_state }}</dd><dt>Layanan aktif</dt><dd>{{ number_format($organization->enabled_modules_count, 0, ',', '.') }}</dd><dt>Kesehatan situs</dt><dd>@forelse($organization->domains->where('purpose', 'public') as $publicDomain)@php($siteCheck = $publicDomain->latestWebsiteCheck){{ $publicDomain->domain }} · {{ ['healthy'=>'Sehat','degraded'=>'Dialihkan','failed'=>'Bermasalah'][$siteCheck?->state ?? ''] ?? ($publicDomain->verified_at ? 'Belum diperiksa' : 'Belum terverifikasi') }}@if($siteCheck) · {{ $siteCheck->checked_at->timezone('Asia/Jakarta')->format('d M H:i') }}@endif<br>@empty <span>Belum ada domain publik</span> @endforelse</dd></dl>
                             <div class="pu-data-table__mobile-actions">@include('platform.partials.organization-actions', ['organization' => $organization])</div>
                         </li>
                     @endforeach
@@ -103,3 +105,4 @@
     @endif
 </x-pesantren-ui::card>
 @endsection
+
