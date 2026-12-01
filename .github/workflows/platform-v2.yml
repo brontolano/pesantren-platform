@@ -57,6 +57,8 @@ jobs:
       DB_DATABASE: platform_v2_test
       DB_USERNAME: platform_v2_provisioner
       DB_PASSWORD: ci-only-password
+      PGUSER: platform_v2_provisioner
+      PGPASSWORD: ci-only-password
       # Tenant connections use a per-tenant URL constructed at runtime.
       DB_PROVISIONER_USERNAME: platform_v2_provisioner
       DB_PROVISIONER_PASSWORD: ci-only-password
