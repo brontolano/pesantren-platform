@@ -73,6 +73,10 @@ try {
     if ($LASTEXITCODE -ne 0) {
         throw 'Tidak dapat menyiapkan role provisioner terbatas pada database khusus pengujian.'
     }
+    & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE $databaseName OWNER TO $provisionerUsername"
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Tidak dapat mengatur role terbatas sebagai pemilik database pengujian.'
+    }
 }
 finally {
     if ($null -eq $previousPassword) {
@@ -89,7 +93,7 @@ $env:DB_CENTRAL_DATABASE = $databaseName
 $env:DB_HOST = '127.0.0.1'
 $env:DB_PORT = '5432'
 $env:DB_DATABASE = $databaseName
-$env:DB_USERNAME = 'postgres'
+$env:DB_USERNAME = $provisionerUsername
 $env:DB_PASSWORD = $databasePassword
 $env:DB_URL = ''
 $env:DB_PROVISIONER_USERNAME = $provisionerUsername
@@ -115,7 +119,10 @@ finally {
     $cleanupPreviousPassword = $env:PGPASSWORD
     try {
         $env:PGPASSWORD = $databasePassword
-        & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DROP ROLE IF EXISTS $provisionerUsername"
+        & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE $databaseName OWNER TO postgres"
+        if ($LASTEXITCODE -eq 0) {
+            & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DROP ROLE IF EXISTS $provisionerUsername"
+        }
         if ($LASTEXITCODE -ne 0) {
             Write-Warning 'Role provisioner uji lokal belum berhasil dibersihkan.'
         }
