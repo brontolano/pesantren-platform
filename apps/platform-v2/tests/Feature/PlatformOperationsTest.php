@@ -5,12 +5,15 @@ namespace Tests\Feature;
 use App\Models\AuditEvent;
 use App\Models\Organization;
 use App\Models\PlatformOperator;
+use App\Models\TechnicalCheck;
 use App\Models\TenantDomain;
+use App\Services\Platform\WebsiteHealthProbe;
 use App\Services\Provisioning\TenantDatabaseProvisioner;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Mockery;
 use Tests\Support\FakeTenantDatabaseProvisioner;
 use Tests\TestCase;
 
@@ -52,6 +55,84 @@ class PlatformOperationsTest extends TestCase
         $event = AuditEvent::query()->firstOrFail();
         $this->expectException(\LogicException::class);
         $event->update(['event' => 'rewritten']);
+    }
+
+    public function test_verified_public_website_checks_are_recorded_and_audited_only_when_the_state_changes(): void
+    {
+        $operator = PlatformOperator::query()->create(['name' => 'Operator Situs', 'email' => 'website-operator@example.test', 'password' => 'test-password', 'is_active' => true]);
+        $organization = Organization::query()->create([
+            'name' => 'Pondok Situs Fiktif',
+            'slug' => 'pondok-situs-fiktif',
+            'organization_type' => 'pesantren',
+            'canonical_domain' => 'login-situs.test',
+            'first_admin_email' => 'admin@login-situs.test',
+            'setup_state' => 'ready',
+            'service_state' => 'active',
+        ]);
+        $domain = TenantDomain::query()->create([
+            'organization_id' => $organization->id,
+            'domain' => 'situs-publik.test',
+            'purpose' => 'public',
+            'verified_at' => now(),
+        ]);
+        $probe = Mockery::mock(WebsiteHealthProbe::class);
+        $probe->shouldReceive('check')->twice()->with('situs-publik.test')->andReturn(
+            ['state' => 'failed', 'failure_code' => 'website_https_unreachable', 'recovery_step' => 'Periksa DNS dan HTTPS.'],
+            ['state' => 'healthy', 'failure_code' => null, 'recovery_step' => 'Website merespons melalui HTTPS.'],
+        );
+        $this->app->instance(WebsiteHealthProbe::class, $probe);
+
+        $this->actingAs($operator, 'platform')->post(route('platform.organizations.check', $organization))->assertRedirect();
+        $this->assertDatabaseHas('technical_checks', [
+            'organization_id' => $organization->id,
+            'tenant_domain_id' => $domain->id,
+            'check_key' => 'public_website',
+            'state' => 'failed',
+            'failure_code' => 'website_https_unreachable',
+        ], 'central');
+        $this->assertSame(1, AuditEvent::query()->where('event', 'organization.website_check')->count());
+
+        $this->actingAs($operator, 'platform')->post(route('platform.organizations.check', $organization))->assertRedirect();
+        $this->assertDatabaseHas('technical_checks', [
+            'tenant_domain_id' => $domain->id,
+            'check_key' => 'public_website',
+            'state' => 'healthy',
+        ], 'central');
+        $this->assertSame(2, AuditEvent::query()->where('event', 'organization.website_check')->count());
+
+        $dashboard = $this->get(route('platform.dashboard'))->assertOk();
+        $this->assertSame(1, $dashboard->viewData('websiteHealthCounts')['healthy']);
+        $this->assertSame(0, $dashboard->viewData('websiteHealthCounts')['failed']);
+        $this->get(route('platform.organizations.index'))->assertOk()->assertSee('situs-publik.test')->assertSee('Sehat');
+        $this->get(route('platform.organizations.index', ['website_health' => 'healthy']))->assertOk()->assertSee('Pondok Situs Fiktif');
+        $this->get(route('platform.organizations.index', ['website_health' => 'failed']))->assertOk()->assertDontSee('Pondok Situs Fiktif');
+    }
+
+    public function test_scheduled_website_monitor_only_checks_verified_public_domains_for_active_services(): void
+    {
+        $organization = Organization::query()->create([
+            'name' => 'Pondok Terpantau Fiktif',
+            'slug' => 'pondok-terpantau-fiktif',
+            'organization_type' => 'pesantren',
+            'canonical_domain' => 'login-terpantau.test',
+            'first_admin_email' => 'admin@login-terpantau.test',
+            'setup_state' => 'ready',
+            'service_state' => 'active',
+        ]);
+        TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => 'terpantau.test', 'purpose' => 'public', 'verified_at' => now()]);
+        TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => 'belum-terverifikasi.test', 'purpose' => 'public']);
+        $probe = Mockery::mock(WebsiteHealthProbe::class);
+        $probe->shouldReceive('check')->once()->with('terpantau.test')->andReturn([
+            'state' => 'healthy', 'failure_code' => null, 'recovery_step' => 'Website merespons melalui HTTPS.',
+        ]);
+        $this->app->instance(WebsiteHealthProbe::class, $probe);
+
+        $this->artisan('platform:websites:check')
+            ->expectsOutput('Pemeriksaan website selesai: 1 domain, 0 bermasalah, 0 perlu ditinjau.')
+            ->assertExitCode(0);
+
+        $this->assertSame(1, TechnicalCheck::query()->where('check_key', 'public_website')->count());
+        $this->assertSame('healthy', TechnicalCheck::query()->where('check_key', 'public_website')->value('state'));
     }
 
     public function test_platform_operation_pages_do_not_load_student_records(): void
@@ -171,3 +252,4 @@ class PlatformOperationsTest extends TestCase
         DB::connection('central')->table('audit_events')->where('id', $event->id)->update(['event' => 'test.rewritten']);
     }
 }
+
