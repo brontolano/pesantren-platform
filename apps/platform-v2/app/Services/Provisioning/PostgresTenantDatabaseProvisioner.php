@@ -43,7 +43,17 @@ class PostgresTenantDatabaseProvisioner implements TenantDatabaseProvisioner
 
         $databaseExists = $admin->selectOne('SELECT 1 FROM pg_database WHERE datname = ?', [$database]);
         if (! $databaseExists) {
-            $admin->unprepared('CREATE DATABASE "'.$database.'" OWNER "'.$username.'"');
+            // A least-privilege CREATEROLE/CREATEDB provisioner is not a
+            // superuser and must temporarily be able to SET ROLE to the role
+            // that will own the new database. Remove that membership even if
+            // database creation fails.
+            $admin->unprepared('GRANT "'.$username.'" TO CURRENT_USER WITH SET TRUE, INHERIT FALSE');
+
+            try {
+                $admin->unprepared('CREATE DATABASE "'.$database.'" OWNER "'.$username.'"');
+            } finally {
+                $admin->unprepared('REVOKE "'.$username.'" FROM CURRENT_USER');
+            }
         }
 
         $tenantConnection = Config::get('database.connections.central');
