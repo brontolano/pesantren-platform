@@ -142,3 +142,11 @@ Route::prefix('pondok')->name('tenant.')->group(function (): void {
     Route::middleware(['auth:tenant', 'tenant.session', 'auth.session'])->post('/donasi/{donationRequest}/lapor-transfer', [TenantDonationController::class, 'report'])->name('donations.report');
     Route::middleware(['auth:tenant', 'tenant.session', 'auth.session'])->get('/modul/{moduleKey}', [TenantModuleController::class, 'show'])->name('modules.show');
 });
+
+Route::get('/robots.txt', static function () {
+    return response("User-agent: *\nAllow: /\nDisallow: /platform/\nDisallow: /pelanggan/masuk\nSitemap: ".route('sitemap')."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+})->name('robots');
+
+Route::get('/sitemap.xml', static function () {
+    return response('<?xml version="1.0" encoding="UTF-8"?>'.'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'.e(route('home')).'</loc></url></urlset>', 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
