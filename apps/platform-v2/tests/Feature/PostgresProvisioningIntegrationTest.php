@@ -34,7 +34,9 @@ class PostgresProvisioningIntegrationTest extends TestCase
         $provisionerIdentity = DB::connection('provisioner')->selectOne(
             'SELECT current_user AS username, rolsuper, rolcreaterole, rolcreatedb FROM pg_roles WHERE rolname = current_user',
         );
-        $this->assertSame(getenv('DB_PROVISIONER_USERNAME') ?: 'platform_v2_provisioner', $provisionerIdentity->username);
+        $this->assertSame('platform_v2_provisioner', config('database.connections.provisioner.username'));
+        $this->assertSame('platform_v2_provisioner', DB::connection('provisioner')->getConfig('username'));
+        $this->assertSame('platform_v2_provisioner', $provisionerIdentity->username);
         $this->assertFalse($provisionerIdentity->rolsuper);
         $this->assertTrue($provisionerIdentity->rolcreaterole);
         $this->assertTrue($provisionerIdentity->rolcreatedb);
