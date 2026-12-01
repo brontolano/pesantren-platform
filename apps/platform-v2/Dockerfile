@@ -47,7 +47,7 @@ COPY apps/platform-v2/resources/ ./resources/
 COPY apps/platform-v2/public/ ./public/
 COPY public/images/landing/pesantren-campus.webp ./public/images/landing/pesantren-campus.webp
 COPY packages/pesantren-design-system/resources/ /workspace/packages/pesantren-design-system/resources/
-RUN npm run build
+RUN test -s ./public/images/landing/pesantren-campus.webp && npm run build
 
 FROM php-base AS runtime
 
@@ -65,6 +65,7 @@ WORKDIR /workspace/apps/platform-v2
 COPY --from=vendor /workspace/apps/platform-v2/ /workspace/apps/platform-v2/
 COPY --from=vendor /workspace/packages/pesantren-design-system/ /workspace/packages/pesantren-design-system/
 COPY --from=assets /workspace/apps/platform-v2/public/build/ /workspace/apps/platform-v2/public/build/
+COPY --from=assets /workspace/apps/platform-v2/public/images/landing/pesantren-campus.webp /workspace/apps/platform-v2/public/images/landing/pesantren-campus.webp
 COPY apps/platform-v2/Caddyfile /etc/frankenphp/Caddyfile
 
 RUN mkdir -p \
@@ -81,6 +82,8 @@ RUN mkdir -p \
     && frankenphp validate --config /etc/frankenphp/Caddyfile --adapter caddyfile \
     && ln -s ../storage/app/public public/storage \
     && chown -R www-data:www-data storage bootstrap/cache /config /data
+
+RUN test -s public/images/landing/pesantren-campus.webp
 
 USER www-data
 
