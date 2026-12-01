@@ -17,7 +17,7 @@ $pgData = Join-Path $runtimeRoot 'postgresql-16.16/data'
 $pgLog = Join-Path $runtimeRoot 'postgresql-16.16/postgres-test.log'
 $databaseName = 'pesantren_test_asrama_solo'
 $databasePassword = 'secret'
-$provisionerUsername = 'platform_v2_test_provisioner'
+$provisionerUsername = 'platform_v2_provisioner'
 
 if (-not (Test-Path -LiteralPath $php)) {
     $phpCommand = Get-Command php -ErrorAction SilentlyContinue
