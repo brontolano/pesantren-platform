@@ -62,7 +62,7 @@ jobs:
       PGUSER: platform_v2_test
       PGPASSWORD: ci-only-password
       # Tenant connections use a per-tenant URL constructed at runtime.
-      DB_PROVISIONER_USERNAME: platform_v2_test
+      DB_PROVISIONER_USERNAME: platform_v2_provisioner
       DB_PROVISIONER_PASSWORD: ci-only-password
       SESSION_DRIVER: array
       CACHE_STORE: array
@@ -100,6 +100,9 @@ jobs:
       - name: Prepare testing environment
         working-directory: apps/platform-v2
         run: cp .env.example .env
+
+      - name: Create least-privilege tenant provisioner
+        run: psql -h 127.0.0.1 -p 5432 -U platform_v2_test -d platform_v2_test -v ON_ERROR_STOP=1 -c "CREATE ROLE platform_v2_provisioner WITH LOGIN NOSUPERUSER CREATEROLE CREATEDB PASSWORD 'ci-only-password'"
 
       - name: Run feature tests against disposable PostgreSQL
         working-directory: apps/platform-v2
