@@ -74,6 +74,26 @@ class TenantBoundaryTest extends TestCase
             'state' => 'healthy',
             'checked_at' => now()->subMinutes(5),
         ]);
+        $publicDomain = TenantDomain::query()->create([
+            'organization_id' => $organization->id,
+            'domain' => 'public-dashboard-pesantren.test',
+            'purpose' => 'public',
+            'verified_at' => now(),
+        ]);
+        TechnicalCheck::query()->create([
+            'organization_id' => $organization->id,
+            'tenant_domain_id' => $publicDomain->id,
+            'check_key' => 'public_website',
+            'state' => 'healthy',
+            'checked_at' => now()->subMinutes(2),
+        ]);
+        AuditEvent::query()->create([
+            'organization_id' => $organization->id,
+            'actor_type' => 'system',
+            'event' => 'organization.website_check',
+            'metadata' => ['state' => 'healthy', 'secret' => 'website-check-secret-must-not-render'],
+            'created_at' => now()->subSeconds(30),
+        ]);
         AuditEvent::query()->create([
             'organization_id' => $organization->id,
             'actor_type' => 'system',
@@ -98,6 +118,11 @@ class TenantBoundaryTest extends TestCase
             ->assertOk()
             ->assertSee('Domain lembaga')
             ->assertSee('dashboard-pesantren.test')
+            ->assertSee('public-dashboard-pesantren.test')
+            ->assertSee('Kesehatan situs · Sehat')
+            ->assertSee('Terakhir diperiksa')
+            ->assertSee('Status website berubah')
+            ->assertDontSee('website-check-secret-must-not-render')
             ->assertSee('Ajukan perubahan domain')
             ->assertSee('Kesehatan ruang kerja')
             ->assertSee('Sehat')

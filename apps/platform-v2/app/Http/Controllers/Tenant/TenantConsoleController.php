@@ -21,6 +21,7 @@ class TenantConsoleController extends Controller
             ->values();
 
         $domains = $organization->domains()
+            ->with('latestWebsiteCheck')
             ->orderByDesc('is_canonical')
             ->orderBy('purpose')
             ->orderBy('domain')
@@ -37,6 +38,7 @@ class TenantConsoleController extends Controller
             'organization.setup_completed' => 'Penyiapan ruang selesai',
             'organization.service_state_changed' => 'Status layanan diperbarui',
             'organization.technical_check' => 'Pemeriksaan kesehatan dilakukan',
+            'organization.website_check' => 'Status website berubah',
             'organization.domain_verification_issued' => 'Instruksi verifikasi domain dibuat',
             'organization.domain_verified' => 'Domain berhasil diverifikasi',
             'organization.module_enabled' => 'Modul layanan diaktifkan',
