@@ -162,4 +162,3 @@ volumes:
   central-db-data:
   platform-storage:
   clamav-data:
-
