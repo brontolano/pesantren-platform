@@ -145,6 +145,20 @@
 </section>
 @endif
 
+@if($canViewOrganizations)
+<section class="dashboard-followup" aria-labelledby="website-health-title">
+    <div class="dashboard-section-heading"><div><h2 id="website-health-title">Kesehatan situs pesantren</h2><p class="field-hint">Pemeriksaan HTTPS berkala untuk domain publik terverifikasi pada layanan aktif.</p></div><a class="dashboard-view-all" href="{{ route('platform.organizations.index') }}">Kelola domain</a></div>
+    <div class="dashboard-followup__grid dashboard-followup__grid--health">
+        @foreach(['healthy'=>['Sehat','Merespons normal'],'degraded'=>['Perlu ditinjau','Situs mengalihkan pengunjung'],'failed'=>['Bermasalah','HTTPS atau respons situs gagal'],'not_checked'=>['Belum diperiksa','Pemeriksaan berkala belum tercatat']] as $state=>$copy)
+            <x-pesantren-ui::card class="dashboard-followup-card" aria-labelledby="website-health-{{ $state }}">
+                <div class="dashboard-followup-card__content"><div><h3 id="website-health-{{ $state }}">{{ $copy[0] }}</h3><p class="field-hint">{{ $copy[1] }}</p></div><strong class="dashboard-followup-card__count">{{ number_format($websiteHealthCounts[$state], 0, ',', '.') }}</strong></div>
+                <a class="dashboard-followup-card__link" href="{{ route('platform.organizations.index', ['website_health' => $state]) }}">Lihat domain <span aria-hidden="true">→</span></a>
+            </x-pesantren-ui::card>
+        @endforeach
+    </div>
+</section>
+@endif
+
 <div class="dashboard-insights">
     <x-pesantren-ui::card class="dashboard-trend" aria-labelledby="trend-title">
         <x-slot:header>
@@ -224,3 +238,4 @@
 </section>
 @endif
 @endsection
+
