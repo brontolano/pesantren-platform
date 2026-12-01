@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 6611)
+Total output lines: 480
+
 <?php
 
 namespace App\Http\Controllers\Platform;
@@ -72,7 +75,7 @@ class PlatformConsoleController extends Controller
         $end = now();
         $databaseDriver = DB::connection('central')->getDriverName();
         $dateExpression = $databaseDriver === 'pgsql'
-            ? "DATE(created_at AT TIME ZONE 'Asia/Jakarta')"
+            ? "TO_CHAR(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD')"
             : 'DATE(created_at)';
         $dailyTotals = AuditEvent::query()
             ->selectRaw($dateExpression.' as activity_day, COUNT(*) as total')
@@ -151,180 +154,7 @@ class PlatformConsoleController extends Controller
         return view('platform.accounts', [
             'accounts' => PlatformOperator::query()->orderBy('name')->paginate(15),
             'roleOptions' => PlatformRole::options(),
-            'currentOperatorId' => request()->user('platform')->getKey(),
-            'activeOwnerCount' => PlatformOperator::query()->where('role', 'owner')->where('is_active', true)->count(),
-            'canManageOperators' => request()->user('platform')->hasPlatformPermission('operators.manage'),
-            'operatorInvitationTtlMinutes' => config('tenancy.operator_invitation_ttl_minutes'),
-            'operatorInvitations' => request()->user('platform')->hasPlatformPermission('operators.manage')
-                ? PlatformOperatorInvitation::query()->whereNull('accepted_at')->where('expires_at', '>', now())->latest()->get()
-                : collect(),
-        ]);
-    }
-
-    public function updateOperatorAccess(PlatformOperator $operator, Request $request, PlatformAudit $audit, PlatformOwnerAccessLock $ownerAccessLock): RedirectResponse
-    {
-        $data = $request->validate([
-            'role' => ['required', 'in:'.implode(',', array_keys(PlatformRole::options()))],
-            'is_active' => ['required', 'boolean'],
-        ]);
-        $actor = $request->user('platform');
-
-        DB::connection('central')->transaction(function () use ($operator, $data, $actor, $audit, $ownerAccessLock): void {
-            $ownerAccessLock->acquire();
-            $lockedOperator = PlatformOperator::query()->lockForUpdate()->findOrFail($operator->getKey());
-            $nextActive = (bool) $data['is_active'];
-            $nextRole = (string) $data['role'];
-
-            abort_if($lockedOperator->is($actor) && (! $nextActive || $nextRole !== 'owner'), 409, 'Minta pemilik platform lain mengubah akses akun Anda.');
-
-            if ($lockedOperator->role === 'owner' && $lockedOperator->is_active && ($nextRole !== 'owner' || ! $nextActive)) {
-                $otherActiveOwners = PlatformOperator::query()
-                    ->where('id', '<>', $lockedOperator->getKey())
-                    ->where('role', 'owner')
-                    ->where('is_active', true)
-                    ->count();
-
-                abort_if($otherActiveOwners < 1, 409, 'Tetapkan pemilik platform aktif lain sebelum mengubah akses ini.');
-            }
-
-            $previous = ['role' => $lockedOperator->role, 'is_active' => $lockedOperator->is_active];
-            $next = ['role' => $nextRole, 'is_active' => $nextActive];
-            $lockedOperator->forceFill($next + ['access_version' => $lockedOperator->access_version + ($previous !== $next ? 1 : 0)])->save();
-            $audit->record('operator.access_changed', null, [
-                'from' => $previous,
-                'to' => ['role' => $nextRole, 'is_active' => $nextActive],
-            ], PlatformOperator::class, $lockedOperator->getKey());
-        });
-
-        return back()->with('success', 'Peran dan status akun operator diperbarui.');
-    }
-
-    public function organizations(Request $request): View
-    {
-        $filters = $request->validate([
-            'q' => ['nullable', 'string', 'max:160'],
-            'setup_state' => ['nullable', 'in:draft,pending,running,ready,failed'],
-            'service_state' => ['nullable', 'in:inactive,active,suspended'],
-            'module_id' => ['nullable', 'integer', 'min:1'],
-            'domain_status' => ['nullable', 'in:unverified,verified,missing'],
-        ]);
-        $modules = ModuleCatalogItem::query()->where('available', true)->orderBy('name')->get(['id', 'name']);
-
-        $operator = DB::connection('central')->getDriverName() === 'pgsql' ? 'ilike' : 'like';
-        $query = Organization::query()
-            ->with('domains')
-            ->withCount(['moduleEntitlements as enabled_modules_count' => fn ($query) => $query->whereHas('module', fn ($module) => $module->where('available', true)->where('implemented', true))])
-            ->withExists(['domains as has_unverified_canonical_domain' => fn ($domains) => $domains->where('is_canonical', true)->whereNull('verified_at')])
-            ->withExists(['domains as has_verified_canonical_domain' => fn ($domains) => $domains->where('is_canonical', true)->whereNotNull('verified_at')])
-            ->when(trim((string) ($filters['q'] ?? '')) !== '', function ($builder) use ($filters, $operator): void {
-                $term = '%'.trim($filters['q']).'%';
-                $builder->where(fn ($nested) => $nested->where('name', $operator, $term)->orWhere('canonical_domain', $operator, $term));
-            })->when(! empty($filters['setup_state']), fn ($builder) => $builder->where('setup_state', $filters['setup_state']))
-            ->when(! empty($filters['service_state']), fn ($builder) => $builder->where('service_state', $filters['service_state']))
-            ->when(($filters['domain_status'] ?? null) === 'unverified', fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('is_canonical', true)->whereNull('verified_at')))
-            ->when(($filters['domain_status'] ?? null) === 'verified', fn ($builder) => $builder->whereHas('domains', fn ($domains) => $domains->where('is_canonical', true)->whereNotNull('verified_at')))
-            ->when(($filters['domain_status'] ?? null) === 'missing', fn ($builder) => $builder->whereDoesntHave('domains', fn ($domains) => $domains->where('is_canonical', true)))
-            ->when(! empty($filters['module_id']) && $modules->contains('id', (int) $filters['module_id']), function ($builder) use ($filters): void {
-                $builder->whereHas('moduleEntitlements', fn ($entitlements) => $entitlements->where('module_catalog_item_id', (int) $filters['module_id']));
-            });
-
-        return view('platform.organizations', [
-            'organizations' => $query->latest('id')->paginate(15)->withQueryString(),
-            'modules' => $modules,
-            'filters' => $filters,
-            'onboardingEnabled' => app(PlatformConfiguration::class)->onboardingEnabled(),
-        ]);
-    }
-
-    public function storeDraft(Request $request, CreateTenantDraft $drafts, PlatformConfiguration $configuration): RedirectResponse
-    {
-        if (! $configuration->onboardingEnabled()) {
-            return redirect()->route('platform.organizations.index')->with('error', 'Pembuatan draf pesantren sedang dihentikan sementara.');
-        }
-
-        $input = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:160'],
-            'official_name' => ['nullable', 'string', 'min:3', 'max:160'],
-            'contact_name' => ['nullable', 'string', 'max:120'],
-            'contact_email' => ['nullable', 'email', 'max:190'],
-            'contact_phone' => ['nullable', 'string', 'max:32', 'regex:/^\+?[0-9 ().-]{8,32}$/'],
-            'organization_type' => ['required', 'in:pesantren,yayasan,organisasi_islam,majelis_taklim'],
-            'primary_address' => ['nullable', 'string', 'max:500'],
-            'canonical_domain' => ['required', 'string', 'max:253'],
-            'public_domain' => ['nullable', 'string', 'max:253'],
-            'first_admin_email' => ['required', 'email', 'max:190'],
-        ], [
-            'name.required' => 'Isi nama organisasi.',
-            'organization_type.required' => 'Pilih jenis organisasi.',
-            'first_admin_email.email' => 'Masukkan alamat email yang valid.',
-        ]);
-
-        $draft = $drafts->handle($input);
-
-        return redirect()->route('platform.organizations.index')->with('success', 'Draf organisasi tersimpan. Lanjutkan penyiapan dari daftar organisasi.')->with('created_organization_id', $draft->id);
-    }
-
-    public function editOrganizationAddress(Organization $organization): View
-    {
-        return view('platform.organization-address', compact('organization'));
-    }
-
-    public function updateOrganizationAddress(Organization $organization, Request $request, PlatformAudit $audit): RedirectResponse
-    {
-        $data = $request->validate([
-            'primary_address' => ['nullable', 'string', 'max:500'],
-        ], [
-            'primary_address.max' => 'Alamat lokasi utama maksimal 500 karakter.',
-        ]);
-        $address = filled($data['primary_address'] ?? null) ? trim($data['primary_address']) : null;
-
-        DB::connection('central')->transaction(function () use ($organization, $address, $audit): void {
-            $locked = Organization::query()->lockForUpdate()->findOrFail($organization->getKey());
-            $previousSet = filled($locked->primary_address);
-            $nextSet = filled($address);
-
-            if ($locked->primary_address === $address) {
-                return;
-            }
-
-            $locked->forceFill(['primary_address' => $address])->save();
-            $audit->record('organization.primary_address_updated', $locked->id, [
-                'from_set' => $previousSet,
-                'to_set' => $nextSet,
-            ], Organization::class, $locked->id);
-        });
-
-        return redirect()->route('platform.organizations.index')
-            ->with('success', 'Alamat lokasi utama pesantren diperbarui.');
-    }
-
-    public function editOrganizationIdentity(Organization $organization): View
-    {
-        return view('platform.organization-identity', compact('organization'));
-    }
-
-    public function updateOrganizationIdentity(Organization $organization, Request $request, PlatformAudit $audit): RedirectResponse
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:160'],
-            'official_name' => ['nullable', 'string', 'min:3', 'max:160'],
-            'contact_name' => ['nullable', 'string', 'max:120'],
-            'contact_email' => ['nullable', 'email', 'max:190'],
-            'contact_phone' => ['nullable', 'string', 'max:32', 'regex:/^\\+?[0-9 ().-]{8,32}$/'],
-        ], [
-            'contact_phone.regex' => 'Masukkan nomor kontak yang valid, termasuk kode negara bila diperlukan.',
-        ]);
-
-        $data = [
-            'name' => trim($data['name']),
-            'official_name' => filled($data['official_name'] ?? null) ? trim($data['official_name']) : null,
-            'contact_name' => filled($data['contact_name'] ?? null) ? trim($data['contact_name']) : null,
-            'contact_email' => filled($data['contact_email'] ?? null) ? mb_strtolower(trim($data['contact_email'])) : null,
-            'contact_phone' => filled($data['contact_phone'] ?? null) ? trim($data['contact_phone']) : null,
-        ];
-
-        DB::connection('central')->transaction(function () use ($organization, $data, $audit): void {
-            $locked = Organization::query()->lockForUpdate()->findOrFail($organization->getKey());
+            'currentOperatorId' …2611 tokens truncated…ery()->lockForUpdate()->findOrFail($organization->getKey());
             $changedFields = collect($data)
                 ->filter(fn ($value, string $field): bool => $locked->{$field} !== $value)
                 ->keys()
@@ -477,3 +307,4 @@ class PlatformConsoleController extends Controller
         return view('platform.activity', ['events' => AuditEvent::query()->latest('created_at')->paginate(25)]);
     }
 }
+
