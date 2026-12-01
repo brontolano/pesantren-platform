@@ -34,7 +34,14 @@ class TenantSupportTicketController extends Controller
             ];
         }
 
-        return view('tenant.support-tickets.index', compact('organization', 'tickets', 'moduleRequest'));
+        $domainRequest = $request->query('category') === 'domain'
+            ? [
+                'subject' => 'Permintaan perubahan atau bantuan domain',
+                'body' => 'Mohon tinjau permintaan domain lembaga kami. Domain yang ingin ditambahkan/diubah: ',
+            ]
+            : null;
+
+        return view('tenant.support-tickets.index', compact('organization', 'tickets', 'moduleRequest', 'domainRequest'));
     }
 
     public function store(Request $request, SupportTicketService $service): RedirectResponse

@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditEvent;
 use App\Models\ModuleCatalogItem;
 use App\Models\Organization;
 use App\Models\PlatformInvitation;
+use App\Models\TechnicalCheck;
 use App\Models\TenantAdmin;
 use App\Models\TenantDomain;
 use App\Models\TenantModuleEntitlement;
@@ -38,6 +40,13 @@ class TenantBoundaryTest extends TestCase
             ->assertRedirect('/pondok/beranda');
 
         $this->assertNotNull($invitation->fresh()->used_at);
+        $this->get('http://'.$organization->canonical_domain.'/pondok/login')
+            ->assertOk();
+        $this->post('http://'.$organization->canonical_domain.'/pondok/login', [
+            'email' => 'admin@dashboard-pesantren.test',
+            'password' => 'password-test-1234',
+        ])->assertRedirect('/pondok/beranda');
+
         $this->get('http://'.$organization->canonical_domain.'/pondok/beranda')
             ->assertOk()
             ->assertSee('Pondok Demo Fiktif')
@@ -50,6 +59,61 @@ class TenantBoundaryTest extends TestCase
             'password_confirmation' => 'password-test-1234',
         ])
             ->assertStatus(410);
+    }
+
+    public function test_dashboard_shows_only_scoped_domains_health_and_sanitized_system_activity(): void
+    {
+        $organization = $this->readyOrganization('dashboard-pesantren.test', 'Pondok Dashboard Fiktif');
+        $otherOrganization = $this->readyOrganization('lain-dashboard.test', 'Pondok Lain Fiktif');
+        $this->createTenantAdmin($organization, 'admin@dashboard-pesantren.test', 'password-test-1234');
+        TechnicalCheck::query()->create([
+            'organization_id' => $organization->id,
+            'check_key' => 'tenant_database',
+            'state' => 'healthy',
+            'checked_at' => now()->subMinutes(5),
+        ]);
+        AuditEvent::query()->create([
+            'organization_id' => $organization->id,
+            'actor_type' => 'system',
+            'event' => 'organization.technical_check',
+            'metadata' => ['state' => 'healthy', 'secret' => 'must-not-render'],
+            'created_at' => now()->subMinute(),
+        ]);
+        AuditEvent::query()->create([
+            'organization_id' => $otherOrganization->id,
+            'actor_type' => 'system',
+            'event' => 'organization.service_state_changed',
+            'metadata' => ['secret' => 'another-tenant-secret'],
+            'created_at' => now(),
+        ]);
+
+        $this->post('http://'.$organization->canonical_domain.'/pondok/login', [
+            'email' => 'admin@dashboard-pesantren.test',
+            'password' => 'password-test-1234',
+        ])->assertRedirect('/pondok/beranda');
+
+        $this->get('http://'.$organization->canonical_domain.'/pondok/beranda')
+            ->assertOk()
+            ->assertSee('Domain lembaga')
+            ->assertSee('dashboard-pesantren.test')
+            ->assertSee('Ajukan perubahan domain')
+            ->assertSee('Kesehatan ruang kerja')
+            ->assertSee('Sehat')
+            ->assertSee('Aktivitas sistem dan situs')
+            ->assertDontSee('lain-dashboard.test')
+            ->assertDontSee('Pondok Lain Fiktif')
+            ->assertDontSee('must-not-render')
+            ->assertDontSee('another-tenant-secret');
+
+        $this->get('http://'.$organization->canonical_domain.'/pondok/dukungan?category=domain')
+            ->assertOk()
+            ->assertSee('Permintaan perubahan atau bantuan domain');
+
+        $this->assertDatabaseHas('audit_events', [
+            'organization_id' => $organization->id,
+            'actor_type' => 'tenant_admin',
+            'event' => 'tenant.operations_dashboard_viewed',
+        ], 'central');
     }
 
     public function test_expired_invitation_is_rejected(): void
@@ -178,6 +242,7 @@ class TenantBoundaryTest extends TestCase
             'service_state' => 'active',
         ]);
         TenantDomain::query()->create(['organization_id' => $organization->id, 'domain' => $domain, 'is_canonical' => true, 'verified_at' => now()]);
+        TenantDomain::query()->where('organization_id', $organization->id)->update(['purpose' => 'login']);
         $this->app->instance(TenantDatabaseProvisioner::class, new FakeTenantDatabaseProvisioner);
         app(TenantDatabaseProvisioner::class)->provision($organization);
 

@@ -23,7 +23,7 @@ class PublicTenantSiteController extends Controller
     {
         $domain = TenantDomain::query()->where('domain', strtolower(rtrim($request->getHost(), '.')))->where('purpose', 'public')->first();
         if (! $domain) {
-            return redirect($this->centralPublicUrl(route('platform.dashboard', [], false)));
+            return view('platform.public-home');
         }
 
         return $this->showForPublicDomain($domain, $connections, $request);

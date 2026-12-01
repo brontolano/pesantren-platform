@@ -32,7 +32,10 @@ class PlatformConfigurationTest extends TestCase
                 'support_onsite_schedule' => '',
                 'contribution_recipient_name' => '',
                 'contribution_governance_owner' => '',
-                'data_retention_policy' => '',
+                'contribution_use' => 'Infrastruktur, SDM, dan pengembangan platform',
+                'data_retention_policy' => 'Hapus 1 tahun setelah layanan berakhir',
+                'incident_handling_target' => '1–2 jam saat stabil',
+                'maintenance_window_target' => 'Maksimal 1 hari kerja',
                 'rpo_hours' => '',
                 'rto_hours' => '',
             ])
@@ -48,6 +51,7 @@ class PlatformConfigurationTest extends TestCase
         $this->assertSame('Pondok Uji', $settings['pilot_institution_name']);
         $this->assertSame('6281234567890', $settings['support_whatsapp_number']);
         $this->assertNull($settings['contribution_recipient_name']);
+        $this->assertSame('Infrastruktur, SDM, dan pengembangan platform', $settings['contribution_use']);
         $this->assertDatabaseHas('audit_events', [
             'event' => 'platform.operational_settings_changed',
             'actor_id' => $operator->id,

@@ -64,9 +64,8 @@
                 <p class="pu-shell__nav-label">Ruang organisasi</p>
                 <ul class="pu-shell__nav-list">
                     <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.dashboard')) aria-current="page" @endif href="{{ route('tenant.dashboard') }}"><x-pesantren-ui::icon name="dashboard" />Beranda</a></li>
+                    <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.site.*') || request()->routeIs('tenant.site-pages.*')) aria-current="page" @endif href="{{ route('tenant.site.edit') }}"><x-pesantren-ui::icon name="globe" />Domain &amp; situs</a></li>
                     <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.modules.catalog')) aria-current="page" @endif href="{{ route('tenant.modules.catalog') }}"><x-pesantren-ui::icon name="layers" />Katalog modul</a></li>
-                    <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.site.*')) aria-current="page" @endif href="{{ route('tenant.site.edit') }}"><x-pesantren-ui::icon name="globe" />Situs publik</a></li>
-                    <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.site-pages.*')) aria-current="page" @endif href="{{ route('tenant.site-pages.index') }}"><x-pesantren-ui::icon name="layers" />Halaman situs</a></li>
                     <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.donations')) aria-current="page" @endif href="{{ route('tenant.donations') }}"><x-pesantren-ui::icon name="receipt" />Donasi platform</a></li>
                     <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.support-tickets.*')) aria-current="page" @endif href="{{ route('tenant.support-tickets.index') }}"><x-pesantren-ui::icon name="inbox" />Dukungan</a></li>
                     <li><a class="pu-shell__nav-link" @if(request()->routeIs('tenant.announcements.*')) aria-current="page" @endif href="{{ route('tenant.announcements.index') }}"><x-pesantren-ui::icon name="mail" />Kotak masuk</a></li>

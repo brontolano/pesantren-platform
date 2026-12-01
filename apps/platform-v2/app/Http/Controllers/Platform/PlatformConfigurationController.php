@@ -44,12 +44,15 @@ class PlatformConfigurationController extends Controller
             'support_onsite_schedule' => ['nullable', 'string', 'max:500'],
             'contribution_recipient_name' => ['nullable', 'string', 'max:180'],
             'contribution_governance_owner' => ['nullable', 'string', 'max:180'],
+            'contribution_use' => ['required', 'string', 'max:500'],
             'data_retention_policy' => ['nullable', 'string', 'max:2000'],
+            'incident_handling_target' => ['required', 'string', 'max:500'],
+            'maintenance_window_target' => ['required', 'string', 'max:500'],
             'rpo_hours' => ['nullable', 'integer', 'min:1', 'max:8760'],
             'rto_hours' => ['nullable', 'integer', 'min:1', 'max:8760'],
         ]);
 
-        foreach (['pilot_first_flow', 'support_onsite_schedule', 'contribution_recipient_name', 'contribution_governance_owner', 'data_retention_policy'] as $field) {
+        foreach (['pilot_first_flow', 'support_onsite_schedule', 'contribution_recipient_name', 'contribution_governance_owner', 'contribution_use', 'data_retention_policy', 'incident_handling_target', 'maintenance_window_target'] as $field) {
             $data[$field] = filled($data[$field] ?? null) ? trim($data[$field]) : null;
         }
 
