@@ -20,8 +20,8 @@
     <env name="DB_DATABASE" value="pesantren_v2_test"/>
     <env name="DB_USERNAME" value="platform_v2_test"/>
     <env name="DB_PASSWORD" value="ci-only-password"/>
-    <env name="DB_PROVISIONER_USERNAME" value="%env(default:platform_v2_provisioner:DB_PROVISIONER_USERNAME)%"/>
-    <env name="DB_PROVISIONER_PASSWORD" value="%env(default:ci-only-password:DB_PROVISIONER_PASSWORD)%"/>
+    <env name="DB_PROVISIONER_USERNAME" value="platform_v2_provisioner" force="true"/>
+    <env name="DB_PROVISIONER_PASSWORD" value="ci-only-password" force="true"/>
     <env name="TENANT_TEST_DRIVER" value="sqlite" force="true"/>
     <env name="SESSION_DRIVER" value="array"/>
     <env name="CACHE_STORE" value="array" force="true"/>
