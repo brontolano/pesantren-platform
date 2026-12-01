@@ -252,4 +252,3 @@ class PlatformOperationsTest extends TestCase
         DB::connection('central')->table('audit_events')->where('id', $event->id)->update(['event' => 'test.rewritten']);
     }
 }
-
