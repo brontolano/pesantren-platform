@@ -1,0 +1,20 @@
+{
+	admin off
+	frankenphp
+	order php_server before file_server
+}
+
+:8080 {
+	root * /workspace/apps/platform-v2/public
+	encode zstd gzip
+
+	@versionedAssets path /build/*
+	header @versionedAssets Cache-Control "public, max-age=31536000, immutable"
+
+	log {
+		output stdout
+		format json
+	}
+
+	php_server
+}

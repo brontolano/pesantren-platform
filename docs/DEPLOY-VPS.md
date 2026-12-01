@@ -1,65 +1,36 @@
-# Deploy ke VPS Hostinger
+# Panduan rilis aplikasi
 
-## Prerequisites
-- VPS Hostinger dengan Docker+Traefik (Ubuntu 24.04)
-- Domain `pesantren.online` sudah dibeli
-- SSH access ke VPS
+Panduan ini menjelaskan cara menyiapkan rilis tanpa membuka konfigurasi lingkungan produksi. Nilai rahasia dan detail host harus disimpan di pengelola rahasia, bukan di repositori.
 
-## GitHub Actions Secrets
+## Pisahkan aplikasi lama dan v2
 
-Set ini di GitHub → Settings → Secrets → Actions:
+Berkas root docker-compose.production.yml mengatur aplikasi lama. Jangan memakai atau mengganti stack tersebut untuk meluncurkan v2. Kandidat v2 dibangun dari apps/platform-v2/Dockerfile. Siapkan manifest deployment v2 tersendiri dengan basis data, penyimpanan, jaringan, dan rahasia terpisah sebelum staging dibuat.
 
-| Secret | Value | Contoh |
-|---|---|---|
-| `VPS_HOST` | IP address VPS | `srv1654110.hstgr.cloud` |
-| `VPS_USER` | SSH user | `root` |
-| `VPS_PORT` | SSH port | `22` |
-| `VPS_SSH_KEY` | Private key untuk SSH | Generate dengan `ssh-keygen` |
-| `VPS_PATH` | Path app di VPS | `/opt/pesantren-platform` |
+Repositori tidak menetapkan bahwa setiap perubahan branch otomatis menjadi rilis produksi. Sebelum merge atau rilis, periksa konfigurasi pipeline yang aktif dan pastikan targetnya lingkungan yang dimaksud.
 
-## First-Time Setup
+## Alur rilis
 
-```bash
-# SSH ke VPS
-ssh root@srv1654110.hstgr.cloud
+1. Tinjau perubahan kode, migrasi, izin, dan dokumentasi. Pastikan pemeriksaan CI untuk commit kandidat lulus.
+2. Bangun image dari commit yang ditinjau dan catat digest serta hasil build.
+3. Pasang image di staging terisolasi menggunakan rahasia yang disiapkan di luar repositori.
+4. Jalankan migrasi sesuai prosedur yang disetujui. Aplikasi tidak menjalankan migrasi otomatis saat startup.
+5. Uji login dan MFA, isolasi tenant, email, antrean, penjadwal, unggahan privat, aksesibilitas, pemulihan cadangan, serta pemantauan.
+6. Dapatkan persetujuan pemilik sebelum perubahan lalu lintas produksi. Siapkan cara mengembalikan layanan ke versi sebelumnya.
 
-# Download & jalankan setup script
-curl -sL https://raw.githubusercontent.com/brontolano/pesantren-platform/main/scripts/setup-vps.sh | bash
-```
+Jangan gunakan data santri nyata di staging sebelum kebijakan akses, retensi, dan pemulihan disetujui. Gunakan akun serta data sintetis.
 
-Atau manual:
-```bash
-ssh root@srv1654110.hstgr.cloud
-git clone https://github.com/brontolano/pesantren-platform.git /opt/pesantren-platform
-cd /opt/pesantren-platform
-chmod +x scripts/setup-vps.sh
-./scripts/setup-vps.sh
-```
+## Rahasia dan data
 
-## DNS Setup
+Sediakan APP_KEY, kredensial PostgreSQL, SMTP, penyimpanan berkas, dan kredensial pemindai lampiran melalui pengelola rahasia. Jangan memasukkannya ke image, berkas contoh, log, tiket, atau tangkapan layar.
 
-Di Hostinger DNS Manager atau registrar domain:
+Simpan data pusat, basis data tenant, unggahan privat, dan berkas publik pada volume persisten yang terpisah sesuai klasifikasi data. Batasi akses operator dan proses aplikasi. Uji pemulihan dari cadangan sebelum rilis.
 
-| Type | Name | Value |
-|---|---|---|
-| A | `@` | `<IP VPS>` |
-| A | `*` | `<IP VPS>` |
-| CNAME | `www` | `pesantren.online` |
+## Pemantauan dan pemulihan
 
-Untuk tenant dengan custom domain (misal `asy-syifaa.sch.id`):
-- Pesantren set CNAME: `asy-syifaa.sch.id` → `pesantren.online`
-- Pesantren set CNAME: `sistem.asy-syifaa.sch.id` → `pesantren.online`
+Periksa health check aplikasi, log proses, antrean tertunda/gagal, hasil pengiriman email, dan status migrasi setelah pemasangan. Hindari mencatat kata sandi, token, isi tiket, atau data pribadi dalam log.
 
-## Subsequent Deploys
+Sebelum rilis, uji prosedur rollback dengan kandidat dan data sintetis. Kembalikan lalu lintas ke versi sebelumnya bila pemeriksaan kesehatan atau fungsi utama gagal. Jangan menghapus volume atau menjalankan migrasi mundur yang menghapus data tanpa rencana pemulihan yang sudah diuji.
 
-Otomatis via GitHub Actions saat push ke `main` (test harus hijau).
+## Status kandidat saat ini
 
-Manual:
-```bash
-ssh root@srv1654110.hstgr.cloud
-cd /opt/pesantren-platform
-git pull origin main
-docker compose -f docker-compose.production.yml up -d --build
-docker compose -f docker-compose.production.yml exec app php artisan migrate --force
-docker compose -f docker-compose.production.yml exec app php artisan optimize:clear
-```
+V2 belum memiliki penerimaan staging yang lengkap. Belum ada bukti end-to-end untuk pemulihan seluruh data tenant dan berkas, pengukuran performa staging, uji aksesibilitas, pengiriman email nyata, atau latihan rollback. Jangan menafsirkan build image atau tes lokal sebagai persetujuan rilis produksi.

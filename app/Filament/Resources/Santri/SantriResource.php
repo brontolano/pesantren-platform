@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Santri;
 use App\Filament\Resources\Santri\Pages\CreateSantri;
 use App\Filament\Resources\Santri\Pages\EditSantri;
 use App\Filament\Resources\Santri\Pages\ListSantri;
+use App\Filament\Resources\Santri\Pages\ViewSantri;
 use App\Models\Setting;
 use App\Services\StorageQuotaService;
 use App\Support\CustomFieldRegistry;
@@ -19,6 +20,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Actions as FormActions;
@@ -591,7 +593,7 @@ class SantriResource extends Resource
      * DAN ->contextMenuActions() (menu klik-kanan A5). Ekstraksi verbatim dari
      * blok actions lama; nol logika baru; ->visible()/otorisasi tetap berlaku.
      *
-     * @return array<int, \Filament\Actions\Action>
+     * @return array<int, FormAction>
      */
     protected static function rowActions(): array
     {
@@ -601,79 +603,79 @@ class SantriResource extends Resource
                 ->icon('heroicon-o-identification')
                 ->action(fn ($record) => static::unduhIdCard(collect([$record]))),
             // Adopsi html2media: pratinjau + unduh PDF / cetak kartu rapi dari
-                // modal (jalur unduh lama via ReportExportService dipertahankan sbg
-                // fallback). Render template 'id-card-santri' berikut kop brand.
-                Html2MediaAction::make('pdf_id_card')
-                    ->label('PDF ID Card')
-                    ->icon('heroicon-o-arrow-down-tray')
-                    ->format('a4')
-                    ->orientation('portrait')
-                    ->preview()
-                    ->savePdf()
-                    ->filename(fn ($record): string => 'id-card-'.($record->nis ?: $record->getKey()))
-                    ->content(fn ($record) => PrintContent::idCard(collect([$record]))),
-                Action::make('kirim_kredensial')
-                    ->label('Kirim Kredensial')
-                    ->icon('heroicon-o-key')
-                    ->color('warning')
-                    ->visible(fn (): bool => auth()->user()?->can('manage_santri') ?? false)
-                    ->modalHeading('Kirim Info Login App Santri')
-                    ->modalDescription('Akun santri dibuat (bila belum), PIN baru 6 digit di-generate, lalu dikirim via WhatsApp ke nomor wali di bawah. Santri login pakai NIS + PIN. Periksa nomornya baik-baik.')
-                    ->modalSubmitActionLabel('Buat PIN & Kirim')
-                    ->form([
-                        TextInput::make('no_hp')
-                            ->label('Nomor WhatsApp Wali Tujuan')
-                            ->tel()
-                            ->required()
-                            ->default(fn (Santri $record): ?string => $record->no_hp_wali ?: ($record->no_hp_ayah ?: $record->no_hp_ibu))
-                            ->helperText('Default = No. HP Wali Utama. Bisa diubah ke nomor ayah/ibu.'),
-                    ])
-                    ->action(function (Santri $record, array $data): void {
-                        $terkirim = static::kirimKredensialSantri($record, (string) $data['no_hp']);
-                        Notification::make()
-                            ->title($terkirim ? 'Kredensial terkirim' : 'PIN dibuat, tapi WA gagal/template nonaktif')
-                            ->body($terkirim
-                                ? "Info login (NIS {$record->nis} + PIN baru) dikirim ke {$data['no_hp']}."
-                                : 'PIN baru sudah dibuat. Aktifkan template KREDENSIAL_SANTRI / cek nomor WA.')
-                            ->{$terkirim ? 'success' : 'warning'}()
-                            ->send();
-                    }),
-                Action::make('mutasi_keluar')
-                    ->label('Mutasi Keluar')
-                    ->icon('heroicon-o-arrow-right-start-on-rectangle')
-                    ->color('danger')
-                    ->visible(fn (Santri $record): bool => $record->status === 'aktif'
-                        && (auth()->user()?->can('manage_santri') ?? false))
-                    ->modalHeading('Mutasi Keluar (Pindah Pondok)')
-                    ->modalDescription('Status santri menjadi keluar, penempatan kelas ditutup. Riwayat nilai & penempatan tetap tersimpan.')
-                    ->form([
-                        DatePicker::make('tanggal')->label('Tanggal Mutasi')->default(now())->required(),
-                        Textarea::make('alasan')->label('Alasan / Pondok Tujuan')->rows(3)->required(),
-                        FileUpload::make('file_surat')
-                            ->label('Arsip Surat Mutasi (opsional)')
-                            ->disk(StorageQuotaService::diskName())
-                            ->directory('mutasi')
-                            ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
-                            ->maxSize(4096)
-                            ->nullable(),
-                    ])
-                    ->action(function (Santri $record, array $data): void {
-                        try {
-                            // WP-08 — jalankan via service (jejak status + tutup penempatan, riwayat utuh).
-                            app(KelulusanService::class)->mutasiKeluar(
-                                $record,
-                                (string) $data['tanggal'],
-                                (string) $data['alasan'],
-                                $data['file_surat'] ?? null, // path hasil FileUpload (sudah tersimpan di disk tenant)
-                                auth()->user(),
-                            );
-                            Notification::make()->success()
-                                ->title('Santri dimutasi keluar — riwayat tetap tersimpan.')->send();
-                        } catch (\Throwable $e) {
-                            Notification::make()->danger()
-                                ->title('Gagal mutasi keluar')->body($e->getMessage())->send();
-                        }
-                    }),
+            // modal (jalur unduh lama via ReportExportService dipertahankan sbg
+            // fallback). Render template 'id-card-santri' berikut kop brand.
+            Html2MediaAction::make('pdf_id_card')
+                ->label('PDF ID Card')
+                ->icon('heroicon-o-arrow-down-tray')
+                ->format('a4')
+                ->orientation('portrait')
+                ->preview()
+                ->savePdf()
+                ->filename(fn ($record): string => 'id-card-'.($record->nis ?: $record->getKey()))
+                ->content(fn ($record) => PrintContent::idCard(collect([$record]))),
+            Action::make('kirim_kredensial')
+                ->label('Kirim Kredensial')
+                ->icon('heroicon-o-key')
+                ->color('warning')
+                ->visible(fn (): bool => auth()->user()?->can('manage_santri') ?? false)
+                ->modalHeading('Kirim Info Login App Santri')
+                ->modalDescription('Akun santri dibuat (bila belum), PIN baru 6 digit di-generate, lalu dikirim via WhatsApp ke nomor wali di bawah. Santri login pakai NIS + PIN. Periksa nomornya baik-baik.')
+                ->modalSubmitActionLabel('Buat PIN & Kirim')
+                ->form([
+                    TextInput::make('no_hp')
+                        ->label('Nomor WhatsApp Wali Tujuan')
+                        ->tel()
+                        ->required()
+                        ->default(fn (Santri $record): ?string => $record->no_hp_wali ?: ($record->no_hp_ayah ?: $record->no_hp_ibu))
+                        ->helperText('Default = No. HP Wali Utama. Bisa diubah ke nomor ayah/ibu.'),
+                ])
+                ->action(function (Santri $record, array $data): void {
+                    $terkirim = static::kirimKredensialSantri($record, (string) $data['no_hp']);
+                    Notification::make()
+                        ->title($terkirim ? 'Kredensial terkirim' : 'PIN dibuat, tapi WA gagal/template nonaktif')
+                        ->body($terkirim
+                            ? "Info login (NIS {$record->nis} + PIN baru) dikirim ke {$data['no_hp']}."
+                            : 'PIN baru sudah dibuat. Aktifkan template KREDENSIAL_SANTRI / cek nomor WA.')
+                        ->{$terkirim ? 'success' : 'warning'}()
+                        ->send();
+                }),
+            Action::make('mutasi_keluar')
+                ->label('Mutasi Keluar')
+                ->icon('heroicon-o-arrow-right-start-on-rectangle')
+                ->color('danger')
+                ->visible(fn (Santri $record): bool => $record->status === 'aktif'
+                    && (auth()->user()?->can('manage_santri') ?? false))
+                ->modalHeading('Mutasi Keluar (Pindah Pondok)')
+                ->modalDescription('Status santri menjadi keluar, penempatan kelas ditutup. Riwayat nilai & penempatan tetap tersimpan.')
+                ->form([
+                    DatePicker::make('tanggal')->label('Tanggal Mutasi')->default(now())->required(),
+                    Textarea::make('alasan')->label('Alasan / Pondok Tujuan')->rows(3)->required(),
+                    FileUpload::make('file_surat')
+                        ->label('Arsip Surat Mutasi (opsional)')
+                        ->disk(StorageQuotaService::diskName())
+                        ->directory('mutasi')
+                        ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
+                        ->maxSize(4096)
+                        ->nullable(),
+                ])
+                ->action(function (Santri $record, array $data): void {
+                    try {
+                        // WP-08 — jalankan via service (jejak status + tutup penempatan, riwayat utuh).
+                        app(KelulusanService::class)->mutasiKeluar(
+                            $record,
+                            (string) $data['tanggal'],
+                            (string) $data['alasan'],
+                            $data['file_surat'] ?? null, // path hasil FileUpload (sudah tersimpan di disk tenant)
+                            auth()->user(),
+                        );
+                        Notification::make()->success()
+                            ->title('Santri dimutasi keluar — riwayat tetap tersimpan.')->send();
+                    } catch (\Throwable $e) {
+                        Notification::make()->danger()
+                            ->title('Gagal mutasi keluar')->body($e->getMessage())->send();
+                    }
+                }),
             EditAction::make(),
             DeleteAction::make(),
         ];
@@ -750,12 +752,12 @@ class SantriResource extends Resource
         return $schema->components([
             \Filament\Infolists\Components\Section::make('Identitas')
                 ->schema([
-                    \Filament\Infolists\Components\TextEntry::make('nis')->label('NIS'),
-                    \Filament\Infolists\Components\TextEntry::make('nama')->label('Nama Lengkap'),
-                    \Filament\Infolists\Components\TextEntry::make('tempat_lahir')->label('Tempat Lahir')->placeholder('—'),
-                    \Filament\Infolists\Components\TextEntry::make('tanggal_lahir')->label('Tanggal Lahir')->date('d M Y')->placeholder('—'),
-                    \Filament\Infolists\Components\TextEntry::make('kelas.nama_kelas')->label('Kelas')->placeholder('—'),
-                    \Filament\Infolists\Components\TextEntry::make('status')->label('Status')->badge(),
+                    TextEntry::make('nis')->label('NIS'),
+                    TextEntry::make('nama')->label('Nama Lengkap'),
+                    TextEntry::make('tempat_lahir')->label('Tempat Lahir')->placeholder('—'),
+                    TextEntry::make('tanggal_lahir')->label('Tanggal Lahir')->date('d M Y')->placeholder('—'),
+                    TextEntry::make('kelas.nama_kelas')->label('Kelas')->placeholder('—'),
+                    TextEntry::make('status')->label('Status')->badge(),
                 ])
                 ->columns(2),
 
@@ -771,7 +773,7 @@ class SantriResource extends Resource
         return [
             'index' => ListSantri::route('/'),
             'create' => CreateSantri::route('/create'),
-            'view' => \App\Filament\Resources\Santri\Pages\ViewSantri::route('/{record}'),
+            'view' => ViewSantri::route('/{record}'),
             'edit' => EditSantri::route('/{record}/edit'),
         ];
     }

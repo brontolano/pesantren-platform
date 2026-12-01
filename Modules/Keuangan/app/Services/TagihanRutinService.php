@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Models\Tagihan;
 use Modules\Keuangan\Models\TagihanRutin;
+use Modules\Keuangan\Support\SyahriahKomponen;
 
 /**
  * Mesin penerbitan Tagihan Rutin (langganan SPP/makan/asrama/dll).
@@ -78,7 +79,7 @@ class TagihanRutinService
                     'keterangan' => $aturan->keterangan ?? $aturan->nama,
                     'nominal' => (float) $aturan->nominal,
                     // #332: salin rincian komponen ke tagihan (transparansi wali).
-                    'komponen' => \Modules\Keuangan\Support\SyahriahKomponen::normalize($aturan->komponen) ?: null,
+                    'komponen' => SyahriahKomponen::normalize($aturan->komponen) ?: null,
                     'jatuh_tempo' => $jatuhTempo,
                     'status' => 'belum_bayar',
                     'sumber_dana_id' => $aturan->sumber_dana_id,

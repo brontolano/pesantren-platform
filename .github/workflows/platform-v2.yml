@@ -1,0 +1,170 @@
+name: Platform v2 quality
+
+on:
+  push:
+    paths:
+      - 'apps/platform-v2/**'
+      - 'packages/pesantren-design-system/**'
+      - 'docs/v2/**'
+      - 'docs/PRD-REDESIGN-PESANTREN-ONLINE.md'
+      - 'scripts/v2-docs-check.mjs'
+      - 'scripts/verify-release-workflow.mjs'
+      - 'README-V2.md'
+      - '.github/workflows/platform-v2.yml'
+  pull_request:
+    paths:
+      - 'apps/platform-v2/**'
+      - 'packages/pesantren-design-system/**'
+      - 'docs/v2/**'
+      - 'docs/PRD-REDESIGN-PESANTREN-ONLINE.md'
+      - 'scripts/v2-docs-check.mjs'
+      - 'scripts/verify-release-workflow.mjs'
+      - 'README-V2.md'
+      - '.github/workflows/platform-v2.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-v2-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app-quality:
+    name: Lint and feature tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: platform_v2_test
+          POSTGRES_USER: platform_v2_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U platform_v2_test -d platform_v2_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:cGVzYW50cmVuLXYyLWNpLXRlc3Qta2V5LTMyLWJ5dGU=
+      DB_CONNECTION: central
+      DB_CENTRAL_DRIVER: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: platform_v2_test
+      DB_USERNAME: platform_v2_provisioner
+      DB_PASSWORD: ci-only-password
+      PGUSER: platform_v2_provisioner
+      PGPASSWORD: ci-only-password
+      # Tenant connections use a per-tenant URL constructed at runtime.
+      DB_PROVISIONER_USERNAME: platform_v2_provisioner
+      DB_PROVISIONER_PASSWORD: ci-only-password
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, ctype, curl, dom, fileinfo, intl, mbstring, openssl, pdo, pdo_pgsql, tokenizer, xml
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate and install PHP dependencies
+        working-directory: apps/platform-v2
+        run: |
+          composer validate --no-check-publish
+          composer audit --locked
+          composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install Laravel Boost developer assistant
+        working-directory: apps/platform-v2
+        env:
+          APP_ENV: local
+        run: php artisan boost:install --no-interaction
+
+      - name: Check formatting
+        working-directory: apps/platform-v2
+        run: vendor/bin/pint --test
+
+      - name: Prepare testing environment
+        working-directory: apps/platform-v2
+        run: cp .env.example .env
+
+      - name: Create least-privilege tenant provisioner
+        env:
+          PGPASSWORD: ci-only-password
+        run: |
+          psql -h 127.0.0.1 -p 5432 -U platform_v2_test -d platform_v2_test -v ON_ERROR_STOP=1 -c "CREATE ROLE platform_v2_provisioner WITH LOGIN NOSUPERUSER CREATEROLE CREATEDB PASSWORD 'ci-only-password'"
+          psql -h 127.0.0.1 -p 5432 -U platform_v2_test -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE platform_v2_test OWNER TO platform_v2_provisioner"
+
+      - name: Run feature tests against disposable PostgreSQL
+        working-directory: apps/platform-v2
+        run: |
+          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if (config("database.connections.central.url") !== null || config("database.connections.central.host") !== "127.0.0.1" || config("database.connections.central.database") !== "platform_v2_test" || config("database.connections.central.username") !== "platform_v2_provisioner" || config("database.connections.central.password") !== getenv("DB_PASSWORD")) { fwrite(STDERR, "Central PostgreSQL credentials or URL isolation failed.\n"); exit(1); } $identity = \Illuminate\Support\Facades\DB::connection("central")->selectOne("SELECT current_user, current_database()"); if ($identity->current_user !== "platform_v2_provisioner" || $identity->current_database !== "platform_v2_test") { fwrite(STDERR, "Central PostgreSQL identity mismatch: user=".$identity->current_user.", database=".$identity->current_database."\n"); exit(1); } echo "Central PostgreSQL identity is verified for the disposable CI database.\n";'
+          php artisan test
+
+      - name: Set up Node
+        if: hashFiles('apps/platform-v2/package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install frontend dependencies
+        if: hashFiles('apps/platform-v2/package.json') != ''
+        working-directory: apps/platform-v2
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit production frontend dependencies
+        if: hashFiles('apps/platform-v2/package-lock.json') != ''
+        working-directory: apps/platform-v2
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Build frontend assets
+        if: hashFiles('apps/platform-v2/package.json') != ''
+        working-directory: apps/platform-v2
+        run: npm run build
+
+      - name: Validate isolated production Compose manifest
+        env:
+          DB_ADMIN_PASSWORD: ci-only-admin-password
+          DB_DATABASE: platform_v2_test
+          DB_USERNAME: platform_v2_app
+          DB_PASSWORD: ci-only-app-password
+          DB_PROVISIONER_USERNAME: platform_v2_provisioner
+          DB_PROVISIONER_PASSWORD: ci-only-provisioner-password
+          PLATFORM_V2_IMAGE: ghcr.io/brontolano/pesantren-platform-v2:ci
+          TRUSTED_PROXIES: 172.30.0.2/32
+        run: docker compose --env-file apps/platform-v2/.env.production.example -f apps/platform-v2/compose.production.yml config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build release container (no push)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/platform-v2/Dockerfile
+          push: false
+          tags: pesantren-online/platform-v2:ci
+          build-args: |
+            VCS_REF=${{ github.sha }}
+
+      - name: Save generated dependency locks for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: platform-v2-dependency-locks
+          path: |
+            apps/platform-v2/composer.lock
+            apps/platform-v2/package-lock.json
+          if-no-files-found: ignore
+          retention-days: 7

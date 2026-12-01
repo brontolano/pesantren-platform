@@ -77,7 +77,7 @@ class QuickAccessWidget extends Widget
         $isAkademik = $user?->can('view_akademik') ?? false;
 
         // Role-specific layout: bendahara & kasir lihat keuangan DULUAN, kemudian lainnya
-        if ($isKeuangan && !$isOperasional && !$isAkademik) {
+        if ($isKeuangan && ! $isOperasional && ! $isAkademik) {
             // BENDAHARA / KASIR: fokus keuangan
             return array_values(array_filter([
                 $this->group('🔴 Prioritas', [

@@ -7,6 +7,7 @@ use App\Filament\Pages\PusatModul;
 use App\Models\Tenant;
 use App\Support\ModuleRecommendationRegistry;
 use Database\Seeders\ModuleRegistrySeeder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -62,7 +63,7 @@ class ModeSalafPresetTest extends TestCase
             }
 
             // Di luar konteks panel/Livewire: URL & redirect di-no-op-kan.
-            public static function getUrl(array $parameters = [], bool $isAbsolute = true, ?string $panel = null, ?\Illuminate\Database\Eloquent\Model $tenant = null, bool $shouldGuessMissingParameters = false, ?string $configuration = null): string
+            public static function getUrl(array $parameters = [], bool $isAbsolute = true, ?string $panel = null, ?Model $tenant = null, bool $shouldGuessMissingParameters = false, ?string $configuration = null): string
             {
                 return '/pusat-modul';
             }

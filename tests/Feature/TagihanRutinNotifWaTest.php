@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Tenant;
-use Illuminate\Support\Facades\DB;
 use Mockery;
 use Mockery\MockInterface;
 use Modules\Kesantrian\Models\Santri;

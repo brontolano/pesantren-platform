@@ -7,13 +7,17 @@ on:
     branches: [main]
   workflow_call:
 
+concurrency:
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
 
     services:
       postgres:
-        image: postgres:16-alpine
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_DB: pesantren_platform_test
           POSTGRES_USER: postgres
@@ -21,6 +25,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
+          --shm-size=256m
           --health-cmd="pg_isready -U postgres"
           --health-interval=10s
           --health-timeout=5s
@@ -64,8 +69,9 @@ jobs:
           DB_DATABASE: pesantren_platform_test
           DB_USERNAME: postgres
           DB_PASSWORD: secret
+          TEST_DB_DATABASE: pesantren_platform_test
           CACHE_STORE: array
           SESSION_DRIVER: array
           QUEUE_CONNECTION: sync
           REDIS_HOST: 127.0.0.1
-        run: php artisan test
+        run: php -d memory_limit=2G vendor/bin/phpunit

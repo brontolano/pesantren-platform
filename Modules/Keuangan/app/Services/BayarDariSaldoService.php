@@ -32,10 +32,9 @@ use RuntimeException;
 class BayarDariSaldoService
 {
     public function __construct(
-        private PembayaranService $pembayaranService = new PembayaranService(),
-        private TabunganService $tabunganService = new TabunganService(),
-    ) {
-    }
+        private PembayaranService $pembayaranService = new PembayaranService,
+        private TabunganService $tabunganService = new TabunganService,
+    ) {}
 
     /**
      * Bayar tagihan memakai saldo tabungan. Atomik + lock baris tagihan/tabungan.

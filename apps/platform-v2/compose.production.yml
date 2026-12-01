@@ -1,0 +1,164 @@
+name: pesantren-v2-live
+
+services:
+  central-db:
+    image: postgres:16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in the untracked server .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in the untracked server .env}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in the untracked server .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the untracked server .env}
+      DB_PROVISIONER_USERNAME: ${DB_PROVISIONER_USERNAME:?Set DB_PROVISIONER_USERNAME in the untracked server .env}
+      DB_PROVISIONER_PASSWORD: ${DB_PROVISIONER_PASSWORD:?Set DB_PROVISIONER_PASSWORD in the untracked server .env}
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/run/secrets/postgres-server.crt
+      - -c
+      - ssl_key_file=/run/secrets/postgres-server.key
+      - -c
+      - ssl_ca_file=/run/secrets/postgres-ca.crt
+      - -c
+      - password_encryption=scram-sha-256
+    volumes:
+      - central-db-data:/var/lib/postgresql/data
+      - ./docker/postgres-init/01-create-roles.sh:/docker-entrypoint-initdb.d/01-create-roles.sh:ro
+      - ./tls/ca.crt:/run/secrets/postgres-ca.crt:ro
+      - ./tls/server.crt:/run/secrets/postgres-server.crt:ro
+      - ./tls/server.key:/run/secrets/postgres-server.key:ro
+    networks:
+      - data
+    mem_limit: 1024m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    logging: &rotated-logs
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  clamav:
+    image: clamav/clamav:1.4@sha256:55e069d518bf0306ed598f1b8a3c686ec48dfa58361af2515ecc95df1ae0e9a8
+    restart: unless-stopped
+    volumes:
+      - clamav-data:/var/lib/clamav
+    networks:
+      - data
+      - outbound
+    mem_limit: 1536m
+    logging: *rotated-logs
+
+  web:
+    image: ${PLATFORM_V2_IMAGE:?Set PLATFORM_V2_IMAGE in the untracked server .env}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment: &platform-environment
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://pesantren.online
+      DB_CONNECTION: central
+      DB_CENTRAL_DRIVER: pgsql
+      DB_HOST: central-db
+      DB_PORT: "5432"
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_PROVISIONER_USERNAME: ${DB_PROVISIONER_USERNAME}
+      DB_PROVISIONER_PASSWORD: ${DB_PROVISIONER_PASSWORD}
+      DB_SSLMODE: verify-full
+      DB_SSLROOTCERT: /run/secrets/postgres-ca.crt
+      SESSION_DRIVER: database
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_HTTP_ONLY_COOKIE: "true"
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:?Set TRUSTED_PROXIES in the untracked server .env}
+      SUPPORT_ATTACHMENT_SCAN_HOST: clamav
+      SUPPORT_ATTACHMENT_SCAN_PORT: "3310"
+      SUPPORT_ATTACHMENT_SCAN_TIMEOUT: "5"
+    volumes:
+      - platform-storage:/workspace/apps/platform-v2/storage
+      - ./tls/ca.crt:/run/secrets/postgres-ca.crt:ro
+    expose:
+      - "8080"
+    networks:
+      data: {}
+      outbound: {}
+      proxy:
+        aliases:
+          - pesantren-v2-live-web
+    depends_on:
+      central-db:
+        condition: service_healthy
+      clamav:
+        condition: service_started
+    mem_limit: 768m
+    logging: *rotated-logs
+
+  worker:
+    image: ${PLATFORM_V2_IMAGE:?Set PLATFORM_V2_IMAGE in the untracked server .env}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment: *platform-environment
+    command: ["php", "artisan", "queue:work", "database", "--queue=default", "--tries=3", "--timeout=60"]
+    volumes:
+      - platform-storage:/workspace/apps/platform-v2/storage
+      - ./tls/ca.crt:/run/secrets/postgres-ca.crt:ro
+    networks:
+      - data
+      - outbound
+    depends_on:
+      central-db:
+        condition: service_healthy
+    mem_limit: 512m
+    stop_grace_period: 70s
+    healthcheck:
+      disable: true
+    logging: *rotated-logs
+
+  scheduler:
+    image: ${PLATFORM_V2_IMAGE:?Set PLATFORM_V2_IMAGE in the untracked server .env}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment: *platform-environment
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - platform-storage:/workspace/apps/platform-v2/storage
+      - ./tls/ca.crt:/run/secrets/postgres-ca.crt:ro
+    networks:
+      - data
+      - outbound
+    depends_on:
+      central-db:
+        condition: service_healthy
+    mem_limit: 256m
+    healthcheck:
+      disable: true
+    logging: *rotated-logs
+
+networks:
+  data:
+    internal: true
+  outbound:
+  proxy:
+    external: true
+    name: pesantren-v2-proxy
+
+volumes:
+  central-db-data:
+  platform-storage:
+  clamav-data:
+

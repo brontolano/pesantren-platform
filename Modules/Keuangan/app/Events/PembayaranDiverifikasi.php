@@ -23,6 +23,5 @@ class PembayaranDiverifikasi
         // verifikator manusia. Listener Ledger memetakannya ke jurnal.dibuat_oleh
         // yang memang nullable. Pemanggil manual (bendahara) tetap mengisi int.
         public readonly ?int $verifiedBy,
-    ) {
-    }
+    ) {}
 }

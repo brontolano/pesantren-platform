@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\TenantDashboard;
 use Filament\Pages\Concerns\CanAuthorizeAccess;
 use Filament\Pages\Page as FilamentPage;
 use ReflectionClass;
@@ -33,7 +34,7 @@ class NavigasiTanpa403Test extends TestCase
      * @var list<string>
      */
     private const ALLOWLIST_TANPA_CANACCESS = [
-        \App\Filament\Pages\TenantDashboard::class,
+        TenantDashboard::class,
     ];
 
     /**
@@ -75,7 +76,7 @@ class NavigasiTanpa403Test extends TestCase
         return array_values(array_unique($classes));
     }
 
-    public function test_setiap_custom_page_override_canAccess_agar_tak_tampil_ke_semua_peran(): void
+    public function test_setiap_custom_page_override_can_access_agar_tak_tampil_ke_semua_peran(): void
     {
         $pelanggar = [];
 
@@ -97,13 +98,13 @@ class NavigasiTanpa403Test extends TestCase
         $this->assertSame(
             [],
             $pelanggar,
-            "Custom Page berikut TIDAK override canAccess() → default-nya tampil ke SEMUA peran (risiko menu di luar fungsi + membingungkan). "
+            'Custom Page berikut TIDAK override canAccess() → default-nya tampil ke SEMUA peran (risiko menu di luar fungsi + membingungkan). '
             ."Tambahkan method canAccess() bergerbang izin, atau masukkan ke ALLOWLIST bila memang untuk semua staf:\n- "
             .implode("\n- ", $pelanggar),
         );
     }
 
-    public function test_tak_ada_override_registerNavigationItems_yang_membypass_gerbang_canAccess(): void
+    public function test_tak_ada_override_register_navigation_items_yang_membypass_gerbang_can_access(): void
     {
         $dirs = array_merge(
             [base_path('app/Filament')],
@@ -132,7 +133,7 @@ class NavigasiTanpa403Test extends TestCase
         $this->assertSame(
             [],
             $pelanggar,
-            "File berikut meng-override registerNavigationItems() → berpotensi mem-bypass gerbang canAccess() Filament core (sumber 403-tile). "
+            'File berikut meng-override registerNavigationItems() → berpotensi mem-bypass gerbang canAccess() Filament core (sumber 403-tile). '
             ."Hapus override, atau pastikan tetap memanggil `if (! static::canAccess()) return;`:\n- "
             .implode("\n- ", $pelanggar),
         );
