@@ -1,6 +1,6 @@
 @props(['name', 'size' => null])
 
-<svg {{ $attributes->class(['pu-icon', 'pu-icon--sm' => $size === 'sm', 'pu-icon--lg' => $size === 'lg']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+<svg {{ $attributes->class(['pu-icon', 'pu-icon--sm' => $size === 'sm', 'pu-icon--lg' => $size === 'lg']) }} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @switch($name)
         @case('dashboard')
             <rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>
@@ -24,7 +24,8 @@
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
             @break
         @case('mosque')
-            <path d="M2.5 21h19M4.5 21v-9.5h15V21M8.5 11.5c.6-3.2 2-5.6 3.5-6.8 1.5 1.2 2.9 3.6 3.5 6.8M12 4.7V2.5M5 11.5V7.5H3.5v4M19 11.5V7.5h1.5v4M8 15v2.5M16 15v2.5M10.5 21v-4h3v4"/>
+            <rect x="6" y="12" width="12" height="10" rx=".5"/>
+            <path d="M14 22v-4a2 2 0 0 0-4 0v4M18 12l2.7 1c1.1.4 1.3.8 1.3 1.9V22h-4V12ZM2 14.9c0-1.1.2-1.5 1.3-1.9L6 12v10H2v-7.1ZM16.2 9.5a4.4 4.4 0 0 0-8.4 0M12 3V2M8 12v-2M16 12v-2M7 9.5h10"/>
             @break
         @case('mail')
             <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>
