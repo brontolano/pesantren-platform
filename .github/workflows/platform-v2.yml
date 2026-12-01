@@ -98,6 +98,8 @@ jobs:
         run: cp .env.example .env
 
       - name: Create least-privilege tenant provisioner
+        env:
+          PGPASSWORD: ci-only-password
         run: |
           psql -h 127.0.0.1 -p 5432 -U platform_v2_test -d platform_v2_test -v ON_ERROR_STOP=1 -c "CREATE ROLE platform_v2_provisioner WITH LOGIN NOSUPERUSER CREATEROLE CREATEDB PASSWORD 'ci-only-password'"
           psql -h 127.0.0.1 -p 5432 -U platform_v2_test -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE platform_v2_test OWNER TO platform_v2_provisioner"
