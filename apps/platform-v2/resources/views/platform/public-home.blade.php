@@ -22,27 +22,27 @@
     <title>Pesantren.online | Platform digital untuk pesantren</title>
     <script type="application/ld+json">
         {
-            "@context": "https://schema.org",
-            "@graph": [
+            "@@context": "https://schema.org",
+            "@@graph": [
                 {
-                    "@type": "Organization",
-                    "@id": "{{ route('home') }}#organization",
+                    "@@type": "Organization",
+                    "@@id": "{{ route('home') }}#organization",
                     "name": "Pesantren.online",
                     "url": "{{ route('home') }}",
                     "description": "Platform layanan digital untuk membantu pesantren mengelola website, domain, dan komunikasi layanan.",
                     "areaServed": {
-                        "@type": "Country",
+                        "@@type": "Country",
                         "name": "Indonesia"
                     }
                 },
                 {
-                    "@type": "WebSite",
-                    "@id": "{{ route('home') }}#website",
+                    "@@type": "WebSite",
+                    "@@id": "{{ route('home') }}#website",
                     "url": "{{ route('home') }}",
                     "name": "Pesantren.online",
                     "inLanguage": "id-ID",
                     "publisher": {
-                        "@id": "{{ route('home') }}#organization"
+                        "@@id": "{{ route('home') }}#organization"
                     }
                 }
             ]
