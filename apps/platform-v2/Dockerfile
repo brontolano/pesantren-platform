@@ -45,6 +45,7 @@ COPY apps/platform-v2/app/ ./app/
 COPY apps/platform-v2/routes/ ./routes/
 COPY apps/platform-v2/resources/ ./resources/
 COPY apps/platform-v2/public/ ./public/
+COPY public/images/landing/pesantren-campus.webp ./public/images/landing/pesantren-campus.webp
 COPY packages/pesantren-design-system/resources/ /workspace/packages/pesantren-design-system/resources/
 RUN npm run build
 
@@ -87,3 +88,4 @@ EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 \
     CMD php -r '$body = @file_get_contents("http://127.0.0.1:8080/up"); $status = $http_response_header[0] ?? ""; exit($body !== false && str_contains($status, " 200 ") ? 0 : 1);'
+

@@ -5,6 +5,10 @@
 !packages/
 !packages/pesantren-design-system/
 !packages/pesantren-design-system/**
+!public/
+!public/images/
+!public/images/landing/
+!public/images/landing/pesantren-campus.webp
 
 apps/platform-v2/.env
 apps/platform-v2/.env.*
@@ -33,3 +37,4 @@ packages/pesantren-design-system/.github/**
 packages/pesantren-design-system/docs/**
 packages/pesantren-design-system/scripts/**
 packages/pesantren-design-system/node_modules/**
+

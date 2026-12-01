@@ -39,19 +39,13 @@
                 <div class="platform-home__trust"><span class="platform-home__trust-icon"><x-pesantren-ui::icon name="shield-check" /></span><span><strong>Ruang lembaga terpisah</strong><small>Akses mengikuti akun dan lembaga masing-masing.</small></span></div>
             </div>
 
-            <div class="platform-home__visual" aria-label="Ilustrasi ruang kerja dengan data contoh">
-                <div class="platform-home__visual-glow"></div>
-                <div class="platform-home__visual-arch"><x-pesantren-ui::icon name="mosque" /></div>
-                <div class="platform-home__workspace">
-                    <div class="platform-home__workspace-top"><span class="platform-home__workspace-brand"><x-pesantren-ui::icon name="mosque" size="sm" /> Tampilan contoh</span><span class="platform-home__workspace-avatar">A</span></div>
-                    <div class="platform-home__workspace-greeting"><span>Assalamu’alaikum</span><strong>Selamat datang kembali</strong><small>Pondok Pesantren Al-Hikmah</small></div>
-                    <div class="platform-home__workspace-stats"><div><span class="platform-home__stat-icon"><x-pesantren-ui::icon name="globe" size="sm" /></span><span><small>Domain utama</small><strong>alhikmah.id</strong></span><b>Aktif</b></div><div><span class="platform-home__stat-icon platform-home__stat-icon--mint"><x-pesantren-ui::icon name="activity" size="sm" /></span><span><small>Status layanan</small><strong>Berjalan baik</strong></span><i></i></div></div>
-                    <div class="platform-home__workspace-foot"><span class="platform-home__mini-avatars"><i>U</i><i>P</i><i>+</i></span><span>Ruang kerja khusus lembaga</span><x-pesantren-ui::icon name="arrow-right" size="sm" /></div>
-                </div>
-                <div class="platform-home__floating-note"><span><x-pesantren-ui::icon name="check-circle" /></span><div><strong>Data tetap terpisah</strong><small>Setiap lembaga, ruangnya sendiri</small></div></div>
-                <span class="platform-home__visual-caption">Satu platform, ruang kerja khusus untuk tiap lembaga</span>
+            <div class="platform-home__visual">
+                <figure class="platform-home__campus-photo">
+                    <img src="{{ asset('images/landing/pesantren-campus.webp') }}" alt="Suasana halaman pesantren dengan pepohonan rindang dan santri berjalan menuju bangunan belajar" width="1536" height="1024" fetchpriority="high" decoding="async">
+                    <figcaption><span class="platform-home__photo-mark"><x-pesantren-ui::icon name="mosque" /></span><span><strong>Tumbuh bersama pesantren</strong><small>Teknologi yang merawat ruang belajar</small></span></figcaption>
+                </figure>
+                <div class="platform-home__floating-note"><span><x-pesantren-ui::icon name="shield-check" /></span><div><strong>Ruang lembaga terjaga</strong><small>Akses dan data dikelola terpisah</small></div></div>
             </div>
-            <div class="platform-home__hero-stamp" aria-hidden="true"><span>BERSAMA</span><x-pesantren-ui::icon name="mosque" /><span>PESANTREN</span></div>
         </section>
 
         <section class="platform-home__values" aria-label="Prinsip Pesantren.online">
@@ -80,3 +74,4 @@
     <footer class="platform-home__footer"><a class="platform-home__brand" href="{{ route('home') }}"><span class="platform-home__brand-mark"><x-pesantren-ui::icon name="mosque" /></span><span>pesantren<span>.online</span></span></a><p>Teknologi yang tumbuh bersama lembaga.</p><div><a href="{{ route('tenant-access.create') }}">Masuk pesantren</a><a href="{{ route('platform.login') }}">Masuk tim</a></div><small>© {{ now()->year }} Pesantren.online</small></footer>
 </body>
 </html>
+
