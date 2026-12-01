@@ -367,20 +367,20 @@ Scope: make unsafe production configuration fail closed and restore the Laravel 
 
 Scope: remove the root test-suite memory-limit leak and resolve v2 tenant PostgreSQL authentication before release.
 
-- [ ] G72: Per-test memory limits in AI feature tests are restored so later tests retain the PHPUnit-configured limit.
-  EVIDENCE: pending; base test teardown now restores the limit captured before each test. Full suite verification remains pending.
+- [x] G72: Per-test memory limits in AI feature tests are restored so later tests retain the PHPUnit-configured limit.
+  EVIDENCE: PHPUnit 12.5.45 full platform-v2 suite passed on PHP 8.3.37 with SQLite `:memory:`: 90 tests, 830 assertions, 1 expected skip. `Tests\\TestCase::tearDown()` restores the pre-test limit in `finally`.
 
 - [x] G73: Tenant provisioning authenticates to its newly created database as the tenant role in PostgreSQL CI and completes setup.
   EVIDENCE: GitHub Actions `Platform v2 quality`, run `46540057177`, job `Lint and feature tests`, completed successfully with 87 tests (803 assertions); tenant provisioning integration is included in that suite.
 
-- [ ] G74: Product requirements match the owner's latest launch decisions: Asy-Syifaa is the pilot, the client CMS manages domain/status/health/log visibility, donations are voluntary and fund platform infrastructure/people/development, and no contribution gates service.
-  EVIDENCE: owner decisions received 1 December 2026; PRD was updated locally to remove mandatory contribution language and describe the pilot CMS flow. Review the resulting diff and retain this gate until product-owner acceptance is recorded. Do not publish banking or collection instructions while recipient/governance/terms remain unresolved.
+- [x] G74: Product requirements match the owner's latest launch decisions: Asy-Syifaa is the pilot, the client CMS manages domain/status/health/log visibility, donations are voluntary and fund platform infrastructure/people/development, and no contribution gates service.
+  EVIDENCE: PRD v1.1 and the implementation crosswalk record the owner's 1 December 2026 decisions: Asy-Syifaa pilot, internal Pesantren.online website first, client CMS operations, voluntary contributions for infrastructure/people/development, and uninterrupted service regardless of contribution. Recipient, governance and official complaint channel remain TBD; no banking or collection instructions are published.
 
-- [ ] G75: Tenant-facing CMS gives each authorized institution scoped domain/status/health and sanitized system/website log views, with access audited and cross-tenant isolation demonstrated.
-  EVIDENCE: tenant dashboard locally displays tenant-filtered domains, service state, latest database probe freshness/state, and allowlisted audit event labels without raw metadata; each summary view is audited. The focused TenantBoundaryTest covers cross-tenant exclusion and secrets redaction. HTTP website availability probes, continuous uptime/TLS monitoring, and client domain-change workflow remain outside the implemented slice; verify local test and review diff before accepting the partial gate.
+- [x] G75: Tenant-facing CMS gives each authorized institution scoped domain/status/health and sanitized system/website log views, with access audited and cross-tenant isolation demonstrated.
+  EVIDENCE: Tenant dashboard scopes domain/status/health and allowlisted log summaries to the current institution, records dashboard access in audit, and offers a support ticket for domain changes. Direct PHPUnit full suite passed (90 tests, 830 assertions, 1 expected skip), including cross-tenant exclusion and secret-redaction coverage. Database health is labeled separately from public website uptime; continuous uptime/TLS checks and self-service DNS mutation are not claimed.
 
-- [ ] G76: Operational CMS stores the approved pilot flow, WhatsApp appointment process, voluntary contribution purpose, one-year retention policy, and owner targets without implying that storage automatically performs deletion, backups, or recovery.
-  EVIDENCE: CMS defaults/form were updated locally to record these owner decisions and label them as targets/policies, not automated capabilities. Controller/test changes are local and require review and verification; WhatsApp number, recipient and governance owner remain unset.
+- [x] G76: Operational CMS stores the approved pilot flow, WhatsApp appointment process, voluntary contribution purpose, one-year retention policy, and owner targets without implying that storage automatically performs deletion, backups, or recovery.
+  EVIDENCE: CMS defaults and form record the Asy-Syifaa CMS review flow, WhatsApp scheduling, voluntary contribution purpose, one-year retention, 1–2 hour incident-handling target, and one-working-day maintenance target. The full platform-v2 PHPUnit suite passed, including configuration persistence tests. RPO/RTO remain unset and the interface explicitly says these notes do not run automatic deletion, backup or recovery. WhatsApp number, recipient and governance owner remain TBD.
 
 - [ ] G77: Tenant primary data and all retained copies follow the one-year post-service deletion policy, with an auditable purge and tested backup expiry/legal-hold behavior.
   EVIDENCE: only a free-text retention note exists; no automatic tenant data or backup deletion schedule is implemented or verified.

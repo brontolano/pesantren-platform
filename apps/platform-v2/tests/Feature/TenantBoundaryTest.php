@@ -40,10 +40,12 @@ class TenantBoundaryTest extends TestCase
             ->assertRedirect('/pondok/beranda');
 
         $this->assertNotNull($invitation->fresh()->used_at);
+        $this->post('http://'.$organization->canonical_domain.'/pondok/logout')
+            ->assertRedirect('/pondok/login');
         $this->get('http://'.$organization->canonical_domain.'/pondok/login')
             ->assertOk();
         $this->post('http://'.$organization->canonical_domain.'/pondok/login', [
-            'email' => 'admin@dashboard-pesantren.test',
+            'email' => $organization->first_admin_email,
             'password' => 'password-test-1234',
         ])->assertRedirect('/pondok/beranda');
 

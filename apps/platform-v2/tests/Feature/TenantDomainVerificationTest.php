@@ -15,10 +15,11 @@ class TenantDomainVerificationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_unknown_host_root_redirects_to_the_configured_central_origin(): void
+    public function test_unknown_host_root_renders_the_public_platform_homepage(): void
     {
         $this->get('http://unrecognized-host.test/')
-            ->assertRedirect(rtrim((string) config('app.url', 'http://localhost'), '/').'/platform');
+            ->assertOk()
+            ->assertSee('Teknologi yang membantu pesantren');
     }
 
     public function test_onboarding_records_public_site_domain_separately_from_login_domain(): void
