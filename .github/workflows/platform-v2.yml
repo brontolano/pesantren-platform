@@ -57,10 +57,6 @@ jobs:
       DB_DATABASE: platform_v2_test
       DB_USERNAME: platform_v2_provisioner
       DB_PASSWORD: ci-only-password
-      DB_URL: postgres://platform_v2_provisioner:ci-only-password@127.0.0.1:5432/platform_v2_test
-      # libpq fallback is restricted to the disposable CI central database.
-      PGUSER: platform_v2_test
-      PGPASSWORD: ci-only-password
       # Tenant connections use a per-tenant URL constructed at runtime.
       DB_PROVISIONER_USERNAME: platform_v2_provisioner
       DB_PROVISIONER_PASSWORD: ci-only-password
@@ -109,7 +105,7 @@ jobs:
       - name: Run feature tests against disposable PostgreSQL
         working-directory: apps/platform-v2
         run: |
-          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if (config("database.connections.central.username") !== "platform_v2_provisioner" || config("database.connections.central.password") !== getenv("DB_PASSWORD") || ! is_array(parse_url((string) config("database.connections.central.url")))) { fwrite(STDERR, "Central PostgreSQL credentials or URL isolation failed.\n"); exit(1); } $identity = \Illuminate\Support\Facades\DB::connection("central")->selectOne("SELECT current_user, current_database()"); if ($identity->current_user !== "platform_v2_provisioner" || $identity->current_database !== "platform_v2_test") { fwrite(STDERR, "Central PostgreSQL identity mismatch: user=".$identity->current_user.", database=".$identity->current_database."\n"); exit(1); } echo "Central PostgreSQL identity is verified for the disposable CI database.\n";'
+          php -r 'require "vendor/autoload.php"; $app = require "bootstrap/app.php"; $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap(); if (config("database.connections.central.url") !== null || config("database.connections.central.host") !== "127.0.0.1" || config("database.connections.central.database") !== "platform_v2_test" || config("database.connections.central.username") !== "platform_v2_provisioner" || config("database.connections.central.password") !== getenv("DB_PASSWORD")) { fwrite(STDERR, "Central PostgreSQL credentials or URL isolation failed.\n"); exit(1); } $identity = \Illuminate\Support\Facades\DB::connection("central")->selectOne("SELECT current_user, current_database()"); if ($identity->current_user !== "platform_v2_provisioner" || $identity->current_database !== "platform_v2_test") { fwrite(STDERR, "Central PostgreSQL identity mismatch: user=".$identity->current_user.", database=".$identity->current_database."\n"); exit(1); } echo "Central PostgreSQL identity is verified for the disposable CI database.\n";'
           php artisan test
 
       - name: Set up Node
