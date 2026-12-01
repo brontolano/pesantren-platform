@@ -45,7 +45,9 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - internal
+      internal: {}
+      pesantren-v2-proxy:
+        ipv4_address: 172.30.0.2
 
   # ── Autoheal: restart otomatis container unhealthy ──
   # Docker/Compose TIDAK me-restart container yang unhealthy dengan sendirinya
@@ -314,3 +316,6 @@ volumes:
 networks:
   internal:
     driver: bridge
+  pesantren-v2-proxy:
+    external: true
+    name: pesantren-v2-proxy

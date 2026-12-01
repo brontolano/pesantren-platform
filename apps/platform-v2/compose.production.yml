@@ -96,6 +96,7 @@ services:
       data: {}
       outbound: {}
       proxy:
+        ipv4_address: 172.30.0.4
         aliases:
           - pesantren-v2-live-web
     depends_on:
