@@ -3,20 +3,24 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Kenali cara Pesantren.online membantu pesantren menata website, ruang kerja staf, dan dukungan digital, selangkah demi selangkah bersama lembaga.">
-    <meta name="theme-color" content="#f6f2e9">
+    <meta name="description" content="Setiap pesantren punya cerita dan kebutuhan digital yang berbeda. Kenali cara Pesantren.online menata website, ruang kerja, dan dukungan bersama lembaga.">
+    <meta name="theme-color" content="#182820">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ route('home') }}">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
     <meta property="og:site_name" content="Pesantren.online">
-    <meta property="og:title" content="Ruang digital yang tumbuh bersama pesantren | Pesantren.online">
-    <meta property="og:description" content="Dari website publik hingga ruang kerja staf, kenali langkah menata layanan digital bersama Pesantren.online.">
+    <meta property="og:title" content="Setiap pesantren punya cerita | Pesantren.online">
+    <meta property="og:description" content="Cerita dan kebutuhan pesantren menjadi awal ruang digital yang tumbuh bersama.">
     <meta property="og:url" content="{{ route('home') }}">
+    <meta property="og:image" content="{{ asset('images/landing/pesantren-campus.webp') }}">
+    <meta property="og:image:alt" content="Ilustrasi suasana belajar di lingkungan pesantren">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Ruang digital yang tumbuh bersama pesantren | Pesantren.online">
-    <meta name="twitter:description" content="Dari website publik hingga ruang kerja staf, kenali langkah menata layanan digital bersama Pesantren.online.">
-    <title>Ruang digital yang tumbuh bersama pesantren | Pesantren.online</title>
+    <meta name="twitter:title" content="Setiap pesantren punya cerita | Pesantren.online">
+    <meta name="twitter:description" content="Cerita dan kebutuhan pesantren menjadi awal ruang digital yang tumbuh bersama.">
+    <meta name="twitter:image" content="{{ asset('images/landing/pesantren-campus.webp') }}">
+    <title>Setiap pesantren punya cerita | Pesantren.online</title>
+    <link rel="preload" as="image" href="{{ asset('images/landing/pesantren-campus.webp') }}" fetchpriority="high">
     <script>
         try {
             const savedTheme = localStorage.getItem('po-home-theme');
@@ -32,7 +36,7 @@
                     "@@id": "{{ route('home') }}#organization",
                     "name": "Pesantren.online",
                     "url": "{{ route('home') }}",
-                    "description": "Pesantren.online membantu lembaga menata website, ruang kerja staf, dan dukungan digital secara bertahap.",
+                    "description": "Pesantren.online membantu pesantren menata website, ruang kerja staf, dan dukungan digital sesuai kebutuhan lembaga.",
                     "areaServed": { "@@type": "Country", "name": "Indonesia" }
                 },
                 {
@@ -68,11 +72,11 @@
             <span>pesantren<span>.online</span></span>
         </a>
 
-        <nav class="platform-home__nav" aria-label="Jelajahi cerita Pesantren.online">
+        <nav class="platform-home__nav" aria-label="Jelajahi Pesantren.online">
             <a href="#story-map-title">Gagasan</a>
             <a href="#ruang-kerja">Layanan</a>
             <a href="#perjalanan">Perjalanan</a>
-            <a href="#dukungan">Dukungan</a>
+            <a href="#cerita">Cerita</a>
         </nav>
 
         <div class="platform-home__actions">
@@ -86,11 +90,11 @@
 
         <details class="platform-home__mobile-menu">
             <summary aria-label="Buka navigasi"><span></span><span></span></summary>
-            <nav aria-label="Jelajahi cerita Pesantren.online">
+            <nav aria-label="Jelajahi Pesantren.online">
                 <a href="#story-map-title">Gagasan</a>
                 <a href="#ruang-kerja">Layanan</a>
                 <a href="#perjalanan">Perjalanan</a>
-                <a href="#dukungan">Dukungan</a>
+                <a href="#cerita">Cerita</a>
                 <a href="{{ route('platform.login') }}">Masuk tim</a>
             </nav>
         </details>
@@ -99,67 +103,41 @@
     <main id="konten">
         <section class="platform-home__hero" aria-labelledby="home-title">
             <div class="platform-home__hero-art" aria-hidden="true">
-                <svg viewBox="0 0 1000 700" fill="none" preserveAspectRatio="xMidYMid slice">
-                    <defs>
-                        <linearGradient id="campus-sky" x1="500" y1="25" x2="500" y2="690" gradientUnits="userSpaceOnUse"><stop stop-color="#637668"/><stop offset=".62" stop-color="#344c3d"/><stop offset="1" stop-color="#17271f"/></linearGradient>
-                        <linearGradient id="campus-light" x1="592" y1="160" x2="592" y2="640" gradientUnits="userSpaceOnUse"><stop stop-color="#d7b28c"/><stop offset="1" stop-color="#8c7660"/></linearGradient>
-                        <pattern id="campus-grid" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h44M0 0v44" stroke="#f4e4c9" stroke-opacity=".11"/></pattern>
-                    </defs>
-                    <path fill="url(#campus-sky)" d="M0 0h1000v700H0z"/>
-                    <path fill="url(#campus-grid)" d="M0 0h1000v700H0z"/>
-                    <circle cx="764" cy="152" r="106" fill="#d4ab74" fill-opacity=".16"/>
-                    <circle cx="764" cy="152" r="70" stroke="#ead1a9" stroke-opacity=".42"/>
-                    <circle cx="764" cy="152" r="54" stroke="#ead1a9" stroke-opacity=".25"/>
-                    <path d="M0 467c151-68 235-72 364-34 98 28 206 13 311-26 113-42 219-43 325 4v289H0V467Z" fill="#263b2e"/>
-                    <path d="m326 294 260-122 285 122H326Z" fill="#293e31" stroke="#d7bc96" stroke-opacity=".72" stroke-width="3"/>
-                    <path d="M370 295h455v249H370z" fill="url(#campus-light)"/>
-                    <path d="M347 295h501v29H347z" fill="#4d5546"/>
-                    <path d="M403 344h84v152h-84zM526 344h84v152h-84zM649 344h84v152h-84zM772 344h36v152h-36z" fill="#34483a" stroke="#dfc39c" stroke-opacity=".58" stroke-width="3"/>
-                    <path d="M421 367h48m-48 15h48m-48 15h48m-48 15h48m-48 15h48M544 367h48m-48 15h48m-48 15h48m-48 15h48m-48 15h48M667 367h48m-48 15h48m-48 15h48m-48 15h48m-48 15h48" stroke="#d4b58c" stroke-opacity=".34" stroke-width="2"/>
-                    <path d="M0 552c186-44 330-32 474 7 187 50 325 32 526-29v170H0V552Z" fill="#17271f"/>
-                    <path d="M112 352c-42-55-60-112-49-168 30 50 49 102 49 168Zm0 0c-4-77 12-140 59-187-14 68-33 130-59 187Zm0 0c-39-50-79-83-130-99 38 46 80 80 130 99Z" fill="#667653"/>
-                    <path d="M875 406c-24-53-24-105-1-156 18 49 26 100 1 156Zm0 0c9-70 37-123 91-158-28 55-59 109-91 158Zm0 0c-24-42-58-76-104-101 25 46 60 82 104 101Z" fill="#788363"/>
-                    <path d="M80 583c105-22 168-20 253 0m338 8c115 17 188 9 266-13" stroke="#c5aa7e" stroke-opacity=".34" stroke-width="2"/>
-                    <path d="M245 522v59m-28-24h56m-28-19-22 39m45-39-45 39M856 528v58m-26-24h52m-26-19-21 39m42-39-42 39" stroke="#d7bd95" stroke-opacity=".62" stroke-width="3"/>
-                </svg>
+                <img src="{{ asset('images/landing/pesantren-campus.webp') }}" alt="" width="1536" height="1024" fetchpriority="high" decoding="async">
             </div>
             <div class="platform-home__hero-copy">
-                <p class="platform-home__eyebrow"><span class="platform-home__eyebrow-rule"></span> BAB 01 · RUANG DIGITAL PESANTREN</p>
-                <h1 id="home-title">Urusan digital pesantren, tertata dalam satu ruang kerja.</h1>
-                <p class="platform-home__intro">Setiap pesantren punya cara sendiri untuk tumbuh. Mulai dari informasi yang ingin dibagikan, akses staf yang perlu ditata, hingga domain yang perlu disiapkan. Satu langkah pada satu waktu.</p>
+                <p class="platform-home__eyebrow"><span class="platform-home__eyebrow-rule"></span> RUANG DIGITAL · BAB 01</p>
+                <h1 id="home-title"><span>Setiap pesantren</span><span>punya <em>cerita.</em></span></h1>
+                <p class="platform-home__intro">Dari website yang mengenalkan lembaga, hingga ruang kerja untuk urusan sehari-hari—mulai dari kebutuhan yang paling terasa.</p>
                 <div class="platform-home__hero-actions">
-                    <a class="platform-home__primary" href="#ruang-kerja">Jelajahi layanan <span aria-hidden="true">↘</span></a>
+                    <a class="platform-home__primary" href="#perjalanan">Ikuti perjalanannya <span aria-hidden="true">↘</span></a>
                     <a class="platform-home__secondary" href="{{ route('tenant-access.create') }}">Masuk pesantren <span aria-hidden="true">↗</span></a>
                 </div>
-                <div class="platform-home__hero-note"><span class="platform-home__note-index">NARASI 01</span><span>Dimulai dari yang paling dibutuhkan lembaga.</span></div>
+                <div class="platform-home__hero-note"><span class="platform-home__note-index">DARI LEMBAGA</span><span>Setiap perjalanan dimulai dari kebutuhan nyata.</span></div>
             </div>
 
-            <div class="platform-home__folio" role="img" aria-label="Pratinjau konsep ruang kerja Pesantren.online. Data hanya ilustrasi dan bukan layanan aktif.">
-                <div class="platform-home__folio-caption"><span>MEJA LAYANAN</span><span>PRATINJAU KONSEP</span></div>
-                <div class="platform-home__folio-rule"></div>
-                <div class="platform-home__folio-grid">
-                    <div class="platform-home__folio-sidebar">
-                        <span class="platform-home__folio-symbol" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M6.5 9.5c5.8-.7 10.2 1 13.5 4.2v17c-3.3-3.2-7.7-4.9-13.5-4.2v-17Z"/><path d="M33.5 9.5c-5.8-.7-10.2 1-13.5 4.2v17c3.3-3.2 7.7-4.9 13.5-4.2v-17Z"/></svg></span>
-                        <span class="platform-home__folio-nav-item is-active"><i></i> Ringkasan</span>
-                        <span class="platform-home__folio-nav-item"><i></i> Website</span>
-                        <span class="platform-home__folio-nav-item"><i></i> Dukungan</span>
-                        <span class="platform-home__folio-sidebar-note">RUANG LEMBAGA</span>
-                    </div>
-                    <div class="platform-home__folio-main">
-                        <div class="platform-home__folio-greeting"><span>Ruang kerja lembaga</span><span class="platform-home__folio-avatar">L</span></div>
-                        <h2>Assalamu’alaikum.</h2>
-                        <p class="platform-home__folio-description">Ringkasan layanan digital lembaga Anda.</p>
-                        <div class="platform-home__folio-status"><span class="platform-home__status-mark"></span><span><b>Website lembaga</b><small>Informasi domain dan status</small></span><span class="platform-home__folio-chevron">↗</span></div>
-                        <div class="platform-home__folio-status"><span class="platform-home__status-mark platform-home__status-mark--muted"></span><span><b>Ruang dukungan</b><small>Komunikasi dengan tim bantuan</small></span><span class="platform-home__folio-chevron">↗</span></div>
-                        <div class="platform-home__folio-footnote"><span>CONTOH TAMPILAN</span><span>Data ilustrasi, bukan layanan aktif</span></div>
-                    </div>
-                </div>
-                <div class="platform-home__hero-float platform-home__hero-float--domain"><span class="platform-home__float-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.1 2.2 3.2 5 3.2 8.5s-1.1 6.3-3.2 8.5C9.9 18.3 8.8 15.5 8.8 12s1.1-6.3 3.2-8.5Z"/></svg></span><span><small>CONTOH AREA</small><b>Website &amp; domain</b></span></div>
-                <div class="platform-home__hero-float platform-home__hero-float--support"><span class="platform-home__float-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h16v11H11l-5 3v-3H4v-11Z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg></span><span><small>JALUR KOMUNIKASI</small><b>Dukungan lembaga</b></span></div>
-                <span class="platform-home__folio-stamp" aria-hidden="true">N<br>01</span>
+            <div class="platform-home__card-stack" role="group" aria-label="Tiga bagian cerita layanan Pesantren.online">
+                <article class="platform-home__story-card platform-home__story-card--site">
+                    <span class="platform-home__story-card-index">01 · SITUS</span>
+                    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="6" y="8" width="36" height="31" rx="2"/><path d="M6 16h36M12 12h.01M16 12h.01M21 12h.01M13 23h12v10H13zM29 24h8M29 29h8M29 34h5"/></svg>
+                    <h2>Dikenal</h2>
+                    <p>Informasi lembaga hadir di ruang publik.</p>
+                </article>
+                <article class="platform-home__story-card platform-home__story-card--workspace">
+                    <span class="platform-home__story-card-index">02 · RUANG LEMBAGA</span>
+                    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="2"/><path d="M17 7v34M23 16h12M23 22h8M23 29h12M23 35h8"/></svg>
+                    <h2>Dikelola</h2>
+                    <p>Urusan digital tertata untuk tim.</p>
+                </article>
+                <article class="platform-home__story-card platform-home__story-card--community">
+                    <span class="platform-home__story-card-index">03 · CERITA</span>
+                    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 10h34v24H22l-9 6v-6H7V10Z"/><path d="M15 19h18M15 25h12"/></svg>
+                    <h2>Tumbuh</h2>
+                    <p>Masukan menjadi bagian perjalanan.</p>
+                </article>
             </div>
 
-            <span class="platform-home__hero-marginalia" aria-hidden="true">سُهُولَةٌ<br><i>kemudahan</i></span>
+            <p class="platform-home__hero-caption">Ilustrasi suasana pesantren · Karya visual, bukan dokumentasi lembaga tertentu</p>
         </section>
 
         <section class="platform-home__story-map" aria-labelledby="story-map-title">
@@ -243,8 +221,27 @@
             </ol>
         </section>
 
+        <section class="platform-home__ugc" id="cerita" aria-labelledby="ugc-title">
+            <div class="platform-home__ugc-copy">
+                <p class="platform-home__eyebrow">SUARA PESANTREN · BAB 03</p>
+                <h2 id="ugc-title">Cerita pesantren dimulai dari sini.</h2>
+                <p>Kami sedang mengumpulkan pengalaman nyata dari pengelola pesantren: hal yang ingin dirapikan, langkah yang membantu, dan bagian yang masih perlu dibenahi.</p>
+                <a class="platform-home__primary" href="mailto:admin@pesantren.online?subject=Cerita%20untuk%20Pesantren.online&amp;body=Nama%20lembaga%3A%0A%0AApa%20yang%20ingin%20ditata%3A%0A%0ACerita%20atau%20masukan%3A%0A%0AKontak%20yang%20bisa%20dihubungi%20%28opsional%29%3A%0A%0ASaya%20bersedia%20dihubungi%20untuk%20membahas%20izin%20publikasi%3A%20Ya%2FTidak">Kirim cerita Anda <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="platform-home__ugc-card">
+                <div class="platform-home__ugc-card-top"><span>RUANG CERITA PESANTREN</span><span>KISAH PERTAMA DITUNGGU</span></div>
+                <p class="platform-home__ugc-question">Apa yang ingin lebih tertata di pesantren Anda?</p>
+                <ul>
+                    <li><span>01</span>Website dan informasi lembaga</li>
+                    <li><span>02</span>Aktivitas dan kebutuhan tim</li>
+                    <li><span>03</span>Dukungan untuk urusan digital</li>
+                </ul>
+                <p class="platform-home__ugc-note">Belum ada kiriman cerita yang ditampilkan. Setiap kisah ditinjau, lalu izin terpisah diminta sebelum nama, kutipan, atau foto diterbitkan. Jangan sertakan data pribadi santri.</p>
+            </div>
+        </section>
+
         <section class="platform-home__contribution" id="kontribusi" aria-labelledby="contribution-title">
-            <span class="platform-home__contribution-index">CATATAN<br>03</span>
+            <span class="platform-home__contribution-index">CATATAN<br>04</span>
             <div>
                 <p class="platform-home__eyebrow">IKHTIAR BERSAMA</p>
                 <h2 id="contribution-title">Menjaga ruang digital ini terus bertumbuh.</h2>
@@ -254,7 +251,7 @@
         </section>
 
         <section class="platform-home__faq" id="pertanyaan" aria-labelledby="faq-title">
-            <div class="platform-home__faq-heading"><p class="platform-home__eyebrow">TANYA JAWAB · 04</p><h2 id="faq-title">Beberapa hal sebelum memulai.</h2><p>Jawaban ringkas tentang ruang kerja digital Pesantren.online.</p></div>
+            <div class="platform-home__faq-heading"><p class="platform-home__eyebrow">TANYA JAWAB · 05</p><h2 id="faq-title">Beberapa hal sebelum memulai.</h2><p>Jawaban ringkas tentang ruang kerja digital Pesantren.online.</p></div>
             <div class="platform-home__faq-list">
                 <details><summary>Apa itu Pesantren.online?</summary><p>Pesantren.online membantu lembaga menata website, domain, ruang kerja staf, dan dukungan digital secara bertahap.</p></details>
                 <details><summary>Apakah semua layanan harus dimulai sekaligus?</summary><p>Tidak. Penyiapan dimulai dari kebutuhan yang disepakati dan kesiapan lembaga.</p></details>

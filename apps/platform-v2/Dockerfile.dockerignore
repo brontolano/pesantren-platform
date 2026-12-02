@@ -5,11 +5,6 @@
 !packages/
 !packages/pesantren-design-system/
 !packages/pesantren-design-system/**
-!public/
-!public/images/
-!public/images/landing/
-!public/images/landing/pesantren-campus.webp
-
 apps/platform-v2/.env
 apps/platform-v2/.env.*
 apps/platform-v2/vendor/**

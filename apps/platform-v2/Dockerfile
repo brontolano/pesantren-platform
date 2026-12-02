@@ -45,7 +45,7 @@ COPY apps/platform-v2/app/ ./app/
 COPY apps/platform-v2/routes/ ./routes/
 COPY apps/platform-v2/resources/ ./resources/
 COPY apps/platform-v2/public/ ./public/
-COPY public/images/landing/pesantren-campus.webp ./public/images/landing/pesantren-campus.webp
+COPY apps/platform-v2/public/images/landing/pesantren-campus.webp ./public/images/landing/pesantren-campus.webp
 COPY packages/pesantren-design-system/resources/ /workspace/packages/pesantren-design-system/resources/
 RUN test -s ./public/images/landing/pesantren-campus.webp && npm run build
 

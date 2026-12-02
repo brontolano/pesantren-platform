@@ -13,10 +13,14 @@ class PublicPlatformHomeTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Urusan digital pesantren, tertata dalam satu ruang kerja.')
+            ->assertSee('Setiap pesantren')
+            ->assertSee('punya cerita.')
             ->assertSee(route('tenant-access.create'), false)
             ->assertSee(route('platform.login'), false)
-            ->assertSee('Jelajahi layanan')
+            ->assertSee('Ikuti perjalanannya')
+            ->assertSee('Kirim cerita Anda')
+            ->assertSee('KISAH PERTAMA DITUNGGU')
+            ->assertSee('admin@pesantren.online')
             ->assertSee('Kontribusi tidak wajib dan tidak menentukan akses layanan.');
 
         $this->get(route('platform.login'))->assertOk()->assertSee('Akses operator');
