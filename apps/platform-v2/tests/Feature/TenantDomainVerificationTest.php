@@ -19,7 +19,7 @@ class TenantDomainVerificationTest extends TestCase
     {
         $this->get('http://unrecognized-host.test/')
             ->assertOk()
-            ->assertSee('SETIAP PESANTREN');
+            ->assertSee('Setiap pesantren');
     }
 
     public function test_onboarding_records_public_site_domain_separately_from_login_domain(): void

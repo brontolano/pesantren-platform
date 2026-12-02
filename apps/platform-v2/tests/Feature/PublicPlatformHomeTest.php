@@ -13,8 +13,9 @@ class PublicPlatformHomeTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('SETIAP PESANTREN PUNYA')
-            ->assertSee('CERITA.')
+            ->assertSee('Setiap pesantren')
+            ->assertSee('punya')
+            ->assertSee('cerita.')
             ->assertSee(route('tenant-access.create'), false)
             ->assertSee(route('platform.login'), false)
             ->assertSee('Ikuti perjalanannya')
