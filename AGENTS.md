@@ -1,5 +1,14 @@
 # Petunjuk Codex untuk Pesantren Platform
 
+## Deployment topology (pesantren.online)
+
+- `pesantren-platform` is the single production compose project. It owns `https://pesantren.online`, `/platform`, master modules, and the tenant registry.
+- Never create, deploy to, or select `pesantren-v2-live` or `pesantren-v2-stage`. Those projects are retired and must remain absent.
+- Public landing changes belong to the root application (`resources/views/landing.blade.php`, `resources/css/public-home.css`, `resources/css/chronicle.css`, `resources/js/public-home.js`, and `public/assets/chronicle`). Do not deploy the isolated `apps/platform-v2` image to production.
+- Tenant applications are isolated per institution while remaining controlled by the platform master registry. Tenant URLs use `[tenant].pesantren.online`, optional custom domains, and the institution public domain.
+- Before any release, verify Hostinger contains `pesantren-platform` and neither retired v2 project. Never delete or recreate `pesantren-platform` for a landing release.
+- A release is complete only after the root build passes and the production `pesantren-platform` health/HTTP check confirms the new landing page.
+
 ## Dokumen acuan
 
 - PRD produk baru: `docs/PRD-REDESIGN-PESANTREN-ONLINE.md`. Dokumen ini berstatus draf 0.1 dan mencakup situs pusat, ruang kerja superadmin, aktivasi modul, serta situs publik tenant.
