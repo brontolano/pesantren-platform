@@ -24,4 +24,14 @@ Each tenant receives an isolated database/application space. The platform master
 4. Verify the platform URL and `/platform` login without touching tenant databases.
 5. Record the release commit and rollback image before announcing live availability.
 
+## Automatic deployment for the current phase
+
+The VPS already owns the production pull loop: `/etc/cron.d/pesantren-platform-autodeploy` checks `origin/main` approximately every five minutes and invokes `/opt/deploy.sh`. Therefore the normal release action is simply:
+
+1. merge the verified change to `main`;
+2. wait for the pull window;
+3. verify `pesantren-platform` health and `https://pesantren.online`.
+
+The GitHub `Deploy to VPS` workflow remains a manual fallback only. It is not the canonical path because inbound SSH from hosted runners is restricted. Do not add a second deploy loop or a new Docker project.
+
 Landing work in `apps/platform-v2` is reference material only. Production landing work must be in the root paths documented above.

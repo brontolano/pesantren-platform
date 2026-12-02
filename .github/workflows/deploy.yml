@@ -2,9 +2,10 @@ name: Deploy to VPS
 
 # CATATAN: Hostinger memblokir koneksi masuk dari IP datacenter GitHub ke
 # port 22 VPS, sehingga deploy push-based dari runner tidak andal.
-# Deploy PRODUKSI memakai pull-based dari VPS: jalankan /opt/deploy.sh
-# (helper di VPS yang `git pull` + rebuild). Saat tenant sudah live,
-# deploy dijadwalkan di maintenance window, bukan tiap push.
+# Deploy PRODUKSI memakai pull-based dari VPS: cron di VPS menjalankan
+# /opt/deploy.sh sekitar setiap lima menit (`origin/main` → rebuild).
+# Workflow ini hanya fallback manual karena runner GitHub tidak selalu dapat
+# membuka SSH ke VPS. Jangan gunakan workflow ini untuk membuat project v2.
 # Workflow ini disisakan sebagai trigger MANUAL (kalau IP GitHub kebetulan lolos).
 
 on:

@@ -38,7 +38,7 @@
 
 ## GitHub dan produksi
 
-- Catatan ini mencerminkan pemeriksaan VPS tanggal 27 November 2026. Produksi mengikuti `origin/main` dari VPS melalui cron `/etc/cron.d/pesantren-platform-autodeploy`, sekitar setiap lima menit, memakai `/opt/deploy.sh`.
+- Catatan ini mencerminkan pemeriksaan VPS tanggal 27 November 2026. Produksi mengikuti `origin/main` dari VPS melalui cron `/etc/cron.d/pesantren-platform-autodeploy`, sekitar setiap lima menit, memakai `/opt/deploy.sh`. Karena itu push ke `main` adalah pemicu rilis otomatis; jangan membuat workflow baru yang menargetkan container v2.
 - `.github/workflows/deploy.yml` di `main` hanya menyediakan pemicu manual. Jangan menganggap push GitHub Actions sebagai jalur deploy produksi.
 - Perubahan pada branch lokal atau branch fitur tidak tampil di produksi sampai masuk ke `main`.
 - Script produksi memakai `git reset --hard origin/main`, membangun ulang dan memulai ulang container aplikasi, lalu menjalankan migrasi. Perubahan server yang dilacak Git dapat tertimpa dan aplikasi dapat mengalami jeda singkat.
