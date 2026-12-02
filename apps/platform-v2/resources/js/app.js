@@ -1,4 +1,27 @@
 const mobileDrawer = document.querySelector('[data-mobile-drawer]');
+const homeThemeToggle = document.querySelector('[data-theme-toggle]');
+const homeThemeLabel = document.querySelector('[data-theme-label]');
+const homeRoot = document.documentElement;
+
+const setHomeTheme = (theme) => {
+  const isNight = theme === 'tahajud';
+  homeRoot.dataset.theme = isNight ? 'tahajud' : 'dhuha';
+  homeThemeToggle?.setAttribute('aria-pressed', String(isNight));
+  homeThemeToggle?.setAttribute('aria-label', isNight ? 'Ganti ke tema Dhuha' : 'Ganti ke tema Tahajud');
+  if (homeThemeLabel) homeThemeLabel.textContent = isNight ? 'Tahajud' : 'Dhuha';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isNight ? '#0f1215' : '#f6f2e9');
+  try { window.localStorage.setItem('po-home-theme', isNight ? 'tahajud' : 'dhuha'); } catch (_) {}
+};
+
+if (homeThemeToggle) setHomeTheme(homeRoot.dataset.theme === 'tahajud' ? 'tahajud' : 'dhuha');
+homeThemeToggle?.addEventListener('click', () => {
+  setHomeTheme(homeRoot.dataset.theme === 'tahajud' ? 'dhuha' : 'tahajud');
+});
+
+document.querySelectorAll('.platform-home__mobile-menu nav a').forEach((link) => {
+  link.addEventListener('click', () => { link.closest('details')?.removeAttribute('open'); });
+});
+
 const drawerToggle = document.querySelector('[data-drawer-toggle]');
 const drawerPanel = mobileDrawer?.querySelector('[role="dialog"]');
 const shellBackground = [...(document.querySelector('[data-app-shell]')?.querySelectorAll(':scope > .pu-shell__sidebar, :scope > .pu-shell__workspace') ?? [])];
