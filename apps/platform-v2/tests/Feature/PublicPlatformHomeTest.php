@@ -18,8 +18,10 @@ class PublicPlatformHomeTest extends TestCase
             ->assertSee(route('tenant-access.create'), false)
             ->assertSee(route('platform.login'), false)
             ->assertSee('Mulai perjalanan')
-            ->assertSee('Kirim kisah pengelola')
-            ->assertSee('BELUM ADA CERITA YANG DISETUJUI')
+            ->assertSee('Bagikan kisah pengelola')
+            ->assertSee('LEMBAR PERTAMA MENANTI SUARA PESANTREN ANDA')
+            ->assertSee('Jangan sertakan data pribadi santri.')
+            ->assertSee('Ilustrasi AI')
             ->assertSee('admin@pesantren.online')
             ->assertSee('Kontribusi tidak wajib dan tidak menentukan akses layanan.');
 
