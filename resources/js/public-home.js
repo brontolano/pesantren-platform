@@ -1,4 +1,4 @@
-import { createIcons, BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3 } from 'lucide';
+import { createIcons, BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3, Sparkles, Check } from 'lucide';
 
 const chapters = [
   ['Amanah','Pengajaran Islam berakar pada amanah, teladan, dan perjumpaan guru dengan murid. Halaqah dan sanad menghidupkan ilmu dari satu generasi ke generasi berikutnya.',['Halaqah','Sanad','Teladan'],'Ringkasan pengantar. Rujukan dapat ditelusuri melalui kajian UNESCO dan sumber akademis yang relevan.'],
@@ -11,7 +11,7 @@ const chapters = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
-  createIcons({ icons: { BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3 } });
+  createIcons({ icons: { BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3, Sparkles, Check } });
   const audienceCopy = {
     pesantren: ['UNTUK PESANTREN','Mulai dari wajah lembaga dan pekerjaan yang paling dekat.','Bangun website resmi, bagikan kabar kegiatan, dan tata kerja pengurus tanpa harus menyiapkan sistem besar sejak awal.'],
     yayasan: ['UNTUK YAYASAN','Satu arah untuk banyak unit lembaga.','Susun identitas, akses, dan laporan tiap unit secara bertahap dalam satu pengelolaan yang lebih mudah dipantau.'],
