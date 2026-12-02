@@ -52,3 +52,27 @@ h1{max-width:650px;font-size:clamp(3rem,5.15vw,5.35rem);line-height:1.02;letter-
 h1,h2,h3{font-weight:600}h1{letter-spacing:-.05em}h2{font-size:clamp(2.4rem,4.2vw,4.3rem)}h3{font-size:clamp(1.35rem,2.4vw,2rem)}.po-hero__lead,.po-section-head>p,.feature-card>p:not(.feature-number),.steps-grid p,.chapter-copy>p:not(.po-kicker),.faq-list p{font-size:clamp(.95rem,1.1vw,1.08rem);line-height:1.75}
 @media(max-width:850px){.hero-stage .hero-preview{width:min(100%,560px);margin-left:0}.hero-product-art img{opacity:.56}.roadmap-strip{grid-template-columns:1fr}.roadmap-strip>div{padding:18px 20px}}
 @media(max-width:560px){.hero-product-art{inset:2% -18%}.hero-product-art img{opacity:.42}.hero-stage .hero-preview{width:calc(100% - 30px);background:#050505ed}.roadmap-strip{margin-top:12px}.roadmap-strip>div{padding:16px}.roadmap-strip b{font-size:.82rem}}
+
+/* Final visual pass: make the product illustration unmistakable and give each decision point a visual anchor. */
+.po-landing{font-family:'DM Sans',system-ui,sans-serif;background:#050505}
+.po-landing h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(3rem,5.6vw,6rem);line-height:.96}
+.po-landing h2{font-size:clamp(2.35rem,4vw,4.5rem);line-height:1.02}
+.po-landing h3{font-size:clamp(1.35rem,2.2vw,2.15rem);line-height:1.12}
+.hero-stage{min-height:570px;isolation:isolate}
+.hero-product-art{inset:-6% -12% -5% -7%;z-index:1;display:block;overflow:visible}
+.hero-product-art:before{content:'';position:absolute;inset:12% 8% 10%;border:1px solid #c9a84e35;border-radius:28px;transform:rotate(-4deg);background:radial-gradient(circle at 55% 50%,#0ba87542,transparent 46%),linear-gradient(135deg,#ffffff09,transparent 55%);box-shadow:0 0 80px #0ba87524}
+.hero-product-art:after{inset:0;background:linear-gradient(90deg,#050505d9 0%,transparent 30%,transparent 80%,#0505056b 100%)}
+.hero-product-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;filter:saturate(1.08) contrast(1.08) drop-shadow(0 28px 45px #000);opacity:1}
+.hero-product-art__label{position:absolute;z-index:3;top:4%;right:10%;padding:9px 12px;border:1px solid #c9a84e70;border-radius:999px;background:#0b0b0bf0;color:#e6ca76;font-size:.63rem;font-weight:700;letter-spacing:.14em}
+.hero-product-art__caption{position:absolute;z-index:3;left:3%;bottom:3%;display:grid;gap:3px;padding:14px 17px;border:1px solid #ffffff1f;border-radius:12px;background:#0b0b0bf2;box-shadow:0 16px 32px #0008}
+.hero-product-art__caption b{color:#f7f5ef;font-size:.8rem}.hero-product-art__caption span{color:#aeb4bc;font-size:.7rem}
+.hero-stage .hero-preview{z-index:4;width:min(100%,390px);margin:28% 0 0 22%;transform:rotate(2deg) scale(.88);opacity:.96;border-color:#c9a84e80}
+.audience-section{background-image:linear-gradient(90deg,#0e1929ef,#0e1929c8),url('/assets/landing/knowledge-journey.png');background-size:cover;background-position:center}
+.po-simulation{background-image:radial-gradient(circle at 85% 20%,#0ba87522,transparent 30%),linear-gradient(#050505f2,#050505f2),url('/assets/landing/hero-product.png');background-size:cover;background-position:center}
+.chronicle-section{background-image:linear-gradient(90deg,#050505e8,#0505059e 55%,#050505e8),url('/assets/landing/knowledge-journey.png')}
+.roadmap-strip{overflow:visible;border:0;background:transparent;gap:14px}
+.roadmap-strip>div{position:relative;min-height:190px;border:1px solid #c9a84e55;border-radius:15px;background:linear-gradient(145deg,#141414f5,#080808f5);box-shadow:0 15px 35px #0008}
+.roadmap-strip>div:before{content:'';position:absolute;top:25px;left:-15px;width:15px;height:1px;background:#c9a84e80}.roadmap-strip>div:first-child:before{display:none}
+.roadmap-strip span{font-size:.62rem;letter-spacing:.14em}.roadmap-strip b{font-size:1rem;line-height:1.25}.roadmap-strip small{font-size:.78rem}.roadmap-strip small strong{color:#e6ca76}.roadmap-strip em{margin-top:auto;color:#6be2b2;font-size:.68rem;font-style:normal;font-weight:700}
+@media(max-width:850px){.hero-product-art{inset:-4% -10% 0}.hero-product-art img{opacity:.78}.hero-stage .hero-preview{width:min(100%,500px);margin:25% auto 0;transform:rotate(1deg) scale(.9)}.roadmap-strip>div:before{display:none}}
+@media(max-width:560px){.hero-stage{min-height:440px}.hero-product-art{inset:0 -21% -4%}.hero-product-art img{opacity:.7}.hero-product-art__label{right:12%;top:2%;font-size:.55rem}.hero-product-art__caption{left:4%;bottom:2%;max-width:230px}.hero-stage .hero-preview{width:calc(100% - 16px);margin:30% auto 0;transform:scale(.84)}.roadmap-strip>div{min-height:0;padding:18px}.roadmap-strip b{font-size:.9rem}}
