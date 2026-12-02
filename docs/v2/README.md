@@ -1,6 +1,8 @@
 # Dokumentasi Pesantren.online v2
 
-Dokumentasi ini menjelaskan fondasi SaaS v2 yang berada di `apps/platform-v2`. Sejak 1 Desember 2026, landing page dan konsol tim v2 live di `https://pesantren.online` sebagai rilis pilot. V2 menggunakan database, storage, worker, scheduler, dan jalur aplikasi terpisah dari project lama.
+> **ATURAN AKTIF (3 Desember 2026):** Dokumen ini adalah referensi pengembangan. Production memakai satu project `pesantren-platform`; jangan mengikuti instruksi staging/cutover historis sebagai perintah deployment. Lihat [deployment topology](operations/deployment-topology.md).
+
+Dokumentasi ini menjelaskan fondasi SaaS dan paket UI yang sebelumnya dikembangkan di `apps/platform-v2`. Landing page production sekarang berada di root application `resources/views/landing.blade.php`.
 
 ## Mulai di sini
 
@@ -13,7 +15,7 @@ Dokumentasi ini menjelaskan fondasi SaaS v2 yang berada di `apps/platform-v2`. S
 | Kemampuan, prioritas, dan pekerjaan berikutnya | [Roadmap produk](product/roadmap.md) |
 | Pengujian lokal dan CI | [Verifikasi](testing/verification.md) |
 | Persyaratan staging, deployment, dan batas rilis | [Panduan staging](operations/staging.md) |
-| Manifest project produksi v2 dan langkah cutover yang dapat dibalik | [Cutover produksi](operations/production-cutover.md) |
+| Riwayat cutover v2 (arsip, tidak operasional) | [Cutover produksi](operations/production-cutover.md) |
 | Pencadangan, pemulihan, dan rollback | [Prosedur pemulihan](operations/backup-restore-rollback.md) |
 | Dukungan operator dan tenant | [Tiket dukungan](operations/support-tickets.md) |
 | Peta modul, halaman, dan dependensi kode | [Peta Graphify](architecture/graphify.md) |
@@ -21,7 +23,7 @@ Dokumentasi ini menjelaskan fondasi SaaS v2 yang berada di `apps/platform-v2`. S
 
 ## Status kesiapan
 
-**Yang sudah live:** halaman landing, `/platform/login`, dashboard dengan autentikasi, health check `/up`, dan TLS. Owner pertama `admin@pesantren.online` sudah dibuat; aktifkan MFA saat masuk. CI PostgreSQL, audit dependency, build aset, validasi Compose, build image, serta lint lulus pada commit rilis. Pemeriksaan langsung juga memastikan `asy-syifaa.com` dan `v2-staging.pesantren.online/up` tetap merespons.
+**Yang aktif:** landing page, `/platform/login`, dashboard, health check `/up`, dan TLS disajikan oleh root app dalam `pesantren-platform`. Tenant Asy-Syifaa tetap berada pada stack yang sama dengan isolasi data masing-masing.
 
 **Batas rilis saat ini:** pakai data sintetis untuk uji. Password SMTP belum tersedia sehingga undangan dan pemulihan lewat email belum berfungsi. Backup yang tersedia dari Hostinger mendahului rilis; backup/restore database dan file v2 belum dijadwalkan atau diuji. Penghapusan otomatis satu tahun setelah layanan berhenti belum dibangun. Nilai RPO/RTO belum ditetapkan, penerima serta tata kelola kontribusi masih perlu disahkan, dan owner perlu menyelesaikan MFA serta uji penerimaan.
 

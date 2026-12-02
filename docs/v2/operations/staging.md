@@ -1,5 +1,7 @@
 # Staging dan batas rilis
 
+> **ARSIP / TIDAK OPERASIONAL (3 Desember 2026).** Staging v2 dan `v2-staging.pesantren.online` tidak lagi menjadi jalur deployment. Jangan gunakan fakta historis di bawah sebagai instruksi. Gunakan `pesantren-platform` sesuai [deployment topology](deployment-topology.md).
+
 ## Pengaman konfigurasi runtime
 
 Pada lingkungan selain `local` dan `testing`, bootstrap v2 menolak konfigurasi yang tidak memenuhi syarat dasar: `APP_KEY` Laravel valid, `APP_DEBUG=false`, `APP_URL` HTTPS publik, MFA operator wajib, cookie sesi `Secure` dan `HttpOnly`, PostgreSQL pusat memakai `sslmode=verify-full`, antrean dan cache memakai database pusat, mail memakai SMTP dengan implicit TLS (`MAIL_SCHEME=smtps`, port `465`, tanpa `MAIL_URL`), serta alamat proxy tepercaya eksplisit. Kebijakan debug, MFA, Secure cookie, dan TLS bawaan tidak dapat dilonggarkan lewat nilai environment pada produksi. Pesan penolakan hanya menyebut nama kunci konfigurasi, bukan nilainya.

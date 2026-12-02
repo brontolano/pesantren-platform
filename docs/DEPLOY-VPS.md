@@ -2,9 +2,13 @@
 
 Panduan ini menjelaskan cara menyiapkan rilis tanpa membuka konfigurasi lingkungan produksi. Nilai rahasia dan detail host harus disimpan di pengelola rahasia, bukan di repositori.
 
-## Pisahkan aplikasi lama dan v2
+## Target produksi yang berlaku
 
-Berkas root docker-compose.production.yml mengatur aplikasi lama. Jangan memakai atau mengganti stack tersebut untuk meluncurkan v2. Kandidat v2 dibangun dari apps/platform-v2/Dockerfile. Siapkan manifest deployment v2 tersendiri dengan basis data, penyimpanan, jaringan, dan rahasia terpisah sebelum staging dibuat.
+Produksi hanya menggunakan project Docker **`pesantren-platform`** di `/opt/pesantren-platform` dan Dockerfile di root repository. Push ke `main` diambil oleh cron VPS melalui `/opt/deploy.sh`.
+
+Jangan membuat atau memilih `pesantren-v2-live` maupun `pesantren-v2-stage`. `apps/platform-v2` adalah referensi pengembangan, bukan target image production. Landing page production berada di `resources/views/landing.blade.php`.
+
+Sebelum rilis, verifikasi route `pesantren.online` tidak memiliki file tenant Caddy lama, lalu cek `/` dan `/platform/login` berstatus HTTP 200. Jangan menghapus volume, database, atau project `pesantren-platform`.
 
 Repositori tidak menetapkan bahwa setiap perubahan branch otomatis menjadi rilis produksi. Sebelum merge atau rilis, periksa konfigurasi pipeline yang aktif dan pastikan targetnya lingkungan yang dimaksud.
 
