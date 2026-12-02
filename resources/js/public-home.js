@@ -1,4 +1,4 @@
-import { createIcons, BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck } from 'lucide';
+import { createIcons, BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3 } from 'lucide';
 
 const chapters = [
   ['Amanah','Pengajaran Islam berakar pada amanah, teladan, dan perjumpaan guru dengan murid. Halaqah dan sanad menghidupkan ilmu dari satu generasi ke generasi berikutnya.',['Halaqah','Sanad','Teladan'],'Ringkasan pengantar. Rujukan dapat ditelusuri melalui kajian UNESCO dan sumber akademis yang relevan.'],
@@ -11,7 +11,18 @@ const chapters = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
-  createIcons({ icons: { BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck } });
+  createIcons({ icons: { BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3 } });
+  const audienceCopy = {
+    pesantren: ['UNTUK PESANTREN','Mulai dari wajah lembaga dan pekerjaan yang paling dekat.','Bangun website resmi, bagikan kabar kegiatan, dan tata kerja pengurus tanpa harus menyiapkan sistem besar sejak awal.'],
+    yayasan: ['UNTUK YAYASAN','Satu arah untuk banyak unit lembaga.','Susun identitas, akses, dan laporan tiap unit secara bertahap dalam satu pengelolaan yang lebih mudah dipantau.'],
+    komunitas: ['UNTUK MAJELIS & KOMUNITAS','Jaga kegiatan tetap dekat dengan jamaah.','Bagikan jadwal, pengumuman, dan dokumentasi kegiatan dari satu ruang yang mudah dibuka melalui HP.'],
+    layanan: ['UNTUK LEMBAGA LAYANAN','Program baik perlu kerja yang tertata.','Bangun ruang kerja untuk pembinaan, layanan sosial, ZISWAF, atau pendampingan jamaah sesuai kebutuhan lembaga.']
+  };
+  document.querySelectorAll('[data-audience]').forEach((button) => button.addEventListener('click', () => {
+    const item = audienceCopy[button.dataset.audience]; const result = document.querySelector('[data-audience-result]');
+    document.querySelectorAll('.audience-card').forEach((card) => card.classList.toggle('is-active', card === button));
+    result.querySelector('.po-kicker').textContent = item[0]; result.querySelector('h3').textContent = item[1]; result.querySelector('p:not(.po-kicker)').textContent = item[2];
+  }));
   document.querySelectorAll('[data-sim-tab]').forEach((button) => button.addEventListener('click', () => {
     const key = button.dataset.simTab;
     document.querySelectorAll('[data-sim-tab]').forEach((item) => { item.classList.toggle('is-active', item === button); item.setAttribute('aria-selected', item === button ? 'true' : 'false'); });
