@@ -5,9 +5,9 @@ const chapters = [
   ['Jejaring','Para sahabat meneruskan bacaan dan pengetahuan yang mereka terima. Majelis, halaqah, maktab, dan madrasah kemudian berkembang mengikuti tempat dan zamannya.',['Maktab','Transmisi','Generasi'],'Narasi ringkas tentang transmisi ilmu lintas generasi; baca kajian UNESCO untuk konteks pendidikan Islam.'],
   ['Cakrawala','Pusat-pusat keilmuan mempertemukan pengajaran agama, bahasa, filsafat, kedokteran, matematika, dan ilmu alam dalam tradisi intelektual yang beragam.',['Madrasah','Bahasa','Sains'],'Pengantar hubungan madrasah, sains, dan pedagogi dalam kajian sejarah pendidikan.'],
   ['Nusantara','Jalur maritim mempertemukan pedagang, ulama, dan masyarakat di Asia Tenggara. Perjumpaan itu berlangsung bertahap melalui pelabuhan, keluarga, dan komunitas belajar.',['Maritim','Asia Tenggara','Perjumpaan'],'Ringkasan pengantar tentang jalur perjumpaan Islam di Nusantara.'],
-  ['Pesisir','Kawasan pesisir Jawa menjadi ruang pertemuan perdagangan, pemerintahan, dan pendidikan Islam. Cirebon dan Banten menyimpan jejak jaringan yang saling terhubung.',['Cirebon','Banten','Pesisir'],'Ringkasan pengantar sejarah Islam pesisir Jawa.'],
-  ['Priangan','Di Priangan, pesantren tumbuh melalui saung kobong, tajug, pengajian, ngalogat, dan aksara Pegon. Tradisi lokal menjadi ruang untuk merawat ilmu dan adab.',['Saung kobong','Ngalogat','Pegon'],'Ringkasan pengantar jejaring pesantren Jawa Barat, 1800 sampai 1945.'],
-  ['Ikhtiar baru','Pesantren masa kini merawat kekhasan pendidikan sambil menata kebutuhan baru. Teknologi menjadi alat bantu agar kabar, kerja pengurus, dan layanan lembaga lebih mudah dijangkau.',['UU 18/2019','Teknologi','Ikhtiar'],'Rujukan pengantar: JDIH BPK, Undang-Undang Nomor 18 Tahun 2019 tentang Pesantren.']
+  ['Pesisir','Kawasan pesisir menjadi ruang pertemuan perdagangan, pemerintahan, dan pendidikan Islam. Jejaringnya tumbuh melalui banyak pusat dan komunitas, dengan corak yang tidak selalu sama.',['Pesisir','Jejaring','Komunitas'],'Ringkasan pengantar tentang pertumbuhan pusat-pusat pendidikan Islam.'],
+  ['Ragam tradisi','Di berbagai wilayah, lembaga pendidikan Islam merawat ilmu melalui bahasa, metode, ruang belajar, dan kebiasaan yang beragam. Perbedaan corak menjadi bagian dari kekayaan perjalanan pendidikan umat.',['Tradisi','Tarbiah','Kearifan lokal'],'Ringkasan pengantar tentang ragam tradisi pendidikan Islam di Indonesia.'],
+  ['Ikhtiar baru','Lembaga Islam masa kini merawat kekhasan pendidikan sambil menata kebutuhan baru. Teknologi menjadi alat bantu agar kabar, kerja pengurus, dan layanan lembaga lebih mudah dijangkau.',['UU 18/2019','Teknologi','Ikhtiar'],'Rujukan pengantar: JDIH BPK, Undang-Undang Nomor 18 Tahun 2019 tentang Pesantren.']
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-chapter]').forEach((button) => button.addEventListener('click', () => {
     const index = Number(button.dataset.chapter); const item = chapters[index];
     document.querySelectorAll('[data-chapter]').forEach((tab) => { tab.classList.toggle('is-active', tab === button); tab.setAttribute('aria-selected', tab === button ? 'true' : 'false'); });
-    document.querySelector('[data-chapter-kicker]').textContent = `KRONIK · ${String(index + 1).padStart(2, '0')}`;
+    document.querySelector('[data-chapter-kicker]').textContent = `TIMELINE · ${String(index + 1).padStart(2, '0')}`;
     document.querySelector('[data-chapter-title]').textContent = item[0];
     document.querySelector('[data-chapter-body]').textContent = item[1];
     document.querySelector('[data-chapter-source]').textContent = item[3];
