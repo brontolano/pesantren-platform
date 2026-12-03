@@ -1,0 +1,124 @@
+.building-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(20px, 6vw, 100px);
+    padding: clamp(28px, 5vw, 72px) clamp(20px, 8vw, 124px);
+    background: #162e40;
+    color: #f7faf8;
+}
+
+.building-hero__copy { max-width: 34rem; }
+.building-hero__label { color: #b4ddd3; font-weight: 700; }
+.building-hero h1 {
+    font: 700 clamp(3.5rem, 7vw, 7.5rem)/.84 var(--serif, Georgia, serif);
+    letter-spacing: -.045em;
+    margin: .18em 0 .35em;
+}
+.building-hero__copy > p:not(.building-hero__label) {
+    color: #dbe8ee;
+    font-size: clamp(1rem, 1.7vw, 1.24rem);
+    max-width: 36ch;
+}
+.building-hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-top: 24px; }
+.building-hero__actions > a { font-weight: 750; padding-block: 11px; }
+.building-hero__actions .building-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 20px;
+    padding-inline: 18px;
+    border-radius: 8px;
+    color: #09251d;
+    background: #b6efdb;
+}
+.building-hero__render {
+    display: block;
+    width: min(100%, 500px);
+    height: auto;
+    justify-self: center;
+    border-radius: 24px;
+}
+
+.premium-home .premium-platform > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.building-tour {
+    --tour-ink: #e9f4f9;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(20px, 5vw, 84px);
+    padding: 24px clamp(16px, 5vw, 88px) 44px;
+    color: var(--tour-ink);
+    background: #101e2a;
+}
+.building-stage { position: sticky; top: 0; min-width: 0; padding-top: 12px; background: #101e2a; }
+.building-floors, .building-controls { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; }
+.building-controls { padding: 8px 0 0; }
+.building-controls[hidden], .building-controls button[hidden], .building-view [hidden] { display: none; }
+.building-floors a, .building-controls button {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 36px;
+    padding: 4px 9px;
+    font: inherit;
+    font-size: .86rem;
+    border: 1px solid #526c7b;
+    border-radius: 7px;
+    color: inherit;
+    background: #193040;
+    cursor: pointer;
+}
+.building-floors a span { color: #9fe5d2; font-variant-numeric: tabular-nums; }
+.building-floors a[aria-current], .building-controls button:hover { border-color: #9fe5d2; background: #274858; }
+.building-view {
+    display: grid;
+    overflow: hidden;
+    height: clamp(310px, calc(100svh - 230px), 620px);
+    background: radial-gradient(ellipse at 50% 35%, #34576a, #1a3045 72%, #142536);
+    border: 1px solid #526c7b;
+    border-radius: 16px;
+}
+.building-view > * { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
+.building-view img { object-fit: contain; }
+.building-view canvas { display: block; touch-action: pan-y; cursor: grab; }
+.building-view canvas.drag { cursor: grabbing; }
+.building-view:has(canvas:not([hidden])) img { visibility: hidden; }
+.building-help { margin: 6px 0 0; color: #bed5e1; font-size: .84rem; }
+.building-tour :focus-visible, .building-hero :focus-visible { outline: 2px solid #f9d699; outline-offset: 3px; }
+.building-chapter {
+    min-height: 74svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 32px 0;
+    border-bottom: 1px solid #496574;
+}
+.building-chapter:last-child { border-bottom: 0; }
+.building-chapter__level { margin: 0; color: var(--floor-accent); font-weight: 750; }
+.building-chapter h2 { margin: 2px 0 6px; font: 700 clamp(2.8rem, 6vw, 6rem)/.9 var(--serif, Georgia, serif); }
+.building-chapter > p:not(.building-chapter__level) { max-width: 38ch; color: #d1e1ea; }
+.building-modules { margin-top: 10px; }
+.building-modules details { border-top: 1px solid #506b7a; }
+.building-modules summary { padding: 8px 3px; min-height: 38px; cursor: pointer; }
+.building-modules summary::marker { color: var(--floor-accent); }
+.building-modules details > p { padding: 0 10px 12px 16px; margin: 0; color: #d1e1ea; }
+@media (max-width: 740px) {
+    .building-hero { grid-template-columns: 1fr; }
+    .building-hero__render { width: min(100%, 360px); }
+    .building-tour { display: block; }
+    .building-stage { z-index: 2; padding-bottom: 8px; }
+    .building-view { height: clamp(155px, 31svh, 320px); }
+    .building-chapter { min-height: 58svh; justify-content: flex-start; scroll-margin-top: 57svh; }
+    .building-floors a, .building-controls button { min-height: 30px; font-size: .75rem; }
+}
+@media (max-height: 570px) {
+    .building-stage { position: relative; }
+    .building-chapter { scroll-margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}

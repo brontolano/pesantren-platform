@@ -68,10 +68,13 @@ Route::get('/', function () {
     return app()->call([app(TenantLandingPageController::class), '__invoke']);
 })->name('home');
 
-// URL lama /v2 (preview desain AlbaKids) sudah dipromosikan ke root — jaga
-// tautan/bookmark lama tetap hidup.
-Route::get('/gedung', fn () => response()->file(public_path('gedung/index.html')))->name('gedung.tur');
+Route::get('/gedung', function () {
+    abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
+    return redirect('/#tur-gedung');
+})->name('gedung.tur');
+
+// Pertahankan tautan lama ke halaman pratinjau /v2.
 Route::get('/v2', fn () => redirect('/', 301))->name('home.v2-legacy');
 Route::get('/v3', fn () => view('landing-v3'))->name('home.v3-preview');
 
