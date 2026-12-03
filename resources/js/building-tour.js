@@ -8,11 +8,13 @@ function initializeTour(tour) {
     if (!context) return;
 
     const stage = tour.querySelector('.building-stage');
+    const intro = document.querySelector('.building-hero');
     const controls = tour.querySelector('[data-building-controls]');
     const help = tour.querySelector('#building-controls-help');
     const cards = [...tour.querySelectorAll('[data-building-floor]')];
     const floorLinks = [...tour.querySelectorAll('[data-floor-link]')];
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const compact = matchMedia('(max-width: 820px)');
     const rooms = cards.map(card => [card.dataset.name, '', '', '', card.dataset.accent]);
     const exterior = { x: 0, y: 31, z: 0, angle: -Math.PI / 4, pitch: Math.atan(1 / Math.sqrt(2)), frame: 1 };
     const floorY = index => -300 + index * 92;
@@ -145,14 +147,19 @@ function initializeTour(tour) {
      const heading = shot.angle + yaw;
      const sin=Math.sin(heading),cos=Math.cos(heading),rise=Math.sin(shot.pitch),level=Math.cos(shot.pitch);
      const distance=940/shot.frame;
-     const focal=Math.min(width/760,height/845)*940*(overview ? .91 : 1);
+     const narrow = compact.matches && (height > 560 || height > width);
+     const sceneWidth = width * (narrow ? .96 : .70);
+     const sceneHeight = height * (narrow ? .66 : .86);
+     const originX = width * (narrow ? .5 : .36);
+     const originY = height * (narrow ? .36 : .52);
+     const focal = Math.min(sceneWidth / 760, sceneHeight / 845) * 940 * (overview ? .97 : 1.12);
      function project(x,y,z){
       const dx=x-shot.x,dy=y-shot.y,dz=z-shot.z;
       const side=dx*cos-dz*sin, forward=dx*sin+dz*cos;
       const up=dy*level-forward*rise, depth=forward*level+dy*rise;
       const perspective=overview?0:smooth((shot.frame-1)*2);
       const lens=focal/Math.max(45,distance-depth*perspective);
-      return [width/2+side*lens,height*.5-up*lens,depth,lens];
+      return [originX + side * lens, originY - up * lens, depth, lens];
      }
      const polygons=[];
      const cabin={x:-257.5,y:lift,z:84,w:46,h:48,d:49,color:'#24b8ac'};
@@ -231,14 +238,18 @@ function initializeTour(tour) {
     }
 
     function guideLine() {
-        return innerWidth <= 740 ? Math.min(innerHeight * .78, stage.offsetHeight + 70) : innerHeight * .55;
+        return innerHeight * .46;
+    }
+
+    function chapterAnchor(height) {
+        return Math.min(height * .46, guideLine());
     }
 
     function updateScene() {
         const guide = guideLine();
         const stops = cards.map(card => {
             const box = card.getBoundingClientRect();
-            return box.top + Math.min(box.height * .25, 120);
+            return box.top + chapterAnchor(box.height);
         });
         let index = 0;
         while (index < stops.length - 1 && guide >= stops[index + 1]) index++;
@@ -282,7 +293,7 @@ function initializeTour(tour) {
         yaw = 0;
         focusX = 0;
         const box = card.getBoundingClientRect();
-        const target = scrollY + box.top + Math.min(box.height * .25, 120) - guideLine() + 1;
+        const target = scrollY + box.top + chapterAnchor(box.height) - guideLine() + 1;
         scrollTo({ top: target, behavior: reduced.matches ? 'instant' : 'smooth' });
         queueScene();
     }
@@ -362,11 +373,13 @@ function initializeTour(tour) {
         canvas.classList.remove('drag');
     });
 
+    tour.dataset.ready = '';
     canvas.hidden = false;
     try {
         updateScene();
     } catch (error) {
         canvas.hidden = true;
+        delete tour.dataset.ready;
         console.warn('Tampilan interaktif gedung gagal dimuat.', error);
         return;
     }
@@ -374,6 +387,11 @@ function initializeTour(tour) {
     help.textContent = 'Gulir untuk berpindah lantai. Geser gedung atau gunakan tombol panah untuk memutar.';
     window.addEventListener('scroll', () => {
         overview = false;
+        if (!reduced.matches && scrollY < innerHeight) {
+            const progress = scrollY / innerHeight;
+            intro.style.setProperty('--building-intro-rise', `${progress * 42}px`);
+            intro.style.setProperty('--building-intro-scale', String(1 + progress * .08));
+        }
         if (onScreen) queueScene();
     }, { passive: true });
     window.addEventListener('resize', queueScene);

@@ -105,16 +105,18 @@
         @foreach ($floors as $index => [$name, $accent, $description, $modules])
             <section class="building-chapter" id="lantai-{{ $index + 1 }}" data-building-floor
                 data-name="{{ $name }}" data-accent="{{ $accent }}" style="--floor-accent: {{ $accent }}">
-                <p class="building-chapter__level">Lantai {{ $index + 1 }}</p>
-                <h2>{{ $name }}</h2>
-                <p>{{ $description }}</p>
-                <div class="building-modules">
-                    @foreach ($modules as [$module, $activity, $position])
-                        <details data-building-room="{{ $position }}">
-                            <summary>{{ $module }}</summary>
-                            <p>{{ $activity }}</p>
-                        </details>
-                    @endforeach
+                <div class="building-room-card">
+                    <p class="building-chapter__level">Lantai {{ $index + 1 }}</p>
+                    <h2>{{ $name }}</h2>
+                    <p>{{ $description }}</p>
+                    <div class="building-modules">
+                        @foreach ($modules as [$module, $activity, $position])
+                            <details data-building-room="{{ $position }}">
+                                <summary>{{ $module }}</summary>
+                                <p>{{ $activity }}</p>
+                            </details>
+                        @endforeach
+                    </div>
                 </div>
             </section>
         @endforeach
