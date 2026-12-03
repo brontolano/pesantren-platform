@@ -12,6 +12,8 @@ const chapters = [
 
 document.addEventListener('DOMContentLoaded', () => {
   createIcons({ icons: { BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3, Sparkles, Check } });
+  const v3Copy = { '#hero-title':'Satu ruang kerja untuk lembaga Islam yang ingin tertata.', '#audience-title':'Yang tercecer, mulai punya tempat.', '#manfaat-title':'Mulai kecil. Kerja lebih tertata.', '#simulasi-title':'Bukan hanya website. Ini ruang kerja lembaga.', '#kronik-title':'Teknologi mengikuti adab dan kebutuhan lembaga.' };
+  Object.entries(v3Copy).forEach(([selector, text]) => { const node = document.querySelector(selector); if (node) node.textContent = text; });
   const audienceCopy = {
     pesantren: ['UNTUK PESANTREN','Mulai dari wajah lembaga dan pekerjaan yang paling dekat.','Bangun website resmi, bagikan kabar kegiatan, dan tata kerja pengurus tanpa harus menyiapkan sistem besar sejak awal.'],
     yayasan: ['UNTUK YAYASAN','Satu arah untuk banyak unit lembaga.','Susun identitas, akses, dan laporan tiap unit secara bertahap dalam satu pengelolaan yang lebih mudah dipantau.'],
