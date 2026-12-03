@@ -71,6 +71,7 @@ Route::get('/', function () {
 // URL lama /v2 (preview desain AlbaKids) sudah dipromosikan ke root — jaga
 // tautan/bookmark lama tetap hidup.
 Route::get('/v2', fn () => redirect('/', 301))->name('home.v2-legacy');
+Route::get('/v3', fn () => view('landing-v3'))->name('home.v3-preview');
 
 // robots.txt & sitemap.xml — tenant-aware (host dinamis) untuk indeksasi mesin pencari.
 Route::get('/robots.txt', function () {
