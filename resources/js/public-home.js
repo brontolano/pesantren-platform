@@ -11,6 +11,12 @@ const chapters = [
 ];
 
 document.addEventListener('DOMContentLoaded', () => {
+  const fan = document.querySelector('.v4-hero-visual');
+  if (fan && !fan.querySelector('.v4-card-fan')) {
+    const layer = document.createElement('div'); layer.className = 'v4-card-fan'; layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = '<div class="v4-fan-card v4-fan-card--one"><img src="/assets/ugc/pesantren-dawn.png" alt=""><b>Profil lembaga</b></div><div class="v4-fan-card v4-fan-card--two"><img src="/assets/ugc/yayasan-worktable.png" alt=""><b>Ruang pengurus</b></div><div class="v4-fan-card v4-fan-card--three"><img src="/assets/ugc/majelis-lantern.png" alt=""><b>Agenda umat</b></div>';
+    fan.prepend(layer);
+  }
   createIcons({ icons: { BookOpen, Globe2, LayoutDashboard, HandHeart, ClipboardPenLine, MessagesSquare, Send, ShieldCheck, Newspaper, UsersRound, BarChart3, Sparkles, Check, CheckCircle2, MoreHorizontal, Archive, Landmark, Building2, HeartHandshake, CalendarDays, Blocks, Smartphone, Headphones, Rocket, Menu, X, MessageCircle, Sunrise, Sprout, Waves, Plus } });
   const storyTrack = document.querySelector('[data-story-track]'); const storyProgress = document.querySelector('[data-story-progress]');
   if (storyTrack && storyProgress) { const updateStoryProgress = () => { const max = storyTrack.scrollWidth - storyTrack.clientWidth; storyProgress.style.width = (max ? Math.max(12, storyTrack.scrollLeft / max * 100) : 100) + '%'; }; storyTrack.addEventListener('scroll', updateStoryProgress, { passive: true }); updateStoryProgress(); let dragging = false, startX = 0, startScroll = 0; storyTrack.addEventListener('pointerdown', (event) => { dragging = true; startX = event.clientX; startScroll = storyTrack.scrollLeft; storyTrack.setPointerCapture(event.pointerId); storyTrack.classList.add('is-dragging'); }); storyTrack.addEventListener('pointermove', (event) => { if (dragging) storyTrack.scrollLeft = startScroll - (event.clientX - startX) * 1.15; }); storyTrack.addEventListener('pointerup', () => { dragging = false; storyTrack.classList.remove('is-dragging'); }); storyTrack.addEventListener('pointercancel', () => { dragging = false; storyTrack.classList.remove('is-dragging'); }); }
