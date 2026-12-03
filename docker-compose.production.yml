@@ -1,5 +1,5 @@
 # docker-compose.production.yml
-# FrankenPHP handles SSL directly via Caddy — no Traefik needed
+# Traefik on the VPS terminates public HTTPS. FrankenPHP serves internal HTTP.
 # Usage: docker compose -f docker-compose.production.yml up -d
 
 services:
@@ -23,9 +23,25 @@ services:
       start_period: 90s
     labels:
       - autoheal=true
+      - traefik.enable=true
+      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.http.routers.platform.rule=Host(`pesantren.online`)
+      - traefik.http.routers.platform.entrypoints=websecure
+      - traefik.http.routers.platform.tls.certresolver=letsencrypt
+      - traefik.http.routers.platform.service=platform
+      - traefik.http.services.platform.loadbalancer.server.port=80
+      - traefik.http.routers.tenant.rule=HostRegexp(`^[a-z0-9-]+[.]pesantren[.]online$$`)
+      - traefik.http.routers.tenant.entrypoints=websecure
+      - traefik.http.routers.tenant.tls=true
+      - traefik.http.routers.tenant.priority=10
+      - traefik.http.routers.tenant.service=platform
+      - traefik.http.routers.tenant-known.rule=Host(`demo.pesantren.online`) || Host(`asy-syifaa.pesantren.online`) || Host(`pesantren.asy-syifaa.com`)
+      - traefik.http.routers.tenant-known.entrypoints=websecure
+      - traefik.http.routers.tenant-known.tls.certresolver=letsencrypt
+      - traefik.http.routers.tenant-known.priority=20
+      - traefik.http.routers.tenant-known.service=platform
     ports:
-      - "80:80"
-      - "443:443"
+      - "127.0.0.1:8080:80"
     environment:
       - APP_ENV=production
       - APP_DEBUG=false

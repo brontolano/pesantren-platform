@@ -6,6 +6,8 @@ The retired project names `pesantren-v2-live` and `pesantren-v2-stage` are not v
 
 ## Routing contract
 
+Traefik listens on public ports 80 and 443. Its `platform` router terminates HTTPS for `pesantren.online` and forwards to the Laravel container over HTTP on `pesantren-v2-proxy`. The app publishes port 8080 only on loopback for local checks. Publishing 80 or 443 from the app conflicts with Traefik and prevents the container from starting.
+
 | Surface | URL |
 | --- | --- |
 | Platform website | `https://pesantren.online` |
