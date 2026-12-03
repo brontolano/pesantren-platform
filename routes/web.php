@@ -70,6 +70,8 @@ Route::get('/', function () {
 
 // URL lama /v2 (preview desain AlbaKids) sudah dipromosikan ke root — jaga
 // tautan/bookmark lama tetap hidup.
+Route::get('/gedung', fn () => response()->file(public_path('gedung/index.html')))->name('gedung.tur');
+
 Route::get('/v2', fn () => redirect('/', 301))->name('home.v2-legacy');
 Route::get('/v3', fn () => view('landing-v3'))->name('home.v3-preview');
 
