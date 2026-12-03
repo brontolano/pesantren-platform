@@ -49,4 +49,13 @@
     <section class="closing" aria-labelledby="closing-title"><p class="po-kicker po-kicker--gold">PESANTREN.ONLINE</p><h2 id="closing-title">Masa depan pesantren ditulis bersama.</h2><p>Mulai langkah digital pesantren Anda hari ini.</p><div><a class="po-button" href="#daftar">Daftarkan pesantren gratis</a><a class="po-text-link po-text-link--light" href="https://wa.me/6280000000000">Hubungi tim pendamping ↗</a></div></section>
 </main>
 <footer class="po-footer"><a class="po-brand" href="#top"><span class="po-brand__mark" aria-hidden="true"><i data-lucide="book-open"></i></span><span>pesantren<span>.online</span></span></a><p>Tradisi ilmu, ikhtiar bersama.</p><nav><a href="#manfaat">Solusi digital</a><a href="#kronik">Catatan &amp; referensi sejarah</a><a href="{{ url('/platform/login') }}">Masuk tim</a></nav><small>© 2026 Pesantren.online</small></footer>
+<button class="chat-launcher" type="button" aria-controls="chat-panel" aria-expanded="false" data-chat-toggle><span class="chat-launcher__status" aria-hidden="true"></span><i data-lucide="message-circle"></i><span class="chat-launcher__label">Tanya pendamping</span></button>
+<aside class="chat-panel" id="chat-panel" aria-label="Chat pendamping Pesantren.online" hidden>
+  <div class="chat-panel__head"><div><span class="chat-eyebrow">PENDAMPING DIGITAL</span><strong>Assalamu'alaikum 👋</strong><small>AI membantu menjawab kapan saja · Tim hadir saat jam kerja</small></div><button type="button" aria-label="Tutup chat" data-chat-close><i data-lucide="x"></i></button></div>
+  <div class="chat-panel__availability"><span class="chat-online-dot"></span><b>Chat 24×7 aktif</b><span>·</span><span>3 jadwal pendamping tersedia minggu ini</span></div>
+  <div class="chat-messages" data-chat-messages><div class="chat-bubble chat-bubble--bot">Wa'alaikumussalam. Saya bisa membantu menjelaskan platform, mencatat kebutuhan lembaga, atau mencarikan jadwal pendampingan.</div></div>
+  <div class="chat-quick-replies"><button type="button" data-chat-quick="Saya ingin melihat demo website">Lihat demo website</button><button type="button" data-chat-quick="Saya ingin mendaftarkan lembaga">Daftarkan lembaga</button><button type="button" data-chat-quick="Saya ingin membuat janji temu">Cari jadwal kosong</button></div>
+  <form class="chat-composer" data-chat-form><label class="sr-only" for="chat-input">Tulis pesan</label><input id="chat-input" name="message" placeholder="Tulis kebutuhan lembaga Anda..." autocomplete="off"><button type="submit" aria-label="Kirim pesan"><i data-lucide="send"></i></button></form>
+  <p class="chat-panel__note">Belum terhubung ke AI/backend. Pesan akan disambungkan pada tahap berikutnya.</p>
+</aside>
 </body></html>
