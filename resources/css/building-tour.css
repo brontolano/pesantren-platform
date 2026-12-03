@@ -1,3 +1,5 @@
+html:has(> body.premium-home) { overflow-x: clip; }
+
 .premium-home {
     --building-night: #101e2a;
     --building-sky: #385c70;
