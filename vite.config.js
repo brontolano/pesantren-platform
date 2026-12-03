@@ -11,6 +11,8 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/public-home.css',
                 'resources/js/public-home.js',
+                'resources/css/landing-v3.css',
+                'resources/js/landing-v3.js',
                 'resources/css/filament/pesantren/theme.css',
                 // Tema EKSTERNAL (multi-build): tiap tema = build CSS terpisah,
                 // dipilih per-tenant saat runtime (PanelTheme::cssEntry()).
