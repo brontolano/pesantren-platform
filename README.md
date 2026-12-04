@@ -1,8 +1,6 @@
 # Pesantren Platform
 
-Platform ERP pesantren white-label berbasis Laravel multi-tenant. Repo ini memuat aplikasi operasional lama dan fondasi SaaS v2 yang masih dikembangkan terpisah.
-
-Untuk status, instalasi, arsitektur, dan batas rilis v2, mulai dari [README Pesantren.online v2](README-V2.md).
+Platform ERP pesantren white-label berbasis Laravel multi-tenant. Repo ini memuat aplikasi production utama dan modul operasional pesantren.
 
 ## Stack
 

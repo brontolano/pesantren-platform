@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$projectRoot = (Resolve-Path (Join-Path $repositoryRoot 'apps/platform-v2')).Path
+$projectRoot = $repositoryRoot
 $workspaceRoot = Split-Path $repositoryRoot -Parent
 $runtimeRoot = Join-Path $workspaceRoot '.runtime'
 $php = Join-Path $runtimeRoot 'php-8.3.37/php.exe'
