@@ -12,6 +12,7 @@ use App\Http\Controllers\DonasiPublikController;
 use App\Http\Controllers\HapusAkunController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\PanelMasukController;
+use App\Http\Controllers\PublicPlatformController;
 use App\Http\Controllers\TenantWebsiteController;
 use App\Support\KebijakanPrivasiSistem;
 use App\Support\TenantBranding;
@@ -55,7 +56,7 @@ Route::get('/preview-website/{tenantKey}', [TenantLandingPageController::class, 
 
 Route::get('/', function () {
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
-        return view('landing-atlas');
+        return app(PublicPlatformController::class)->page();
     }
 
     $domainType = Domain::query()
@@ -68,6 +69,19 @@ Route::get('/', function () {
 
     return app()->call([app(TenantLandingPageController::class), '__invoke']);
 })->name('home');
+
+Route::get('/platform', fn () => app(PublicPlatformController::class)->page('platform'))->name('public.platform');
+Route::get('/layanan', fn () => app(PublicPlatformController::class)->page('layanan'))->name('public.services');
+Route::get('/cara-kerja', fn () => app(PublicPlatformController::class)->page('cara-kerja'))->name('public.how');
+Route::get('/untuk-lembaga', fn () => app(PublicPlatformController::class)->page('untuk-lembaga'))->name('public.audience');
+Route::get('/status', fn () => app(PublicPlatformController::class)->page('status'))->name('public.status');
+Route::get('/bantuan', fn () => app(PublicPlatformController::class)->page('bantuan'))->name('public.help');
+Route::get('/kontak', fn () => app(PublicPlatformController::class)->page('kontak'))->name('public.contact');
+Route::get('/privasi', fn () => app(PublicPlatformController::class)->page('privasi'))->name('public.privacy');
+Route::get('/ketentuan', fn () => app(PublicPlatformController::class)->page('ketentuan'))->name('public.terms');
+Route::get('/aksesibilitas', fn () => app(PublicPlatformController::class)->page('aksesibilitas'))->name('public.accessibility');
+Route::get('/daftar', [PublicPlatformController::class, 'register'])->name('public.register');
+Route::post('/daftar', [PublicPlatformController::class, 'store'])->middleware('throttle:10,1')->name('public.register.store');
 
 Route::get('/gedung', function () {
     abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
