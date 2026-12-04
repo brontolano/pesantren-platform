@@ -12,6 +12,7 @@ Dokumentasi aktif untuk codebase produksi `pesantren-platform`.
 
 ## Pengembangan dan operasi
 
+- [Deployment topology](./DEPLOYMENT-TOPOLOGY.md)
 - [Local testing](./LOCAL-TESTING.md)
 - [Deploy VPS](./DEPLOY-VPS.md)
 - [Runbook pemulihan bencana](./RUNBOOK-PEMULIHAN-BENCANA.md)

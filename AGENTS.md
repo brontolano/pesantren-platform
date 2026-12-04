@@ -4,10 +4,11 @@
 
 - `pesantren-platform` is the single production compose project. It owns `https://pesantren.online`, `/platform`, master modules, and the tenant registry.
 - Never create, deploy to, or select `pesantren-v2-live` or `pesantren-v2-stage`. Those projects are retired and must remain absent.
-- Public landing changes belong to the root application (`resources/views/landing.blade.php`, `resources/css/public-home.css`, `resources/css/chronicle.css`, `resources/js/public-home.js`, and `public/assets/chronicle`). Do not deploy the isolated `apps/platform-v2` image to production.
+- Public landing changes belong to the root application (`resources/views/landing.blade.php`, `resources/css/public-home.css`, `resources/css/chronicle.css`, `resources/js/public-home.js`, and `public/assets/chronicle`). The retired `apps/platform-v2` image and project must remain absent from production.
 - Tenant applications are isolated per institution while remaining controlled by the platform master registry. Tenant URLs use `[tenant].pesantren.online`, optional custom domains, and the institution public domain.
 - Before any release, verify Hostinger contains `pesantren-platform` and neither retired v2 project. Never delete or recreate `pesantren-platform` for a landing release.
-- A release is complete only after the root build passes and the production `pesantren-platform` health/HTTP check confirms the new landing page.
+- Production edge routing uses Traefik for public HTTPS and host routing. The app container uses FrankenPHP with Caddy internally for HTTP, PHP execution, and static files. Do not remove the FrankenPHP Caddy runtime; do not add public TLS or reverse-proxy routes back to its Caddyfile.
+- A release is complete only after `docker compose -f docker-compose.production.yml config --quiet` passes and the production `pesantren-platform` health/HTTP check confirms the new landing page.
 
 ## Dokumen acuan
 
@@ -39,6 +40,7 @@
 ## GitHub dan produksi
 
 - Catatan ini mencerminkan pemeriksaan VPS tanggal 27 November 2026. Produksi mengikuti `origin/main` dari VPS melalui cron `/etc/cron.d/pesantren-platform-autodeploy`, sekitar setiap lima menit, memakai `/opt/deploy.sh`. Karena itu push ke `main` adalah pemicu rilis otomatis; jangan membuat workflow baru yang menargetkan container v2.
+- Setelah perubahan routing, verifikasi Traefik tetap memakai project `pesantren-platform`, network proxy eksternal, dan route HTTPS untuk `pesantren.online`, tenant, Asy-Syifaa, n8n, dan WAHA. Jangan menghapus `Caddyfile` internal selama image masih memakai FrankenPHP.
 - `.github/workflows/deploy.yml` di `main` hanya menyediakan pemicu manual. Jangan menganggap push GitHub Actions sebagai jalur deploy produksi.
 - Perubahan pada branch lokal atau branch fitur tidak tampil di produksi sampai masuk ke `main`.
 - Script produksi memakai `git reset --hard origin/main`, membangun ulang dan memulai ulang container aplikasi, lalu menjalankan migrasi. Perubahan server yang dilacak Git dapat tertimpa dan aplikasi dapat mengalami jeda singkat.

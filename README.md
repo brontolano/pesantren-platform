@@ -13,6 +13,9 @@ Platform ERP pesantren white-label berbasis Laravel multi-tenant. Repo ini memua
 - PostgreSQL 16
 - Redis 7
 - Docker Compose + Traefik
+- FrankenPHP + Caddy internal untuk menjalankan Laravel
+
+Routing produksi: Traefik menangani HTTPS dan routing publik; FrankenPHP menjalankan HTTP internal aplikasi. Caddy tetap menjadi web server internal FrankenPHP, bukan reverse proxy publik.
 
 ## Menjalankan Lokal
 
@@ -125,6 +128,14 @@ Workflow [lint.yml](.github/workflows/lint.yml) dan [test.yml](.github/workflows
 Produksi saat ini memakai pola VPS menarik perubahan dari GitHub. Cron di VPS memeriksa `origin/main` sekitar setiap lima menit lalu menjalankan `/opt/deploy.sh` hanya saat commit berubah. Detail dan batasnya ada di [docs/DEPLOY-VPS.md](docs/DEPLOY-VPS.md).
 
 Workflow [deploy.yml](.github/workflows/deploy.yml) hanya memiliki pemicu manual. Jangan menganggap push ke `main` memulai workflow deploy GitHub Actions.
+
+## Dokumentasi
+
+Indeks dokumentasi aktif ada di [docs/README.md](docs/README.md). Dokumentasi historis, mockup, dan eksperimen tidak disimpan di repository aktif.
+
+## Halaman error
+
+Saat ini tersedia halaman custom `403`. Halaman `404` dan `500` masih memakai fallback Laravel sampai dibuat dan diuji.
 
 ## Mengembangkan dengan Codex
 
