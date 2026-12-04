@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Pesantren.online membantu lembaga Islam membangun kehadiran publik dan menata kerja bersama dalam satu ruang digital.">
     <meta name="theme-color" content="#102d26">
+    <link rel="canonical" href="{{ url('/') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url('/') }}">
+    <meta property="og:title" content="Pesantren.online — Ruang kerja lembaga Islam">
+    <meta property="og:description" content="Fondasi digital untuk pesantren, yayasan, dan komunitas Islam.">
+    <meta property="og:image" content="{{ asset('assets/landing/hero-product.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
     <title>Pesantren.online — Ruang kerja lembaga Islam</title>
     @vite(['resources/css/app.css', 'resources/css/public-home.css', 'resources/js/public-home.js'])
 </head>
@@ -14,9 +21,9 @@
     <a class="brand" href="{{ route('home') }}"><span class="brand-mark">p<span>.</span></span><span>pesantren<span>.online</span></span></a>
     <nav class="desktop-nav" aria-label="Navigasi utama"><a href="#solusi">Solusi</a><a href="#cara-kerja">Cara kerja</a><a href="#tentang">Tentang</a><a href="#faq">FAQ</a></nav>
     <a class="header-cta" href="#mulai">Mulai percakapan <span>↗</span></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    <button class="menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
 </header>
-<nav id="mobile-nav" class="mobile-nav" hidden><a href="#solusi">Solusi</a><a href="#cara-kerja">Cara kerja</a><a href="#tentang">Tentang</a><a href="#faq">FAQ</a><a href="#mulai">Mulai percakapan</a></nav>
+<nav id="mobile-nav" class="mobile-nav" aria-label="Navigasi mobile" hidden><a href="#solusi">Solusi</a><a href="#cara-kerja">Cara kerja</a><a href="#tentang">Tentang</a><a href="#faq">FAQ</a><a href="#mulai">Mulai percakapan</a></nav>
 <main id="konten">
 <section class="hero"><div class="hero-copy"><p class="eyebrow">PLATFORM UNTUK LEMBAGA ISLAM</p><h1>Kerja baik<br><em>butuh ruang yang baik.</em></h1><p class="hero-text">Pesantren.online membantu pesantren, yayasan, dan komunitas Islam hadir lebih dekat — dari wajah publik sampai kerja pengurus sehari-hari.</p><div class="hero-actions"><a class="button button-dark" href="#mulai">Ceritakan kebutuhan <span>↗</span></a><a class="text-link" href="#solusi">Lihat ruang kerja <span>↓</span></a></div><div class="hero-notes"><span><b>01</b> Jelas untuk publik</span><span><b>02</b> Tertata untuk pengurus</span><span><b>03</b> Bertumbuh sesuai kesiapan</span></div></div><div class="hero-visual"><div class="visual-orbit"></div><img src="{{ asset('assets/landing/hero-product.png') }}" alt="Ilustrasi ruang digital Pesantren.online" width="700" height="560"><div class="visual-card visual-card-top"><small>RUANG DIGITAL</small><strong>Lebih dekat<br>dengan umat.</strong></div><div class="visual-card visual-card-bottom"><span class="pulse"></span><div><small>ALUR KERJA</small><strong>Satu arah. Lebih tenang.</strong></div></div></div></section>
 <section class="ticker" aria-label="Cocok untuk lembaga"><span>Pesantren</span><i></i><span>Yayasan</span><i></i><span>Majelis</span><i></i><span>KBIHU</span><i></i><span>ZISWAF</span><i></i><span>Komunitas</span></section>
