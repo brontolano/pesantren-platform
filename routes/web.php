@@ -56,7 +56,7 @@ Route::get('/preview-website/{tenantKey}', [TenantLandingPageController::class, 
 
 Route::get('/', function () {
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
-        return app(PublicPlatformController::class)->page();
+        return view('landing');
     }
 
     $domainType = Domain::query()
