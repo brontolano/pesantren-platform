@@ -59,9 +59,14 @@
 
 <section class="building-hero" aria-labelledby="building-title">
     <div class="building-hero__copy">
-        <p class="building-hero__label">Gedung Digital Pesantren.online</p>
-        <h1 id="building-title">Jelajahi gedung pesantren.</h1>
-        <p>Naiki tujuh lantai untuk melihat cara pengurus menangani penerimaan, pembelajaran, pengasuhan, dan layanan pesantren.</p>
+<p class="building-hero__label"><span aria-hidden="true"></span> RUANG DIGITAL UNTUK LEMBAGA ISLAM</p>
+         <h1 id="building-title">Kerja lembaga lebih tertata, tanpa kehilangan cara yang dipercaya.</h1>
+         <p>Jelajahi ruang digital untuk website lembaga, pekerjaan pengurus, layanan wali, dan modul yang dapat diaktifkan sesuai kesiapan.</p>
+         <div class="building-hero__highlights" aria-label="Keunggulan Pesantren.online">
+             <span><i data-lucide="check-circle-2" aria-hidden="true"></i> Mulai dari kebutuhan utama</span>
+             <span><i data-lucide="smartphone" aria-hidden="true"></i> Nyaman dari HP</span>
+             <span><i data-lucide="shield-check" aria-hidden="true"></i> Akses sesuai peran</span>
+         </div>
         <div class="building-hero__actions">
             <a class="building-start" href="#tur-gedung">Mulai tur <span aria-hidden="true">↓</span></a>
             <a href="#mulai">Daftarkan lembaga</a>

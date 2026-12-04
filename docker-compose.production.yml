@@ -23,7 +23,7 @@ services:
     labels:
       - autoheal=true
       - traefik.enable=true
-      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.docker.network=traefik-net
       - traefik.http.routers.platform.rule=Host(`pesantren.online`)
       - traefik.http.routers.platform.entrypoints=websecure
       - traefik.http.routers.platform.tls.certresolver=letsencrypt
@@ -57,7 +57,7 @@ services:
         condition: service_healthy
     networks:
       internal: {}
-      pesantren-v2-proxy:
+      traefik-net:
         ipv4_address: 172.30.0.2
 
   # ── Autoheal: restart otomatis container unhealthy ──
@@ -155,6 +155,8 @@ services:
     container_name: pesantren-scheduler
     restart: unless-stopped
     command: php artisan schedule:work
+    healthcheck:
+      disable: true
     env_file:
       - .env
     volumes:
@@ -246,14 +248,14 @@ services:
       - website-php
     labels:
       - traefik.enable=true
-      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.docker.network=traefik-net
       - traefik.http.routers.asy-syifaa.rule=Host(`asy-syifaa.com`) || Host(`www.asy-syifaa.com`)
       - traefik.http.routers.asy-syifaa.entrypoints=websecure
       - traefik.http.routers.asy-syifaa.tls.certresolver=letsencrypt
       - traefik.http.services.asy-syifaa.loadbalancer.server.port=80
     networks:
       - internal
-      - pesantren-v2-proxy
+      - traefik-net
 
   # ── Automasi: n8n (workflow) + WAHA (WhatsApp HTTP API) ──
   # UI routes belong to Traefik. Internal:
@@ -283,14 +285,14 @@ services:
       - n8n_data:/home/node/.n8n
     labels:
       - traefik.enable=true
-      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.docker.network=traefik-net
       - traefik.http.routers.n8n.rule=Host(`n8n.asy-syifaa.com`)
       - traefik.http.routers.n8n.entrypoints=websecure
       - traefik.http.routers.n8n.tls.certresolver=letsencrypt
       - traefik.http.services.n8n.loadbalancer.server.port=5678
     networks:
       - internal
-      - pesantren-v2-proxy
+      - traefik-net
 
   waha:
     image: devlikeapro/waha:latest
@@ -307,14 +309,14 @@ services:
       - waha_sessions:/app/.sessions
     labels:
       - traefik.enable=true
-      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.docker.network=traefik-net
       - traefik.http.routers.waha.rule=Host(`waha.asy-syifaa.com`)
       - traefik.http.routers.waha.entrypoints=websecure
       - traefik.http.routers.waha.tls.certresolver=letsencrypt
       - traefik.http.services.waha.loadbalancer.server.port=3000
     networks:
       - internal
-      - pesantren-v2-proxy
+      - traefik-net
 
   # ── Object storage S3-compatible (MinIO) — File Storage #43 ──
   # API internal http://minio:9000 (dipakai disk 's3' app). Console :9001.
@@ -349,6 +351,6 @@ volumes:
 networks:
   internal:
     driver: bridge
-  pesantren-v2-proxy:
+  traefik-net:
     external: true
-    name: pesantren-v2-proxy
+    name: traefik-net
