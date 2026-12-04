@@ -24,8 +24,9 @@ use Modules\PPDB\Http\Controllers\PpdbFileController;
 use Modules\PPDB\Http\Middleware\FrameAncestorsPpdb;
 use Stancl\Tenancy\Database\Models\Domain;
 
-// Caddy on-demand TLS "ask" endpoint — izinkan terbitkan sertifikat hanya
-// untuk central domain atau domain tenant yang terdaftar. Mencegah penyalahgunaan.
+// Endpoint kompatibilitas lama untuk pemeriksaan domain TLS. Edge proxy produksi
+// sekarang Traefik; endpoint ini dipertahankan agar integrasi lama tidak patah,
+// tetapi bukan jalur penerbitan sertifikat baru.
 Route::get('/caddy/ssl-check', function () {
     $domain = request()->query('domain');
     if (! $domain) {
@@ -54,7 +55,7 @@ Route::get('/preview-website/{tenantKey}', [TenantLandingPageController::class, 
 
 Route::get('/', function () {
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
-        return view('landing-illustration');
+        return view('landing-fresh');
     }
 
     $domainType = Domain::query()
@@ -168,7 +169,16 @@ Route::post('/keluar', [StaffLoginController::class, 'logout'])->name('tenant.ma
 // Filament tenant) → /masuk (form login universal). Login panel /admin/login
 // DISATUKAN ke /masuk lewat App\Filament\Pages\Auth\Login (redirect), BUKAN
 // shadow route web — menimpa GET /admin/login via route web pernah 500.
-Route::get('/login', fn () => redirect('/masuk'))->name('login');
+// Di domain central, /login harus menuju panel platform. Di domain tenant,
+// /login tetap menjadi alias login staf tenant. Dengan aturan ini, satu URL
+// tidak lagi ambigu lintas konteks.
+Route::get('/login', function () {
+    if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
+        return redirect('/platform/login');
+    }
+
+    return redirect('/masuk');
+})->name('login');
 
 // Portal peserta LAMA (/portal, panel Filament) sudah disatukan ke PWA /spmb.
 // Redirect semua /portal/* ke /spmb/login agar tautan/bookmark lama tetap berfungsi
