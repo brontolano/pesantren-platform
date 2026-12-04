@@ -1024,7 +1024,7 @@ class DevRoadmapSeeder extends Seeder
             ['slug' => 'migrasi-data-asy-syifaa'],
             [
                 'name' => 'Migrasi Data Asy-Syifaa (Excel → Platform)',
-                'description' => 'Migrasi data nyata pesantren Asy-Syifaa dari berkas Excel ke platform, bertahap per domain data. Command artisan idempoten (re-run aman), validasi baris + laporan tolak, preparasi berkas di _PESANTREN/migrasi-asy-syifaa/.',
+                'description' => 'Migrasi data nyata pesantren Asy-Syifaa dari berkas Excel ke platform, bertahap per domain data. Command artisan idempoten (re-run aman), validasi baris + laporan tolak, preparasi berkas di docs/PESANTREN/migrasi-asy-syifaa/.',
                 'status' => 'in_progress',
                 'color' => 'info',
                 'icon' => 'heroicon-o-arrow-down-on-square-stack',
@@ -1036,7 +1036,7 @@ class DevRoadmapSeeder extends Seeder
         $tasks = [
             ['Tooling', 'Command santri:import (Excel → Santri, idempoten)',
                 'Impor santri dari Excel: pemetaan kolom, validasi NIS/nama/tanggal lahir, patch alamat (santri:patch-address), re-run aman (update by NIS).',
-                'SELESAI (siap pakai). Berkas prep di _PESANTREN/migrasi-asy-syifaa/.',
+                'SELESAI (siap pakai). Berkas prep di docs/PESANTREN/migrasi-asy-syifaa/.',
                 'done', 'high', 100, 'M', 1],
             ['Tooling', 'Command wali:import + tautan ke santri',
                 'Impor wali dari Excel + penautan otomatis ke santri (relasi wali-anak), idempoten.',

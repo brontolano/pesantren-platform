@@ -10,8 +10,7 @@ services:
     image: pesantren-platform-app:latest
     container_name: pesantren-app
     restart: unless-stopped
-    # Healthcheck ANTI insiden 2026-06-30 (HTTP 200 body 0-byte): Caddy hidup tapi
-    # runtime PHP FrankenPHP mati → status 200 saja TIDAK cukup. Cek body NON-KOSONG
+    # Healthcheck verifies FrankenPHP/Laravel returns a non-empty response.
     # dari /up (endpoint health Laravel, dieksekusi PHP, tanpa sentuh DB tenant).
     # wget dipakai (terpasang pasti di image, lihat Dockerfile); grep -q . gagal
     # bila body kosong → container ditandai unhealthy → di-restart oleh autoheal.
@@ -51,10 +50,6 @@ services:
     volumes:
       - app_storage:/app/storage
       - ./.env:/app/.env:ro
-      - caddy_data:/data
-      - caddy_config:/config
-      # Route tenant dedicated (T2 #342) — file include per tenant, reload tanpa rebuild
-      - ./caddy/tenants:/etc/caddy/tenants:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -230,7 +225,7 @@ services:
 
   # ── Website tenant: Asy-Syifaa (asy-syifaa.com) ──
   # PHP native thin-client. Source + media di /opt/asy-syifaa-website (host).
-  # Routing domain + SSL ditangani Caddy di service `app` (lihat Caddyfile).
+  # Routing domain + SSL ditangani Traefik pada jaringan proxy eksternal.
   website-php:
     image: php:8.2-fpm-alpine
     container_name: asy-syifaa-php
@@ -249,11 +244,19 @@ services:
       - /opt/asy-syifaa-website/nginx-docker.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - website-php
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.http.routers.asy-syifaa.rule=Host(`asy-syifaa.com`) || Host(`www.asy-syifaa.com`)
+      - traefik.http.routers.asy-syifaa.entrypoints=websecure
+      - traefik.http.routers.asy-syifaa.tls.certresolver=letsencrypt
+      - traefik.http.services.asy-syifaa.loadbalancer.server.port=80
     networks:
       - internal
+      - pesantren-v2-proxy
 
   # ── Automasi: n8n (workflow) + WAHA (WhatsApp HTTP API) ──
-  # UI: n8n.asy-syifaa.com / waha.asy-syifaa.com (Caddyfile). Internal:
+  # UI routes belong to Traefik. Internal:
   # platform → http://n8n:5678/webhook/ppdb-wa ; n8n → http://waha:3000
   n8n:
     image: n8nio/n8n:latest
@@ -278,8 +281,16 @@ services:
       - N8N_WAHA_SESSION=default
     volumes:
       - n8n_data:/home/node/.n8n
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.http.routers.n8n.rule=Host(`n8n.asy-syifaa.com`)
+      - traefik.http.routers.n8n.entrypoints=websecure
+      - traefik.http.routers.n8n.tls.certresolver=letsencrypt
+      - traefik.http.services.n8n.loadbalancer.server.port=5678
     networks:
       - internal
+      - pesantren-v2-proxy
 
   waha:
     image: devlikeapro/waha:latest
@@ -294,8 +305,16 @@ services:
       - TZ=Asia/Jakarta
     volumes:
       - waha_sessions:/app/.sessions
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=pesantren-v2-proxy
+      - traefik.http.routers.waha.rule=Host(`waha.asy-syifaa.com`)
+      - traefik.http.routers.waha.entrypoints=websecure
+      - traefik.http.routers.waha.tls.certresolver=letsencrypt
+      - traefik.http.services.waha.loadbalancer.server.port=3000
     networks:
       - internal
+      - pesantren-v2-proxy
 
   # ── Object storage S3-compatible (MinIO) — File Storage #43 ──
   # API internal http://minio:9000 (dipakai disk 's3' app). Console :9001.
@@ -323,8 +342,6 @@ volumes:
   ollama_models:
   redis_data:
   app_storage:
-  caddy_data:
-  caddy_config:
   n8n_data:
   waha_sessions:
   minio_data:
