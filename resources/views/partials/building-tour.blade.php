@@ -67,10 +67,15 @@
              <span><i data-lucide="smartphone" aria-hidden="true"></i> Nyaman dari HP</span>
              <span><i data-lucide="shield-check" aria-hidden="true"></i> Akses sesuai peran</span>
          </div>
-        <div class="building-hero__actions">
-            <a class="building-start" href="#tur-gedung">Mulai tur <span aria-hidden="true">↓</span></a>
-            <a href="#mulai">Daftarkan lembaga</a>
-        </div>
+<div class="building-hero__actions">
+             <a class="building-start" href="#tur-gedung">Jelajahi ruang <span aria-hidden="true">↓</span></a>
+             <a class="building-hero__secondary" href="#mulai">Ceritakan kebutuhan <span aria-hidden="true">↗</span></a>
+         </div>
+         <div class="building-hero__proof" aria-label="Ringkasan manfaat">
+             <div><strong>1 ruang</strong><span>untuk kerja lembaga</span></div>
+             <div><strong>bertahap</strong><span>sesuai kesiapan</span></div>
+             <div><strong>terarah</strong><span>dengan pendampingan</span></div>
+         </div>
     </div>
     <img
         class="building-hero__render"
