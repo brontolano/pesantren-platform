@@ -57,8 +57,7 @@ services:
         condition: service_healthy
     networks:
       internal: {}
-      traefik-net:
-        ipv4_address: 172.30.0.2
+      traefik-net: {}
 
   # ── Autoheal: restart otomatis container unhealthy ──
   # Docker/Compose TIDAK me-restart container yang unhealthy dengan sendirinya
