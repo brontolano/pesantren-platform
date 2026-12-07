@@ -15,12 +15,12 @@ class PublicLandingAccessibilityContractTest extends TestCase
         $this->assertStringContainsString('class="skip-link" href="#konten"', $landing);
         $this->assertStringContainsString('<main id="konten"', $landing);
         $this->assertStringContainsString('tabindex="-1"', $landing);
-        $this->assertStringContainsString('id="ruang-kerja"', $landing);
-        $this->assertStringContainsString('<h3>Resepsionis</h3>', $landing);
-        $this->assertStringContainsString('<h3>Kesantrian</h3>', $landing);
-        $this->assertStringContainsString('<h3>SDM</h3>', $landing);
-        $this->assertStringContainsString('<h3>Pusat Kendali</h3>', $landing);
-        $this->assertStringContainsString('Jelajahi semua ruang', $landing);
+        $this->assertStringNotContainsString('class="landing-modules"', $landing);
+        $this->assertStringNotContainsString('id="ruang-kerja"', $landing);
+        $this->assertStringNotContainsString('landing-module-card', $landing);
+        $this->assertStringNotContainsString('Jelajahi semua ruang', $landing);
+        $this->assertStringNotContainsString('.landing-modules', $styles);
+        $this->assertStringNotContainsString('.landing-module-card', $styles);
         $this->assertStringContainsString('.skip-link:focus', $styles);
         $this->assertStringContainsString('a:focus-visible', $styles);
         $this->assertStringContainsString('.public-header-nav a { display: inline-flex; align-items: center; min-height: 24px;', $styles);

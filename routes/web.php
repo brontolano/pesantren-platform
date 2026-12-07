@@ -22,6 +22,7 @@ use App\Support\TenantBranding;
 use App\Support\TenantLoginDomain;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\QueryException;
 use Modules\CMS\Http\Controllers\AppShellController;
 use Modules\CMS\Http\Controllers\EmbedWidgetController;
 use Modules\CMS\Http\Controllers\TenantLandingPageController;
@@ -60,7 +61,13 @@ Route::get('/preview-website/{tenantKey}', [TenantLandingPageController::class, 
 
 Route::get('/', function () {
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
-        return view('landing');
+        try {
+            $landingArticles = CentralArticle::query()->published()->latest('published_at')->limit(3)->get();
+        } catch (QueryException) {
+            $landingArticles = collect();
+        }
+
+        return view('landing', compact('landingArticles'));
     }
 
     $domainType = Domain::query()

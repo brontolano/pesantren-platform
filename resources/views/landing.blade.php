@@ -72,44 +72,6 @@
         </article>
     </div>
 </section>
-<section class="landing-modules" id="ruang-kerja" aria-labelledby="modules-title">
-    <div class="landing-modules-heading">
-        <div>
-            <p class="eyebrow">RUANG KERJA</p>
-            <h2 id="modules-title">Pilih ruang yang membantu pekerjaan <em>hari ini.</em></h2>
-        </div>
-        <p>Mulai dari kebutuhan yang paling terasa di lembaga, lalu tambahkan modul saat tim siap.</p>
-    </div>
-    <div class="landing-module-grid">
-        <article class="landing-module-card">
-            <span class="landing-module-index">01</span>
-            <i class="ti ti-door-enter" aria-hidden="true"></i>
-            <h3>Resepsionis</h3>
-            <p>Pintu pertama untuk setiap kebutuhan.</p>
-        </article>
-        <article class="landing-module-card">
-            <span class="landing-module-index">02</span>
-            <i class="ti ti-users" aria-hidden="true"></i>
-            <h3>Kesantrian</h3>
-            <p>Data santri yang lebih terarah.</p>
-        </article>
-        <article class="landing-module-card">
-            <span class="landing-module-index">03</span>
-            <i class="ti ti-users-group" aria-hidden="true"></i>
-            <h3>SDM</h3>
-            <p>Peran dan perkembangan tim dalam satu ruang.</p>
-        </article>
-        <article class="landing-module-card">
-            <span class="landing-module-index">04</span>
-            <i class="ti ti-dashboard" aria-hidden="true"></i>
-            <h3>Pusat Kendali</h3>
-            <p>Lihat gerak lembaga secara utuh.</p>
-        </article>
-    </div>
-    <p class="landing-modules-cta">
-        <a class="button button-dark module-transition-link" href="{{ route('public.platform.explore') }}">Jelajahi semua ruang <span aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span></a>
-    </p>
-</section>
 <section class="landing-story" id="tentang" aria-labelledby="story-title">
     <div class="landing-story-media">
         <video controls preload="metadata" playsinline poster="{{ asset('images/landing/cover-video.jpg') }}">
@@ -122,6 +84,73 @@
         <h2 id="story-title">Tingkatkan efisiensi <em>pesantren.</em></h2>
         <p>Solusi digitalisasi pesantren.online dirancang untuk menyederhanakan operasional dan meningkatkan kolaborasi.</p>
     </div>
+</section>
+
+<section class="landing-module" id="modul" aria-labelledby="module-title">
+    <div class="landing-module-heading">
+        <p class="eyebrow">MODUL</p>
+        <h2 id="module-title">Ruang kerja <em>pesantren.</em></h2>
+        <p>Modul Pesantren.online membantu lembaga Islam mengelola pekerjaan dan berkolaborasi dalam satu ruang digital.</p>
+    </div>
+    @php
+        $landingModules = [
+            ['label' => 'Resepsionis', 'thumbnail' => 'resepsionis.png', 'solution' => 'Pintu pertama lembaga', 'benefit' => 'Sambut tamu, catat kebutuhan, dan arahkan layanan dengan lebih teratur.', 'slug' => 'resepsionis'],
+            ['label' => 'Kesantrian', 'thumbnail' => 'kesantrian.png', 'solution' => 'Ruang tumbuh santri', 'benefit' => 'Kelola data, layanan, dan perkembangan santri dalam satu ruang kerja.', 'slug' => 'kesantrian'],
+            ['label' => 'SDM', 'thumbnail' => 'sdm.png', 'solution' => 'Orang di balik gerak lembaga', 'benefit' => 'Selaraskan peran, koordinasi, dan perkembangan tim pesantren.', 'slug' => 'sdm'],
+            ['label' => 'Sarpras', 'thumbnail' => 'sarpras.png', 'solution' => 'Ruang dan fasilitas', 'benefit' => 'Pantau aset, kebutuhan, dan pemeliharaan fasilitas dengan mudah.', 'slug' => 'sarpras'],
+            ['label' => 'Komunikasi', 'thumbnail' => 'komunikasi.png', 'solution' => 'Terhubung setiap hari', 'benefit' => 'Jaga informasi antara lembaga, santri, wali, dan komunitas tetap sampai.', 'slug' => 'komunikasi'],
+            ['label' => 'Administrasi', 'thumbnail' => 'administrasi.png', 'solution' => 'Kerja yang tertata', 'benefit' => 'Kurangi pekerjaan berulang dan satukan alur dokumen harian.', 'slug' => 'administrasi'],
+            ['label' => 'Akademik', 'thumbnail' => 'akademik.png', 'solution' => 'Belajar dengan arah', 'benefit' => 'Kelola jadwal, guru, kurikulum, dan perkembangan pembelajaran.', 'slug' => 'akademik'],
+            ['label' => 'Keuangan', 'thumbnail' => 'keuangan.png', 'solution' => 'Amanah yang transparan', 'benefit' => 'Buat pencatatan, perencanaan, dan laporan keuangan lebih tertib.', 'slug' => 'keuangan'],
+            ['label' => 'Pusat Kendali', 'thumbnail' => 'pusat-kendali.png', 'solution' => 'Gambaran besar lembaga', 'benefit' => 'Lihat hal penting yang bergerak dan tentukan langkah berikutnya.', 'slug' => 'pusat-kendali'],
+        ];
+    @endphp
+    <div class="landing-module-grid">
+        @foreach ($landingModules as $module)
+            <article class="landing-module-card">
+                <div class="landing-module-thumbnail">
+                    <img src="{{ asset('images/landing/thumbnail-modules/'.$module['thumbnail']) }}" alt="Ilustrasi modul {{ $module['label'] }}" loading="lazy" width="256" height="256">
+                </div>
+                <h3>{{ $module['label'] }}</h3>
+                <p class="landing-module-solution">{{ $module['solution'] }}</p>
+                <p>{{ $module['benefit'] }}</p>
+                <a href="{{ url('/'.$module['slug']) }}">Lihat solusi <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+            </article>
+        @endforeach
+    </div>
+</section>
+
+<section class="landing-cta" aria-labelledby="landing-cta-title">
+    <div>
+        <p class="eyebrow">SIAP MULAI?</p>
+        <h2 id="landing-cta-title">Bangun ruang kerja pesantren yang <em>lebih terarah.</em></h2>
+        <p>Mulai dari kebutuhan paling penting, lalu tumbuh bersama platform yang dirancang untuk lembaga Islam.</p>
+    </div>
+    <a class="button button-dark" href="{{ route('public.contact') }}">Hubungi kami <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+</section>
+
+<section class="landing-blog" aria-labelledby="landing-blog-title">
+    <div class="landing-blog-heading">
+        <div>
+            <p class="eyebrow">CATATAN TERBARU</p>
+            <h2 id="landing-blog-title">Dari ruang <em>pesantren.</em></h2>
+        </div>
+        <a href="{{ route('public.blog.index') }}">Lihat semua artikel <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+    </div>
+    @if ($landingArticles->isEmpty())
+        <p class="landing-blog-empty">Belum ada artikel terbaru.</p>
+    @else
+        <div class="landing-blog-grid">
+            @foreach ($landingArticles as $article)
+                <article class="landing-blog-card">
+                    <p class="landing-blog-meta">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
+                    <h3><a href="{{ route('public.blog.show', $article->slug) }}">{{ $article->title }}</a></h3>
+                    <p>{{ $article->excerpt ?: \Illuminate\Support\Str::limit($article->content, 150) }}</p>
+                    <a class="landing-blog-read" href="{{ route('public.blog.show', $article->slug) }}">Baca artikel <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+                </article>
+            @endforeach
+        </div>
+    @endif
 </section>
 </main>
 
