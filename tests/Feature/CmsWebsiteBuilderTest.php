@@ -8,6 +8,7 @@ use Filament\Facades\Filament;
 use Livewire\Livewire;
 use Modules\CMS\Filament\Pages\WebsiteBuilder;
 use Modules\CMS\Models\WebsiteSection;
+use Modules\CMS\Models\WebsiteSetting;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -164,5 +165,69 @@ class CmsWebsiteBuilderTest extends TestCase
         $pageSections = $response->viewData('page')['props']['website']['sections'];
         $this->assertSame('faq', $pageSections[0]['type']);
         $this->assertSame('hero', $pageSections[1]['type']);
+    }
+
+    public function test_reset_template_hanya_mengubah_draf_dan_mempertahankan_website_publik(): void
+    {
+        $tenant = $this->createTestTenant('cms-template-reset', 'Pesantren Template Reset', 'cms-template-reset');
+
+        tenancy()->initialize($tenant);
+
+        $admin = User::create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Admin Template Reset',
+            'email' => 'admin-template-reset@test.local',
+            'password' => 'password',
+        ]);
+        $admin->assignRole('super_admin');
+
+        WebsiteSection::create([
+            'tenant_id' => $tenant->id,
+            'section_type' => 'hero',
+            'sort_order' => 4,
+            'is_active' => true,
+            'config' => ['title' => 'Publik Lama'],
+        ]);
+        WebsiteSetting::create([
+            'tenant_id' => $tenant->id,
+            'key' => 'website_builder_draft',
+            'value' => [
+                'sections' => [[
+                    'section_type' => 'hero',
+                    'sort_order' => 1,
+                    'is_active' => false,
+                    'config' => ['title' => 'Draf Lama'],
+                ]],
+                'contact' => ['phone' => '08123456789'],
+                'seo' => ['meta_title' => 'SEO Lama'],
+                'theme' => 'bawaan',
+            ],
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(WebsiteBuilder::class)
+            ->call('resetDraftToTemplate')
+            ->assertHasNoErrors();
+
+        $draft = WebsiteSetting::query()->where('key', 'website_builder_draft')->firstOrFail()->value;
+        $this->assertSame(['hero', 'profile', 'blog', 'gallery', 'faq', 'testimonial', 'ppdb_cta'], array_column($draft['sections'], 'section_type'));
+        $this->assertSame(range(1, 7), array_column($draft['sections'], 'sort_order'));
+        $this->assertTrue(collect($draft['sections'])->every(fn (array $section): bool => $section['is_active'] === true && $section['config'] === []));
+        $this->assertSame([], $draft['contact']);
+        $this->assertSame([], $draft['seo']);
+        $this->assertSame('bawaan', $draft['theme']);
+        $publishedHero = WebsiteSection::query()->where('section_type', 'hero')->firstOrFail();
+        $this->assertSame('Publik Lama', $publishedHero->config['title']);
+        $this->assertTrue($publishedHero->is_active);
+
+        tenancy()->end();
+
+        $response = $this->call('GET', 'http://cms-template-reset.local/', [], [], [], [
+            'HTTP_HOST' => 'cms-template-reset.local',
+            'SERVER_NAME' => 'cms-template-reset.local',
+        ]);
+
+        $response->assertOk()->assertSee('Publik Lama');
     }
 }

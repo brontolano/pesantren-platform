@@ -1,1 +1,75 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Daftarkan lembaga — Pesantren.online</title><meta name="description" content="Kirim permohonan lembaga untuk ditinjau tim Pesantren.online."><style>body{font:16px/1.6 Arial;margin:0;background:#fbfaf6;color:#102a22}main{max-width:720px;margin:40px auto;padding:0 16px}label{display:block;font-weight:700;margin-top:14px}input,select,textarea{width:100%;padding:11px;margin-top:5px;box-sizing:border-box;font:inherit}textarea{min-height:110px}.check{display:flex;gap:8px;align-items:flex-start;font-weight:400}.check input{width:auto}.btn{margin-top:20px;background:#087653;color:white;border:0;padding:13px 18px;font-weight:700}.notice{padding:14px;background:#e8f4ed;border-left:4px solid #087653}a{color:#087653}</style></head><body><main><p><a href="/">← Pesantren.online</a></p><h1>Daftarkan lembaga</h1><p>Kirim data minimum. Tim meninjau permohonan sebelum langkah berikutnya.</p>@if(session('reference'))<div class="notice" role="status"><strong>Permohonan diterima.</strong><br>Nomor referensi: {{ session('reference') }}</div>@else@if($errors->any())<div role="alert"><strong>Periksa isian:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif<form method="post" action="{{ route('public.register.store') }}">@csrf<input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) Str::uuid()) }}"><input type="hidden" name="source" value="website"><div style="position:absolute;left:-10000px" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div><label>Nama lembaga<input name="organization" value="{{ old('organization') }}" required maxlength="180"></label><label>Jenis lembaga<select name="institution_type" required><option value="">Pilih</option><option>Pesantren</option><option>Yayasan</option><option>Sekolah</option><option>Lainnya</option></select></label><label>Nama kontak<input name="contact_name" value="{{ old('contact_name') }}" required maxlength="120"></label><label>Email<input type="email" name="email" value="{{ old('email') }}" required maxlength="180"></label><label>WhatsApp<input name="whatsapp" value="{{ old('whatsapp') }}" required maxlength="30"></label><label>Lokasi<input name="location" value="{{ old('location') }}" required maxlength="120"></label><label>Jumlah unit<input type="number" name="unit_count" value="{{ old('unit_count') }}" min="1" max="10000"></label><label>Kebutuhan utama<textarea name="need" required maxlength="2000">{{ old('need') }}</textarea></label><label class="check"><input type="checkbox" name="consent" value="1" required> Saya menyetujui data ini dipakai untuk meninjau permohonan.</label><button class="btn" type="submit">Kirim permohonan</button></form>@endif</main></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Daftarkan lembaga — Pesantren.online</title>
+    <meta name="description" content="Kirim permohonan lembaga untuk ditinjau tim Pesantren.online.">
+    @vite(['resources/css/public-home.css'])
+    <style>
+        .register-page{max-width:720px;margin:auto;padding:48px 20px 80px}
+        .register-page h1{font-size:clamp(2.5rem,7vw,4.8rem);line-height:1;margin:28px 0 12px}
+        .register-page p{color:var(--muted)}
+        .register-page label{display:block;font-weight:700;margin-top:16px}
+        .register-page input,.register-page select,.register-page textarea{width:100%;padding:12px;margin-top:6px;box-sizing:border-box;font:inherit;border:1px solid var(--line);border-radius:10px;background:#fff}
+        .register-page textarea{min-height:110px}
+        .register-page .check{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+        .register-page .check input{width:auto;margin-top:5px}
+        .register-page .btn{margin-top:22px;background:var(--emerald);color:#fff;border:0;padding:13px 18px;font-weight:800;border-radius:10px}
+        .register-page .notice{padding:14px;background:var(--cream);border-left:4px solid var(--emerald)}
+        .register-page a{color:var(--emerald)}
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#konten">Lewati ke isi utama</a>
+    <main id="konten" class="register-page" tabindex="-1">
+        <p><a href="/">← Pesantren.online</a></p>
+        <h1>Daftarkan lembaga</h1>
+        <p>Kirim data minimum. Tim meninjau permohonan sebelum langkah berikutnya.</p>
+
+        @if(session('reference'))
+            <div class="notice" role="status">
+                <strong>Permohonan diterima.</strong><br>
+                Nomor referensi: {{ session('reference') }}
+                <p>
+                    Langkah berikutnya: tim akan meninjau permohonan Anda. Bila ingin menindaklanjuti,
+                    kirim nomor referensi ini melalui
+                    <a href="https://wa.me/6285572711197?text={{ rawurlencode('Halo Pesantren.online, saya ingin menindaklanjuti permohonan '.session('reference')) }}" target="_blank" rel="noopener">WhatsApp tim</a>
+                    atau
+                    <a href="mailto:admin@brontolano.com?subject={{ rawurlencode('Tindak lanjut permohonan '.session('reference')) }}">email</a>.
+                </p>
+            </div>
+        @else
+            @if($errors->any())
+                <div role="alert">
+                    <strong>Periksa isian:</strong>
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form method="post" action="{{ route('public.register.store') }}">
+                @csrf
+                <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) Str::uuid()) }}">
+                <input type="hidden" name="source" value="website">
+                <div style="position:absolute;left:-10000px" aria-hidden="true">
+                    <label>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+                </div>
+                <label>Nama lembaga<input name="organization" value="{{ old('organization') }}" required maxlength="180"></label>
+                <label>Jenis lembaga<select name="institution_type" required><option value="">Pilih</option><option>Pesantren</option><option>Yayasan</option><option>Sekolah</option><option>Lainnya</option></select></label>
+                <label>Nama kontak<input name="contact_name" value="{{ old('contact_name') }}" required maxlength="120"></label>
+                <label>Email<input type="email" name="email" value="{{ old('email') }}" required maxlength="180"></label>
+                <label>WhatsApp<input name="whatsapp" value="{{ old('whatsapp') }}" required maxlength="30"></label>
+                <label>Lokasi<input name="location" value="{{ old('location') }}" required maxlength="120"></label>
+                <label>Jumlah unit<input type="number" name="unit_count" value="{{ old('unit_count') }}" min="1" max="10000"></label>
+                <label>Kebutuhan utama<textarea name="need" required maxlength="2000">{{ old('need') }}</textarea></label>
+                <label class="check"><input type="checkbox" name="consent" value="1" required> Saya menyetujui data ini dipakai untuk meninjau permohonan.</label>
+                <button class="btn" type="submit">Kirim permohonan</button>
+            </form>
+        @endif
+    </main>
+</body>
+</html>

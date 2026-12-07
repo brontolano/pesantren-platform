@@ -3,6 +3,7 @@
 namespace Modules\CMS\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -16,6 +17,8 @@ class ArticleDetailController extends Controller
 {
     public function __invoke(Request $request, string $slug, TenantWebsiteService $websiteService): Response
     {
+        PublicTenantDomain::resolve($request);
+
         $article = Article::query()
             ->where('slug', $slug)
             ->where('is_published', true)

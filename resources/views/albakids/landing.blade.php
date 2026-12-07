@@ -406,7 +406,7 @@
         <p class="sec-sub">Pastikan sudah melakukan transfer biaya pendaftaran sebelum mengisi formulir &amp; mengunggah bukti transfer.</p>
     </div>
 
-    <form class="form-card" method="POST" action="{{ route('tenant.landing.register') }}" enctype="multipart/form-data">
+    <form class="form-card" method="POST" action="{{ route('public.register.store') }}" enctype="multipart/form-data">
         @csrf
         {{-- Default tersembunyi — mengikuti payload form versi awal agar controller tidak undefined-key --}}
         <input type="hidden" name="program_diminati" value="Preschool">

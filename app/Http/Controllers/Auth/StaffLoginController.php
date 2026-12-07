@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Support\AppLauncher;
 use App\Support\TenantBranding;
 use App\Support\TenantCustomizationRegistry;
+use App\Support\TenantLoginDomain;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,8 @@ class StaffLoginController extends Controller
 {
     public function show(): View|RedirectResponse
     {
+        TenantLoginDomain::resolve(request());
+
         if (Auth::check()) {
             $dest = AppLauncher::primaryDestination(Auth::user(), AppLauncher::isMobileRequest(request()));
 
@@ -61,6 +64,8 @@ class StaffLoginController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        TenantLoginDomain::resolve($request);
+
         $data = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],

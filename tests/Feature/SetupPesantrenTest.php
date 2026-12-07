@@ -123,6 +123,29 @@ class SetupPesantrenTest extends TestCase
         $this->assertTrue(FiturKeuangan::pemisahanKehalalanAktif());
     }
 
+    public function test_penanggung_jawab_setup_disimpan_dan_akun_eksternal_ditolak(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin);
+
+        (new SetupPesantren)->persist(['penanggung_jawab_user_id' => $admin->id]);
+
+        $this->assertSame(
+            $admin->id,
+            SetupPesantren::penanggungJawabId(),
+            'penanggung jawab disimpan sebagai user_id pada setting tenant',
+        );
+
+        $peserta = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id, 'name' => 'Peserta Eksternal',
+            'email' => 'peserta.setup@test.local', 'password' => 'password123',
+        ]);
+        $peserta->assignRole('peserta');
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        (new SetupPesantren)->persist(['penanggung_jawab_user_id' => $peserta->id]);
+    }
+
     public function test_persist_lembaga_idempoten(): void
     {
         $this->actingAs($this->admin());

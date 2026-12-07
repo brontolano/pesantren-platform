@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\CMS\Models\Article;
@@ -18,6 +19,12 @@ use Modules\CMS\Models\WebsiteSetting;
  */
 class CmsPublicApiController extends Controller
 {
+    /**
+     * Hanya setting yang memang menjadi kontrak publik website eksternal.
+     * Draf, riwayat, dan kunci internal CMS tidak boleh keluar dari tenant.
+     */
+    private const PUBLIC_SETTING_KEYS = ['branding', 'contact', 'seo'];
+
     private function hasTenant(): bool
     {
         return tenancy()->initialized && tenant() !== null;
@@ -26,6 +33,8 @@ class CmsPublicApiController extends Controller
     /** GET /api/v1/posts?category=&limit= */
     public function posts(Request $request): JsonResponse
     {
+        PublicTenantDomain::resolve($request);
+
         if (! $this->hasTenant()) {
             return response()->json(['ok' => true, 'data' => []]);
         }
@@ -51,6 +60,8 @@ class CmsPublicApiController extends Controller
     /** GET /api/v1/posts/{slug} */
     public function post(string $slug): JsonResponse
     {
+        $this->requirePublicTenant();
+
         if (! $this->hasTenant()) {
             return response()->json(['ok' => false, 'message' => 'Tenant tidak ditemukan'], 404);
         }
@@ -71,6 +82,8 @@ class CmsPublicApiController extends Controller
     /** GET /api/public/content/profile — section profil website (Tentang/Visi/Misi/dll) */
     public function profile(): JsonResponse
     {
+        $this->requirePublicTenant();
+
         if (! $this->hasTenant()) {
             return response()->json(['ok' => true, 'data' => []]);
         }
@@ -92,11 +105,14 @@ class CmsPublicApiController extends Controller
     /** GET /api/public/content/settings — pengaturan website (key → value) */
     public function settings(): JsonResponse
     {
+        $this->requirePublicTenant();
+
         if (! $this->hasTenant()) {
             return response()->json(['ok' => true, 'data' => (object) []]);
         }
 
         $map = WebsiteSetting::query()
+            ->whereIn('key', self::PUBLIC_SETTING_KEYS)
             ->get()
             ->mapWithKeys(fn (WebsiteSetting $s) => [$s->key => $s->value])
             ->all();
@@ -107,6 +123,8 @@ class CmsPublicApiController extends Controller
     /** GET /api/public/content/gallery?limit= */
     public function gallery(Request $request): JsonResponse
     {
+        PublicTenantDomain::resolve($request);
+
         if (! $this->hasTenant()) {
             return response()->json(['ok' => true, 'data' => []]);
         }
@@ -127,6 +145,8 @@ class CmsPublicApiController extends Controller
     /** GET /api/public/content/gallery/{slug} */
     public function galleryItem(string $slug): JsonResponse
     {
+        $this->requirePublicTenant();
+
         if (! $this->hasTenant()) {
             return response()->json(['ok' => false, 'message' => 'Tenant tidak ditemukan'], 404);
         }
@@ -148,6 +168,11 @@ class CmsPublicApiController extends Controller
         ])->all();
 
         return response()->json(['ok' => true, 'data' => $data]);
+    }
+
+    private function requirePublicTenant(): void
+    {
+        PublicTenantDomain::resolve(request());
     }
 
     private function mapPost(Article $a): array

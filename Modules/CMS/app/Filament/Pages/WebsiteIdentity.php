@@ -3,6 +3,7 @@
 namespace Modules\CMS\Filament\Pages;
 
 use App\Filament\Concerns\ModuleGate;
+use App\Filament\Concerns\BuiltInWebsiteGate;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Concerns\InteractsWithForms;
@@ -20,6 +21,7 @@ use Modules\CMS\Models\WebsiteSetting;
  */
 class WebsiteIdentity extends Page implements HasForms
 {
+    use BuiltInWebsiteGate;
     use InteractsWithForms;
     use ModuleGate;
 
@@ -39,7 +41,9 @@ class WebsiteIdentity extends Page implements HasForms
 
     public static function canAccess(): bool
     {
-        return static::moduleVisible('cms') && (auth()->user()?->can('manage_tenant_settings') ?? false);
+        return ! static::builtInWebsiteEnabled()
+            && static::moduleVisible('cms')
+            && (auth()->user()?->can('manage_tenant_settings') ?? false);
     }
 
     public static function shouldRegisterNavigation(): bool

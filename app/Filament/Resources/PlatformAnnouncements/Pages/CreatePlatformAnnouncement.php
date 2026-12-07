@@ -11,9 +11,11 @@ class CreatePlatformAnnouncement extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        // Penerbitan harus melalui aksi terkonfirmasi setelah pratinjau.
+        $data['status'] = 'draft';
         $data['created_by_user_id'] = auth()->id();
         $data['updated_by_user_id'] = auth()->id();
-        $data['published_by_user_id'] = ($data['status'] ?? null) === 'published' ? auth()->id() : null;
+        $data['published_by_user_id'] = null;
 
         return $data;
     }

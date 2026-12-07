@@ -8,6 +8,7 @@ use App\Filament\Pages\KalkulatorLangganan;
 use App\Filament\Pages\KelolaKuotaPenyimpanan;
 use App\Filament\Pages\SupportDesk;
 use App\Filament\Platform\Pages\PlatformDashboard;
+use App\Filament\Resources\CentralArticles\CentralArticleResource;
 use App\Filament\Resources\Billing\PlanResource;
 use App\Filament\Resources\Billing\PlatformInvoiceResource;
 use App\Filament\Resources\Billing\TenantSubscriptionResource;
@@ -74,6 +75,7 @@ class AdminPanelProvider extends PanelProvider
                 TenantSubscriptionResource::class,
                 PlatformInvoiceResource::class,
                 PlatformAnnouncementResource::class,
+                CentralArticleResource::class,
                 // Manajemen Proyek (internal — pantau progres pengembangan)
                 DevProjectResource::class,
                 DevTaskResource::class,

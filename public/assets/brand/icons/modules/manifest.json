@@ -1,0 +1,134 @@
+[
+    {
+        "key": "core",
+        "label": "Inti Sistem",
+        "svg": "assets/brand/icons/modules/core.svg",
+        "mark": "layers"
+    },
+    {
+        "key": "kesantrian",
+        "label": "Kesantrian",
+        "svg": "assets/brand/icons/modules/kesantrian.svg",
+        "mark": "people"
+    },
+    {
+        "key": "keuangan",
+        "label": "Keuangan",
+        "svg": "assets/brand/icons/modules/keuangan.svg",
+        "mark": "coins"
+    },
+    {
+        "key": "notifikasi",
+        "label": "Notifikasi WA",
+        "svg": "assets/brand/icons/modules/notifikasi.svg",
+        "mark": "message"
+    },
+    {
+        "key": "cms",
+        "label": "Website & CMS",
+        "svg": "assets/brand/icons/modules/cms.svg",
+        "mark": "browser"
+    },
+    {
+        "key": "ppdb",
+        "label": "PPDB",
+        "svg": "assets/brand/icons/modules/ppdb.svg",
+        "mark": "clipboard"
+    },
+    {
+        "key": "portal_wali",
+        "label": "Portal Wali",
+        "svg": "assets/brand/icons/modules/portal_wali.svg",
+        "mark": "family"
+    },
+    {
+        "key": "ledger",
+        "label": "Buku Besar (Akuntansi)",
+        "svg": "assets/brand/icons/modules/ledger.svg",
+        "mark": "book"
+    },
+    {
+        "key": "pajak",
+        "label": "Pajak",
+        "svg": "assets/brand/icons/modules/pajak.svg",
+        "mark": "receipt"
+    },
+    {
+        "key": "payroll",
+        "label": "Payroll",
+        "svg": "assets/brand/icons/modules/payroll.svg",
+        "mark": "salary"
+    },
+    {
+        "key": "pembiayaan",
+        "label": "Pembiayaan",
+        "svg": "assets/brand/icons/modules/pembiayaan.svg",
+        "mark": "hand-coin"
+    },
+    {
+        "key": "pengadaan",
+        "label": "Pengadaan",
+        "svg": "assets/brand/icons/modules/pengadaan.svg",
+        "mark": "cart"
+    },
+    {
+        "key": "akademik",
+        "label": "Akademik",
+        "svg": "assets/brand/icons/modules/akademik.svg",
+        "mark": "graduation"
+    },
+    {
+        "key": "asrama",
+        "label": "Asrama",
+        "svg": "assets/brand/icons/modules/asrama.svg",
+        "mark": "bunk"
+    },
+    {
+        "key": "tahfidz",
+        "label": "Tahfidz",
+        "svg": "assets/brand/icons/modules/tahfidz.svg",
+        "mark": "quran"
+    },
+    {
+        "key": "kesehatan",
+        "label": "Kesehatan & Konseling",
+        "svg": "assets/brand/icons/modules/kesehatan.svg",
+        "mark": "health"
+    },
+    {
+        "key": "kegiatan",
+        "label": "Kegiatan & Perizinan",
+        "svg": "assets/brand/icons/modules/kegiatan.svg",
+        "mark": "calendar"
+    },
+    {
+        "key": "mutu",
+        "label": "Mutu / SYAMIL",
+        "svg": "assets/brand/icons/modules/mutu.svg",
+        "mark": "badge"
+    },
+    {
+        "key": "crm",
+        "label": "CRM & Penawaran",
+        "svg": "assets/brand/icons/modules/crm.svg",
+        "mark": "handshake"
+    },
+    {
+        "key": "koperasi",
+        "label": "Koperasi / POS",
+        "svg": "assets/brand/icons/modules/koperasi.svg",
+        "mark": "store"
+    },
+    {
+        "key": "file_storage",
+        "label": "File Storage",
+        "svg": "assets/brand/icons/modules/file_storage.svg",
+        "mark": "folder"
+    },
+    {
+        "key": "ai",
+        "label": "AI Khadim Digital",
+        "svg": "assets/brand/icons/modules/ai.svg",
+        "mark": "robot"
+    }
+]

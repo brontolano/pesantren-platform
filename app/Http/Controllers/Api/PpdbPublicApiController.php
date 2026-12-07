@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -24,7 +25,16 @@ class PpdbPublicApiController extends Controller
 {
     public function register(Request $request, PpdbRegistrationNumberService $numbers, PpdbWhatsappNotifier $notifier): JsonResponse
     {
-        if (! tenancy()->initialized || tenant() === null) {
+        // Endpoint ini dipanggil dari website eksternal, tetapi tetap harus
+        // berasal dari host publik tenant yang sah. Middleware web sudah
+        // menginisialisasi tenancy berdasarkan host; guard ini menutup jalur
+        // domain sistem, custom domain yang belum diverifikasi, host central,
+        // serta konteks tenant yang tidak cocok sebelum payload diproses.
+        $domain = PublicTenantDomain::resolve($request);
+
+        if (! tenancy()->initialized
+            || tenant() === null
+            || (string) tenant()->getTenantKey() !== (string) $domain->tenant_id) {
             return response()->json(['ok' => false, 'message' => 'Tenant tidak ditemukan'], 404);
         }
 

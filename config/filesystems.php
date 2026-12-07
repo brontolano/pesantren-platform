@@ -38,6 +38,17 @@ return [
             'report' => false,
         ],
 
+        // Berkas dukungan central harus dapat dibaca tenant pengirim dan
+        // SupportDesk platform. Disk ini sengaja tidak masuk ke
+        // tenancy.filesystem.disks agar root-nya tidak berubah per tenant.
+        'platform-private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/platform-private'),
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

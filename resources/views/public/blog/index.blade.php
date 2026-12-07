@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blog Pesantren.online</title>
+    <meta name="description" content="Catatan, pembaruan, dan wawasan dari Pesantren.online.">
+    @vite(['resources/css/public-home.css'])
+    <style>
+        .central-blog{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:4rem 0 5rem}
+        .central-blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem;margin-top:2rem}
+        .central-blog-card{border:1px solid #d8e4dc;border-radius:1rem;background:#fff;padding:1.4rem}
+        .central-blog-card h2{margin:.5rem 0;font-size:1.25rem}.central-blog-card p{color:#52665e}
+        .central-blog-meta{color:#087653;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+        .central-blog-card a{color:inherit;text-decoration:none}.central-blog-card a:hover,.central-blog-card a:focus-visible{text-decoration:underline}
+        .central-blog-pagination{margin-top:2rem}
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main">Lewati ke isi utama</a>
+    @include('partials.public-header')
+    <main id="main" class="central-blog" tabindex="-1">
+        <p class="eyebrow">Catatan Pesantren.online</p>
+        <h1>Blog pusat</h1>
+        <p>Gagasan, pembaruan layanan, dan cerita tentang kerja digital pesantren.</p>
+        @if ($articles->isEmpty())
+            <p class="notice" role="status">Belum ada artikel yang diterbitkan.</p>
+        @else
+            <div class="central-blog-grid">
+                @foreach ($articles as $article)
+                    <article class="central-blog-card">
+                        <p class="central-blog-meta">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
+                        <h2><a href="{{ route('public.blog.show', $article->slug) }}">{{ $article->title }}</a></h2>
+                        <p>{{ $article->excerpt ?: \Illuminate\Support\Str::limit($article->content, 160) }}</p>
+                    </article>
+                @endforeach
+            </div>
+            <div class="central-blog-pagination">{{ $articles->links() }}</div>
+        @endif
+    </main>
+    @include('partials.public-footer')
+</body>
+</html>

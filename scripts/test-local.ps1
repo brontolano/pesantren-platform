@@ -10,6 +10,8 @@ $workspaceRoot = Split-Path $repositoryRoot -Parent
 $runtimeRoot = Join-Path $workspaceRoot '.runtime'
 $php = Join-Path $runtimeRoot 'php-8.3.37/php.exe'
 $postgresRoot = Join-Path $runtimeRoot 'postgresql-16.16/pgsql'
+$dropdb = Join-Path $postgresRoot 'bin/dropdb.exe'
+$createdb = Join-Path $postgresRoot 'bin/createdb.exe'
 $pgCtl = Join-Path $postgresRoot 'bin/pg_ctl.exe'
 $psql = Join-Path $postgresRoot 'bin/psql.exe'
 $pgReady = Join-Path $postgresRoot 'bin/pg_isready.exe'
@@ -27,8 +29,26 @@ if (-not (Test-Path -LiteralPath $php)) {
     $php = $phpCommand.Source
 }
 
-if (-not (Test-Path -LiteralPath $psql) -or -not (Test-Path -LiteralPath $pgReady)) {
+if (-not (Test-Path -LiteralPath $psql) -or -not (Test-Path -LiteralPath $dropdb) -or -not (Test-Path -LiteralPath $createdb) -or -not (Test-Path -LiteralPath $pgReady)) {
     throw "Binary PostgreSQL lokal tidak ditemukan di $postgresRoot."
+}
+
+function Wait-DatabaseAbsent {
+    param([string] $Name)
+
+    $deadline = (Get-Date).AddSeconds(30)
+    do {
+        $state = ((& $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -tAc "SELECT datconnlimit FROM pg_database WHERE datname = '$Name'") -join '').Trim()
+        if ($LASTEXITCODE -ne 0) {
+            throw "Tidak dapat memeriksa status database PostgreSQL $Name setelah cleanup."
+        }
+        if ([string]::IsNullOrWhiteSpace($state)) {
+            return
+        }
+        Start-Sleep -Milliseconds 250
+    } while ((Get-Date) -lt $deadline)
+
+    throw "Database PostgreSQL $Name belum hilang setelah cleanup; status terakhir datconnlimit=$state."
 }
 
 $serverReady = $false
@@ -50,15 +70,20 @@ try {
         throw 'PostgreSQL belum siap pada 127.0.0.1:5432.'
     }
 
-    $databaseExists = (& $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$databaseName'").Trim()
+    $databaseState = ((& $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -tAc "SELECT datconnlimit FROM pg_database WHERE datname = '$databaseName'") -join '').Trim()
     if ($LASTEXITCODE -ne 0) {
         throw 'Tidak dapat memeriksa database pengujian PostgreSQL.'
     }
-    if ($databaseExists -ne '1') {
-        & (Join-Path $postgresRoot 'bin/createdb.exe') -h 127.0.0.1 -p 5432 -U postgres $databaseName
+    if (-not [string]::IsNullOrWhiteSpace($databaseState)) {
+        & $dropdb -h 127.0.0.1 -p 5432 -U postgres --if-exists --force $databaseName
         if ($LASTEXITCODE -ne 0) {
-            throw "Tidak dapat membuat database khusus pengujian $databaseName."
+            throw "Tidak dapat mereset database khusus pengujian $databaseName. Pastikan tidak ada proses test PostgreSQL lain yang sedang berjalan."
         }
+        Wait-DatabaseAbsent -Name $databaseName
+    }
+    & $createdb -h 127.0.0.1 -p 5432 -U postgres $databaseName
+    if ($LASTEXITCODE -ne 0) {
+        throw "Tidak dapat membuat database khusus pengujian $databaseName."
     }
 
     $provisionerExists = ((& $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_roles WHERE rolname = '$provisionerUsername'") -join '').Trim()
@@ -87,9 +112,7 @@ finally {
 }
 
 $env:APP_ENV = 'testing'
-$env:DB_CONNECTION = 'central'
-$env:DB_CENTRAL_DRIVER = 'pgsql'
-$env:DB_CENTRAL_DATABASE = $databaseName
+$env:DB_CONNECTION = 'pgsql'
 $env:DB_HOST = '127.0.0.1'
 $env:DB_PORT = '5432'
 $env:DB_DATABASE = $databaseName
@@ -104,7 +127,7 @@ $env:TEST_DB_DATABASE = $databaseName
 $pdoProbe = Join-Path $projectRoot 'scripts/assert-local-test-database.php'
 & $php $pdoProbe
 if ($LASTEXITCODE -ne 0) {
-    throw "PHP PDO must authenticate as postgres to the dedicated database $databaseName on 127.0.0.1 before running tests. Do not change production database roles to work around this local runner."
+    throw "PHP PDO must authenticate as the isolated runner role to the dedicated database $databaseName on 127.0.0.1 before running tests. Do not change production database roles to work around this local runner."
 }
 
 Push-Location $projectRoot
@@ -119,11 +142,48 @@ finally {
     $cleanupPreviousPassword = $env:PGPASSWORD
     try {
         $env:PGPASSWORD = $databasePassword
-        & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "ALTER DATABASE $databaseName OWNER TO postgres"
-        if ($LASTEXITCODE -eq 0) {
-            & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DROP ROLE IF EXISTS $provisionerUsername"
-        }
+        $cleanupSucceeded = $true
+        & $dropdb -h 127.0.0.1 -p 5432 -U postgres --if-exists --force $databaseName
         if ($LASTEXITCODE -ne 0) {
+            $cleanupSucceeded = $false
+        } else {
+            try {
+                Wait-DatabaseAbsent -Name $databaseName
+            } catch {
+                $cleanupSucceeded = $false
+                Write-Warning $_.Exception.Message
+            }
+        }
+
+        if ($cleanupSucceeded) {
+            $ownedDatabases = @(& $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -tAc "SELECT datname FROM pg_database WHERE datdba = (SELECT oid FROM pg_roles WHERE rolname = '$provisionerUsername')") | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
+            if ($LASTEXITCODE -ne 0) {
+                $cleanupSucceeded = $false
+            } else {
+                foreach ($ownedDatabase in $ownedDatabases) {
+                    & $dropdb -h 127.0.0.1 -p 5432 -U postgres --if-exists --force $ownedDatabase
+                    if ($LASTEXITCODE -ne 0) {
+                        $cleanupSucceeded = $false
+                    } else {
+                        try {
+                            Wait-DatabaseAbsent -Name $ownedDatabase
+                        } catch {
+                            $cleanupSucceeded = $false
+                            Write-Warning $_.Exception.Message
+                        }
+                    }
+                }
+            }
+        }
+
+        if ($cleanupSucceeded) {
+            & $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "DROP ROLE IF EXISTS $provisionerUsername"
+            if ($LASTEXITCODE -ne 0) {
+                $cleanupSucceeded = $false
+            }
+        }
+
+        if (-not $cleanupSucceeded) {
             Write-Warning 'Role provisioner uji lokal belum berhasil dibersihkan.'
         }
     }

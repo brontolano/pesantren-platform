@@ -1,0 +1,39 @@
+/* Shared brand loading state. Hide only after DOM is ready; no network dependency. */
+.site-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 0.75rem;
+    background: #fff9ef;
+    color: #064c4a;
+    font:
+        600 0.8rem/1.4 "Plus Jakarta Sans",
+        sans-serif;
+    transition:
+        opacity 0.2s ease,
+        visibility 0.2s ease;
+}
+.site-loader img {
+    animation: brand-loader-pulse 1.2s ease-in-out infinite;
+}
+.site-loader.is-ready {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+@keyframes brand-loader-pulse {
+    50% {
+        transform: scale(1.08);
+        opacity: 0.72;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-loader,
+    .site-loader img {
+        animation: none;
+        transition: none;
+    }
+}

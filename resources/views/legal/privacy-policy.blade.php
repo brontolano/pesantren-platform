@@ -67,6 +67,6 @@
 <p>Kami dapat memperbarui kebijakan ini sewaktu-waktu. Perubahan material akan diinformasikan melalui email atau notifikasi di Platform.</p>
 
 <h2>10. Kontak</h2>
-<p>Untuk pertanyaan terkait privasi data, hubungi kami di <a href="mailto:admin@brontolano.com">admin@brontolano.com</a> atau kunjungi halaman <a href="{{ route('legal.contact') }}">Kontak</a>.</p>
+<p>Untuk pertanyaan terkait privasi data, hubungi kami di <a href="mailto:admin@brontolano.com">admin@brontolano.com</a> atau kunjungi halaman <a href="{{ route('public.contact') }}">Kontak</a>.</p>
 
 @endsection

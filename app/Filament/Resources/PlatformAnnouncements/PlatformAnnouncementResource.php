@@ -8,10 +8,12 @@ use App\Filament\Resources\PlatformAnnouncements\Pages\ListPlatformAnnouncements
 use App\Models\PlatformAnnouncement;
 use App\Models\Tenant;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -54,7 +56,9 @@ class PlatformAnnouncementResource extends Resource
                     ->searchable()->exists('tenants', 'id')->required(fn (callable $get): bool => $get('target_scope') === 'tenant')
                     ->visible(fn (callable $get): bool => $get('target_scope') === 'tenant'),
                 Select::make('status')->label('Status')->options(['draft' => 'Draf', 'published' => 'Terbit'])
-                    ->required()->default('draft'),
+                    ->required()->default('draft')
+                    ->disabled()->dehydrated(false)
+                    ->helperText('Status diubah melalui aksi Pratinjau, Terbitkan, atau Tarik terbitan.'),
                 DateTimePicker::make('published_at')->label('Mulai ditampilkan')->seconds(false)
                     ->required(fn (callable $get): bool => $get('status') === 'published')
                     ->helperText('Pengumuman berstatus Terbit akan muncul mulai waktu ini.'),
@@ -77,7 +81,81 @@ class PlatformAnnouncementResource extends Resource
         ])->filters([
             SelectFilter::make('status')->options(['draft' => 'Draf', 'published' => 'Terbit']),
             SelectFilter::make('category')->options(['informasi' => 'Informasi', 'teknis' => 'Informasi teknis', 'pembaruan' => 'Pembaruan layanan']),
+        ])->actions([
+            Action::make('preview')
+                ->label('Pratinjau')
+                ->icon('heroicon-o-eye')
+                ->modalHeading(fn (PlatformAnnouncement $record): string => 'Pratinjau: '.$record->title)
+                ->modalContent(fn (PlatformAnnouncement $record) => view('filament.platform-announcements.preview', [
+                    'announcement' => $record,
+                ]))
+                ->modalSubmitAction(false)
+                ->modalCancelActionLabel('Tutup'),
+            Action::make('publish')
+                ->label('Terbitkan')
+                ->icon('heroicon-o-megaphone')
+                ->color('success')
+                ->visible(fn (PlatformAnnouncement $record): bool => $record->status === 'draft')
+                ->requiresConfirmation()
+                ->modalHeading('Terbitkan pengumuman?')
+                ->modalDescription(fn (PlatformAnnouncement $record): string => 'Pengumuman "'.$record->title.'" akan tersedia untuk '.static::audienceLabel($record).'.')
+                ->modalSubmitActionLabel('Ya, terbitkan')
+                ->action(function (PlatformAnnouncement $record): void {
+                    abort_unless(static::canAccess(), 403);
+
+                    if ($record->ends_at?->isPast()) {
+                        Notification::make()
+                            ->title('Pengumuman sudah melewati akhir penayangan')
+                            ->body('Perbarui waktu akhir penayangan sebelum menerbitkannya.')
+                            ->warning()
+                            ->send();
+
+                        return;
+                    }
+
+                    $record->forceFill([
+                        'status' => 'published',
+                        'published_at' => $record->published_at ?? now(),
+                        'published_by_user_id' => auth()->id(),
+                        'updated_by_user_id' => auth()->id(),
+                    ])->save();
+
+                    Notification::make()
+                        ->title('Pengumuman diterbitkan')
+                        ->success()
+                        ->send();
+                }),
+            Action::make('withdraw')
+                ->label('Tarik terbitan')
+                ->icon('heroicon-o-eye-slash')
+                ->color('warning')
+                ->visible(fn (PlatformAnnouncement $record): bool => $record->status === 'published')
+                ->requiresConfirmation()
+                ->modalHeading('Tarik pengumuman dari penerima?')
+                ->modalDescription(fn (PlatformAnnouncement $record): string => 'Pengumuman "'.$record->title.'" akan kembali menjadi draf dan tidak lagi muncul di inbox tenant.')
+                ->modalSubmitActionLabel('Ya, tarik terbitan')
+                ->action(function (PlatformAnnouncement $record): void {
+                    abort_unless(static::canAccess(), 403);
+
+                    $record->forceFill([
+                        'status' => 'draft',
+                        'published_by_user_id' => null,
+                        'updated_by_user_id' => auth()->id(),
+                    ])->save();
+
+                    Notification::make()
+                        ->title('Pengumuman kembali menjadi draf')
+                        ->success()
+                        ->send();
+                }),
         ])->defaultSort('created_at', 'desc');
+    }
+
+    public static function audienceLabel(PlatformAnnouncement $record): string
+    {
+        return $record->target_scope === 'all'
+            ? 'semua pesantren'
+            : ($record->tenant?->name ?? 'pesantren yang dipilih');
     }
 
     public static function getPages(): array

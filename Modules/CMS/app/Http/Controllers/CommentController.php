@@ -4,6 +4,7 @@ namespace Modules\CMS\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\CMS\Models\Article;
@@ -21,6 +22,8 @@ class CommentController extends Controller
 {
     public function store(Request $request, string $slug): RedirectResponse
     {
+        PublicTenantDomain::resolve($request);
+
         $article = Article::query()
             ->where('slug', $slug)
             ->where('is_published', true)

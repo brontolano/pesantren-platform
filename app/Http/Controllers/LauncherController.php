@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\AppLauncher;
 use App\Support\TenantBranding;
 use App\Support\TenantCustomizationRegistry;
+use App\Support\TenantLoginDomain;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -28,6 +29,8 @@ class LauncherController extends Controller
 {
     public function __invoke(): RedirectResponse|View|InertiaResponse
     {
+        TenantLoginDomain::resolve(request());
+
         if (! Auth::check()) {
             // Satu pintu: TAMU melihat Beranda publik (landing CMS) dengan tombol
             // "Masuk" → /masuk; tidak lagi dipaksa login di "/". Tenant custom

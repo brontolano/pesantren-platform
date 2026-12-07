@@ -8,6 +8,7 @@ use App\Services\PrayerTimesService;
 use App\Services\QiblaService;
 use App\Support\TenantBranding;
 use App\Support\TenantCustomizationRegistry;
+use App\Support\PublicTenantDomain;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\CMS\Models\Article;
@@ -18,6 +19,8 @@ class TenantLandingPageController extends Controller
 {
     public function __invoke(TenantWebsiteService $websiteService): Response
     {
+        PublicTenantDomain::resolve(request());
+
         // Tenant dengan landing custom dirender komponen sendiri agar LandingPage
         // default tetap bersih & tenant lain tidak terdampak perubahan custom.
         // Pemilihan komponen via registry deklaratif (Refs #343) — entri albakids
@@ -30,13 +33,23 @@ class TenantLandingPageController extends Controller
 
     public function preview(string $tenantKey, TenantWebsiteService $websiteService): Response
     {
+        $user = auth()->user();
+        abort_unless(
+            $user !== null
+                && (string) $user->tenant_id === (string) tenant()?->getTenantKey()
+                && $user->isTenantStaff()
+                && $user->can('manage_tenant_settings'),
+            403,
+        );
         abort_unless((string) tenant()?->getTenantKey() === $tenantKey, 404);
 
         $draft = WebsiteSetting::getTenantValue('website_builder_draft');
         abort_unless(is_array($draft) && is_array($draft['sections'] ?? null), 404);
 
         return Inertia::render(
-            TenantCustomizationRegistry::landingComponent(),
+            TenantCustomizationRegistry::landingComponent(
+                is_string($draft['theme'] ?? null) ? $draft['theme'] : null
+            ),
             $this->payload($websiteService, $draft, previewMode: true)
         );
     }

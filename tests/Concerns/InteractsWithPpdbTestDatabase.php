@@ -38,8 +38,8 @@ trait InteractsWithPpdbTestDatabase
         // TEST_DB_DATABASE: override utk sesi/worktree paralel — dua sesi yang
         // berbagi satu DB test saling TRUNCATE/DROP (FK violation acak masif).
         Config::set('database.connections.pgsql.database', env('TEST_DB_DATABASE', 'pesantren_platform_test'));
-        Config::set('database.connections.pgsql.username', 'postgres');
-        Config::set('database.connections.pgsql.password', 'secret');
+        Config::set('database.connections.pgsql.username', env('DB_USERNAME', 'postgres'));
+        Config::set('database.connections.pgsql.password', env('DB_PASSWORD', 'secret'));
         Config::set('database.connections.tenant', Config::get('database.connections.pgsql'));
     }
 

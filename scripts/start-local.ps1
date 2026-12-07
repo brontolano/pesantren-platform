@@ -10,6 +10,8 @@ $workspaceRoot = Split-Path $projectRoot -Parent
 $php = Join-Path $workspaceRoot '.runtime/php-8.3.37/php.exe'
 $postgresRoot = Join-Path $workspaceRoot '.runtime/postgresql-16.16/pgsql'
 $pgReady = Join-Path $postgresRoot 'bin/pg_isready.exe'
+$psql = Join-Path $postgresRoot 'bin/psql.exe'
+$createdb = Join-Path $postgresRoot 'bin/createdb.exe'
 $databaseName = 'pesantren_test_asrama_solo'
 
 if (-not (Test-Path -LiteralPath $php)) {
@@ -20,7 +22,7 @@ if (-not (Test-Path -LiteralPath $php)) {
     $php = $phpCommand.Source
 }
 
-if (-not (Test-Path -LiteralPath $pgReady)) {
+if (-not (Test-Path -LiteralPath $pgReady) -or -not (Test-Path -LiteralPath $psql) -or -not (Test-Path -LiteralPath $createdb)) {
     throw "Binary PostgreSQL lokal tidak ditemukan di $postgresRoot."
 }
 
@@ -60,9 +62,25 @@ foreach ($name in $processVariables.Keys) {
 }
 
 try {
+    & $pgReady -h 127.0.0.1 -p 5432 -U postgres
+    if ($LASTEXITCODE -ne 0) {
+        throw 'PostgreSQL lokal belum siap pada 127.0.0.1:5432. Jalankan scripts/test-local.ps1 atau nyalakan PostgreSQL lokal terlebih dahulu.'
+    }
+
+    $databaseExists = ((& $psql -h 127.0.0.1 -p 5432 -U postgres -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$databaseName'") -join '').Trim()
+    if ($LASTEXITCODE -ne 0) {
+        throw "Tidak dapat memeriksa database lokal $databaseName."
+    }
+    if ($databaseExists -ne '1') {
+        & $createdb -h 127.0.0.1 -p 5432 -U postgres $databaseName
+        if ($LASTEXITCODE -ne 0) {
+            throw "Tidak dapat membuat database lokal $databaseName."
+        }
+    }
+
     & $pgReady -h 127.0.0.1 -p 5432 -U postgres -d $databaseName
     if ($LASTEXITCODE -ne 0) {
-        throw "Database khusus uji $databaseName belum siap. Jalankan scripts/test-local.ps1 lebih dahulu."
+        throw "Database lokal $databaseName belum siap."
     }
 
     $randomBytes = New-Object byte[] 32

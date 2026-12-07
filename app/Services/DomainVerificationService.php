@@ -30,6 +30,18 @@ class DomainVerificationService
         return (string) $domain->verification_token;
     }
 
+    /** Putar challenge kepemilikan dan batalkan status verifikasi sebelumnya. */
+    public function rotateToken(Domain $domain): string
+    {
+        $token = Str::random(40);
+        $domain->forceFill([
+            'verification_token' => $token,
+            'verified_at' => null,
+        ])->save();
+
+        return $token;
+    }
+
     /**
      * Cek bukti kepemilikan. Sukses → set verified_at.
      *

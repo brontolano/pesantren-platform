@@ -1,5 +1,47 @@
 <x-filament-panels::page>
 
+    @php($themeOptions = \App\Support\PublicWebsiteThemeRegistry::options())
+
+    {{-- ============================================================
+         PUBLIC WEBSITE THEME
+         ============================================================ --}}
+    <x-filament::section>
+        <x-slot name="heading">Tema situs publik</x-slot>
+        <x-slot name="description">Pilih tampilan situs. Pilihan ini ikut tersimpan dalam draf dan baru terlihat setelah Anda menerbitkannya.</x-slot>
+
+        @if (count($themeOptions) > 1)
+            <div class="grid gap-3 md:grid-cols-2" role="radiogroup" aria-label="Pilihan tema situs publik">
+                @foreach ($themeOptions as $option)
+                    <label @class([
+                        'flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition',
+                        'border-primary-500 bg-primary-50 ring-2 ring-primary-200 dark:border-primary-400 dark:bg-primary-950/30 dark:ring-primary-900' => $theme === $option['key'],
+                        'border-gray-200 bg-white hover:border-gray-400 dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-500' => $theme !== $option['key'],
+                    ])>
+                        <input
+                            type="radio"
+                            wire:model="theme"
+                            value="{{ $option['key'] }}"
+                            class="mt-1 h-4 w-4 border-gray-300 text-primary-600 focus:ring-primary-500"
+                        >
+                        <span class="min-w-0">
+                            <span class="block text-sm font-semibold text-gray-900 dark:text-gray-100">{{ $option['label'] }}</span>
+                            <span class="mt-1 block text-sm leading-6 text-gray-600 dark:text-gray-300">{{ $option['description'] }}</span>
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        @else
+            <div role="note" class="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm leading-6 text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
+                Tenant ini memakai tema bawaan. Tema custom hanya ditampilkan jika tersedia untuk tenant tersebut.
+            </div>
+        @endif
+
+        @error('theme')
+            <p class="mt-2 text-sm text-danger-600">{{ $message }}</p>
+        @enderror
+        <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">Setelah memilih tema, klik <span class="font-semibold">Simpan Draf Website</span> di bagian pengaturan section.</p>
+    </x-filament::section>
+
     {{-- ============================================================
          SECTION MANAGER
          ============================================================ --}}
@@ -303,6 +345,38 @@
                         placeholder="https://maps.google.com/...">
                     @error('contact.maps_url')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
                 </div>
+                <div class="border-t border-gray-200 pt-3 dark:border-gray-700">
+                    <p class="text-sm font-semibold text-gray-800 dark:text-gray-100">Tautan resmi</p>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Kosongkan bila belum ada. Hanya URL HTTP(S) yang akan ditampilkan kepada publik.</p>
+                </div>
+                <div>
+                    <label class="fi-fo-field-wrp-label block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Website resmi</label>
+                    <input type="url" wire:model="contact.website_url"
+                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        placeholder="https://pesantren.sch.id">
+                    @error('contact.website_url')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="fi-fo-field-wrp-label block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Instagram resmi</label>
+                    <input type="url" wire:model="contact.instagram_url"
+                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        placeholder="https://instagram.com/nama-akun">
+                    @error('contact.instagram_url')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="fi-fo-field-wrp-label block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">Facebook resmi</label>
+                    <input type="url" wire:model="contact.facebook_url"
+                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        placeholder="https://facebook.com/nama-halaman">
+                    @error('contact.facebook_url')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="fi-fo-field-wrp-label block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">YouTube resmi</label>
+                    <input type="url" wire:model="contact.youtube_url"
+                        class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm text-gray-900 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        placeholder="https://youtube.com/@nama-kanal">
+                    @error('contact.youtube_url')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
+                </div>
             </div>
         </div>
 
@@ -356,6 +430,41 @@
                 Simpan SEO ke Draf
             </x-filament::button>
         </div>
+    </x-filament::section>
+
+    {{-- ============================================================
+         RIWAYAT VERSI
+         ============================================================ --}}
+    <x-filament::section class="mt-6">
+        <x-slot name="heading">Riwayat Versi Terbit</x-slot>
+        <x-slot name="description">Pulihkan versi sebelumnya sebagai draf. Website publik tidak berubah sampai draf diperiksa dan diterbitkan.</x-slot>
+
+        @if (count($history) > 0)
+            <div class="space-y-2">
+                @foreach ($history as $index => $version)
+                    <div class="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between dark:border-gray-700 dark:bg-gray-800">
+                        <div>
+                            <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                Versi {{ count($history) - $index }}
+                            </p>
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                Terbit {{ isset($version['published_at']) ? \Illuminate\Support\Carbon::parse($version['published_at'])->translatedFormat('d M Y, H:i') : 'waktu tidak tersedia' }}
+                            </p>
+                        </div>
+                        <x-filament::button
+                            wire:click="restoreVersion({{ $index }})"
+                            wire:confirm="Muat versi ini sebagai draf? Website publik tidak berubah."
+                            color="gray"
+                            size="sm"
+                            icon="heroicon-o-arrow-uturn-left">
+                            Muat sebagai Draf
+                        </x-filament::button>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <p class="text-sm text-gray-500 dark:text-gray-400">Belum ada versi terbit yang bisa dipulihkan.</p>
+        @endif
     </x-filament::section>
 
 </x-filament-panels::page>

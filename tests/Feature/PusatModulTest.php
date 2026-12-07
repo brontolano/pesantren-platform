@@ -84,6 +84,24 @@ class PusatModulTest extends TestCase
         $this->assertTrue(PusatModul::canAccess());
     }
 
+    public function test_aksi_pasang_menolak_user_tanpa_izin_dan_tidak_menulis_aktivasi(): void
+    {
+        $biasa = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Staf Tanpa Izin Modul',
+            'email' => 'tanpa-izin@toko.test',
+            'password' => 'x12345678',
+        ]);
+
+        $this->actingAs($biasa);
+
+        Livewire::test(PusatModul::class)
+            ->call('pasang', 'ppdb')
+            ->assertForbidden();
+
+        $this->assertFalse($this->aktif('ppdb'));
+    }
+
     public function test_render_ok(): void
     {
         $this->actingAs($this->admin());
@@ -99,6 +117,37 @@ class PusatModulTest extends TestCase
 
         $this->assertTrue($this->aktif('ledger'), 'prasyarat ledger harus ikut dipasang');
         $this->assertTrue($this->aktif('payroll'));
+    }
+
+    public function test_pasang_dibatalkan_jika_prasyarat_tidak_terdaftar(): void
+    {
+        $this->actingAs($this->admin());
+
+        // payroll membutuhkan ledger. Hilangnya baris registry tidak boleh
+        // membuat modul utama aktif dengan dependency yang tidak tersedia.
+        DB::connection('pgsql')->table('module_registry')->where('key', 'ledger')->delete();
+        app()->forgetInstance('__module_registry');
+
+        Livewire::test(PusatModul::class)->call('pasang', 'payroll');
+
+        $this->assertFalse($this->aktif('ledger'));
+        $this->assertFalse($this->aktif('payroll'));
+    }
+
+    public function test_pasang_dibatalkan_jika_prasyarat_terkunci(): void
+    {
+        $this->actingAs($this->admin());
+
+        // Dependency development/terkunci tidak boleh dilewati secara diam-diam.
+        DB::connection('pgsql')->table('module_registry')
+            ->where('key', 'ledger')
+            ->update(['status' => 'development']);
+        app()->forgetInstance('__module_registry');
+
+        Livewire::test(PusatModul::class)->call('pasang', 'payroll');
+
+        $this->assertFalse($this->aktif('ledger'));
+        $this->assertFalse($this->aktif('payroll'));
     }
 
     public function test_pasang_modul_instan_langsung_siap(): void

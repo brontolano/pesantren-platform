@@ -78,6 +78,6 @@
 <p>Syarat dan ketentuan ini tunduk pada hukum Republik Indonesia. Sengketa diselesaikan secara musyawarah, dan jika tidak tercapai, melalui Pengadilan Negeri Sumedang.</p>
 
 <h2>11. Kontak</h2>
-<p>Pertanyaan tentang syarat layanan: <a href="mailto:admin@brontolano.com">admin@brontolano.com</a> atau halaman <a href="{{ route('legal.contact') }}">Kontak</a>.</p>
+<p>Pertanyaan tentang syarat layanan: <a href="mailto:admin@brontolano.com">admin@brontolano.com</a> atau halaman <a href="{{ route('public.contact') }}">Kontak</a>.</p>
 
 @endsection

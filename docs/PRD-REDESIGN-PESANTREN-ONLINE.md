@@ -99,6 +99,77 @@ Dokumen [`_dokumen/PRD_Pesantren_Online.md`](../_dokumen/PRD_Pesantren_Online.md
 
 F07/F08, konsekuensi keterlambatan dan penerima rekening tetap berstatus **perlu keputusan**. Nilai rupiah dalam sumber hanya untuk uji sintetis. F11 dan pemulihan F12 adalah kebutuhan usulan, bukan bukti implementasi ataupun kesiapan produksi.
 
+## 2.6 Project MVP — situs resmi dan pusat kendali platform
+
+Bagian ini menetapkan irisan pembangunan pertama. MVP memprioritaskan pengalaman resmi pesantren.online dan dashboard internal sebagai pusat kendali SaaS. Kode lama, panel lama, dan rute lama menjadi bahan evaluasi. Tim boleh merapikan atau mengganti bagian tersebut bila hasilnya lebih jelas, lebih aman, dan lebih mudah diuji. Kompatibilitas hanya dipertahankan untuk data atau tautan yang memang sudah dipakai.
+
+### Sasaran MVP
+
+1. Pengunjung memahami Pesantren.online dari situs pusat dan dapat menemukan jalur konsultasi atau masuk.
+2. Tim platform dapat masuk ke dashboard pusat dan mengelola tenant, modul, pengumuman, dukungan, serta blog pusat dari satu tempat.
+3. Blog pusat memiliki draf, pratinjau, publikasi, unpublikasi, metadata dasar, media sampul, dan audit pelaku.
+4. Tenant dapat menyiapkan situs publik berbasis tema dengan identitas, halaman, artikel, galeri, dan pratinjau.
+5. Situs tenant dapat menampilkan status dan tautan PPDB/SPMB yang berasal dari modul tenant, tanpa menyalin data calon santri ke CMS.
+6. Modul lain dapat didaftarkan, diaktifkan, dan ditampilkan melalui kontrak modul yang sama.
+
+### Batas MVP
+
+MVP mencakup situs pusat, login dan dashboard tim platform, registry tenant, katalog/aktivasi modul, CMS blog pusat, CMS situs tenant berbasis tema, domain publik terverifikasi, serta konektor read-only atau tautan aman ke PPDB/SPMB. MVP belum mencakup seluruh modul operasional, page builder bebas, tema tanpa kontrak, pembayaran, donasi, analitik perilaku santri, atau integrasi eksternal tanpa pemilik proses dan keputusan keamanan.
+
+### Permukaan produk
+
+| Permukaan | Pengguna | Isi MVP |
+|---|---|---|
+| Situs pusat | Pengunjung | Beranda, cara kerja, modul, keamanan, kontak, blog, dan status publik yang disetujui |
+| Dashboard platform | Tim Pesantren.online | Ringkasan, tenant, domain, modul, blog pusat, komunikasi, dukungan, audit, dan pengaturan |
+| Ruang kerja tenant | Admin/pengelola pesantren | Checklist setup, identitas, tema, editor situs, pratinjau, publikasi, modul aktif, dan PPDB/SPMB |
+| Situs publik tenant | Pengunjung pesantren | Halaman terbit, artikel, galeri, navigasi tema, dan CTA pendaftaran |
+| PPDB/SPMB | Calon murid dan panitia | Formulir publik, akun peserta, dokumen, status, dan proses panitia sesuai modul |
+
+### Arsitektur MVP
+
+Laravel menjadi sumber kebenaran akun, tenant, domain, izin, aktivasi modul, CMS, dan PPDB/SPMB. Filament menjadi panel dashboard. Situs pusat dan situs tenant dirender oleh aplikasi yang sama dengan konteks host dan tenant yang eksplisit. Konten publik hanya berasal dari versi terbit. Modul lain berkomunikasi melalui kontrak aktivasi, rute, layanan, event, atau API internal yang memiliki tenant context.
+
+Setiap resource tenant wajib memakai tenant context di query, policy, binding, file, cache, job, notifikasi, dan ekspor. tenant_id pada data konten menjadi batas server. UI boleh menyembunyikan menu, tetapi server tetap memeriksa izin pada setiap permintaan. Domain publik, domain login, dan domain integrasi dicatat sebagai tujuan terpisah dengan status verifikasi sendiri.
+
+### Roadmap MVP
+
+| Fase | Hasil | ID utama | Gerbang selesai |
+|---|---|---|---|
+| 0. Keputusan dan fondasi | scope pilot, peran, domain, model konten, kontrak tema/modul, definisi publikasi | TEN-03, TEN-07, MOD-01, CMS-01 | keputusan owner tercatat, tenant pilot dan pemilik proses disepakati |
+| 1. Situs pusat dan akses tim | navigasi publik, tombol masuk, panel pusat, akun staf, izin, MFA, audit | WEB-01, WEB-02, WEB-04 | staf yang tepat dapat masuk, akun tenant tidak dapat masuk panel pusat |
+| 2. Dashboard pusat dan CMS blog | ringkasan kendali, registry tenant, katalog modul, artikel pusat draf-preview-terbit | WEB-03, TEN-01, TEN-05, MOD-02, CMS-02 | satu artikel terbit di /blog dan hanya versi terbit terlihat publik |
+| 3. Situs tenant berbasis tema | identitas, tema bawaan, satu tema alternatif, editor blok terarah, pratinjau, riwayat/pemulihan | CMS-01–CMS-04, CMS-03 | tenant A tidak melihat data tenant B dan perubahan tema tidak mengubah konten |
+| 4. Konektor PPDB/SPMB | kontrak status pendaftaran, CTA, rute publik, portal peserta, aktivasi modul | MOD-05, CMS-06 | kiriman uji tercatat pada tenant/gelombang yang benar |
+| 5. Pilot dan hardening | uji tugas, akses negatif, backup/restore, aksesibilitas, performa, staging, runbook | SUP-03, WFL-06, PIL-01, PIL-02 | owner menerima demo dan bukti uji untuk pilot |
+
+Fase dapat berjalan tumpang tindih setelah kontrak fondasi disepakati. Setiap fase menghasilkan demo kecil yang dapat ditinjau, bukan klaim kesiapan produksi.
+
+### To-do list MVP
+
+- [ ] Menetapkan tenant pilot, pemilik proses, penulis blog, dan penerbit blog.
+- [ ] Menetapkan peran platform_admin, platform_editor, platform_publisher, tenant_admin, dan tenant_editor.
+- [ ] Menetapkan peta domain publik, domain login, domain integrasi, dan status verifikasinya.
+- [ ] Menetapkan model konten blog pusat dan konten tenant, termasuk slug, status, versi, media, SEO, dan audit.
+- [ ] Menetapkan kontrak tema dan daftar tema MVP.
+- [ ] Menetapkan kontrak modul dan status tersedia, perlu persiapan, aktif, ditangguhkan, dan belum didukung.
+- [ ] Menyusun ulang rute dashboard dan rute publik agar tidak tumpang tindih.
+- [ ] Membangun login panel pusat, pemulihan akun, MFA sesuai kebijakan, dan pemeriksaan akses.
+- [ ] Membangun dashboard ringkasan platform dan registry tenant.
+- [ ] Membangun CMS Blog pusat dan halaman publik blog.
+- [ ] Membangun editor identitas dan tema tenant.
+- [ ] Membangun editor halaman/blok terarah, pratinjau bertoken, publikasi, unpublikasi, dan pemulihan.
+- [ ] Memastikan query, media, cache, job, ekspor, dan notifikasi CMS tenant scoped.
+- [ ] Membuat konektor status PPDB/SPMB dan CTA pendaftaran per tenant.
+- [ ] Menulis tes isolasi tenant, izin panel, draf/publikasi, tema, domain, dan PPDB.
+- [ ] Menjalankan uji browser untuk keyboard, ponsel, error, empty state, dan metadata publik.
+- [ ] Menyiapkan staging, seed tenant sintetis, backup/restore, dan runbook pilot.
+- [ ] Melakukan demo dengan tenant pilot dan mencatat keputusan lanjut, revisi, atau berhenti.
+
+### Metrik MVP
+
+Metrik awal adalah waktu menyelesaikan login sampai artikel terbit, waktu setup situs tenant sampai pratinjau, keberhasilan edit-preview-publish, jumlah percobaan akses lintas tenant yang ditolak, keberhasilan CTA sampai formulir PPDB, serta error publikasi. Metrik tidak boleh disimpulkan dari isi atau aktivitas data santri. Target ditetapkan setelah uji tugas pertama.
+
 ## 3. Visi dan hasil produk
 
 ### Visi
@@ -387,6 +458,18 @@ Irisan akses pelanggan publik menambahkan pemilih domain v2 yang hanya mengarahk
 Katalog modul tenant sekarang menampilkan fungsi, pengguna utama, prasyarat, dan kesiapan dari metadata katalog. Untuk modul yang tersedia dan tenant yang sudah siap, admin dapat mengirim permintaan aktivasi melalui tiket dukungan yang sudah diisi konteks; modul yang belum didukung atau belum dibuka platform menyediakan jalur pertanyaan kesiapan. Tiket hanya meminta tinjauan operator, bukan persetujuan atau aktivasi otomatis. Pemeriksaan server tetap menolak aktivasi yang tidak memenuhi status platform, implementasi, atau kesiapan tenant. Ini memberi bukti lokal untuk sebagian MOD-01/MOD-02, tetapi belum membuktikan kelengkapan spesifikasi tiap modul, aturan dependensi yang disetujui, dampak aktivasi yang dipahami pengguna, atau penerimaan di staging; P0 tersebut tidak dinyatakan selesai.
 
 Pembaruan lokal 30 November 2026: 67 dari 71 gate Unlazy terpenuhi. G62–G64 lulus, termasuk guard runtime produksi, queue/cache, serta suite SQLite penuh pascahardening. G66 lulus audit Composer 2.11.3 atas composer.lock; G67–G71 lulus untuk pemeriksaan workflow CI, Pint, build aset, dokumen, dan audit npm produksi. Suite PostgreSQL G65 belum terverifikasi karena proses PHP/Artisan menerima identitas Windows atau sandbox saat autentikasi walau konfigurasi aplikasi menunjukkan akun postgres; tes fitur belum berjalan. Tes CMS-03 terarah yang tercatat berjumlah 9 tes/198 assertion untuk cache, metadata canonical dan Open Graph/Twitter, escape konten, navigasi publik, reflow mobile, dan tanpa skrip eksternal. Tiga tes tambahan memastikan header host/skema hanya dipercaya dari proxy yang dikonfigurasi dan rentang proxy wildcard ditolak. Baseline aksesibilitas statis landing G55 lulus: fokus terlihat, kontras angka langkah 5,14:1, dan target interaktif utama sekurangnya 24 CSS px. G34–G36 masih terbuka: cakupan P0 belum disetujui, keputusan pilot/tata kelola/retensi/RPO/RTO dan kapasitas dukungan masih TBD, serta penerimaan staging belum dibuktikan. Bukti ini berlaku lokal saja; G55 bukan audit WCAG browser/pembaca layar, CMS belum diuji keyboard/zoom di browser, dan tes cache bukan benchmark LCP/p95. Tidak ada perubahan staging atau produksi. Image container v2 memiliki Dockerfile dan pemeriksaan build CI tanpa push, tetapi build/runtime image belum diverifikasi karena Docker tidak tersedia lokal dan staging belum disetujui.
+
+### Pembaruan implementasi lokal — 7 Desember 2026
+
+Form konsultasi pusat kini menyimpan permohonan pada `platform_institution_leads` dengan `idempotency_key` unik dan nomor referensi. Setelah konfirmasi, pengunjung mendapat kanal tindak lanjut WhatsApp dan email yang membawa nomor referensi tersebut. Dispatcher central/tenant untuk `POST /daftar` dan halaman register sudah diverifikasi runtime melalui 4 test/18 assertion; pengiriman eksternal, browser, dan staging tetap belum diverifikasi.
+
+Homepage pusat kini menampilkan empat contoh ruang kerja dengan nama dan fungsi singkat, lalu mengarahkan pengunjung ke katalog modul lengkap. Ini menutup gap copy langsung pada WEB-01; daftar modul dan routing runtime tetap perlu diverifikasi di browser.
+
+Permukaan publik pusat dengan target `main#main` kini memakai `skip-link` global dan `tabindex="-1"`, termasuk halaman eksplorasi, tentang, kontak, blog, serta layout legal. Ini menutup gap jalur fokus statis WEB-04; audit browser, pembaca layar, dan target pointer belum dilakukan.
+
+Tautan navigasi header dan footer pusat yang bukan ikon kini memiliki tinggi minimum 24px, selaras dengan target pointer WEB-04; verifikasi ukuran nyata di browser masih belum dilakukan.
+
+Audit tenant menemukan tautan menu desktop dan footer pada tema bawaan, serta tautan kontak/footer Alba Kids, masih mengikuti tinggi teks. Tautan tersebut kini memakai `inline-flex min-h-6 items-center`, sehingga target minimum 24 CSS px tercermin pada kontrak komponen. Ukuran box model dan perilaku reflow tetap perlu diverifikasi di browser.
 
 ## 14. Pertanyaan keputusan terbuka
 

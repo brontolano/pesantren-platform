@@ -38,6 +38,12 @@
             </a>
         @endif
 
+        <div class="flex items-center gap-2 rounded-xl border border-stone-200 bg-white/70 px-4 py-3 text-sm dark:border-white/10 dark:bg-white/5">
+            <x-filament::icon icon="heroicon-o-user-circle" class="h-5 w-5 shrink-0 text-stone-500 dark:text-stone-400" />
+            <span class="text-stone-500 dark:text-stone-400">Penanggung jawab setup:</span>
+            <span class="font-semibold text-stone-800 dark:text-stone-100">{{ $penanggungJawab }}</span>
+        </div>
+
         <p class="text-sm text-stone-500 dark:text-stone-400">
             Selesaikan setup tiap unit secara bertahap. Klik sebuah unit untuk dipandu langkah demi langkah.
             Tandai unit yang tidak dipakai pondok Anda sebagai <strong>opsional</strong> agar tak menahan kesiapan go-live.

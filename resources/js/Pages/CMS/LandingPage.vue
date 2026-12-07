@@ -43,7 +43,7 @@ const props = defineProps({
 const seo = props.website.seo ?? {}
 const schemaMarkup = seo.schema ? JSON.stringify(seo.schema) : null
 const branding = props.website.branding ?? {}
-const websiteContact = props.website.contact ?? { address: '', phone: '', email: '' }
+const websiteContact = props.website.contact ?? { address: '', phone: '', email: '', mapsUrl: null, officialLinks: [] }
 
 const sections = props.website.sections ?? []
 const heroSection = sections.find((s) => s.type === 'hero') ?? null
@@ -99,13 +99,20 @@ const softTint = 'color-mix(in srgb, var(--brand-primary) 10%, #ffffff)'
             />
         </Head>
 
+        <a
+            href="#main-content"
+            class="sr-only fixed left-4 top-4 z-[200] rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-lg focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-amber-400"
+        >
+            Lewati ke konten utama
+        </a>
+
         <div v-if="previewMode" role="status" aria-live="polite" class="sticky top-0 z-[100] border-b border-amber-300 bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-950 shadow-sm">
             Pratinjau draf website. Ini belum terlihat oleh pengunjung dan tautan pratinjau akan kedaluwarsa dalam 10 menit.
         </div>
 
         <div class="min-h-screen bg-[#fffaf3] text-slate-800 antialiased" :style="brandStyle">
             <!-- NAV -->
-            <nav class="fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+            <nav aria-label="Navigasi utama" class="fixed inset-x-0 top-0 z-50 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
                 <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
                     <a href="#top" class="flex items-center gap-2.5">
                         <img
@@ -119,12 +126,12 @@ const softTint = 'color-mix(in srgb, var(--brand-primary) 10%, #ffffff)'
 
                     <div class="flex items-center gap-7">
                         <div class="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
-                            <a v-if="has('profile')" href="#program" class="transition hover:text-[color:var(--brand-primary)]">Profil</a>
-                            <a v-if="has('blog')" href="#blog" class="transition hover:text-[color:var(--brand-primary)]">Artikel</a>
-                            <a v-if="has('gallery')" href="#galeri" class="transition hover:text-[color:var(--brand-primary)]">Galeri</a>
-                            <a v-if="has('faq')" href="#faq" class="transition hover:text-[color:var(--brand-primary)]">FAQ</a>
-                            <a href="#kontak" class="transition hover:text-[color:var(--brand-primary)]">Kontak</a>
-                            <a href="/jemaah/login" class="transition hover:text-[color:var(--brand-primary)]">Jemaah</a>
+                            <a v-if="has('profile')" href="#program" class="inline-flex min-h-6 items-center transition hover:text-[color:var(--brand-primary)]">Profil</a>
+                            <a v-if="has('blog')" href="#blog" class="inline-flex min-h-6 items-center transition hover:text-[color:var(--brand-primary)]">Artikel</a>
+                            <a v-if="has('gallery')" href="#galeri" class="inline-flex min-h-6 items-center transition hover:text-[color:var(--brand-primary)]">Galeri</a>
+                            <a v-if="has('faq')" href="#faq" class="inline-flex min-h-6 items-center transition hover:text-[color:var(--brand-primary)]">FAQ</a>
+                            <a href="#kontak" class="inline-flex min-h-6 items-center transition hover:text-[color:var(--brand-primary)]">Kontak</a>
+                            <a href="/jemaah/login" class="inline-flex min-h-6 items-center transition hover:text-[color:var(--brand-primary)]">Jemaah</a>
                         </div>
                         <a
                             v-if="demoPickerUrl"
@@ -150,6 +157,7 @@ const softTint = 'color-mix(in srgb, var(--brand-primary) 10%, #ffffff)'
                 </div>
             </nav>
 
+            <main id="main-content" tabindex="-1" class="focus:outline-none">
             <!-- HERO -->
             <header id="top" class="relative overflow-hidden pt-16">
                 <div
@@ -447,6 +455,8 @@ const softTint = 'color-mix(in srgb, var(--brand-primary) 10%, #ffffff)'
                 </section>
             </template>
 
+            </main>
+
             <!-- FOOTER -->
             <footer id="kontak" class="bg-slate-900 text-slate-400">
                 <div class="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -460,7 +470,26 @@ const softTint = 'color-mix(in srgb, var(--brand-primary) 10%, #ffffff)'
                     <div class="grid gap-2 text-sm sm:justify-end">
                         <p v-if="websiteContact.phone" class="sm:text-right"><span class="text-slate-500">Telp:</span> {{ websiteContact.phone }}</p>
                         <p v-if="websiteContact.email" class="sm:text-right"><span class="text-slate-500">Email:</span> {{ websiteContact.email }}</p>
-                        <a href="/ppdb" class="mt-2 font-semibold text-white transition hover:opacity-80 sm:text-right">Daftar PPDB Online →</a>
+                        <a
+                            v-if="websiteContact.mapsUrl"
+                            :href="websiteContact.mapsUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-6 items-center font-semibold text-white transition hover:opacity-80 sm:justify-end"
+                        >
+                            Lihat lokasi di Google Maps →
+                        </a>
+                        <a
+                            v-for="link in (websiteContact.officialLinks ?? [])"
+                            :key="link.url"
+                            :href="link.url"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex min-h-6 items-center font-semibold text-white transition hover:opacity-80 sm:justify-end"
+                        >
+                            {{ link.label }} →
+                        </a>
+                        <a href="/ppdb" class="mt-2 inline-flex min-h-6 items-center font-semibold text-white transition hover:opacity-80 sm:justify-end">Daftar PPDB Online →</a>
                     </div>
                 </div>
                 <div class="border-t border-white/10">

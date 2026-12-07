@@ -3,6 +3,7 @@
 namespace Modules\CMS\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -23,7 +24,7 @@ class EmbedWidgetController extends Controller
 {
     public function data(Request $request): JsonResponse
     {
-        abort_unless(tenant(), 404);
+        PublicTenantDomain::resolve($request);
 
         $payload = Cache::remember('embed-widget-data-'.tenant('id'), 300, function (): array {
             $santriAktif = 0;
@@ -61,7 +62,7 @@ class EmbedWidgetController extends Controller
 
     public function script(): Response
     {
-        abort_unless(tenant(), 404);
+        PublicTenantDomain::resolve(request());
 
         $dataUrl = url('/embed/data.json');
 

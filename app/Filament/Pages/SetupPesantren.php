@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\ModuleRegistry;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\KebijakanService;
 use App\Services\MediaRegistrar;
 use App\Services\ModuleService;
@@ -29,6 +30,7 @@ use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 use Modules\Akademik\Models\Lembaga;
 use Modules\Akademik\Models\PeriodeAkademik;
 use Modules\Akademik\Services\KalenderService;
@@ -80,6 +82,9 @@ class SetupPesantren extends Page implements HasForms
     /** Langkah yang dilacak untuk persen progres (lihat progress()). */
     public const LANGKAH_TRACKED = ['identitas', 'lembaga', 'periode', 'kebijakan', 'keuangan'];
 
+    /** Setting tenant-scoped untuk orang yang memegang tindak lanjut onboarding. */
+    public const SETTING_PENANGGUNG_JAWAB = 'setup.penanggung_jawab';
+
     /** @var array<int,array{key:string,label:string,ok:bool,detail:string}>|null */
     private ?array $cacheCek = null;
 
@@ -113,9 +118,11 @@ class SetupPesantren extends Page implements HasForms
         $lembaga = Lembaga::query()->first();
         $periode = PeriodeAkademik::query()->where('is_active', true)->first();
         $istilah = is_array($v = Setting::getTenantValue(IstilahRegistry::SETTING_KEY)) ? $v : [];
+        $penanggungJawab = self::penanggungJawab();
 
         $this->form->fill([
             'skenario' => Setting::getTenantStringValue(UnitSetupRegistry::SETTING_SKENARIO) ?? 'baru',
+            'penanggung_jawab_user_id' => $penanggungJawab?->getKey() ?? auth()->id(),
             'nama' => Setting::getTenantStringValue('branding_name'),
             'tagline' => Setting::getTenantStringValue('branding_tagline'),
             'preset' => null, // jangan auto-terapkan ulang
@@ -160,6 +167,14 @@ class SetupPesantren extends Page implements HasForms
                                     ? '<p class="text-sm">Selamat datang! Ikuti langkah-langkah berikut untuk menyiapkan pondok Anda. Tiap langkah singkat, dan yang opsional boleh dilewati dulu — bisa diisi kapan saja.</p>'
                                     : '<p class="text-sm">Setup fondasi tenant. Mode Lanjutan: semua field tampil.</p>'
                             )),
+                        Select::make('penanggung_jawab_user_id')
+                            ->label('Penanggung jawab setup')
+                            ->options(fn (): array => self::tenantStaffOptions())
+                            ->searchable()
+                            ->preload()
+                            ->native(false)
+                            ->required()
+                            ->helperText('Pilih staf tenant yang akan menindaklanjuti langkah setup yang belum selesai.'),
                         // Pertanyaan skenario (#350 poin 2) — menentukan apakah importer
                         // historis di Pusat Setup ditonjolkan. Bisa diubah kapan saja
                         // (buka ulang wizard ini).
@@ -396,6 +411,31 @@ class SetupPesantren extends Page implements HasForms
     {
         $selesai = [];
 
+        // TEN-04: penanggung jawab disimpan di Setting tenant-scoped. Payload
+        // lama tanpa field ini tetap kompatibel untuk pemanggil non-UI; wizard
+        // selalu mengirim nilai karena field-nya required dan mount() mengisi
+        // default user aktif.
+        $ownerProvided = array_key_exists('penanggung_jawab_user_id', $data);
+        $ownerId = $ownerProvided
+            ? filter_var($data['penanggung_jawab_user_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+            : (self::penanggungJawabId() ?? auth()->id());
+        if ($ownerId !== false && $ownerId !== null) {
+            $owner = User::query()->whereKey((int) $ownerId)->first();
+            if (! $owner instanceof User || ! $owner->isTenantStaff()) {
+                throw ValidationException::withMessages([
+                    'data.penanggung_jawab_user_id' => 'Penanggung jawab harus merupakan staf pada tenant ini.',
+                ]);
+            }
+            Setting::updateOrCreate(
+                ['key' => self::SETTING_PENANGGUNG_JAWAB],
+                ['value' => ['user_id' => (int) $owner->getKey()]],
+            );
+        } elseif ($ownerProvided) {
+            throw ValidationException::withMessages([
+                'data.penanggung_jawab_user_id' => 'Penanggung jawab setup wajib dipilih.',
+            ]);
+        }
+
         // 0) Skenario setup (#350 poin 2) — dibaca UnitSetupRegistry/SetupUnit
         //    untuk menonjolkan importer historis saat migrasi tengah tahun.
         if (in_array($data['skenario'] ?? null, ['baru', 'migrasi'], true)) {
@@ -558,6 +598,52 @@ class SetupPesantren extends Page implements HasForms
         $lama = is_array($v = Setting::getTenantValue('setup.langkah_selesai')) ? $v : [];
         $baru = array_values(array_unique([...$lama, ...$langkah]));
         Setting::updateOrCreate(['key' => 'setup.langkah_selesai'], ['value' => $baru]);
+    }
+
+    /**
+     * ID penanggung jawab yang tersimpan di tenant aktif.
+     *
+     * @return int|null
+     */
+    public static function penanggungJawabId(): ?int
+    {
+        $value = Setting::getTenantValue(self::SETTING_PENANGGUNG_JAWAB);
+        $id = is_array($value) ? ($value['user_id'] ?? null) : $value;
+
+        return is_numeric($id) && (int) $id > 0 ? (int) $id : null;
+    }
+
+    /** User penanggung jawab selalu dicari lewat query tenant-scoped. */
+    public static function penanggungJawab(): ?User
+    {
+        if (! tenancy()->initialized) {
+            return null;
+        }
+
+        $id = self::penanggungJawabId();
+
+        return $id === null ? null : User::query()->whereKey($id)->first();
+    }
+
+    /** Label aman untuk ditampilkan di hub setup. */
+    public static function penanggungJawabLabel(): string
+    {
+        return self::penanggungJawab()?->name ?? 'Belum ditentukan';
+    }
+
+    /** Pilihan hanya staf tenant, bukan user platform atau akun eksternal. */
+    private static function tenantStaffOptions(): array
+    {
+        if (! tenancy()->initialized) {
+            return [];
+        }
+
+        return User::query()
+            ->orderBy('name')
+            ->get()
+            ->filter(fn (User $user): bool => $user->isTenantStaff())
+            ->mapWithKeys(fn (User $user): array => [$user->getKey() => $user->name])
+            ->all();
     }
 
     /** Apakah modul akademik tampil untuk tenant ini (gerbang langkah Lembaga/Periode). */

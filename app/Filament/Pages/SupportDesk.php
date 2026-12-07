@@ -4,9 +4,11 @@ namespace App\Filament\Pages;
 
 use App\Models\PlatformSupportReply;
 use App\Models\PlatformSupportTicket;
+use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Validation\ValidationException;
 
 class SupportDesk extends Page
 {
@@ -32,6 +34,10 @@ class SupportDesk extends Page
 
     public string $priority = 'normal';
 
+    public string $category = 'teknis';
+
+    public ?int $assignedToUserId = null;
+
     public static function canAccess(): bool
     {
         return Filament::getCurrentPanel()?->getId() === 'admin'
@@ -40,28 +46,37 @@ class SupportDesk extends Page
 
     public function getViewData(): array
     {
-        $tickets = PlatformSupportTicket::query()->with('tenant')->withCount('replies')->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'waiting' THEN 1 ELSE 2 END")
+        $platformStaff = $this->platformStaff();
+        $tickets = PlatformSupportTicket::query()->with(['tenant', 'assignedTo'])->withCount('replies')->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'waiting' THEN 1 ELSE 2 END")
             ->orderByDesc('last_reply_at')->orderByDesc('created_at')->limit(100)->get();
         $selected = $this->selectedTicketId
-            ? PlatformSupportTicket::query()->with(['tenant', 'replies' => fn ($query) => $query->orderBy('created_at')])->find($this->selectedTicketId)
+            ? PlatformSupportTicket::query()->with(['tenant', 'assignedTo', 'attachments', 'replies' => fn ($query) => $query->orderBy('created_at')])->find($this->selectedTicketId)
             : $tickets->first();
+
+        if ($selected && ! $selected->relationLoaded('attachments')) {
+            $selected->load('attachments');
+        }
 
         if ($selected && $this->selectedTicketId === null) {
             $this->selectedTicketId = (int) $selected->getKey();
             $this->status = $selected->status;
             $this->priority = $selected->priority;
+            $this->category = $selected->category;
+            $this->assignedToUserId = $selected->assigned_to_user_id;
         }
 
-        return ['tickets' => $tickets, 'selected' => $selected];
+        return ['tickets' => $tickets, 'selected' => $selected, 'platformStaff' => $platformStaff];
     }
 
     public function selectTicket(int $ticketId): void
     {
         abort_unless(static::canAccess(), 403);
-        abort_unless(PlatformSupportTicket::query()->whereKey($ticketId)->exists(), 404);
+        $ticket = PlatformSupportTicket::query()->findOrFail($ticketId);
         $this->selectedTicketId = $ticketId;
-        $this->status = (string) PlatformSupportTicket::query()->whereKey($ticketId)->value('status');
-        $this->priority = (string) PlatformSupportTicket::query()->whereKey($ticketId)->value('priority');
+        $this->status = (string) $ticket->status;
+        $this->priority = (string) $ticket->priority;
+        $this->category = (string) $ticket->category;
+        $this->assignedToUserId = $ticket->assigned_to_user_id;
         $this->replyBody = '';
     }
 
@@ -94,11 +109,35 @@ class SupportDesk extends Page
     {
         abort_unless(static::canAccess(), 403);
         $data = $this->validate([
+            'category' => ['required', 'in:akun,website,modul,teknis,lainnya'],
             'status' => ['required', 'in:open,waiting,closed'],
             'priority' => ['required', 'in:low,normal,high,urgent'],
+            'assignedToUserId' => ['nullable', 'integer'],
         ]);
         $ticket = PlatformSupportTicket::query()->findOrFail($this->selectedTicketId);
-        $ticket->update(['status' => $data['status'], 'priority' => $data['priority'], 'status_updated_by' => auth()->id(), 'status_updated_at' => now()]);
-        Notification::make()->title('Status kasus diperbarui')->success()->send();
+        $assigneeId = $data['assignedToUserId'] !== null ? (int) $data['assignedToUserId'] : null;
+        if ($assigneeId !== null && ! $this->platformStaff()->contains('id', $assigneeId)) {
+            throw ValidationException::withMessages([
+                'assignedToUserId' => 'Penanggung jawab harus merupakan superadmin platform.',
+            ]);
+        }
+        $ticket->update([
+            'assigned_to_user_id' => $assigneeId,
+            'category' => $data['category'],
+            'status' => $data['status'],
+            'priority' => $data['priority'],
+            'status_updated_by' => auth()->id(),
+            'status_updated_at' => now(),
+        ]);
+        Notification::make()->title('Kasus diperbarui')->success()->send();
+    }
+
+    private function platformStaff()
+    {
+        return User::withoutGlobalScopes()
+            ->whereNull('tenant_id')
+            ->whereHas('roles', fn ($query) => $query->where('name', 'super_admin')->where('guard_name', 'web'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'email']);
     }
 }

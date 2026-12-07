@@ -55,11 +55,24 @@
             </div>
         </section>
 
-        {{-- FITUR LAINNYA --}}
+        {{-- BELUM DIDUKUNG --}}
+        @if (! empty($belumDidukung))
+            <section>
+                <h3 class="mb-1 text-base font-semibold text-stone-700 dark:text-stone-300">Belum didukung</h3>
+                <p class="mb-3 text-sm text-stone-500 dark:text-stone-400">Modul ini tercatat di katalog, tetapi belum tersedia untuk tenant Anda.</p>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($belumDidukung as $m)
+                        @include('filament.pages.partials.modul-kartu', ['m' => $m, 'mode' => 'tidak-didukung', 'badge' => 'Belum didukung'])
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- TERSEDIA UNTUK DIPASANG --}}
         @if (! empty($lainnya))
             <section>
-                <h3 class="mb-1 text-base font-semibold text-stone-900 dark:text-stone-100">Fitur lainnya</h3>
-                <p class="mb-3 text-sm text-stone-500 dark:text-stone-400">Pasang bila dibutuhkan nanti.</p>
+                <h3 class="mb-1 text-base font-semibold text-stone-900 dark:text-stone-100">Tersedia untuk dipasang</h3>
+                <p class="mb-3 text-sm text-stone-500 dark:text-stone-400">Belum dipasang; aktifkan bila pesantren Anda membutuhkannya.</p>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($lainnya as $m)
                         @include('filament.pages.partials.modul-kartu', ['m' => $m, 'mode' => 'pasang', 'badge' => null])

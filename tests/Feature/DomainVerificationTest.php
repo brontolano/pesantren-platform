@@ -63,6 +63,21 @@ class DomainVerificationTest extends TestCase
         $this->assertNull($domain->fresh()->verified_at);
     }
 
+    public function test_token_dapat_diputar_dan_menghapus_verifikasi_lama(): void
+    {
+        $domain = $this->domain();
+        $svc = $this->svc();
+        $lama = $svc->issueToken($domain);
+        $domain->forceFill(['verified_at' => now()])->save();
+
+        $baru = $svc->rotateToken($domain->fresh());
+
+        $this->assertSame(40, strlen($baru));
+        $this->assertNotSame($lama, $baru);
+        $this->assertSame($baru, $domain->fresh()->verification_token);
+        $this->assertNull($domain->fresh()->verified_at);
+    }
+
     public function test_verifikasi_via_txt_dan_via_well_known(): void
     {
         $domain = $this->domain();

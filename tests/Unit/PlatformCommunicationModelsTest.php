@@ -2,9 +2,13 @@
 
 namespace Tests\Unit;
 
+use App\Filament\Resources\PlatformAnnouncements\PlatformAnnouncementResource;
 use App\Models\PlatformAnnouncement;
+use App\Models\PlatformAnnouncementRead;
+use App\Models\PlatformSupportAttachment;
 use App\Models\PlatformSupportReply;
 use App\Models\PlatformSupportTicket;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -27,6 +31,8 @@ class PlatformCommunicationModelsTest extends TestCase
 
         (require base_path('database/migrations/2026_11_27_000001_create_platform_announcements_table.php'))->up();
         (require base_path('database/migrations/2026_11_27_000002_create_platform_support_tickets_table.php'))->up();
+        (require base_path('database/migrations/2026_12_07_000003_create_platform_support_attachments_table.php'))->up();
+        (require base_path('database/migrations/2026_12_07_000004_add_assignment_to_platform_support_tickets_table.php'))->up();
     }
 
     public function test_pengumuman_hanya_muncul_pada_tenant_dan_periode_yang_sesuai(): void
@@ -41,6 +47,16 @@ class PlatformCommunicationModelsTest extends TestCase
         $titles = PlatformAnnouncement::query()->visibleTo('tenant-a')->pluck('title')->all();
 
         $this->assertEqualsCanonicalizing(['Untuk semua', 'Khusus tenant A'], $titles);
+    }
+
+    public function test_ringkasan_pratinjau_membedakan_semua_pesantren_dan_tenant_terpilih(): void
+    {
+        $all = PlatformAnnouncement::make(['target_scope' => 'all']);
+        $specific = PlatformAnnouncement::make(['target_scope' => 'tenant']);
+        $specific->setRelation('tenant', (new Tenant)->forceFill(['name' => 'Pesantren Uji']));
+
+        $this->assertSame('semua pesantren', PlatformAnnouncementResource::audienceLabel($all));
+        $this->assertSame('Pesantren Uji', PlatformAnnouncementResource::audienceLabel($specific));
     }
 
     public function test_tiket_dan_balasan_internal_tersaring_oleh_scope_tenant(): void
@@ -82,6 +98,50 @@ class PlatformCommunicationModelsTest extends TestCase
         $this->assertSame('tenant-a', $tickets->first()->tenant_id);
         $this->assertSame(['Balasan untuk tenant.'], $tickets->first()->replies->pluck('body')->all());
         $this->assertSame(1, PlatformSupportReply::query()->public()->count());
+    }
+
+    public function test_pengumuman_mendesak_tetap_terlihat_dan_scope_tenant_tetap_berlaku(): void
+    {
+        $urgent = $this->announcement([
+            'title' => 'Tindakan segera',
+            'priority' => 'mendesak',
+            'target_scope' => 'tenant',
+            'tenant_id' => 'tenant-a',
+        ]);
+
+        $this->assertSame(['Tindakan segera'], PlatformAnnouncement::query()->visibleTo('tenant-a')->pluck('title')->all());
+        $this->assertSame([], PlatformAnnouncement::query()->visibleTo('tenant-b')->pluck('title')->all());
+        $this->assertNull(PlatformAnnouncementRead::query()->where('platform_announcement_id', $urgent->getKey())->first());
+    }
+
+    public function test_lampiran_kasus_menyimpan_tenant_dan_tiketnya(): void
+    {
+        $ticket = PlatformSupportTicket::query()->create([
+            'ticket_number' => 'PO-TEST-ATTACH-001',
+            'tenant_id' => 'tenant-a',
+            'created_by_user_id' => 1,
+            'category' => 'teknis',
+            'impact' => 'sebagian_terhambat',
+            'priority' => 'normal',
+            'subject' => 'Lampiran untuk dukungan',
+            'description' => 'Keterangan masalah dengan lampiran.',
+            'status' => 'open',
+        ]);
+        $attachment = $ticket->attachments()->create([
+            'tenant_id' => 'tenant-a',
+            'uploaded_by_user_id' => 1,
+            'path' => 'platform-support/tenant-a/tickets/'.$ticket->getKey().'/bukti.pdf',
+            'original_name' => 'bukti.pdf',
+            'mime' => 'application/pdf',
+            'size' => 1024,
+            'sha256' => str_repeat('a', 64),
+        ]);
+
+        $this->assertInstanceOf(PlatformSupportAttachment::class, $attachment);
+        $this->assertSame('tenant-a', $attachment->tenant_id);
+        $this->assertSame($ticket->getKey(), $attachment->platform_support_ticket_id);
+        $this->assertCount(1, PlatformSupportTicket::query()->forTenant('tenant-a')->with('attachments')->firstOrFail()->attachments);
+        $this->assertCount(0, PlatformSupportTicket::query()->forTenant('tenant-b')->with('attachments')->get());
     }
 
     private function announcement(array $attributes = []): PlatformAnnouncement

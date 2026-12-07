@@ -1,3 +1,9 @@
+@php
+    $preloadImages = [
+        asset('images/landing/00-image-map.png'),
+        asset('assets/brand/pesantren-online-logo-primary.png'),
+    ];
+@endphp
 <!doctype html>
 <html lang="id">
 <head>
@@ -12,28 +18,113 @@
     <meta property="og:description" content="Fondasi digital untuk pesantren, yayasan, dan komunitas Islam.">
     <meta property="og:image" content="{{ asset('assets/landing/hero-product.png') }}">
     <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
     <title>Pesantren.online — Ruang kerja lembaga Islam</title>
     @vite(['resources/css/app.css', 'resources/css/public-home.css', 'resources/js/public-home.js'])
 </head>
 <body class="site-home">
-<a class="skip-link" href="#konten">Lewati ke konten</a>
-<header class="site-header">
-    <a class="brand" href="{{ route('home') }}"><span class="brand-mark">p<span>.</span></span><span>pesantren<span>.online</span></span></a>
-    <nav class="desktop-nav" aria-label="Navigasi utama"><a href="#solusi">Solusi</a><a href="#cara-kerja">Cara kerja</a><a href="#tentang">Tentang</a><a href="#faq">FAQ</a></nav>
-    <a class="header-cta" href="#mulai">Mulai percakapan <span>↗</span></a>
-    <button class="menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
-</header>
-<nav id="mobile-nav" class="mobile-nav" aria-label="Navigasi mobile" hidden><a href="#solusi">Solusi</a><a href="#cara-kerja">Cara kerja</a><a href="#tentang">Tentang</a><a href="#faq">FAQ</a><a href="#mulai">Mulai percakapan</a></nav>
-<main id="konten">
-<section class="hero" data-hero><div class="hero-spotlight"></div><div class="hero-copy"><p class="eyebrow">RUANG DIGITAL UNTUK LEMBAGA ISLAM</p><h1><span>Lembaga kuat</span><br><em>dimulai dari ruang yang tepat.</em></h1><p class="hero-text">Pesantren.online membantu pesantren, yayasan, dan komunitas Islam hadir lebih dekat — dari wajah publik sampai kerja pengurus sehari-hari.</p><div class="hero-actions"><a class="button button-dark magnetic" href="#mulai">Ceritakan kebutuhan <span>↗</span></a><a class="text-link" href="#solusi">Lihat ruang kerja <span>↓</span></a></div><div class="hero-notes"><span><b>01</b> Hadir untuk umat</span><span><b>02</b> Rapi untuk tim</span><span><b>03</b> Tumbuh dengan tenang</span></div></div><div class="hero-visual" data-hero-visual><div class="hero-arch"></div><div class="visual-orbit"></div><img class="hero-product" data-parallax="10" src="{{ asset('assets/landing/hero-product.png') }}" alt="Ilustrasi ruang digital Pesantren.online" width="700" height="560"><div class="visual-card visual-card-top" data-parallax="-18"><small>RUANG DIGITAL</small><strong>Lebih dekat<br>dengan umat.</strong></div><div class="visual-card visual-card-bottom" data-parallax="14"><span class="pulse"></span><div><small>ALUR KERJA</small><strong>Satu arah. Lebih tenang.</strong></div></div></div></section>
-<section class="ticker" aria-label="Cocok untuk lembaga"><div class="ticker-track"><span>Pesantren</span><i></i><span>Yayasan</span><i></i><span>Majelis</span><i></i><span>KBIHU</span><i></i><span>ZISWAF</span><i></i><span>Komunitas</span><i></i><span aria-hidden="true">Pesantren</span><i aria-hidden="true"></i><span aria-hidden="true">Yayasan</span><i aria-hidden="true"></i><span aria-hidden="true">Majelis</span><i aria-hidden="true"></i><span aria-hidden="true">KBIHU</span><i aria-hidden="true"></i><span aria-hidden="true">ZISWAF</span><i aria-hidden="true"></i><span aria-hidden="true">Komunitas</span></div></section>
-<section class="section intro" id="tentang"><div><p class="eyebrow">BUKAN SEKADAR WEBSITE</p><h2>Digital yang baik<br><em>menguatkan jati diri.</em></h2></div><div class="intro-copy"><p>Lembaga punya cara, ritme, dan amanah masing-masing. Kami menyediakan fondasi digital yang bisa mengikuti semuanya — bukan memaksa semua berjalan dengan cara yang sama.</p><a class="text-link" href="#cara-kerja">Kenali pendekatannya <span>↗</span></a></div></section>
-<section class="section solutions" id="solusi"><div class="section-heading"><div><p class="eyebrow">SATU FONDASI, BANYAK KEBUTUHAN</p><h2>Ruang yang membantu<br><em>umat lebih dekat.</em></h2></div><p>Mulai dari hal paling dekat. Tambahkan kemampuan ketika tim sudah siap.</p></div><div class="solution-grid"><article class="solution solution-featured" data-tilt><span class="number">01</span><div class="solution-icon">◎</div><h3>Wajah publik</h3><p>Profil, program, pendaftaran, kabar, dan kontak resmi dalam website yang mudah dipercaya.</p><div class="solution-preview"><span>PUBLIC / PROFILE</span><b>Ruang yang mudah ditemukan.</b></div><a href="#mulai">Bangun kehadiran <span>↗</span></a></article><article class="solution" data-tilt><span class="number">02</span><div class="solution-icon">＋</div><h3>Kerja pengurus</h3><p>Ruang untuk agenda, pembagian tugas, arsip, dan koordinasi yang tidak tercecer.</p><div class="solution-preview"><span>WORKSPACE / TEAM</span><b>Satu ritme untuk tim.</b></div><a href="#mulai">Tata pekerjaan <span>↗</span></a></article><article class="solution" data-tilt><span class="number">03</span><div class="solution-icon">◌</div><h3>Layanan komunitas</h3><p>Informasi yang lebih dekat bagi wali, jamaah, calon santri, dan keluarga lembaga.</p><div class="solution-preview"><span>COMMUNITY / ACCESS</span><b>Lebih dekat dengan keluarga.</b></div><a href="#mulai">Dekatkan layanan <span>↗</span></a></article><article class="solution" data-tilt><span class="number">04</span><div class="solution-icon">◇</div><h3>Modul bertahap</h3><p>Aktifkan fitur sesuai kebutuhan nyata. Tidak ada paket besar yang harus dipakai sekaligus.</p><div class="solution-preview"><span>MODULES / GROWTH</span><b>Tumbuh tanpa terburu-buru.</b></div><a href="#mulai">Mulai bertahap <span>↗</span></a></article></div></section>
-<section class="manifesto"><div class="manifesto-word">AMANAH</div><div><p class="eyebrow">CARA KAMI MEMANDANG PRODUK</p><h2>Rapi bukan berarti kaku.<br><em>Digital bukan berarti jauh.</em></h2><p>Setiap keputusan desain kembali pada satu pertanyaan: apakah ini membuat lembaga lebih mudah melayani orang yang dipercayakan kepadanya?</p></div></section>
-<section class="section process" id="cara-kerja"><div class="section-heading"><div><p class="eyebrow">LANGKAH PERTAMA</p><h2>Mulai dari yang<br><em>paling nyata.</em></h2></div><p>Tidak perlu menyiapkan semua hal hari ini. Percakapan pertama cukup dimulai dari kebutuhan yang sedang terasa.</p></div><div class="process-grid" data-process><div class="process-line" aria-hidden="true"><span></span></div><article><span>01</span><h3>Ceritakan konteks</h3><p>Bagikan siapa lembaga Anda, siapa yang dilayani, dan pekerjaan apa yang ingin ditata.</p></article><article><span>02</span><h3>Pilih prioritas</h3><p>Kami bantu memetakan fondasi website dan ruang kerja yang paling masuk akal untuk dimulai.</p></article><article><span>03</span><h3>Tumbuh terarah</h3><p>Bangun kebiasaan bersama. Modul berikutnya hadir saat benar-benar dibutuhkan.</p></article></div></section>
-<section class="section quote-section"><div class="quote-mark">“</div><blockquote>Yang kami bangun bukan sekadar sistem. Kami menyiapkan ruang agar orang-orang yang bekerja untuk umat dapat bekerja dengan lebih tenang.</blockquote><p>— Pesantren.online</p></section>
-<section class="section faq" id="faq"><p class="eyebrow">PERTANYAAN UMUM</p><h2>Langkah pertama<br><em>tidak harus rumit.</em></h2><div class="faq-list"><details><summary>Apakah ini hanya untuk pesantren?<span>＋</span></summary><p>Pesantren.online juga dirancang untuk yayasan, majelis, KBIHU, ZISWAF, dan komunitas Islam yang membutuhkan ruang digital terarah.</p></details><details><summary>Apakah harus langsung memakai semua fitur?<span>＋</span></summary><p>Tidak. Pendekatan modular berarti lembaga mulai dari kebutuhan prioritas lalu berkembang sesuai kesiapan.</p></details><details><summary>Apakah data lembaga aman?<span>＋</span></summary><p>Akses dan publikasi mengikuti mandat lembaga. Data privat tidak ditampilkan ke publik tanpa kewenangan.</p></details></div></section>
-<section class="contact" id="mulai"><div><p class="eyebrow">SIAP MEMULAI?</p><h2>Ceritakan ruang<br>yang ingin Anda bangun.</h2><p>Percakapan awal membantu kami memahami konteks, bukan menjual paket yang belum tentu diperlukan.</p></div><a class="button button-light" href="mailto:halo@pesantren.online">Hubungi tim pendamping <span>↗</span></a></section>
+<a class="skip-link" href="#konten">Lewati ke isi utama</a>
+<div class="site-loader" role="status" aria-label="Memuat Pesantren.online" data-preload-images="{{ json_encode($preloadImages, JSON_HEX_APOS | JSON_HEX_QUOT) }}">
+    <div class="site-loader-content">
+        <img src="{{ asset('assets/brand/pesantren-online-icon.png') }}" alt="Pesantren.online" width="256" height="256">
+        <div class="site-loader-progress" aria-hidden="true"><span></span></div>
+        <span class="sr-only">Memuat ruang kerja…</span>
+    </div>
+</div>
+<main id="konten" class="full-map-page" tabindex="-1">
+<section class="full-building-map landing-hero" id="peta-ruang" aria-labelledby="building-map-title">
+    <h1 id="building-map-title" class="sr-only">Peta Platform Pesantren.Online</h1>
+    <div class="full-map-viewport" aria-label="Peta platform Pesantren.Online">
+        <img class="full-map-art full-map-video full-map-image-map" src="{{ asset('images/landing/00-image-map.png') }}" alt="Peta gedung modul Pesantren.Online">
+        <div class="landing-hero-content">
+            <p class="eyebrow">Platform pesantren.online</p>
+            <p class="hero-status"><i class="ti ti-clock-check" aria-hidden="true"></i> Siaga 24/7</p>
+            <h2>Pesantren<br><em>lebih terfokus.</em></h2>
+            <p>Fondasi digital untuk mengelola, bertumbuh, dan hadir bersama.</p>
+            <a class="button button-dark module-transition-link" href="{{ route('public.platform.explore') }}">Jelajahi Platform <span aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span></a>
+        </div>
+    </div>
+</section>
+<section class="landing-start" id="cara-kerja" aria-labelledby="start-title">
+    <div class="landing-start-heading">
+        <div>
+            <p class="eyebrow">CARA MEMULAI</p>
+            <h2 id="start-title">Mulai dari yang <em>paling penting.</em></h2>
+        </div>
+        <p>Pesantren.online membantu lembaga bergerak bertahap: dari fokus kerja, menuju digitalisasi yang rapi dan kolaboratif.</p>
+    </div>
+    <div class="landing-start-steps">
+        <article class="landing-start-step">
+            <span><i class="ti ti-map" aria-hidden="true"></i> 01</span>
+            <h3>Petakan kebutuhan</h3>
+            <p>Tentukan pekerjaan pesantren yang paling perlu dibuat lebih fokus dan teratur.</p>
+        </article>
+        <article class="landing-start-step">
+            <span><i class="ti ti-layout-grid" aria-hidden="true"></i> 02</span>
+            <h3>Pilih ruang kerja</h3>
+            <p>Gunakan modul yang sesuai untuk menyederhanakan operasional dan menyatukan tim.</p>
+        </article>
+        <article class="landing-start-step">
+            <span><i class="ti ti-trending-up" aria-hidden="true"></i> 03</span>
+            <h3>Tumbuh bersama</h3>
+            <p>Perluas penggunaan platform saat kebiasaan kerja dan kebutuhan lembaga berkembang.</p>
+        </article>
+    </div>
+</section>
+<section class="landing-modules" id="ruang-kerja" aria-labelledby="modules-title">
+    <div class="landing-modules-heading">
+        <div>
+            <p class="eyebrow">RUANG KERJA</p>
+            <h2 id="modules-title">Pilih ruang yang membantu pekerjaan <em>hari ini.</em></h2>
+        </div>
+        <p>Mulai dari kebutuhan yang paling terasa di lembaga, lalu tambahkan modul saat tim siap.</p>
+    </div>
+    <div class="landing-module-grid">
+        <article class="landing-module-card">
+            <span class="landing-module-index">01</span>
+            <i class="ti ti-door-enter" aria-hidden="true"></i>
+            <h3>Resepsionis</h3>
+            <p>Pintu pertama untuk setiap kebutuhan.</p>
+        </article>
+        <article class="landing-module-card">
+            <span class="landing-module-index">02</span>
+            <i class="ti ti-users" aria-hidden="true"></i>
+            <h3>Kesantrian</h3>
+            <p>Data santri yang lebih terarah.</p>
+        </article>
+        <article class="landing-module-card">
+            <span class="landing-module-index">03</span>
+            <i class="ti ti-users-group" aria-hidden="true"></i>
+            <h3>SDM</h3>
+            <p>Peran dan perkembangan tim dalam satu ruang.</p>
+        </article>
+        <article class="landing-module-card">
+            <span class="landing-module-index">04</span>
+            <i class="ti ti-dashboard" aria-hidden="true"></i>
+            <h3>Pusat Kendali</h3>
+            <p>Lihat gerak lembaga secara utuh.</p>
+        </article>
+    </div>
+    <p class="landing-modules-cta">
+        <a class="button button-dark module-transition-link" href="{{ route('public.platform.explore') }}">Jelajahi semua ruang <span aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span></a>
+    </p>
+</section>
+<section class="landing-story" id="tentang" aria-labelledby="story-title">
+    <div class="landing-story-media">
+        <video controls preload="metadata" playsinline poster="{{ asset('images/landing/cover-video.jpg') }}">
+            <source src="{{ asset('images/landing/Introduction Pesantren Online.mp4') }}" type="video/mp4">
+            Browser Anda tidak mendukung pemutaran video.
+        </video>
+    </div>
+    <div class="landing-story-heading">
+        <p class="eyebrow">DIGITALISASI PESANTREN</p>
+        <h2 id="story-title">Tingkatkan efisiensi <em>pesantren.</em></h2>
+        <p>Solusi digitalisasi pesantren.online dirancang untuk menyederhanakan operasional dan meningkatkan kolaborasi.</p>
+    </div>
+</section>
 </main>
-<footer class="site-footer"><a class="brand" href="#konten"><span class="brand-mark">p<span>.</span></span><span>pesantren<span>.online</span></span></a><p>Tradisi ilmu, ikhtiar bersama.</p><small>© 2026 Pesantren.online</small></footer>
+
+@include('partials.public-footer')
+
 </body></html>

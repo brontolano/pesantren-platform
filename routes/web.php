@@ -8,19 +8,23 @@ use App\Http\Controllers\Api\PpdbPublicApiController;
 use App\Http\Controllers\Api\PublicDirectoryApiController;
 use App\Http\Controllers\Api\TenantApiController;
 use App\Http\Controllers\Auth\StaffLoginController;
+use App\Http\Controllers\CentralBlogController;
 use App\Http\Controllers\DonasiPublikController;
 use App\Http\Controllers\HapusAkunController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\PanelMasukController;
 use App\Http\Controllers\PublicPlatformController;
+use App\Http\Controllers\PlatformSupportAttachmentController;
+use App\Models\CentralArticle;
 use App\Http\Controllers\TenantWebsiteController;
 use App\Support\KebijakanPrivasiSistem;
 use App\Support\TenantBranding;
+use App\Support\TenantLoginDomain;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Modules\CMS\Http\Controllers\AppShellController;
 use Modules\CMS\Http\Controllers\EmbedWidgetController;
 use Modules\CMS\Http\Controllers\TenantLandingPageController;
-use Modules\PPDB\Http\Controllers\LandingRegistrationController;
 use Modules\PPDB\Http\Controllers\PpdbFileController;
 use Modules\PPDB\Http\Middleware\FrameAncestorsPpdb;
 use Stancl\Tenancy\Database\Models\Domain;
@@ -51,7 +55,7 @@ if (app()->environment('local')) {
 // peran (LauncherController + App\Support\AppLauncher). Website publik = domain
 // terpisah (type='website').
 Route::get('/preview-website/{tenantKey}', [TenantLandingPageController::class, 'preview'])
-    ->middleware(['signed:relative', 'cache.headers:no_store;private'])
+    ->middleware(['signed:relative', 'cache.headers:no_store;private', 'auth'])
     ->name('tenant.website.preview');
 
 Route::get('/', function () {
@@ -64,6 +68,8 @@ Route::get('/', function () {
         ->value('type');
 
     if ($domainType === 'sistem') {
+        TenantLoginDomain::resolve(request());
+
         return app()->call([app(LauncherController::class), '__invoke']);
     }
 
@@ -71,17 +77,40 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/platform', fn () => app(PublicPlatformController::class)->page('platform'))->name('public.platform');
+Route::view('/jelajahi-platform', 'platform-explore')->name('public.platform.explore');
+Route::get('/blog', [CentralBlogController::class, 'index'])->name('public.blog.index');
+Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
+    ->whereNumber('id')
+    ->middleware('auth')
+    ->name('public.blog.preview');
+Route::get('/blog/{slug}', [CentralBlogController::class, 'show'])
+    ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('public.blog.show');
+foreach (['resepsionis', 'kesantrian', 'sdm', 'sarpras', 'komunikasi', 'administrasi', 'akademik', 'keuangan', 'pusat-kendali'] as $modulePath) {
+    Route::get('/'.$modulePath, function () use ($modulePath) {
+        abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
+
+        return view('module', ['slug' => $modulePath]);
+    })->name('public.module.'.$modulePath);
+}
 Route::get('/layanan', fn () => app(PublicPlatformController::class)->page('layanan'))->name('public.services');
 Route::get('/cara-kerja', fn () => app(PublicPlatformController::class)->page('cara-kerja'))->name('public.how');
 Route::get('/untuk-lembaga', fn () => app(PublicPlatformController::class)->page('untuk-lembaga'))->name('public.audience');
 Route::get('/status', fn () => app(PublicPlatformController::class)->page('status'))->name('public.status');
 Route::get('/bantuan', fn () => app(PublicPlatformController::class)->page('bantuan'))->name('public.help');
+Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
 Route::get('/kontak', fn () => app(PublicPlatformController::class)->page('kontak'))->name('public.contact');
 Route::get('/privasi', fn () => app(PublicPlatformController::class)->page('privasi'))->name('public.privacy');
 Route::get('/ketentuan', fn () => app(PublicPlatformController::class)->page('ketentuan'))->name('public.terms');
 Route::get('/aksesibilitas', fn () => app(PublicPlatformController::class)->page('aksesibilitas'))->name('public.accessibility');
 Route::get('/daftar', [PublicPlatformController::class, 'register'])->name('public.register');
-Route::post('/daftar', [PublicPlatformController::class, 'store'])->middleware('throttle:10,1')->name('public.register.store');
+Route::post('/daftar', [PublicPlatformController::class, 'store'])
+    ->middleware(['throttle:10,1', 'throttle:ppdb-submit'])
+    ->name('public.register.store');
+Route::get('/support/attachments/{attachment}', PlatformSupportAttachmentController::class)
+    ->middleware('auth')
+    ->whereNumber('attachment')
+    ->name('support.attachment');
 
 Route::get('/gedung', function () {
     abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
@@ -105,18 +134,28 @@ Route::get('/robots.txt', function () {
 Route::get('/sitemap.xml', function () {
     $host = request()->getSchemeAndHttpHost();
     $now = now()->toAtomString();
+    $urls = ['/'];
+    if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
+        $urls = array_merge($urls, [
+            '/platform', '/jelajahi-platform', '/layanan', '/cara-kerja', '/untuk-lembaga',
+            '/status', '/bantuan', '/tentang', '/kontak', '/privasi', '/ketentuan',
+            '/aksesibilitas', '/daftar', '/brand', '/resepsionis', '/kesantrian', '/sdm',
+            '/sarpras', '/komunikasi', '/administrasi', '/akademik', '/keuangan', '/pusat-kendali',
+            '/blog',
+        ]);
+        $centralConnection = config('tenancy.database.central_connection', config('database.default'));
+        if (Schema::connection($centralConnection)->hasTable('central_articles')) {
+            $urls = array_merge($urls, CentralArticle::query()->published()->pluck('slug')->map(fn (string $slug): string => '/blog/'.rawurlencode($slug))->all());
+        }
+    }
+    $entries = collect($urls)->unique()->map(fn (string $path) => "<url><loc>{$host}{$path}</loc><lastmod>{$now}</lastmod><changefreq>weekly</changefreq><priority>".($path === '/' ? '1.0' : '0.7').'</priority></url>')->implode('');
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'
         .'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        ."<url><loc>{$host}/</loc><lastmod>{$now}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>"
+        .$entries
         .'</urlset>';
 
     return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 })->name('seo.sitemap');
-
-// Submit formulir landing page tenant-specific (contoh: Alba Kids).
-Route::post('/daftar', [LandingRegistrationController::class, 'store'])
-    ->middleware('throttle:ppdb-submit')
-    ->name('tenant.landing.register');
 
 // Unduh dokumen pendaftaran (bukti/kk/akta) via signed URL — dipakai di notifikasi
 // WhatsApp ke admin agar bisa membuka file langsung tanpa login.
@@ -224,7 +263,7 @@ Route::get('/hapus-akun', HapusAkunController::class)->name('legal.account-delet
 Route::get('/syarat-layanan', fn () => view('legal.terms-of-service'))->name('legal.terms');
 Route::get('/disclaimer', fn () => view('legal.disclaimer'))->name('legal.disclaimer');
 Route::get('/cookie-policy', fn () => view('legal.cookie-policy'))->name('legal.cookies');
-Route::get('/kontak', fn () => view('legal.contact'))->name('legal.contact');
+Route::view('/brand', 'brand.index')->name('brand.guidelines');
 
 // ── API publik konten CMS untuk website tenant (mis. api.asy-syifaa.com) ──
 // Tenant di-resolve dari domain oleh middleware tenancy web. CORS: config/cors.php.

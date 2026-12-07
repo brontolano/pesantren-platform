@@ -86,7 +86,7 @@ mengembalikan `data: []` (bukan error) agar website tetap aman dirender.
 | GET | `/api/public/content/gallery?limit=` | Daftar galeri terbit (limit 1–200) |
 | GET | `/api/public/content/gallery/{slug}` | Detail galeri + `images[]` |
 | GET | `/api/public/content/profile` | Section profil website (urut `sort`) |
-| GET | `/api/public/content/settings` | Map `key → value` pengaturan website |
+| GET | `/api/public/content/settings` | Map `key → value` pengaturan website publik (`branding`, `contact`, `seo`) |
 
 Contoh item `posts`:
 
@@ -147,6 +147,11 @@ curl -s https://<domain-tenant>/api/v1/statistik \
 ### POST `/api/v1/spmb/register`
 Terima pendaftaran dari form website. **Tanpa X-Api-Key**, tetapi dilindungi
 honeypot + rate-limit (`throttle:ppdb-submit`, 5/menit per tenant+IP).
+
+Endpoint hanya menerima host publik tenant yang terdaftar dan aktif. Domain
+`sistem`, host central/asing, dan custom domain bertipe `website` yang belum
+terverifikasi ditolak sebelum payload diproses. Domain publik dan domain
+integrasi tetap dicatat sebagai tujuan yang terpisah.
 
 **Anti-spam (honeypot):** sertakan field tersembunyi bernama `website` yang
 dikosongkan (sembunyikan via CSS). Bot pengisi-otomatis akan mengisinya →

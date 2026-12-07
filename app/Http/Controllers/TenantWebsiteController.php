@@ -3,11 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\PPDB\Services\PpdbRegistrationNumberService;
-use Stancl\Tenancy\Database\Models\Domain;
 
 class TenantWebsiteController extends Controller
 {
@@ -16,17 +16,8 @@ class TenantWebsiteController extends Controller
      */
     protected function resolveTenant(Request $request)
     {
-        $host = $request->getHost();
-
-        // Central domain tidak punya website tenant
-        abort_if(in_array($host, config('tenancy.central_domains', []), true), 404);
-
-        $domain = Domain::where('domain', $host)->first();
-        abort_unless($domain, 404);
-
+        $domain = PublicTenantDomain::resolve($request);
         $tenant = $domain->tenant;
-        abort_unless($tenant, 404);
-        abort_unless($tenant->is_active, 503, 'Website pesantren sedang tidak aktif. Silakan hubungi admin.');
 
         if (! tenancy()->initialized || tenant('id') !== $tenant->id) {
             tenancy()->initialize($tenant);

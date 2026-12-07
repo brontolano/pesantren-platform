@@ -149,6 +149,7 @@ class SetupUnit extends Page
             // Indikator fondasi (Setup Pesantren) — pintu UTAMA sebelum isi data.
             'setup' => SetupPesantren::progress(),
             'setupUrl' => SetupPesantren::getUrl(),
+            'penanggungJawab' => SetupPesantren::penanggungJawabLabel(),
         ];
     }
 

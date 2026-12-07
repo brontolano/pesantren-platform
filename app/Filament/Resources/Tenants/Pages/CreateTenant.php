@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Tenants\Pages;
 
 use App\Filament\Resources\Tenants\TenantResource;
 use App\Models\Tenant;
+use App\Services\AuditLogger;
 use App\Services\TenantProvisioner;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +14,15 @@ use Illuminate\Database\Eloquent\Model;
 class CreateTenant extends CreateRecord
 {
     protected static string $resource = TenantResource::class;
+
+    protected function getCreateFormAction(): Action
+    {
+        return parent::getCreateFormAction()
+            ->requiresConfirmation()
+            ->modalHeading('Buat tenant baru?')
+            ->modalDescription('Tenant, pemetaan domain, database, dan admin awal akan dibuat. Pastikan identitas serta domain sudah benar.')
+            ->modalSubmitActionLabel('Ya, buat tenant');
+    }
 
     protected function handleRecordCreation(array $data): Model
     {
@@ -25,6 +36,10 @@ class CreateTenant extends CreateRecord
         $websiteDomain = $data['website_domain'] ?? null;
         $sistemDomain = $data['sistem_domain'] ?? null;
         unset($data['primary_domain'], $data['website_domain'], $data['sistem_domain']);
+        if (array_key_exists('address', $data) && ! array_key_exists('contact_address', $data)) {
+            $data['contact_address'] = $data['address'];
+        }
+        unset($data['address']);
 
         /** @var Tenant $tenant */
         // create() memicu TenantCreated -> CreateDatabase + MigrateDatabase (sync).
@@ -64,6 +79,37 @@ class CreateTenant extends CreateRecord
                 ->send();
         }
 
+        app(AuditLogger::class)->log(
+            'tenant.created',
+            auth()->user(),
+            $tenant,
+            ['after' => $this->auditSnapshot($tenant)],
+        );
+
         return $tenant;
+    }
+
+    /** @return array<string, mixed> */
+    private function auditSnapshot(Tenant $tenant): array
+    {
+        return [
+            'id' => $tenant->getKey(),
+            'name' => $tenant->name,
+            'is_active' => (bool) $tenant->is_active,
+            'contact_person' => $tenant->getAttribute('contact_person'),
+            'contact_email' => $tenant->getAttribute('contact_email'),
+            'contact_phone' => $tenant->getAttribute('contact_phone'),
+            'contact_address' => $tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address'),
+            'domains' => $tenant->domains()
+                ->get(['domain', 'type', 'is_primary', 'verified_at'])
+                ->map(fn ($domain): array => [
+                    'domain' => $domain->domain,
+                    'type' => $domain->type,
+                    'is_primary' => (bool) $domain->is_primary,
+                    'verified_at' => filled($domain->verified_at) ? (string) $domain->verified_at : null,
+                ])
+                ->values()
+                ->all(),
+        ];
     }
 }

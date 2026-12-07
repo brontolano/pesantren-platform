@@ -31,6 +31,7 @@ use App\Filament\Widgets\PondokOverviewWidget;
 use App\Filament\Widgets\StatsPesantren;
 use App\Filament\Widgets\TransaksiTerbaru;
 use App\Http\Middleware\ApplyPanelTheme;
+use App\Http\Middleware\EnsureTenantLoginDomain;
 use App\Http\Middleware\RedirectCentralToPlatform;
 use App\Http\Middleware\RedirectDomainKanonis;
 use App\Models\Setting;
@@ -443,6 +444,7 @@ class TenantPanelProvider extends PanelProvider
                 RedirectCentralToPlatform::class,
                 PreventAccessFromCentralDomains::class,
                 InitializeTenancyByDomain::class,
+                EnsureTenantLoginDomain::class,
                 // Tema panel per tenant (warna + layout) — butuh tenancy aktif.
                 ApplyPanelTheme::class,
                 EncryptCookies::class,

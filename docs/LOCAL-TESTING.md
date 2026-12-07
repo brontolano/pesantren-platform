@@ -34,6 +34,8 @@ Jalankan tes terlebih dahulu agar database uji siap, lalu buka server lokal:
 
 Perintah kedua meminta sandi secara tersembunyi, membuat akun `superadmin@pesantren.test` hanya di database uji, menjalankan migrasi yang belum diterapkan, lalu membuka server di `http://127.0.0.1:8088/platform`. Port 8088 dipakai untuk sesi preview ini karena port 8000 sudah tertahan. Jangan gunakan alamat email/sandi ini sebagai akun produksi. Jika akun uji sudah dibuat, `-CreateSuperAdmin` mereset sandinya; jalankan tanpa opsi itu untuk sekadar membuka server.
 
+Setelah login, alur CMS-02 dapat dicoba dari Website Builder: simpan draf, buka pratinjau, terbitkan, lalu pulihkan versi lama dari riwayat dan terbitkan kembali.
+
 MFA email dikirim melalui mailer log. Untuk memperoleh kode, periksa entri terbaru di `storage/logs/laravel.log` pada mesin lokal. Hentikan server dengan `Ctrl+C`. Tes berikutnya dapat mengosongkan sebagian tabel di database uji, jadi jalankan ulang tes hanya setelah selesai menjelajahi preview.
 
 ## Akses superadmin platform

@@ -1,0 +1,10 @@
+{
+  "brand": "Pesantren.Online",
+  "version": "1.0",
+  "assets": [
+    {"file": "pesantren-online-logo-primary.png", "type": "logo", "usage": "default"},
+    {"file": "pesantren-online-logo-mono-black.png", "type": "logo", "usage": "one-color"},
+    {"file": "pesantren-online-logo-reverse.png", "type": "logo", "usage": "dark-background"},
+    {"file": "pesantren-online-icon.png", "type": "icon", "usage": "favicon-avatar-app"}
+  ]
+}

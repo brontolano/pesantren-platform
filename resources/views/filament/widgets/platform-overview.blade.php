@@ -203,7 +203,7 @@
         <nav aria-label="Pintasan pengembang" class="po-developer-links">
             <a href="{{ $projectsUrl }}">Pantau proyek</a>
             <a href="{{ $tasksUrl }}">Tinjau tugas</a>
-            <a href="{{ route('legal.contact') }}">Kontak layanan</a>
+            <a href="{{ route('public.contact') }}">Kontak layanan</a>
         </nav>
     </details>
 </div>

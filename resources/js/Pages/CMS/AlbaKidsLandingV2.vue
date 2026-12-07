@@ -33,7 +33,7 @@ const schemaMarkup = computed(() => (seo.value.schema ? JSON.stringify(seo.value
 const admission = computed(
     () => props.website.admission ?? { enabled: false, transfer: {}, programOptions: [], classOptions: [] },
 )
-const websiteContact = computed(() => props.website.contact ?? { address: '', phone: '', email: '' })
+const websiteContact = computed(() => props.website.contact ?? { address: '', phone: '', email: '', officialLinks: [] })
 const flash = computed(() => usePage().props.flash ?? {})
 
 const brandName = computed(() => branding.value.name || 'Albakids Preschool')
@@ -76,7 +76,7 @@ const localSchema = computed(() => JSON.stringify({
         { '@type': 'City', name: 'Bandung' },
         { '@type': 'AdministrativeArea', name: 'Kabupaten Bandung' },
     ],
-    sameAs: ['https://www.instagram.com/albakids_preschool.bdg/'],
+    sameAs: (websiteContact.value.officialLinks ?? []).map((link) => link.url),
     openingHoursSpecification: [
         { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Saturday'], opens: '09:00', closes: '10:30' },
     ],
@@ -278,6 +278,13 @@ const submitAdmission = () => {
             <meta head-key="twitter:image" name="twitter:image" :content="seoImage">
         </Head>
 
+        <a
+            href="#main-content"
+            class="sr-only fixed left-4 top-4 z-[200] rounded-full bg-[#1f2937] px-4 py-3 text-sm font-bold text-white shadow-lg focus:not-sr-only focus:outline-none focus:ring-4 focus:ring-[#F5A623]/50"
+        >
+            Lewati ke konten utama
+        </a>
+
         <div v-if="previewMode" role="status" aria-live="polite" class="sticky top-0 z-[100] border-b border-amber-300 bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-950 shadow-sm">
             Pratinjau draf website. Ini belum terlihat oleh pengunjung dan tautan pratinjau akan kedaluwarsa dalam 10 menit.
         </div>
@@ -358,7 +365,7 @@ const submitAdmission = () => {
                 </transition>
             </header>
 
-            <main>
+            <main id="main-content" tabindex="-1" class="focus:outline-none">
                 <!-- ============================== HERO ============================== -->
                 <section id="hero" class="relative overflow-hidden">
                     <!-- Blob & aksen latar -->
@@ -896,33 +903,38 @@ const submitAdmission = () => {
                                 </li>
                                 <li v-if="websiteContact.phone" class="flex items-start gap-2.5">
                                     <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-[#29ABE2]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3l2 5-2 1a11 11 0 005 5l1-2 5 2v3a2 2 0 01-2 2A16 16 0 013 5z"/></svg>
-                                    <a :href="`tel:${websiteContact.phone}`" class="transition hover:text-white">{{ websiteContact.phone }}</a>
+                                    <a :href="`tel:${websiteContact.phone}`" class="inline-flex min-h-6 items-center transition hover:text-white">{{ websiteContact.phone }}</a>
                                 </li>
                                 <li v-if="websiteContact.email" class="flex items-start gap-2.5">
                                     <svg class="mt-0.5 h-5 w-5 flex-shrink-0 text-[#EC008C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/></svg>
-                                    <a :href="`mailto:${websiteContact.email}`" class="transition hover:text-white">{{ websiteContact.email }}</a>
+                                    <a :href="`mailto:${websiteContact.email}`" class="inline-flex min-h-6 items-center transition hover:text-white">{{ websiteContact.email }}</a>
                                 </li>
                             </ul>
                         </div>
 
                         <div>
-                            <h3 class="text-sm font-bold uppercase tracking-wider text-white">Ikuti Kami</h3>
-                            <p class="mt-4 text-sm text-slate-400">Lihat keseruan harian kami di Instagram.</p>
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-white">Tautan resmi</h3>
+                            <p class="mt-4 text-sm text-slate-400">Kanal resmi yang dipilih pesantren.</p>
+                            <template v-if="websiteContact.officialLinks?.length">
                             <a
-                                href="https://www.instagram.com/albakids_preschool.bdg/"
+                                v-for="link in websiteContact.officialLinks"
+                                :key="link.url"
+                                :href="link.url"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F5A623] via-[#EC008C] to-[#29ABE2] px-5 py-2.5 text-sm font-bold text-white transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#EC008C]/30"
                             >
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.25.07 1.65.07 4.85s0 3.6-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.25.06-1.65.07-4.85.07s-3.6 0-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 01-1.38-.9 3.7 3.7 0 01-.9-1.38c-.16-.43-.36-1.06-.41-2.23C2.2 15.6 2.2 15.2 2.2 12s0-3.6.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41C8.4 2.2 8.8 2.2 12 2.2zm0 1.8c-3.14 0-3.51.01-4.75.07-.9.04-1.39.19-1.71.32-.43.17-.74.37-1.06.69-.32.32-.52.63-.69 1.06-.13.32-.28.81-.32 1.71-.06 1.24-.07 1.61-.07 4.75s.01 3.51.07 4.75c.04.9.19 1.39.32 1.71.17.43.37.74.69 1.06.32.32.63.52 1.06.69.32.13.81.28 1.71.32 1.24.06 1.61.07 4.75.07s3.51-.01 4.75-.07c.9-.04 1.39-.19 1.71-.32.43-.17.74-.37 1.06-.69.32-.32.52-.63.69-1.06.13-.32.28-.81.32-1.71.06-1.24.07-1.61.07-4.75s-.01-3.51-.07-4.75c-.04-.9-.19-1.39-.32-1.71a2.85 2.85 0 00-.69-1.06 2.85 2.85 0 00-1.06-.69c-.32-.13-.81-.28-1.71-.32C15.51 4.01 15.14 4 12 4zm0 3.07a4.93 4.93 0 110 9.86 4.93 4.93 0 010-9.86zm0 1.8a3.13 3.13 0 100 6.26 3.13 3.13 0 000-6.26zm5.15-.7a1.15 1.15 0 110 2.3 1.15 1.15 0 010-2.3z"/></svg>
-                                @albakids_preschool.bdg
+                                {{ link.label }}
                             </a>
+                            </template>
+                            <p v-else class="mt-4 text-sm text-slate-400">Belum ada tautan resmi yang ditambahkan.</p>
                         </div>
                     </div>
 
                     <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm text-slate-500 sm:flex-row">
                         <p>&copy; {{ currentYear }} {{ brandName }}. Seluruh hak cipta dilindungi.</p>
-                        <a href="#daftar" class="font-semibold text-[#F5A623] transition hover:text-[#ffc75f]">Daftar Sekarang</a>
+                        <a href="#daftar" class="inline-flex min-h-6 items-center rounded-full px-3 py-1 font-semibold text-[#F5A623] transition hover:text-[#ffc75f]">Daftar Sekarang</a>
                     </div>
                 </div>
             </footer>

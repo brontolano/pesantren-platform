@@ -8,6 +8,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Route;
+use Stancl\Tenancy\Database\Models\Domain;
 use Tests\TestCase;
 
 class TenantResourceTest extends TestCase
@@ -28,9 +29,9 @@ class TenantResourceTest extends TestCase
 
         $user = User::withoutGlobalScopes()->create([
             'name' => 'Super Admin',
-            'email' => 'admin@asy-syifaa.localhost',
+            'email' => 'admin@platform.localhost',
             'password' => 'password',
-            'tenant_id' => 'asy-syifaa',
+            'tenant_id' => null,
         ]);
         $user->assignRole('super_admin');
 
@@ -58,5 +59,21 @@ class TenantResourceTest extends TestCase
 
         $this->assertFalse(TenantResource::canAccess());
         $this->assertFalse(TenantResource::canViewAny());
+    }
+
+    public function test_ringkasan_domain_membedakan_tujuan_dan_status_verifikasi(): void
+    {
+        $tenant = new Tenant;
+        $tenant->setRelation('domains', collect([
+            new Domain(['domain' => 'demo.pesantren.online', 'type' => 'subdomain']),
+            new Domain(['domain' => 'demo.sch.id', 'type' => 'website', 'verification_token' => 'token-uji']),
+            new Domain(['domain' => 'sistem.demo.sch.id', 'type' => 'sistem', 'verified_at' => now()]),
+        ]));
+
+        $summary = TenantResource::domainStatusSummary($tenant);
+
+        $this->assertStringContainsString('subdomain platform: dikelola platform', $summary);
+        $this->assertStringContainsString('website publik: menunggu bukti', $summary);
+        $this->assertStringContainsString('sistem/login: terverifikasi', $summary);
     }
 }

@@ -1,0 +1,2116 @@
+{
+  "version": 1,
+  "format": "png",
+  "size": 256,
+  "themes": [
+    "akademik-tahfiz",
+    "kehidupan-asrama",
+    "komunitas-komunikasi",
+    "operasional-layanan",
+    "platform-tenant",
+    "ruang-pesantren"
+  ],
+  "count": 300,
+  "icons": [
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "audio-murottal",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/audio-murottal.png",
+      "bytes": 82223,
+      "sha256": "014934579d89df232a44944f8d90fec5d37dbe61ee7266c3fb9632266c906958"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "bahan-presentasi",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/bahan-presentasi.png",
+      "bytes": 87184,
+      "sha256": "f7aab11b21ff6bcd2c23f77e2fcd9486d8781330c5e594f43621c727c87781b9"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "belajar-mandiri",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/belajar-mandiri.png",
+      "bytes": 68239,
+      "sha256": "e5e833ff74dc45de7c7ccfd2088c4fba87dbdb18890335ad8c31bf53ee96b7ec"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "bibliografi",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/bibliografi.png",
+      "bytes": 66935,
+      "sha256": "16301a732706c0d945cdfb265c30d97f026efb5ab9e7a1b202677718a74dc0df"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "buku-induk",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/buku-induk.png",
+      "bytes": 65731,
+      "sha256": "a73bd193ddc07d6e31c86e707fe344f206fb422cc6348f5f9fe4708eb666b580"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "catatan-kelas",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/catatan-kelas.png",
+      "bytes": 65858,
+      "sha256": "c0819e5d02039db1e699bcc893491545eb614883b7f0a0872503d9565d9ff2a9"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "daftar-mata-pelajaran",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/daftar-mata-pelajaran.png",
+      "bytes": 60216,
+      "sha256": "ee55c982b98948eba191fcd29f137f376f6097d400fb7fd0c27d7a5b4fb4a72e"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "diskusi-kelas",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/diskusi-kelas.png",
+      "bytes": 54734,
+      "sha256": "469e992f3eb9e3704a75a7f3960b2bd3623e74f1cf255fe3c1addebbfe2fbd09"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "ekstrakurikuler",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/ekstrakurikuler.png",
+      "bytes": 64307,
+      "sha256": "8bd739aff9d2a7338f337ec6893e71e316728a16659efd55c67176bbf213faff"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "halaqah",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/halaqah.png",
+      "bytes": 57543,
+      "sha256": "ca115ffbd8640811f92615ec54215b35ce8ae09c54227d6ca589868bd5e89c7e"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "ijazah",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/ijazah.png",
+      "bytes": 74232,
+      "sha256": "01c434631c703b7d2c929fca73f9d9696003f4a726665620db7f63c88855941b"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "jadwal-pelajaran",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/jadwal-pelajaran.png",
+      "bytes": 56378,
+      "sha256": "fb2104a6b2ca9fe5b6c381aa4aa8916d4ab4edb70ce4f838404e1300d0a14f98"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "jeda-belajar",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/jeda-belajar.png",
+      "bytes": 50365,
+      "sha256": "1a4aef8434aa2e3609f62808e5febcf59580f160d8830c59fbb4175f2b684f3f"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "jurnal-mengajar",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/jurnal-mengajar.png",
+      "bytes": 47119,
+      "sha256": "98b73ac162f552a600c36e06cee62c7c8909fc4b19df3f652f664c8ef1092eb2"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "kamus",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/kamus.png",
+      "bytes": 42869,
+      "sha256": "c62bfdff51948b51c2b345c35956e81eddfdfe114b0c95dc92dd5b6ed8c9b4f1"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "kartu-hafalan",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/kartu-hafalan.png",
+      "bytes": 54839,
+      "sha256": "e93b45d1ef5983ffdf8c675a115cd7e117030bedc58aff84aee5b0464fc41634"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "kelas-daring",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/kelas-daring.png",
+      "bytes": 53824,
+      "sha256": "a6ffbf93441cf9a9bb4280ad91318f85e9ae489a7630d7aad4aef71c03a3a077"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "kelompok-belajar",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/kelompok-belajar.png",
+      "bytes": 53430,
+      "sha256": "64494d04cab15d8e53d5198ba9a7b31697d3af9394c3117279134210c9ffcf0c"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "kelulusan",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/kelulusan.png",
+      "bytes": 67726,
+      "sha256": "51cbfc1dbac4e7373565ee9d3dcfb5b77716ae89e8180e14f7c0ea72421b659f"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "kenaikan-kelas",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/kenaikan-kelas.png",
+      "bytes": 63730,
+      "sha256": "8731d7199ff1a3a9dceedf3751c0f4ebf75d285b4714399c2bb8d01b3eb61149"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "kitab-kuning",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/kitab-kuning.png",
+      "bytes": 43722,
+      "sha256": "85b8f971141d87f31dc3251814b24394eed248d52c9d5077264b9f9e15105b19"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "koleksi-digital",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/koleksi-digital.png",
+      "bytes": 71042,
+      "sha256": "0a72ea44281b0fd2c8d321cca2eb8a8c46c959fa0714746b1ab8d89f503f244e"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "lembar-jawaban",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/lembar-jawaban.png",
+      "bytes": 53388,
+      "sha256": "fb69d97991972018f23e4f109ab55057a71941ca3677ac6585a0709905ac1a65"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "lembar-kerja",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/lembar-kerja.png",
+      "bytes": 81885,
+      "sha256": "0f73188e3545e12ac6d5f204df83cea2f2f819f17c64865fff73ee4112634b02"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "lomba-santri",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/lomba-santri.png",
+      "bytes": 65843,
+      "sha256": "6818b3a50299b3b2d6292f00d4b5443a2dedf1dea2e7e0829b4a438f93ecb04a"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "materi-unduhan",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/materi-unduhan.png",
+      "bytes": 62821,
+      "sha256": "f03f6dfdb2bbe57467ac92c1c6e7b25932ecdf8d82e44eca6a361355ad3463ae"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "mentoring",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/mentoring.png",
+      "bytes": 69742,
+      "sha256": "e6932f183d71efd46f8786ee35d3c97c40e3466315ae9e9d8fc4ff8f5f6b5434"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "murajaah",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/murajaah.png",
+      "bytes": 64389,
+      "sha256": "9bbbd1e724756d798f2185be850387c518321a8be629c52156ed6683f20fd326"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "mushaf",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/mushaf.png",
+      "bytes": 74395,
+      "sha256": "f67264d59746c4ddce6282a3b3d825dccdace765ffcde9602d3f2f2cc148858f"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "nilai-angka",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/nilai-angka.png",
+      "bytes": 52229,
+      "sha256": "5b705d0415c0065fbed36eec65e7ee5b6f4db65a0d8e0a1be6a0b0cda42e2288"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "peminjaman-buku",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/peminjaman-buku.png",
+      "bytes": 49959,
+      "sha256": "b39cf14f6f50a63c9c96c68b7d28ecca9e184086b3e1a011691333ce44ec2b62"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "perpindahan-kelas",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/perpindahan-kelas.png",
+      "bytes": 73088,
+      "sha256": "0f9e5500afbedaef01f6a0bf3cca03decfef94765da48a95fd11cb10887a86f2"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "praktikum",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/praktikum.png",
+      "bytes": 55752,
+      "sha256": "2d2364661b0df72ed11b30c2e7e4a77ace97f1e521c563583945b0a990fff8f6"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "presensi",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/presensi.png",
+      "bytes": 71985,
+      "sha256": "352ab5b01915a1e8f0d6fbb9fd41642e5eace9bd27625c4ab6c4cd21916703eb"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "progres-hafalan",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/progres-hafalan.png",
+      "bytes": 50217,
+      "sha256": "4eaeb3ea02842b7552ae91a6f496d035faa680c995ef5b3e38b85db404d90f04"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "rapor",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/rapor.png",
+      "bytes": 65102,
+      "sha256": "97fdeba511d712679fec15c686e806802170d07e551c3bed9ac6b08fd74ee4bf"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "rekap-nilai",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/rekap-nilai.png",
+      "bytes": 43660,
+      "sha256": "ef344c4dd29a7b4168e17bf36a8c296370365484fcd651b255b8b956072a4ebc"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "remedial",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/remedial.png",
+      "bytes": 40726,
+      "sha256": "e0dc99d84e44c7a169b3fa7ab07b808d8652ba70da699402b27dbe9b94c7e6a5"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "rencana-mengajar",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/rencana-mengajar.png",
+      "bytes": 57032,
+      "sha256": "f90f7755c39569e06eb71140f801a4b22b64cb47dd082c4fb4ef03da345fb6bd"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "rubrik",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/rubrik.png",
+      "bytes": 54206,
+      "sha256": "236ed97b66a4bc93d58154ce8e458b31dc29c082dfd05f24013bd41bdcfa0d8d"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "semester",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/semester.png",
+      "bytes": 65925,
+      "sha256": "409a32795770ff5b9ac4c6f7193bf39a39ab152aaa81a9c8cc9c20f7625fcf32"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "sertifikat",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/sertifikat.png",
+      "bytes": 69120,
+      "sha256": "50496d45a6539cb8437e34e46829261b3b22ed2b367cf3590f5142dcf9b4f37e"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "setoran-hafalan",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/setoran-hafalan.png",
+      "bytes": 56180,
+      "sha256": "d9d7362804b40f87dbf76b82cf869a3060963ecb0523e116a9af5484bd506272"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "tanya-ustaz",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/tanya-ustaz.png",
+      "bytes": 53103,
+      "sha256": "8fe9790036985287f90410407675f647cd2377e6e1aed81400860b9b575d6d6b"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "target-hafalan",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/target-hafalan.png",
+      "bytes": 49800,
+      "sha256": "371bded767f2cd12341d056b2aa6575ef7732b1467e684e9e2f54852e6de1a14"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "ujian-lisan",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/ujian-lisan.png",
+      "bytes": 47391,
+      "sha256": "200ae05b6189d0eb23c1c292e11ea44104fbf8f14f5f20d565ec2b123191acaf"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "ujian-praktik",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/ujian-praktik.png",
+      "bytes": 75748,
+      "sha256": "39a660a79f88a25cbde3ad2964d9c390e8e3952434379dd6a62479d8cd1fd4d8"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "ujian",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/ujian.png",
+      "bytes": 47966,
+      "sha256": "c7a24ca536210d085439816c2ff7e09ca4935d5bb6ed407b0b0141aa33a021d5"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "umpan-balik",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/umpan-balik.png",
+      "bytes": 53362,
+      "sha256": "5c9b8235cc918fe9446a8552e84df3211c96c093fbe79cb6d549037e6ec110a4"
+    },
+    {
+      "theme": "akademik-tahfiz",
+      "slug": "video-pelajaran",
+      "path": "assets/brand/icons/300/png/256/akademik-tahfiz/video-pelajaran.png",
+      "bytes": 47477,
+      "sha256": "045431d58b029f6055ca7cb44524712df7704d5132a4b2a2f1fdb09cf155fc09"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "angkutan-santri",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/angkutan-santri.png",
+      "bytes": 47817,
+      "sha256": "8da7622f3dd3839b0dec33c6f478f1567e07f0f7ee3b54f91704bb6750a726b2"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "antrian-makan",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/antrian-makan.png",
+      "bytes": 64451,
+      "sha256": "5f8c3d9d8bbe74cc436b6b0b5bff5def0a2db43d7eae0f50d6a4c5778c63114a"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "apel-asrama",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/apel-asrama.png",
+      "bytes": 71435,
+      "sha256": "a23bbc80667383694d6373e7014f6fc16ded09ce6c13e59a15b3a7c74a367650"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "botol-minum",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/botol-minum.png",
+      "bytes": 45496,
+      "sha256": "c50003f6eb7f87611a032a387be537a51e0f5e41c20fb0fedfe03cc30f8eca50"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "buku-pelanggaran",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/buku-pelanggaran.png",
+      "bytes": 45883,
+      "sha256": "ab2ca14f53925be2960dfa73d4494198314dc435cda7345c32f23a142ab58204"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "catatan-kesehatan",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/catatan-kesehatan.png",
+      "bytes": 61440,
+      "sha256": "65bc5a7cf5ceb838d5be5baf0500bc5203ca7ca0d076cfa48589dc42a4675184"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "cek-suhu",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/cek-suhu.png",
+      "bytes": 72451,
+      "sha256": "e470f69c4f6e04efdc3a8b5fc792a45b42e51b392a1dc359df66dbd1b9311b18"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "cuci-pakaian",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/cuci-pakaian.png",
+      "bytes": 73097,
+      "sha256": "b18a3cce1fdc50ec042d145774de176f3d965766976784e733833ad60c5dd9f3"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "cuci-tangan",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/cuci-tangan.png",
+      "bytes": 50943,
+      "sha256": "d968c3af57beb4199777435ae89f52a87cfd710db84c7bbcc320bb105b990c5e"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "dukungan-emosional",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/dukungan-emosional.png",
+      "bytes": 39561,
+      "sha256": "e40090eb42b8314cdfee8edd3062ed50fc16a944091c3795d3bb199353ef1dfe"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "hidrasi",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/hidrasi.png",
+      "bytes": 72324,
+      "sha256": "487828e908e435a27be2027fd0901e7ff28b01f9576f35319f98c9c796c66b83"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "ijin-menginap",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/ijin-menginap.png",
+      "bytes": 75614,
+      "sha256": "1ea7e14c788240cbe4b7906ce14b428d41f3b8cb5e71c1ef1192bb745e70c050"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "izin-keluar",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/izin-keluar.png",
+      "bytes": 51232,
+      "sha256": "2ce891d50d8161d7b5254a9fb3efc04e6841c74266ba3458a7e7bf49e4decd24"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "izin-pulang",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/izin-pulang.png",
+      "bytes": 51938,
+      "sha256": "f46bd435cbdb8627a56d0458981fa98563b384999cc949e98c564e27acd3a666"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "izin-sakit",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/izin-sakit.png",
+      "bytes": 58656,
+      "sha256": "afe4beabd20cf5ecc45378c96dd90e1fd91ee0ea607aad01deefe461d7db8c51"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "jadwal-besuk",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/jadwal-besuk.png",
+      "bytes": 77231,
+      "sha256": "d8332d1f79b8eb9d581bf070170e04146debe92b3eb885b65b2f92c79207aa44"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "jadwal-ibadah",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/jadwal-ibadah.png",
+      "bytes": 54810,
+      "sha256": "90b0ef21880177c470358973c35be444c389c7cecf64e84666b2b8024bcdd8c2"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "jadwal-pengasuh",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/jadwal-pengasuh.png",
+      "bytes": 61792,
+      "sha256": "e41dda444def901157472bc097583387900978324ee798444dc77e25b16b04fa"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "jadwal-piket",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/jadwal-piket.png",
+      "bytes": 61981,
+      "sha256": "db4da76b6dbe4270e1aee9ef38d3db1eb311f0edd29debec8d05ec42fde293e6"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "jam-bangun",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/jam-bangun.png",
+      "bytes": 70436,
+      "sha256": "4dd8bd655b5f914b16729a328246c7c147594dcaf829403a40fa524a279015d3"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "jam-istirahat",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/jam-istirahat.png",
+      "bytes": 61042,
+      "sha256": "81246eff2f64342e86eafed0ed711554d59404fbe6b25036d85d1ec031df03e1"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "jemur-pakaian",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/jemur-pakaian.png",
+      "bytes": 74631,
+      "sha256": "0e9ae4ab00b6e4fd8297ff03eac6ea9e0d567ac6ede6d144e639ba9dfdcd5c3b"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kamar-santri",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kamar-santri.png",
+      "bytes": 72078,
+      "sha256": "a0f6b19d0f1f5b95697c7b3fbc62e93e53d46c19d79a49db61d0e78762705683"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kartu-asrama",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kartu-asrama.png",
+      "bytes": 68320,
+      "sha256": "7e3aa6d74a45a7268316c650989ef1163808d9dd3d5d0e478bbf17f8b30c7215"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kebugaran",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kebugaran.png",
+      "bytes": 68971,
+      "sha256": "024bc2b0b6fb78902414721c7478611797b32146c492bb97173885561c7080e0"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kegiatan-malam",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kegiatan-malam.png",
+      "bytes": 63650,
+      "sha256": "c45d1a8f3d79447a333c8afaa62d2ebd6c00b060b6796635fd3356c0cb59bd6e"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kegiatan-pagi",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kegiatan-pagi.png",
+      "bytes": 62165,
+      "sha256": "e72a102c5cc94ea4d8ab18dd2716f5a70fa8a375781ab772ad5b299ba8524499"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "koper-santri",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/koper-santri.png",
+      "bytes": 72473,
+      "sha256": "9fd44fd686bded65168e2cba56836c4f1abcdc32d8efd05c514b12248e1fb323"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kotak-makan",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kotak-makan.png",
+      "bytes": 60536,
+      "sha256": "f434e50007ca4e19681850663302033b805444d7c20e0e19b79f11da283ad4fd"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kotak-p3k",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kotak-p3k.png",
+      "bytes": 42727,
+      "sha256": "910e7f143f36228eacc0d721bc94b77e7ec51abd6a26bae7e0e9a59e6ce0a3b1"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "kunjungan-wali",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/kunjungan-wali.png",
+      "bytes": 54230,
+      "sha256": "ac37d43dc834943ea39a0a6f6ab6fe7a9b2bc31d4dcdc214839037d5e76100ee"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "lapor-kehilangan",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/lapor-kehilangan.png",
+      "bytes": 64737,
+      "sha256": "f4e5f39ff82cbcd06d3e23b1b5c8e85609a238fb30c04ee0e18854b327e6a83c"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "lapor-masuk-asrama",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/lapor-masuk-asrama.png",
+      "bytes": 63894,
+      "sha256": "89c8d09d34c18ea3a2dcf98c1bea8761f2a63712cf877f050864b41352e8d592"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "lemari-santri",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/lemari-santri.png",
+      "bytes": 57504,
+      "sha256": "420c6c1cfbcf91af61f9d4c1bcdd00d8d0b2e5134bf24c06b516a74a9d7b150f"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "makan-bersama",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/makan-bersama.png",
+      "bytes": 78426,
+      "sha256": "dcb4e6ea59c7e010db719d1debcff0c064ffe556767d04bf0d2bf7e6b65cf66b"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "mandi",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/mandi.png",
+      "bytes": 58627,
+      "sha256": "798c62b0106cb97ce438cf43e144abcdf4a9b1ec312a3ec441ed2c86434a5f32"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "masker",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/masker.png",
+      "bytes": 78311,
+      "sha256": "fc1bac3be4993cebe7469a7e66e6a20f5221003e784f9b69525e673a888af0a5"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "menu-gizi",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/menu-gizi.png",
+      "bytes": 68191,
+      "sha256": "6d1bca965aff36d88146ea679cfe5f8f4b19a366f6e57cf59b99894aae3e1bb3"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "mukena",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/mukena.png",
+      "bytes": 74848,
+      "sha256": "efd117b266d65d7118c9877c8b7a1dcd6ff350acc47f3c1b792a1fd4bbfcfe80"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "obat-santri",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/obat-santri.png",
+      "bytes": 72185,
+      "sha256": "480734b4b60c7c94ddb915ef767e5c10a86a49f69e8a63d047a7b3995d5e69dc"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "peci",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/peci.png",
+      "bytes": 55553,
+      "sha256": "790e34717f2ea672f2ec63ca5c5c2d031bbabf2d53a2abda2fc9f8d22ca73941"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "pengambilan-paket",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/pengambilan-paket.png",
+      "bytes": 63852,
+      "sha256": "c4399339bc6345ff6c321c8d3f3680547f38b2ade35db9c98d7b6fd413f10277"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "perlengkapan-mandi",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/perlengkapan-mandi.png",
+      "bytes": 70621,
+      "sha256": "c007c4fe90d3728722c4227a23f18fe51713e135c05688b8feae2499cf418879"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "perlengkapan-tidur",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/perlengkapan-tidur.png",
+      "bytes": 74162,
+      "sha256": "34220c0f0846b24b078a64f5aba8361ce8222f6d302edf383c4fc8af9a43f3ef"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "ransel-santri",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/ransel-santri.png",
+      "bytes": 63261,
+      "sha256": "e2070b726a74836be71f74713429ea496368d759e2a40a04155909d6dbe0a2b8"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "rapikan-kamar",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/rapikan-kamar.png",
+      "bytes": 69407,
+      "sha256": "64f8459fb0e771f613797346bab4bd8b2c244dd85f72fdc81caab732c3cfeff3"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "sandal",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/sandal.png",
+      "bytes": 57757,
+      "sha256": "aec34e3e763a9a501749f5e81f81ec8ec07b73833cf485ba20e30254953df8d2"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "sarung",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/sarung.png",
+      "bytes": 79659,
+      "sha256": "0607e162ed3a806280121ac8a471523a1777e2663708fefd69a56b48c64dc5e4"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "serah-terima-santri",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/serah-terima-santri.png",
+      "bytes": 60325,
+      "sha256": "a05924582db382e998f21ad836c2588be5ad945dc6209fadc26362c44dce6f27"
+    },
+    {
+      "theme": "kehidupan-asrama",
+      "slug": "waktu-tenang",
+      "path": "assets/brand/icons/300/png/256/kehidupan-asrama/waktu-tenang.png",
+      "bytes": 64956,
+      "sha256": "b59fbec70c8ab3dadc49da68e6ba4980ca15ca8a29bc72627d561bad1c05673a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "agenda-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/agenda-acara.png",
+      "bytes": 50925,
+      "sha256": "b61eceae6c009789e7f3c832819e51164757101735d6da64bba7a454450cc142"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "alumni",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/alumni.png",
+      "bytes": 67404,
+      "sha256": "8c366c701cecefa61687256c4c5e906e4e85d962d122a6897803a6b5e5ed5793"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "apresiasi",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/apresiasi.png",
+      "bytes": 51175,
+      "sha256": "9befd2436f51a77a84d0fb8c3c6fdf9d0fd701a4e6eacd8b10d854c6ecec5dd3"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "aspirasi",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/aspirasi.png",
+      "bytes": 50898,
+      "sha256": "2e2c787381d8669d7d31f5cceb90bd51285a4548f3e205e8554c0fd3b6918c57"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "balas-pesan",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/balas-pesan.png",
+      "bytes": 50432,
+      "sha256": "6c794826ddd671a5d8cb2ca2a33472d30728f422979723c4a1efd07c75b98a7d"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "bantuan-cepat",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/bantuan-cepat.png",
+      "bytes": 44595,
+      "sha256": "24423fc60ea0bc6f855b5bba040894093e45a6b758f939df05548b3a2a5e24f9"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "buletin",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/buletin.png",
+      "bytes": 59302,
+      "sha256": "072ca9d557d0500fc87d8968cb72fb83aea1ffac67d24ab8bc007d9a6ebd161a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "cerita-alumni",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/cerita-alumni.png",
+      "bytes": 55751,
+      "sha256": "4aac1adba2d08440809c580139c514a4057d73a3e428ddb3759b08c0de193ca6"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "daftar-penerima",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/daftar-penerima.png",
+      "bytes": 52527,
+      "sha256": "0a70446f36490441f6703fd2e75be964985a9b85b62a4a7a6d9fc8b73e103736"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "daftar-relawan",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/daftar-relawan.png",
+      "bytes": 54932,
+      "sha256": "12e0009d1222d253d665eccce1cb4c21c5cd174f63e9f7ba9d88c33d0ee02056"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "direktori-alumni",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/direktori-alumni.png",
+      "bytes": 65313,
+      "sha256": "eed45ac82157ef97453c1091ff7312352768009fe80df200ba00bf54512313d2"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "dokumentasi-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/dokumentasi-acara.png",
+      "bytes": 63009,
+      "sha256": "9550ef652b3a807cea29118586802dcdd79667852bf8393157e539c29691dae6"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "forum-wali",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/forum-wali.png",
+      "bytes": 60158,
+      "sha256": "7d67dce40deebfccd954d40966043d7f8130677721001889f843cc61a666bc02"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "gotong-royong",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/gotong-royong.png",
+      "bytes": 61880,
+      "sha256": "9a36fdb5fafbefa4473b1dffe0e373b5183407c805273b20a597684f2535049a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "jajak-pendapat",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/jajak-pendapat.png",
+      "bytes": 45817,
+      "sha256": "8de4880258c255a7c5037c6292067ebda95b7b77ccc69ed19b4a04e5b8f64d72"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "jejaring-pesantren",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/jejaring-pesantren.png",
+      "bytes": 41995,
+      "sha256": "4a0e9a847198a8bd5a20b614259e6141590ea6bb734b1eaf15c1673724a9ce86"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "kemitraan",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/kemitraan.png",
+      "bytes": 53483,
+      "sha256": "b80964e22d84693895e667ce9bfd1505f4ca2a5215f7acdb06e9d237de33db18"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "kerja-bakti",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/kerja-bakti.png",
+      "bytes": 55475,
+      "sha256": "72e407ed5014be5165a8b671c1db0a7c037eed440fab29a7b326fefeef866ee6"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "komitmen-bersama",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/komitmen-bersama.png",
+      "bytes": 72317,
+      "sha256": "76e1cfc5fffa44910f5c0fbebbafe82545c058cdd2f8186487aabe9f7452c1c5"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "kontak-mitra",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/kontak-mitra.png",
+      "bytes": 55175,
+      "sha256": "9c2cf5b3862545603228766af5512bb0e7309f0351b1c9e50cddcf797c2283eb"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "kontak-pesantren",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/kontak-pesantren.png",
+      "bytes": 52866,
+      "sha256": "3aa3286af4929abb6f8edeb7a95998d202ccc120fdec46d960527c1022dbc97a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "kotak-masuk",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/kotak-masuk.png",
+      "bytes": 52282,
+      "sha256": "73d770ee2eee9281583e0cf682069f7c81ec9270668af951f69c6ca632ed3d9b"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "kunjungan-mitra",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/kunjungan-mitra.png",
+      "bytes": 65724,
+      "sha256": "74a6668c477688bc16c1e312de3e2be3c2e18763bb641bc4775ab931a33b361d"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "mentor-alumni",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/mentor-alumni.png",
+      "bytes": 61755,
+      "sha256": "c311da8efa0f1eb931746fa32948d45faa8b262d2c31d433c465e30e99548a4f"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "panggilan-video",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/panggilan-video.png",
+      "bytes": 58746,
+      "sha256": "5db4495fd04490512fd6f84f297a6b1c1248f4df8e597bc41b46d727467428ea"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "panggung-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/panggung-acara.png",
+      "bytes": 51885,
+      "sha256": "b425ee1cdf706ee1f278f8b72138d27416bfd450ee8ef6ee790b5c3a1f94078f"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "penampil-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/penampil-acara.png",
+      "bytes": 65625,
+      "sha256": "13b57e8b247245883be15c4b21cab92193c48f1a5dadf2062857e8147b6e3cbb"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "pendaftaran-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/pendaftaran-acara.png",
+      "bytes": 48601,
+      "sha256": "0e9583fee6cab409b3d6f92d81f033dac795ae5143f76dff72504978f336a830"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "penghargaan-relawan",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/penghargaan-relawan.png",
+      "bytes": 68620,
+      "sha256": "f9fffb1591530741e14344ca9a504087c49c8e8e5e210a25d487d11c4705fbbc"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "pengingat-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/pengingat-acara.png",
+      "bytes": 48439,
+      "sha256": "984a4aef0af29b57c94970bf64976b410a316728bef113cf095475bdf81f1405"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "pengumuman",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/pengumuman.png",
+      "bytes": 66751,
+      "sha256": "a3c7220f8f9fb70e8757f1d8d0953192a21bcd4e2d8d7b659cdb17ead9e4fc0d"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "pesan-pribadi",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/pesan-pribadi.png",
+      "bytes": 51388,
+      "sha256": "a1314d7c63311233379a1936da392963dbdde2c27fd6f6940d3b7759acf504c0"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "pesan-suara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/pesan-suara.png",
+      "bytes": 62612,
+      "sha256": "08e95b71614b27090471a64f5007e3f25e799d0eb83783bf69dd47f8556c7eed"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "pesan-terjadwal",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/pesan-terjadwal.png",
+      "bytes": 70018,
+      "sha256": "c6d052ac080c471ea8233c956e67cff8e23d67f5c2f39870689fbc2f015281d7"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "peta-alumni",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/peta-alumni.png",
+      "bytes": 42884,
+      "sha256": "718780ada44176ae03b97ce2ae04c134712d5e8bef7a138cfda66111e9a294c8"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "profil-mitra",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/profil-mitra.png",
+      "bytes": 72985,
+      "sha256": "9bf495c8f33006409e815bf4512a0d9e5f06cdd0c4e45dbf1564fa392a8fa7fc"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "program-mitra",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/program-mitra.png",
+      "bytes": 49404,
+      "sha256": "d9186bd1121c7530cc067dd0da96130bf59b42fd2f716ef5e00cbd786b69c479"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "rapat-komite",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/rapat-komite.png",
+      "bytes": 66602,
+      "sha256": "d2068cd9b51600ec043ab22dca453a9c2149bcc6ab794b347130e18dd9c9dc8a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "rekaman-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/rekaman-acara.png",
+      "bytes": 53378,
+      "sha256": "9dcb21ea9ff1e4d92618b1b2fef27697a3a6b8333d621c87babf43766ffd1faa"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "relawan",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/relawan.png",
+      "bytes": 53240,
+      "sha256": "5b996828a36d6ff5729d398660561acedd56f9368e73063424ef00f669a3d412"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "reuni",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/reuni.png",
+      "bytes": 62809,
+      "sha256": "1db4dc3cd31a0a99d4cb09e1fa0d3f8c8555fe37e9b9f18c2a54fd930a75360a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "saran-kegiatan",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/saran-kegiatan.png",
+      "bytes": 61750,
+      "sha256": "ed6ad914740a74efa0b3a100d596820039f2225d2e8f7b174f7835390cf9f17a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "setelan-notifikasi",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/setelan-notifikasi.png",
+      "bytes": 54698,
+      "sha256": "e06dd53e300e475558487f38a7b755b8884ca62faf4c50f3bdc35512ed83197a"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "siaran-langsung",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/siaran-langsung.png",
+      "bytes": 58544,
+      "sha256": "f125b85da5db542737f0be169ee3945b0c94a1a7236723a3ec08a0b428bf1cd3"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "siaran-wali",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/siaran-wali.png",
+      "bytes": 63151,
+      "sha256": "adefbcea172a1e181e587543f64991a48131c010667e38ec3c4d5e8b5bb88092"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "surat-edaran",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/surat-edaran.png",
+      "bytes": 42675,
+      "sha256": "b6ad17cc2ee3e35cfafc77b5f9d6f3eae12e8c3d35203e30758c9dd2068626f4"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "survei-wali",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/survei-wali.png",
+      "bytes": 47180,
+      "sha256": "8ffb89df462caa055f939270881ca6a591d81cb15d5bb4b3acf6dece8e83b2ba"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "tiket-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/tiket-acara.png",
+      "bytes": 59313,
+      "sha256": "5d84b7928b92be6678d5e8061db6b9e33894a150ad38eda4a4eedf5ad8f52a24"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "undangan-acara",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/undangan-acara.png",
+      "bytes": 54903,
+      "sha256": "b96cbc7aae17241f28dd624c7a73eed5618c76dc9fe3b55bd07aa261bda310a5"
+    },
+    {
+      "theme": "komunitas-komunikasi",
+      "slug": "usulan-wali",
+      "path": "assets/brand/icons/300/png/256/komunitas-komunikasi/usulan-wali.png",
+      "bytes": 43982,
+      "sha256": "2c811598074165304de18c7a0d8419caa96abf132fe4db8268f3219be46ca503"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "anggaran",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/anggaran.png",
+      "bytes": 72469,
+      "sha256": "de8d896355d5b7cf8d5249656757e639a0fcab7350b70cecc3fcdf4a8df63c4b"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "antrian-layanan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/antrian-layanan.png",
+      "bytes": 67858,
+      "sha256": "ec5b7e9a66564424830758228702dbbf842cc13b2c708a6af91f59ff82eac279"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "arsip-permanen",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/arsip-permanen.png",
+      "bytes": 66478,
+      "sha256": "ee2e915c57f46e4a2448fff3083e65267e78c3b7cd61ae5cf399bd9e23f2e28e"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "arsip-santri",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/arsip-santri.png",
+      "bytes": 62021,
+      "sha256": "de29c29566fef06730635b81b46bef84f8a005d41d9709baf8a70869332e5423"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "arus-kas",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/arus-kas.png",
+      "bytes": 61958,
+      "sha256": "3b5d67a16f3035dea96824ee702119ff8f41417ad9bfd35d39040fca760bcdca"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "audit-aktivitas",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/audit-aktivitas.png",
+      "bytes": 61932,
+      "sha256": "a50e16cecec18e8b39a4bdfcc17919a8dd6f6431654794d655df2517cf20bd25"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "barang-keluar",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/barang-keluar.png",
+      "bytes": 48812,
+      "sha256": "97ada1338bbd428b8d45c9731dd82a1d16743c90d4808599369f6b1d1183c69a"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "barang-masuk",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/barang-masuk.png",
+      "bytes": 66822,
+      "sha256": "a0e8072b9d22ac0a56820c6e45957f2bab9c17333ad62b3561f6eaf494394992"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "bukti-transaksi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/bukti-transaksi.png",
+      "bytes": 67446,
+      "sha256": "a6b4ce8509eb60ae729b6508dda9053d245ff14c81348c65fed70dff2d0dcf86"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "buku-kas",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/buku-kas.png",
+      "bytes": 68053,
+      "sha256": "edf0a025a74612d9cc5141cabf95d071716556f1bcbb4e5a452ea8a560d4b695"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "buku-tamu",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/buku-tamu.png",
+      "bytes": 50423,
+      "sha256": "6c2d7e46e045631466f31d7d89288b7b1714fbbc1ba648e5c9ecde31494e95df"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "disposisi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/disposisi.png",
+      "bytes": 57818,
+      "sha256": "9b71ca7b1d94365274aae71cd2b279f14cc73ce64c81d86cc51a09a0fd45c1f6"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "eskalasi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/eskalasi.png",
+      "bytes": 57256,
+      "sha256": "c04a14a26fce16d0fa091a33706f8ea6f01f7a52c3db3fabacb2a94a0ecdf0c5"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "formulir-daftar",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/formulir-daftar.png",
+      "bytes": 53133,
+      "sha256": "26a6e877d96d173c4c8f0400fcd2667391fd0e5dae0a439dbee6b93af1704316"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "insiden-layanan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/insiden-layanan.png",
+      "bytes": 64624,
+      "sha256": "c8a7e02e3124472ea309c6f097d7c63905249193db022e3dc4cf690e16944aa6"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "inventaris",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/inventaris.png",
+      "bytes": 41640,
+      "sha256": "b5d68e8b153913aed398a6267d1023b181ca6243d7c69ef7b6594fdfd77918bf"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "jalur-evakuasi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/jalur-evakuasi.png",
+      "bytes": 60624,
+      "sha256": "8050c49422f8d1cb7538d4900800d7ed9dfcd4e61acbfe386cf0ec98a5ca82b6"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "kantong-kas",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/kantong-kas.png",
+      "bytes": 47588,
+      "sha256": "152dd63a51b86d2f5e20bdb32c6644d60e2e13b7e9f41f1e5811a4f7af2da352"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "kartu-pengunjung",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/kartu-pengunjung.png",
+      "bytes": 60485,
+      "sha256": "a0d3ab286a446d3728afbef79c23dd97e7e9dbe4673a3f49626776a8c5cf15d4"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "keselamatan-kebakaran",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/keselamatan-kebakaran.png",
+      "bytes": 60144,
+      "sha256": "efc245024bd3137e796d1b3a09daaf5eaf8ba8589411b69d9928677360089426"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "kode-aset",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/kode-aset.png",
+      "bytes": 62377,
+      "sha256": "fcf688907897c13c367de44b3f5ac904c7e1e8d15800d32acfa162ab2cc3bc05"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "koperasi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/koperasi.png",
+      "bytes": 73931,
+      "sha256": "7d4a97d2c9c84f9ccaee5b287474d2d3a03a4b06f0bd104292e712ad893022ba"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "kotak-temuan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/kotak-temuan.png",
+      "bytes": 44214,
+      "sha256": "429327d7801d9062a375c4b74bb39afdcd9a8a80b84494e493d17ce39cb8d123"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "kunci-akses",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/kunci-akses.png",
+      "bytes": 50371,
+      "sha256": "35f180282923ebb4ee7e83e2c839f6374cbd84357a847112241271ffc3ab5184"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "kwitansi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/kwitansi.png",
+      "bytes": 63747,
+      "sha256": "596ffbde1513d5255f52c688681159e2311b4ea602d9bf414c521591bb318048"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "laminasi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/laminasi.png",
+      "bytes": 63149,
+      "sha256": "b0615a8f7922e3b2f2daabb54d18f8d20098602cf4121de7b4609420935e8fc7"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "laporan-bulanan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/laporan-bulanan.png",
+      "bytes": 64629,
+      "sha256": "48f6ab6030ca9d6ee3e480c473d98815a7bef05b4bb1208f122b55b0e821640c"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "logistik-gudang",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/logistik-gudang.png",
+      "bytes": 51087,
+      "sha256": "dff85f222793f2e9d2af9feb571b0542e11483434bf6c2efeab91ca496951ef8"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "nomor-agenda",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/nomor-agenda.png",
+      "bytes": 57183,
+      "sha256": "625df24f122d2fe409b180fe89376c96d6e6bbe452ca8fd0055388c6f43dd441"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "pemesanan-ruang",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/pemesanan-ruang.png",
+      "bytes": 66576,
+      "sha256": "ae03508a42a739ec000be3f13222dda2b0744c702571edba974247ad4aaa1544"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "peminjaman",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/peminjaman.png",
+      "bytes": 59186,
+      "sha256": "4f322befde6582a51fcd492443d4111f5af54a0ba6d240c5cf3bf88e8fb0ee56"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "pengadaan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/pengadaan.png",
+      "bytes": 75248,
+      "sha256": "69a1f1924a741f4d3998c087b6562828c24e507daf44e17b718a13c426b7b3a2"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "pengaduan-tercatat",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/pengaduan-tercatat.png",
+      "bytes": 57570,
+      "sha256": "fb8d7619464f85cd63fe9c6c6feae8c10116e5ba6e0816963502b3d9edc5a55b"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "perawatan-aset",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/perawatan-aset.png",
+      "bytes": 70565,
+      "sha256": "ff543c4b1c2b825106fa131ad3b9aea4446c4404a2ba43a1759bab124f6c9fee"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "pindai-dokumen",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/pindai-dokumen.png",
+      "bytes": 63068,
+      "sha256": "1e8e6541b2224f32b0b3a93d7aed72bd8019980d938689abacbd4f669db14ac9"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "prioritas-tiket",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/prioritas-tiket.png",
+      "bytes": 66078,
+      "sha256": "6b8e51ca7f958e0f6717d7ec725d607144812d3529705ed5dbc092a739d61836"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "rekonsiliasi",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/rekonsiliasi.png",
+      "bytes": 73269,
+      "sha256": "0d73998753d51193edaeddf2acad2807c0444c5d373fa4b230571f229c9573bf"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "rincian-biaya",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/rincian-biaya.png",
+      "bytes": 43647,
+      "sha256": "ce12bab13278fc5b575bc0ed1d30cd0f83819ab72038ab9a3a8c6b313a6b4ba0"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "saldo",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/saldo.png",
+      "bytes": 55729,
+      "sha256": "446b9ffdf4522df5c63b9e680872f48ed2e7c1851812b10f07b9f0a4f1568190"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "serah-terima-aset",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/serah-terima-aset.png",
+      "bytes": 61090,
+      "sha256": "15c5ec005ea5683addd06a9e7fa9dbf7ef205913374b2bb0487f253b79544878"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "status-antrian",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/status-antrian.png",
+      "bytes": 70153,
+      "sha256": "44e9c40ec69682d2416b172d6ff371f978b17f89062130395a12e3537a7ba3db"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "stempel-lembaga",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/stempel-lembaga.png",
+      "bytes": 67612,
+      "sha256": "795357883a2d3ddb5606da5b08a6c91cc311fe61c3f453d614ca92954329ec60"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "stok-barang",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/stok-barang.png",
+      "bytes": 55267,
+      "sha256": "3c516bde4a1bf71263b4ce533a44e6575bb504a9c8ebf0feda9e68384a0ea5c6"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "surat-keluar",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/surat-keluar.png",
+      "bytes": 57535,
+      "sha256": "657a2fc3d439a67cf5469862c3884982c2514f5863a46b207d3fa48277f609e9"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "surat-masuk",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/surat-masuk.png",
+      "bytes": 63889,
+      "sha256": "66e140b49301e9c517fd1f0ab6f6e6a1dafc7a303bd101f1e05cf4ed211ae08b"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "tagihan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/tagihan.png",
+      "bytes": 70456,
+      "sha256": "1d2200c757d28dabc69ac6432ce40c96099a2bb395ae2f1989a28d50d4ac011f"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "tanda-tangan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/tanda-tangan.png",
+      "bytes": 54095,
+      "sha256": "75c5685e5577388e28181ad803c5a1d3bb35222c17e18b8beea6c564d721272e"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "tata-letak-ruang",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/tata-letak-ruang.png",
+      "bytes": 47699,
+      "sha256": "4b1babd73e7dbc2b69573b70434198890ca4f8a8033ab2d59e6a4bff5ef4b3d5"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "tiket-bantuan",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/tiket-bantuan.png",
+      "bytes": 45341,
+      "sha256": "1d3afcd813e54b6b3c41d7d1c554c926fee0371f63773065408e022143edb97a"
+    },
+    {
+      "theme": "operasional-layanan",
+      "slug": "tindak-lanjut",
+      "path": "assets/brand/icons/300/png/256/operasional-layanan/tindak-lanjut.png",
+      "bytes": 73095,
+      "sha256": "c692771837ca728d33219341e74fc9400f025ecb255d4c10ec25317b8e3166b4"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "aktivasi-modul",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/aktivasi-modul.png",
+      "bytes": 51347,
+      "sha256": "9cc256aa1c04f0466179e586c467d6851ad65315e628c955faf9d62e3c8eff1d"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "alih-domain",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/alih-domain.png",
+      "bytes": 56895,
+      "sha256": "e8fd6f453ad5a5f033a93ceb8cad0acbda125a2b8459c5554d188be9f4e9e07f"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "antrean-sistem",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/antrean-sistem.png",
+      "bytes": 45458,
+      "sha256": "8904f97c36077e6cb7105110c98573ce655c14bc9df693381ee14ce0b4a6b2db"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "berita-tenant",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/berita-tenant.png",
+      "bytes": 39111,
+      "sha256": "965d79df3f2c1fb1bf45b150b6fd0720851b5d707cccca02023c7039442bd6cd"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "blok-konten",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/blok-konten.png",
+      "bytes": 51178,
+      "sha256": "e780c24fad6e24eb5a2c5b3d6a2229150e43807ce521832f279adf474e4b3265"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "cabang-lembaga",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/cabang-lembaga.png",
+      "bytes": 57117,
+      "sha256": "c76cb697ed076009037354fe0948a05ebfae29da4141ed9b3e371cb156e8e336"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "cadangan-data",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/cadangan-data.png",
+      "bytes": 46428,
+      "sha256": "216d53c1deb1de37250290ecf793a4fdcd92708b07673ddf2bc8dd334e827190"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "domain-situs",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/domain-situs.png",
+      "bytes": 59145,
+      "sha256": "246ad2a8511e13b7913e652d26c2af84b946b55770b27e7908fd973e57f5fa1d"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "draf-halaman",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/draf-halaman.png",
+      "bytes": 56640,
+      "sha256": "e1f0562a4f1deee4ccf4f345d5f533cecadbd919871d4dcd0bfc17e4b31fd3ac"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "galeri-foto",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/galeri-foto.png",
+      "bytes": 55262,
+      "sha256": "059219eaeb49af6fbb79067336fa7b49b378627c3c5732d6eac2f86d2c327425"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "halaman-beranda",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/halaman-beranda.png",
+      "bytes": 39199,
+      "sha256": "dcf6521003c823f6f92278b282d005659e7cc0796806cfd229f2acf79d0a194e"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "halaman-profil",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/halaman-profil.png",
+      "bytes": 36269,
+      "sha256": "a6350fbd3a2b4aa0309f80fffa68c3a897222e6e2764e4afd799a169ab2dedea"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "identitas-lembaga",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/identitas-lembaga.png",
+      "bytes": 55792,
+      "sha256": "331444cc89d114023664fd7266189695eb365545a367ce55ceaf983adc4ee481"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "integrasi",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/integrasi.png",
+      "bytes": 49829,
+      "sha256": "ab92fc9fa869f7ff42cbe5d7a15615a18fd50d6e50d63d187b837c6ba0ca19a6"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "izin-modul",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/izin-modul.png",
+      "bytes": 62245,
+      "sha256": "706889999c9d87c2669811046b080dc511cf9ab53f0a6f08c5b48173845bea7c"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "katalog-modul",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/katalog-modul.png",
+      "bytes": 50691,
+      "sha256": "8308e6b06ca9955cc2b81a934d904e2a9d9c1888d23abc4c95072d546c30f863"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "kesehatan-layanan",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/kesehatan-layanan.png",
+      "bytes": 61497,
+      "sha256": "c9135f8faba906c6110a0c5b6d96ea50f0c1323eb6927f5a5e398252887c1470"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "koneksi-api",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/koneksi-api.png",
+      "bytes": 54099,
+      "sha256": "7c92f10258ded7265a6e3fe8fa3fab1a122a804abf70fdbdda938a9c74a53908"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "konteks-kerja",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/konteks-kerja.png",
+      "bytes": 48646,
+      "sha256": "beb1238ebb1b5abb42c1f3ca68ee09fdc745972af2142fc9816e3013e158c4bf"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "kunci-api",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/kunci-api.png",
+      "bytes": 51544,
+      "sha256": "a7bf156b64975efa5c50d3f3b603083faaeaf2c42d59f3c92d54dbc1c5bee5b7"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "log-integrasi",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/log-integrasi.png",
+      "bytes": 40366,
+      "sha256": "32deba9daaf0542ecd1d476f7678bdb70bce2b74d6a68cb3ce245e62cf9a62c7"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "lokasi-lembaga",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/lokasi-lembaga.png",
+      "bytes": 47496,
+      "sha256": "5647c30fb59121140427bfbd342eaaad2da022e3182f9c82779e0ff726c48152"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "masuk-platform",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/masuk-platform.png",
+      "bytes": 46403,
+      "sha256": "3f60f1184c4df77cf3b8a0d984ca846bfca21b6d0ba9c123e9557951d7d7ec2e"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "menu-navigasi",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/menu-navigasi.png",
+      "bytes": 54061,
+      "sha256": "3f08fda2f435e97dfbbcddea514ddcd3ea066ba32df058d26738f3543caa1343"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "moderasi-konten",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/moderasi-konten.png",
+      "bytes": 57717,
+      "sha256": "5f6b68d21ececdcf762240e4756a7062d4228a13bb3152610e1dd4fecac26086"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "modul-dijeda",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/modul-dijeda.png",
+      "bytes": 53509,
+      "sha256": "35f0a5e0d4e3408999f5a0c49b616e14fa5ed887adce95f2f55267bc50fe82ac"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "pemberitahuan-gagal",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/pemberitahuan-gagal.png",
+      "bytes": 57263,
+      "sha256": "66d494da6add0fa3250d6f997cff3b3ef09905bad73349c5eb1276e6a87cef9c"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "pemulihan-data",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/pemulihan-data.png",
+      "bytes": 46620,
+      "sha256": "e29b6fe460af11bcbab321341fb101f1fa0f20e307f9fd3320625614177556c4"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "pengaturan-brand",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/pengaturan-brand.png",
+      "bytes": 66448,
+      "sha256": "39cb1647d9630fc389654bef0cdb73e85b4e4bbf834968e9ecc3efede2c37651"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "peran-pengelola",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/peran-pengelola.png",
+      "bytes": 59961,
+      "sha256": "a157852c21348f2f6c99afa9d3e889cef040a2a990d89b340966ec6c7dd247cd"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "prasyarat-modul",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/prasyarat-modul.png",
+      "bytes": 49008,
+      "sha256": "a969ac630dbd529c636490ef45d02f2a4f51599e5a47eb892b2dd9753c923745"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "pratinjau-situs",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/pratinjau-situs.png",
+      "bytes": 64903,
+      "sha256": "cffe45abb3b5be8797eef8495eee2964259fed732aba1a81092efe148914b8e0"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "profil-tenant",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/profil-tenant.png",
+      "bytes": 54284,
+      "sha256": "31d895ecbf88e357dfdd58b67426f7dc91d2bfaf7aa119702a8b2d062077e5cc"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "pulihkan-halaman",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/pulihkan-halaman.png",
+      "bytes": 55354,
+      "sha256": "395411c71792c3defb0e6e8c2566786249957077b1c39f5e4695423717ae6ac1"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "sertifikat-situs",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/sertifikat-situs.png",
+      "bytes": 55224,
+      "sha256": "d0c8270f414bf70ced57b65cd3a74cac28452c14b27ebdb569300142f4659d2c"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "setup-lembaga",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/setup-lembaga.png",
+      "bytes": 48291,
+      "sha256": "bcb421ffceb315e7609005d3503ab48623b29477c627903eb01f2df7998d23ae"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "sinkronisasi",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/sinkronisasi.png",
+      "bytes": 43915,
+      "sha256": "3e7a4165458b20701b33d8edabe72a980fe349f0c8b2d5632eccaf3e2fea9184"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "status-domain",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/status-domain.png",
+      "bytes": 47934,
+      "sha256": "b7cf82c68565f42b3829451b256625b109e3ffb90f901c9beaaa7f57dd70dae8"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "subdomain",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/subdomain.png",
+      "bytes": 47406,
+      "sha256": "c665a6e9ed0f11e95aafe480c7793ae1ad8289d1142173c3950d49a6943fee96"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "tautan-resmi",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/tautan-resmi.png",
+      "bytes": 48246,
+      "sha256": "7a1828dffa5f249f281925d0ddcbc572ae206edd134a8fa86d6aef16a433a1d0"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "templat-situs",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/templat-situs.png",
+      "bytes": 55338,
+      "sha256": "b7f16603e6d1f5ad1fb550c02010a78c4b4bf45adee41426493bb555bbe9cfd2"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "terbitkan-halaman",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/terbitkan-halaman.png",
+      "bytes": 60831,
+      "sha256": "f5938b7af8e1128f2961a3067e7f2cf989821134d832e425cc4b76adff1de143"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "undangan-admin",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/undangan-admin.png",
+      "bytes": 53432,
+      "sha256": "bf49c5cffffa033d1f4482a29326ec0a8e358b691fae2d8579a5413dbc699d95"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "unggah-media",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/unggah-media.png",
+      "bytes": 49697,
+      "sha256": "2b73df92d2b26b4f31e751a85b24d7db3387358b9143cc3ed627b2e2692a3ee5"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "unit-lembaga",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/unit-lembaga.png",
+      "bytes": 56803,
+      "sha256": "23514185c7eac03051971a0812243ff61fb3c8c6fc6eafd45fd31ecebc614d8c"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "verifikasi-domain",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/verifikasi-domain.png",
+      "bytes": 42484,
+      "sha256": "8d821f923c577363080906e5a7ac1dec0a77ee07be4908a2e9132869d367a0a9"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "verifikasi-dua-langkah",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/verifikasi-dua-langkah.png",
+      "bytes": 45586,
+      "sha256": "0a6d91cf1f938a2f24f5b05e302301ba811f680e87c64d5cf224ef428e253b94"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "versi-halaman",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/versi-halaman.png",
+      "bytes": 45094,
+      "sha256": "68f701a9b624c6b9670572f4c54f2e0877f80dea31bcf8dba0f900b5719fe610"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "versi-modul",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/versi-modul.png",
+      "bytes": 65099,
+      "sha256": "6a985820e668cc02792793c218a3369f2aa599ebd34fe09a98b6992c10a2bff3"
+    },
+    {
+      "theme": "platform-tenant",
+      "slug": "webhook",
+      "path": "assets/brand/icons/300/png/256/platform-tenant/webhook.png",
+      "bytes": 59702,
+      "sha256": "3eec151e5baa13a36564f4dfd169d682490bfb58355e28946ba61613261b2983"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "akses-kursi-roda",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/akses-kursi-roda.png",
+      "bytes": 60097,
+      "sha256": "a013cd36f1d965605f7a1560e5128b4ecf01803e7906319f826cd8a646639bcc"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "area-wudu",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/area-wudu.png",
+      "bytes": 69404,
+      "sha256": "65a9fb8fb800ee1e96e2cc390da7fe5ccfa09f1b5dcbbbcc5ec220f86861b07d"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "aula",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/aula.png",
+      "bytes": 61334,
+      "sha256": "66a49d35162a0c10803e5b58741d0e30e6b69baeef255ed248c3f07ed1a4a8fa"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "bengkel-praktik",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/bengkel-praktik.png",
+      "bytes": 57493,
+      "sha256": "d70059f049810ee3ac392c748d562c1a3b4afdb0c5a3ecaf07b3901d02b3336f"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "dapur-umum",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/dapur-umum.png",
+      "bytes": 66793,
+      "sha256": "9f5c9b0ad19b7a8c407dfd592c4e2a16f16fbdd8cfe360cf6eef94b20d1e3042"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "gazebo",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/gazebo.png",
+      "bytes": 65692,
+      "sha256": "3640914162a013d0a240736fa8a123e5cb552128fd4c6cb668aea211eb2c0e1e"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "gerbang-pesantren",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/gerbang-pesantren.png",
+      "bytes": 47817,
+      "sha256": "ada3edb9c60bf2d452bb45fcf4a916a8f34540484a9d5451c956b75b6b94bd77"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "gudang-kampus",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/gudang-kampus.png",
+      "bytes": 56695,
+      "sha256": "cdd2f2a3f09e347e71d9f6d190b15d91ea225521a533fbeb44b95e167d5dc36b"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "halte",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/halte.png",
+      "bytes": 57642,
+      "sha256": "cfcfb7b542debbc9166b92509395ff16614760e38e2e610a5124d8116b749f45"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "kantin",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/kantin.png",
+      "bytes": 58190,
+      "sha256": "9e4054f0b4b154ee030c77368b5c689b841fbc6ba12b82e6e633ab630b72233a"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "kebun-edukasi",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/kebun-edukasi.png",
+      "bytes": 63613,
+      "sha256": "edf1712eb0ae0d9d6ba267d82284918cecb351d45aa6edab781a4461201f287c"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "klinik",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/klinik.png",
+      "bytes": 70188,
+      "sha256": "0caf28e00dfb06b2febbc64c3a1bc91ade2092b5bf83d7f40a71461a0bbc3ada"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "kolam-ikan",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/kolam-ikan.png",
+      "bytes": 42490,
+      "sha256": "482b3f9cf0b85d2124850f8904013d4095d54d0e749c2fd2cd3c3ca5f8355ead"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "koridor",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/koridor.png",
+      "bytes": 59986,
+      "sha256": "b4775f74d817fc840d74542f470868411a7843f7e5dbd6a038b20c9c77507fa5"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "laboratorium-komputer",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/laboratorium-komputer.png",
+      "bytes": 63124,
+      "sha256": "30c977045768a7cb74e67a33460b6115045bce6a5e1fb874363f853bf6510777"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "laboratorium-sains",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/laboratorium-sains.png",
+      "bytes": 55695,
+      "sha256": "eedae2d024c24600d5dadbc2bc47670b38dffc227320185586e09aa243ead3c5"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "lapangan-basket",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/lapangan-basket.png",
+      "bytes": 58910,
+      "sha256": "ffe5e2bbbce86c66d243e0a349117fb14197394d65bf993a054512d24cbfd41d"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "lapangan",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/lapangan.png",
+      "bytes": 61621,
+      "sha256": "2b6f524a2c2c217ed7cfde0624764c666416bc87ff64e095fa9e52abda2b4410"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "lift",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/lift.png",
+      "bytes": 51089,
+      "sha256": "d831bced9d8fb632c9bf8d1cc161341be6665c3e4e02563dba2e59c336e5f958"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "papan-informasi",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/papan-informasi.png",
+      "bytes": 62554,
+      "sha256": "315600355930fb3b3da387f3eec135b836bc5e66fb907fe0d4ed468a22c2c146"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "parkir-sepeda",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/parkir-sepeda.png",
+      "bytes": 55708,
+      "sha256": "c6e0abf212c3a892c8d05ef9b9b36cf4eac275d671130305a39a1dd4c1dac526"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "parkir",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/parkir.png",
+      "bytes": 59371,
+      "sha256": "b5267b154794878afd8b466062504147bddf659e021b1713408976406382972b"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "penunjuk-arah",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/penunjuk-arah.png",
+      "bytes": 83935,
+      "sha256": "fbded4b40226ddbf4620d4bed2fc856534b99c810dfdc88aef7547fe6191d9d5"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "perpustakaan",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/perpustakaan.png",
+      "bytes": 84797,
+      "sha256": "cb34ee1443c312116076f602dc1a456bef80b6c5d8ef161c60a499a400361674"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "peta-kampus",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/peta-kampus.png",
+      "bytes": 73267,
+      "sha256": "e7b08ffdb4159a8ea5f1d7c444bc914297fd04bfae74943e431dfdf0fac023ca"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "pintu-utama",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/pintu-utama.png",
+      "bytes": 52623,
+      "sha256": "ac95b6042915f39423ed398e731037dc4ee3e2badc38c2b666948d69c0b792e9"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "pos-jaga-malam",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/pos-jaga-malam.png",
+      "bytes": 58064,
+      "sha256": "cf4bdcce36a28a5fbcd617982d709c7be2ecb95983e075a9c41aa66e9fdd891e"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "pos-satpam",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/pos-satpam.png",
+      "bytes": 66306,
+      "sha256": "f4ce6b811b3350057b0cd9641eb328eeaea0538140608e4710f67b17820340a1"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "resepsionis",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/resepsionis.png",
+      "bytes": 55529,
+      "sha256": "7db7c656379e98a30996f4745d3da23c3599d676ba900f63a4b17a243e2187f6"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-bahasa",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-bahasa.png",
+      "bytes": 62414,
+      "sha256": "affd6064949544f634b2abe535af01a5d40787484639a0c8a963f6fe3b15c374"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-guru",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-guru.png",
+      "bytes": 67273,
+      "sha256": "7b61a2d9adcb50e75c6fdfa58b34a70e4d7b2512852a1d8941ebb326876c9893"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-ibadah",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-ibadah.png",
+      "bytes": 67774,
+      "sha256": "de8f46e0130065b66dcf034b757b75bde5dfb214d6eb861294bab7356dbf8c9a"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-kelas",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-kelas.png",
+      "bytes": 78822,
+      "sha256": "029d811aa123b93c0bb7ab3bbd8e0f3d3f9c51dcdc5620e6c579f14d941c979a"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-konseling",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-konseling.png",
+      "bytes": 75154,
+      "sha256": "7e4a86778e0e58c6f505e566fe6d8632f8346baad87e7a3dc7cffbc38390519c"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-linen",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-linen.png",
+      "bytes": 57711,
+      "sha256": "fa37d75d96f98d96e41861c5725ec128ee174dfac2f15532cc55f8b5c52a9fd2"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-multimedia",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-multimedia.png",
+      "bytes": 62552,
+      "sha256": "d537417bbeb6ffd53e72789754c0d87fd43748d5e093f535a950de4fe6acf6df"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-pengasuhan",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-pengasuhan.png",
+      "bytes": 56829,
+      "sha256": "9199fd9e712cbeaeb0f417bb31a8aee92f4c523e019e022f7542cebf3afd814c"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-rapat",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-rapat.png",
+      "bytes": 66384,
+      "sha256": "cda929d7c12ddb5e97307a3b757bc7023f7b777f8220e6afa212329f40dde991"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "ruang-serbaguna",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/ruang-serbaguna.png",
+      "bytes": 67772,
+      "sha256": "4d15d430842385fd19384044b4216101eecd41ca4d0afd3c3deca2d9675d9366"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "sanggar-seni",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/sanggar-seni.png",
+      "bytes": 45139,
+      "sha256": "961f15a957dddf2deb39893204e94a260df3a5ed36a63477450449f6610cdede"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "selasar-terbuka",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/selasar-terbuka.png",
+      "bytes": 60901,
+      "sha256": "2faef0e4eb865c0b86c3fa809acfc88fefde07e79ecb8a63948d99c35d5309ee"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "studio-audio",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/studio-audio.png",
+      "bytes": 71516,
+      "sha256": "42c7644c10e112d83f8351f31c49bc5f8c9c2c070c3e0f4bf566cc5ae727cf69"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "taman",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/taman.png",
+      "bytes": 67780,
+      "sha256": "7a01ffd6c83abc6a5cdfefc5e96134e1da61ffaaf4f397bfb6e79b884a528c99"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "tangga",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/tangga.png",
+      "bytes": 63905,
+      "sha256": "fa903bf85e0d5b0a945a0f570b19c1707a719a97e3dfc821296374a8f4e6a258"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "tata-usaha",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/tata-usaha.png",
+      "bytes": 69930,
+      "sha256": "80c9ce586650e43098f76249d6c33d306569bff86ca8dcab0f727232529ec2c0"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "tempat-isi-air",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/tempat-isi-air.png",
+      "bytes": 63386,
+      "sha256": "d3fae21ec8cc91a15167dc0900690054af62e06af0428c000b012b5142faacb6"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "tempat-sampah",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/tempat-sampah.png",
+      "bytes": 84681,
+      "sha256": "e1e65567eb42eb527707bc12bd0e1bf1eb808e131ae4e3f070c645245785ed36"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "titik-kumpul",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/titik-kumpul.png",
+      "bytes": 77259,
+      "sha256": "6e729a1f3e092647ea3b2a10039265a66ed35ef62e51574f19637dfc71a76d6d"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "toilet",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/toilet.png",
+      "bytes": 60595,
+      "sha256": "37b330a3821e154da96aca7c35e4cb886dbaafd4eba224fda798d4ef6c9fdf51"
+    },
+    {
+      "theme": "ruang-pesantren",
+      "slug": "trek-lari",
+      "path": "assets/brand/icons/300/png/256/ruang-pesantren/trek-lari.png",
+      "bytes": 80314,
+      "sha256": "3614502a5ce0ff38751421c74f3efdfd60029180dae360ce2031fe5801a8143d"
+    }
+  ]
+}

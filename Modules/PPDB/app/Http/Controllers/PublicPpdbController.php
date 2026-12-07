@@ -3,6 +3,7 @@
 namespace Modules\PPDB\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -13,8 +14,10 @@ use Modules\PPDB\Services\PpdbStatusTrackingService;
 
 class PublicPpdbController extends Controller
 {
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $this->assertPublicTenantDomain($request);
+
         // Form publik SENGAJA singkat: cukup untuk menerbitkan nomor + akun.
         // Biodata LENGKAP diisi peserta di portal /spmb setelah aktivasi.
         return Inertia::render('PPDB/PublicForm', [
@@ -41,6 +44,8 @@ class PublicPpdbController extends Controller
         Request $request,
         PpdbStatusTrackingService $trackingService
     ): Response {
+        $this->assertPublicTenantDomain($request);
+
         $token = (string) $request->route('token');
         $snapshot = $trackingService->getStatusSnapshot($token);
 
@@ -74,6 +79,8 @@ class PublicPpdbController extends Controller
         PpdbRegistrationNumberService $registrationNumberService,
         PesertaAccountService $pesertaAccountService
     ) {
+        $this->assertPublicTenantDomain($request);
+
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'jenisKelamin' => ['required', 'in:L,P'],
@@ -127,6 +134,18 @@ class PublicPpdbController extends Controller
         // OTP dari WhatsApp lalu membuat password.
         return redirect('/spmb/aktivasi?pendaftaran='.urlencode($nomorPendaftaran))
             ->with('success', "Pendaftaran berhasil! Nomor pendaftaran Anda: {$nomorPendaftaran}. Simpan nomor ini.{$infoAktivasi}");
+    }
+
+    /** Pastikan form/tracking PPDB hanya hidup pada host publik tenant yang sah. */
+    private function assertPublicTenantDomain(Request $request): void
+    {
+        $domain = PublicTenantDomain::resolve($request);
+
+        abort_unless(
+            tenancy()->initialized
+                && tenant()?->getTenantKey() === $domain->tenant_id,
+            404
+        );
     }
 
     private function humanizeStatus(string $status): string

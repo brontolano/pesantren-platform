@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Tenant;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
@@ -16,6 +17,9 @@ use Tests\TestCase;
 class CmsLandingPageTest extends TestCase
 {
     use InteractsWithPpdbTestDatabase;
+
+    /** @var array<int, string> */
+    private array $cmsTenantIds = [];
 
     protected function setUp(): void
     {
@@ -40,9 +44,48 @@ class CmsLandingPageTest extends TestCase
         ]);
     }
 
+    protected function tearDown(): void
+    {
+        if (function_exists('tenancy') && tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        try {
+            foreach ($this->cmsTenantIds as $tenantId) {
+                $tenant = Tenant::query()->find($tenantId);
+                if ($tenant !== null) {
+                    $tenant->delete();
+                }
+            }
+        } finally {
+            parent::tearDown();
+        }
+    }
+
+    private function createCmsTenant(string $id, string $name): Tenant
+    {
+        $tenant = Tenant::create([
+            'id' => $id,
+            'name' => $name,
+            'is_active' => true,
+        ]);
+
+        // CMS landing and the PPDB module use different tenancy resolvers:
+        // the public-domain guard needs the full host while
+        // InitializeTenancyBySubdomain resolves the subdomain fragment.
+        $tenant->domains()->create(['domain' => $id]);
+        $tenant->domains()->create(['domain' => "{$id}.localhost"]);
+        $tenant->run(function () use ($tenant): void {
+            $this->seedTenantRow($tenant);
+        });
+        $this->cmsTenantIds[] = $id;
+
+        return $tenant;
+    }
+
     public function test_tenant_root_uses_cms_landing_page_component(): void
     {
-        $this->createTestTenant('cms-home', 'Pesantren CMS', 'cms-home');
+        $this->createCmsTenant('cms-home', 'Pesantren CMS');
 
         $response = $this
             ->withHeaders([
@@ -61,7 +104,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_landing_page_only_exposes_active_sections_in_defined_order(): void
     {
-        $tenant = $this->createTestTenant('cms-section', 'Pesantren Section', 'cms-section');
+        $tenant = $this->createCmsTenant('cms-section', 'Pesantren Section');
 
         tenancy()->initialize($tenant);
 
@@ -116,7 +159,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_profile_section_exposes_about_vision_mission_and_contact_from_tenant_config(): void
     {
-        $tenant = $this->createTestTenant('cms-profile', 'Pesantren Profil', 'cms-profile');
+        $tenant = $this->createCmsTenant('cms-profile', 'Pesantren Profil');
 
         tenancy()->initialize($tenant);
 
@@ -173,7 +216,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_hero_section_config_is_normalized_and_rendered_from_tenant_config(): void
     {
-        $tenant = $this->createTestTenant('cms-hero', 'Pesantren Hero', 'cms-hero');
+        $tenant = $this->createCmsTenant('cms-hero', 'Pesantren Hero');
 
         tenancy()->initialize($tenant);
 
@@ -218,8 +261,8 @@ class CmsLandingPageTest extends TestCase
 
     public function test_landing_page_branding_and_contact_are_scoped_to_current_tenant(): void
     {
-        $tenantA = $this->createTestTenant('brand-a', 'Pesantren A', 'brand-a');
-        $tenantB = $this->createTestTenant('brand-b', 'Pesantren B', 'brand-b');
+        $tenantA = $this->createCmsTenant('brand-a', 'Pesantren A');
+        $tenantB = $this->createCmsTenant('brand-b', 'Pesantren B');
 
         tenancy()->initialize($tenantA);
         Setting::create([
@@ -270,8 +313,8 @@ class CmsLandingPageTest extends TestCase
 
     public function test_blog_section_exposes_only_current_tenant_published_articles(): void
     {
-        $tenantA = $this->createTestTenant('cms-blog-a', 'Pesantren Blog A', 'cms-blog-a');
-        $tenantB = $this->createTestTenant('cms-blog-b', 'Pesantren Blog B', 'cms-blog-b');
+        $tenantA = $this->createCmsTenant('cms-blog-a', 'Pesantren Blog A');
+        $tenantB = $this->createCmsTenant('cms-blog-b', 'Pesantren Blog B');
 
         tenancy()->initialize($tenantA);
         WebsiteSection::create([
@@ -336,7 +379,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_article_detail_route_renders_published_article_for_current_tenant(): void
     {
-        $tenant = $this->createTestTenant('cms-article', 'Pesantren Artikel', 'cms-article');
+        $tenant = $this->createCmsTenant('cms-article', 'Pesantren Artikel');
 
         tenancy()->initialize($tenant);
         Article::create([
@@ -369,8 +412,8 @@ class CmsLandingPageTest extends TestCase
 
     public function test_gallery_section_exposes_only_current_tenant_published_galleries_with_images(): void
     {
-        $tenantA = $this->createTestTenant('cms-gallery-a', 'Pesantren Galeri A', 'cms-gallery-a');
-        $tenantB = $this->createTestTenant('cms-gallery-b', 'Pesantren Galeri B', 'cms-gallery-b');
+        $tenantA = $this->createCmsTenant('cms-gallery-a', 'Pesantren Galeri A');
+        $tenantB = $this->createCmsTenant('cms-gallery-b', 'Pesantren Galeri B');
 
         tenancy()->initialize($tenantA);
         WebsiteSection::create([
@@ -457,7 +500,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_faq_section_exposes_only_valid_items_from_current_tenant_config(): void
     {
-        $tenant = $this->createTestTenant('cms-faq', 'Pesantren FAQ', 'cms-faq');
+        $tenant = $this->createCmsTenant('cms-faq', 'Pesantren FAQ');
 
         tenancy()->initialize($tenant);
         WebsiteSection::create([
@@ -509,7 +552,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_ppdb_cta_section_exposes_tenant_specific_copy_and_links_to_public_ppdb_form(): void
     {
-        $tenant = $this->createTestTenant('cms-ppdb', 'Pesantren PPDB', 'cms-ppdb');
+        $tenant = $this->createCmsTenant('cms-ppdb', 'Pesantren PPDB');
 
         tenancy()->initialize($tenant);
         WebsiteSection::create([
@@ -562,7 +605,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_testimonial_section_exposes_tenant_specific_sambutan_pimpinan(): void
     {
-        $tenant = $this->createTestTenant('cms-testimonial', 'Pesantren Testimoni', 'cms-testimonial');
+        $tenant = $this->createCmsTenant('cms-testimonial', 'Pesantren Testimoni');
 
         tenancy()->initialize($tenant);
         WebsiteSection::create([
@@ -612,7 +655,7 @@ class CmsLandingPageTest extends TestCase
 
     public function test_landing_page_seo_uses_tenant_specific_meta_configuration(): void
     {
-        $tenant = $this->createTestTenant('cms-seo', 'Pesantren SEO', 'cms-seo');
+        $tenant = $this->createCmsTenant('cms-seo', 'Pesantren SEO');
 
         tenancy()->initialize($tenant);
         WebsiteSetting::create([
@@ -656,8 +699,8 @@ class CmsLandingPageTest extends TestCase
 
     public function test_tenant_sitemap_lists_home_ppdb_and_published_articles_only(): void
     {
-        $tenantA = $this->createTestTenant('cms-sitemap-a', 'Pesantren Sitemap A', 'cms-sitemap-a');
-        $tenantB = $this->createTestTenant('cms-sitemap-b', 'Pesantren Sitemap B', 'cms-sitemap-b');
+        $tenantA = $this->createCmsTenant('cms-sitemap-a', 'Pesantren Sitemap A');
+        $tenantB = $this->createCmsTenant('cms-sitemap-b', 'Pesantren Sitemap B');
 
         tenancy()->initialize($tenantA);
         Article::create([

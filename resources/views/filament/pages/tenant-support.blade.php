@@ -27,6 +27,15 @@
                     <textarea id="support-description" wire:model="description" rows="5" maxlength="10000" class="w-full rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800" placeholder="Sebutkan langkah yang dilakukan dan pesan yang muncul."></textarea>
                     @error('description')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
                 </div>
+                <div>
+                    <label for="support-attachment" class="mb-1 block text-sm font-medium">Lampiran (opsional)</label>
+                    <input id="support-attachment" type="file" wire:model="attachment" accept=".pdf,.jpg,.jpeg,.png,.txt" class="block min-h-11 w-full rounded-lg border border-gray-300 p-2 text-sm dark:border-gray-700 dark:bg-gray-800">
+                    <p class="mt-1 text-xs text-gray-500">PDF, JPG, PNG, atau TXT; maksimum 10 MB. Lampiran disimpan privat untuk kasus ini.</p>
+                    @if ($attachment)
+                        <p class="mt-1 text-xs font-medium text-gray-700 dark:text-gray-200">{{ $attachment->getClientOriginalName() }}</p>
+                    @endif
+                    @error('attachment')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
+                </div>
                 <x-filament::button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="openTicket">Kirim permintaan bantuan</x-filament::button>
             </form>
         </section>
@@ -46,6 +55,16 @@
                     @if ($selected?->id === $ticket->id)
                         <div class="mt-4 space-y-3 border-t border-gray-200 pt-4 dark:border-white/10">
                             <p class="whitespace-pre-line text-sm leading-6 text-gray-700 dark:text-gray-300">{{ $ticket->description }}</p>
+                            @if ($ticket->attachments->isNotEmpty())
+                                <div class="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+                                    <p class="text-xs font-semibold text-gray-600 dark:text-gray-300">Lampiran</p>
+                                    <ul class="mt-2 space-y-1 text-sm">
+                                        @foreach ($ticket->attachments as $attachmentItem)
+                                            <li><a href="{{ route('support.attachment', $attachmentItem) }}" target="_blank" rel="noopener" class="font-medium text-primary-700 underline dark:text-primary-300">{{ $attachmentItem->original_name }}</a> <span class="text-xs text-gray-500">({{ number_format($attachmentItem->size / 1024, 0) }} KB)</span></li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
                             @foreach ($ticket->replies as $reply)
                                 <div class="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
                                     <div class="flex justify-between gap-2 text-xs text-gray-500"><span class="font-semibold">{{ $reply->author_name }}</span><time datetime="{{ $reply->created_at->toIso8601String() }}">{{ $reply->created_at->translatedFormat('d M Y, H:i') }}</time></div>

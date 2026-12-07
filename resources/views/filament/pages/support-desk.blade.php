@@ -14,6 +14,7 @@
                     </div>
                     <span class="mt-2 block font-semibold text-gray-950 dark:text-white">{{ $ticket->subject }}</span>
                     <span class="mt-1 block text-sm text-gray-600 dark:text-gray-300">{{ $ticket->tenant?->name ?? $ticket->tenant_id }}</span>
+                    <span class="mt-1 block text-xs text-gray-500">Penanggung jawab: {{ $ticket->assignedTo?->name ?? 'Belum ditugaskan' }}</span>
                     <span class="mt-2 block text-xs text-gray-500">{{ $ticket->last_reply_at?->translatedFormat('d M Y, H:i') ?? $ticket->created_at?->translatedFormat('d M Y, H:i') }}</span>
                 </button>
             @empty
@@ -27,19 +28,38 @@
                     <div>
                         <p class="text-xs font-semibold text-gray-500">{{ $selected->ticket_number }} · {{ $selected->tenant?->name }}</p>
                         <h2 class="mt-1 text-lg font-bold text-gray-950 dark:text-white">{{ $selected->subject }}</h2>
-                        <p class="mt-1 text-sm text-gray-500">Kategori: {{ ucfirst($selected->category) }} · Dampak: {{ str_replace('_', ' ', ucfirst($selected->impact)) }}</p>
+                        <p class="mt-1 text-sm text-gray-500">Dampak: {{ str_replace('_', ' ', ucfirst($selected->impact)) }}</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <select wire:model="assignedToUserId" aria-label="Penanggung jawab kasus" class="min-h-11 rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800">
+                            <option value="">Belum ditugaskan</option>
+                            @foreach ($platformStaff as $staff)
+                                <option value="{{ $staff->id }}">{{ $staff->name }}</option>
+                            @endforeach
+                        </select>
+                        <select wire:model="category" aria-label="Kategori kasus" class="min-h-11 rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800">
+                            <option value="akun">Akun dan akses</option><option value="website">Website pesantren</option><option value="modul">Fitur atau modul</option><option value="teknis">Gangguan teknis</option><option value="lainnya">Lainnya</option>
+                        </select>
                         <select wire:model="status" aria-label="Status kasus" class="min-h-11 rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800">
                             <option value="open">Terbuka</option><option value="waiting">Menunggu</option><option value="closed">Selesai</option>
                         </select>
                         <select wire:model="priority" aria-label="Prioritas kasus" class="min-h-11 rounded-lg border-gray-300 text-sm dark:border-gray-700 dark:bg-gray-800">
                             <option value="low">Rendah</option><option value="normal">Normal</option><option value="high">Tinggi</option><option value="urgent">Mendesak</option>
                         </select>
-                        <x-filament::button color="gray" wire:click="updateStatus">Simpan status</x-filament::button>
+                        <x-filament::button color="gray" wire:click="updateStatus">Simpan perubahan</x-filament::button>
                     </div>
                 </div>
                 <div class="my-4 rounded-lg bg-gray-50 p-4 text-sm leading-6 text-gray-700 dark:bg-gray-800 dark:text-gray-200 whitespace-pre-line">{{ $selected->description }}</div>
+                @if ($selected->attachments->isNotEmpty())
+                    <div class="mb-4 rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
+                        <p class="text-xs font-semibold text-gray-600 dark:text-gray-300">Lampiran tenant</p>
+                        <ul class="mt-2 space-y-1 text-sm">
+                            @foreach ($selected->attachments as $attachment)
+                                <li><a href="{{ route('support.attachment', $attachment) }}" target="_blank" rel="noopener" class="font-medium text-primary-700 underline dark:text-primary-300">{{ $attachment->original_name }}</a> <span class="text-xs text-gray-500">({{ number_format($attachment->size / 1024, 0) }} KB)</span></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <div class="max-h-[50vh] space-y-3 overflow-y-auto pr-1" aria-label="Percakapan kasus">
                     @foreach ($selected->replies as $reply)
                         <article class="rounded-lg border p-3 {{ $reply->is_internal ? 'border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30' : 'border-gray-200 dark:border-gray-700' }}">

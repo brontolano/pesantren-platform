@@ -41,6 +41,9 @@ class PusatModul extends Page
 
     protected string $view = 'filament.pages.pusat-modul';
 
+    /** Alasan terakhir ketika pemasangan diblokir sebelum menyentuh central DB. */
+    private ?string $installBlockReason = null;
+
     /** Penjelasan awam tiap fitur (1 kalimat). */
     private const DESKRIPSI = [
         'ppdb' => 'Penerimaan santri baru: formulir pendaftaran online, seleksi, & pengumuman.',
@@ -58,6 +61,29 @@ class PusatModul extends Page
         'pengadaan' => 'Pembelian, stok, & supplier.',
         'crm' => 'Funnel/pipeline calon santri (PPDB) + penawaran (quotation).',
         'koperasi' => 'Koperasi/POS: stok barang, lokasi gudang, batch & kedaluwarsa.',
+        'file_storage' => 'Penyimpanan dokumen dan media pesantren sesuai kapasitas layanan.',
+        'ai' => 'Asisten AI berbasis konten pengetahuan pesantren yang disetujui pengurus.',
+    ];
+
+    /** Pengguna utama agar katalog tidak hanya memakai nama teknis modul. */
+    private const PENGGUNA_UTAMA = [
+        'ppdb' => 'Panitia PPDB dan admin pesantren',
+        'portal_wali' => 'Admin pesantren dan wali santri',
+        'akademik' => 'Kepala madrasah, guru, dan admin akademik',
+        'asrama' => 'Pengasuh, musyrif, dan admin pesantren',
+        'tahfidz' => 'Ustadz tahfidz dan pengasuh',
+        'kesehatan' => 'Petugas UKS dan admin pesantren',
+        'kegiatan' => 'Panitia kegiatan dan pengasuh',
+        'mutu' => 'Tim penjaminan mutu dan pimpinan',
+        'ledger' => 'Bendahara dan akuntan pesantren',
+        'pajak' => 'Bendahara dan petugas pajak',
+        'payroll' => 'Bendahara dan admin kepegawaian',
+        'pembiayaan' => 'Pengurus sarana dan bendahara',
+        'pengadaan' => 'Petugas pengadaan dan gudang',
+        'crm' => 'Panitia PPDB dan tim penerimaan',
+        'koperasi' => 'Pengelola koperasi dan gudang',
+        'file_storage' => 'Admin pesantren dan pengelola dokumen',
+        'ai' => 'Admin konten pengetahuan dan pimpinan',
     ];
 
     public static function canAccess(): bool
@@ -86,6 +112,7 @@ class PusatModul extends Page
         $perluDisiapkan = [];
         $disarankan = [];
         $lainnya = [];
+        $belumDidukung = [];
 
         foreach (ModuleRegistry::query()->orderBy('sort')->get() as $m) {
             if ($m->is_core) {
@@ -96,25 +123,23 @@ class PusatModul extends Page
 
             $status = $svc->moduleStatus($m->key, $tenant);
 
-            // Modul development utk tenant non-dev (locked) → jangan tampilkan (hindari bingung).
-            if ($status === ModuleService::STATUS_LOCKED) {
-                continue;
-            }
-
             $kartu = [
                 'key' => $m->key,
                 'label' => $m->label,
                 'deskripsi' => self::DESKRIPSI[$m->key] ?? '',
+                'pengguna' => self::PENGGUNA_UTAMA[$m->key] ?? null,
                 'unit' => ModuleSetupMap::unit($m->key),
                 'setupUrl' => $this->setupUrl($m->key),
                 'progress' => $this->langkahProgress($m->key),
                 'prasyarat' => $this->labelPrasyarat($m->key),
+                'dampak' => $this->dampakPemasangan($m->key, $tenant, $svc, $status),
                 'direkomendasikan' => in_array($m->key, $rekomendasi, true),
             ];
 
             match ($status) {
                 ModuleService::STATUS_READY => $aktif[] = $kartu,
                 ModuleService::STATUS_INSTALLED => $perluDisiapkan[] = $kartu,
+                ModuleService::STATUS_LOCKED => $belumDidukung[] = $kartu,
                 default => $kartu['direkomendasikan'] ? $disarankan[] = $kartu : $lainnya[] = $kartu,
             };
         }
@@ -125,6 +150,7 @@ class PusatModul extends Page
             'perluDisiapkan' => $perluDisiapkan,
             'disarankan' => $disarankan,
             'lainnya' => $lainnya,
+            'belumDidukung' => $belumDidukung,
         ];
     }
 
@@ -148,7 +174,7 @@ class PusatModul extends Page
                 ->visible(fn (): bool => $this->adaDisarankanTersedia())
                 ->requiresConfirmation()
                 ->modalHeading('Pasang fitur yang disarankan')
-                ->modalDescription('Kami akan memasang fitur yang cocok untuk pesantren Anda beserta prasyaratnya. Anda tetap perlu melengkapi datanya agar siap dipakai.')
+                ->modalDescription(fn (): string => $this->ringkasanPemasanganDisarankan())
                 ->modalSubmitActionLabel('Ya, pasang semua')
                 ->action(fn () => $this->pasangDisarankan()),
         ];
@@ -160,6 +186,16 @@ class PusatModul extends Page
         $this->pastikanBoleh();
 
         $dipasang = $this->installModules([$module]);
+
+        if ($this->installBlockReason !== null) {
+            Notification::make()
+                ->title('Fitur belum bisa dipasang')
+                ->body($this->installBlockReason)
+                ->warning()
+                ->send();
+
+            return;
+        }
 
         if ($dipasang === []) {
             Notification::make()->title('Fitur sudah terpasang.')->info()->send();
@@ -204,6 +240,16 @@ class PusatModul extends Page
 
         $dipasang = $this->installModules($target);
 
+        if ($this->installBlockReason !== null) {
+            Notification::make()
+                ->title('Sebagian prasyarat belum tersedia')
+                ->body($this->installBlockReason)
+                ->warning()
+                ->send();
+
+            return;
+        }
+
         Notification::make()
             ->title(count($dipasang).' fitur dipasang')
             ->body('Lengkapi data tiap fitur agar siap dipakai (lihat kartu "Perlu dilengkapi").')
@@ -225,6 +271,16 @@ class PusatModul extends Page
         [$nyalakan, $matikan] = $this->rencanaModeSalaf();
 
         $dipasang = $this->installModules($nyalakan);
+
+        if ($this->installBlockReason !== null) {
+            Notification::make()
+                ->title('Mode Salaf belum bisa diterapkan')
+                ->body($this->installBlockReason)
+                ->warning()
+                ->send();
+
+            return;
+        }
 
         if ($matikan !== []) {
             $tid = tenant('id');
@@ -349,6 +405,8 @@ class PusatModul extends Page
      */
     private function installModules(array $modules): array
     {
+        $this->installBlockReason = null;
+
         $svc = app(ModuleService::class);
         $tenant = tenancy()->initialized ? tenant() : null;
 
@@ -356,6 +414,32 @@ class PusatModul extends Page
         $urut = [];
         foreach ($modules as $m) {
             $this->resolveDeps($m, $urut);
+        }
+
+        // Validasi seluruh rantai dependency sebelum menulis satu pun baris.
+        // Sebelumnya dependency yang hilang/terkunci dilewati, lalu modul utama
+        // tetap aktif dan meninggalkan status yang tidak dapat dipakai tenant.
+        $blocked = [];
+        foreach ($urut as $k) {
+            if ($svc->isCore($k)) {
+                continue;
+            }
+
+            if (! $svc->isRegistered($k)) {
+                $blocked[] = $k.' belum tersedia di katalog platform';
+
+                continue;
+            }
+
+            if ($svc->moduleStatus($k, $tenant) === ModuleService::STATUS_LOCKED) {
+                $blocked[] = $this->moduleLabel($k).' belum diizinkan untuk tenant ini';
+            }
+        }
+
+        if ($blocked !== []) {
+            $this->installBlockReason = 'Pemasangan dibatalkan: '.implode('; ', $blocked).'.';
+
+            return [];
         }
 
         // Hitung kesiapan instan SEBELUM masuk central() (UnitSetupRegistry baca DB tenant).
@@ -404,6 +488,11 @@ class PusatModul extends Page
         return $baru;
     }
 
+    private function moduleLabel(string $module): string
+    {
+        return (string) (ModuleRegistry::query()->where('key', $module)->value('label') ?? $module);
+    }
+
     /**
      * Kumpulkan prasyarat (DFS) → modul, urut prasyarat duluan. Anti-siklus via $acc.
      *
@@ -441,8 +530,13 @@ class PusatModul extends Page
         $steps = ModuleSetupMap::requiredSteps($module);
         $total = count($steps);
         $selesai = collect($steps)->where('done', true)->count();
+        $labels = collect($steps)
+            ->map(fn (array $step): string => (string) ($step['label'] ?? $step['key'] ?? ''))
+            ->filter()
+            ->values()
+            ->all();
 
-        return ['selesai' => $selesai, 'total' => $total];
+        return ['selesai' => $selesai, 'total' => $total, 'labels' => $labels];
     }
 
     /** Label prasyarat awam, mis. "Butuh: Buku Besar (Akuntansi)". */
@@ -456,6 +550,69 @@ class PusatModul extends Page
         $labels = ModuleRegistry::query()->whereIn('key', $deps)->pluck('label')->all();
 
         return 'Butuh: '.implode(', ', $labels);
+    }
+
+    /** Ringkasan dampak yang dibaca pengguna sebelum pemasangan tenant. */
+    private function dampakPemasangan(string $module, ?Tenant $tenant, ModuleService $svc, ?string $status = null): string
+    {
+        if ($status === ModuleService::STATUS_LOCKED) {
+            return 'Modul belum didukung untuk tenant ini. Pemasangan belum tersedia sampai platform merilisnya.';
+        }
+
+        $urut = [];
+        $this->resolveDeps($module, $urut);
+        $deps = array_values(array_filter($urut, fn (string $key): bool => $key !== $module));
+
+        $dependencyImpact = $deps === []
+            ? 'Tidak ada prasyarat tambahan.'
+            : 'Prasyarat: '.collect($deps)
+                ->map(function (string $key) use ($tenant, $svc): string {
+                    $status = $svc->moduleStatus($key, $tenant);
+                    $state = match ($status) {
+                        ModuleService::STATUS_READY => 'sudah siap',
+                        ModuleService::STATUS_INSTALLED => 'sudah dipasang, perlu setup',
+                        ModuleService::STATUS_LOCKED => 'belum diizinkan',
+                        default => 'akan dipasang',
+                    };
+
+                    return $this->moduleLabel($key).' ('.$state.')';
+                })
+                ->implode('; ').'.';
+
+        $progress = $this->langkahProgress($module);
+        $remaining = max(0, $progress['total'] - $progress['selesai']);
+        $setupImpact = $remaining > 0
+            ? $remaining.' langkah setup perlu diselesaikan setelah pemasangan.'
+            : 'Langsung siap setelah pemasangan.';
+
+        $activationImpact = match ($status) {
+            ModuleService::STATUS_READY => 'Modul sudah aktif dan siap untuk tenant ini.',
+            ModuleService::STATUS_INSTALLED => 'Modul sudah aktif untuk tenant ini, tetapi setup belum lengkap.',
+            default => 'Modul akan aktif untuk tenant ini setelah pemasangan.',
+        };
+
+        return $activationImpact.' '.$dependencyImpact.' '.$setupImpact;
+    }
+
+    /** Dampak gabungan untuk aksi pemasangan paket rekomendasi. */
+    private function ringkasanPemasanganDisarankan(): string
+    {
+        $svc = app(ModuleService::class);
+        $tenant = tenancy()->initialized ? tenant() : null;
+        $target = array_values(array_filter(
+            ModuleRecommendationRegistry::untukTenantSaatIni(),
+            fn (string $key): bool => $svc->moduleStatus($key, $tenant) === ModuleService::STATUS_AVAILABLE,
+        ));
+
+        if ($target === []) {
+            return 'Tidak ada fitur rekomendasi baru yang perlu dipasang.';
+        }
+
+        $dampak = collect($target)
+            ->map(fn (string $key): string => $this->moduleLabel($key).': '.$this->dampakPemasangan($key, $tenant, $svc, ModuleService::STATUS_AVAILABLE))
+            ->implode(' ');
+
+        return 'Fitur berikut akan aktif untuk tenant ini. Prasyarat yang belum aktif ikut dipasang dan data setup yang tersisa perlu dilengkapi setelahnya: '.$dampak;
     }
 
     private function adaDisarankanTersedia(): bool

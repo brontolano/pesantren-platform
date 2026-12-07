@@ -44,8 +44,16 @@ class PlatformInbox extends Page
 
         $tenantId = (string) tenant()->getTenantKey();
         $unread = PlatformAnnouncement::query()->visibleTo($tenantId)
-            ->whereDoesntHave('reads', fn ($query) => $query->where('tenant_id', $tenantId)->where('user_id', auth()->id())->whereNull('archived_at'))
-            ->whereDoesntHave('reads', fn ($query) => $query->where('tenant_id', $tenantId)->where('user_id', auth()->id())->whereNotNull('archived_at'))
+            ->where(fn ($query) => $query
+                ->where('priority', 'mendesak')
+                ->orWhereDoesntHave('reads', fn ($read) => $read
+                    ->where('tenant_id', $tenantId)
+                    ->where('user_id', auth()->id())
+                    ->whereNotNull('archived_at')))
+            ->whereDoesntHave('reads', fn ($query) => $query
+                ->where('tenant_id', $tenantId)
+                ->where('user_id', auth()->id())
+                ->whereNotNull('read_at'))
             ->count();
 
         return $unread > 0 ? (string) $unread : null;
@@ -62,9 +70,19 @@ class PlatformInbox extends Page
             ->limit(100);
 
         if ($this->folder === 'archive') {
-            $announcementsQuery->whereHas('reads', fn ($query) => $query->where('tenant_id', $tenantId)->where('user_id', $userId)->whereNotNull('archived_at'));
+            $announcementsQuery
+                ->where('priority', '!=', 'mendesak')
+                ->whereHas('reads', fn ($query) => $query
+                    ->where('tenant_id', $tenantId)
+                    ->where('user_id', $userId)
+                    ->whereNotNull('archived_at'));
         } else {
-            $announcementsQuery->whereDoesntHave('reads', fn ($query) => $query->where('tenant_id', $tenantId)->where('user_id', $userId)->whereNotNull('archived_at'));
+            $announcementsQuery->where(fn ($query) => $query
+                ->where('priority', 'mendesak')
+                ->orWhereDoesntHave('reads', fn ($read) => $read
+                    ->where('tenant_id', $tenantId)
+                    ->where('user_id', $userId)
+                    ->whereNotNull('archived_at')));
         }
 
         return ['announcements' => $announcementsQuery->get()];
@@ -95,6 +113,16 @@ class PlatformInbox extends Page
 
         $tenantId = (string) tenant()->getTenantKey();
         $announcement = PlatformAnnouncement::query()->visibleTo($tenantId)->findOrFail($announcementId);
+        if ($announcement->priority === 'mendesak') {
+            Notification::make()
+                ->title('Pesan mendesak tetap berada di kotak masuk')
+                ->body('Baca dan tandai sebagai selesai bila tindak lanjutnya sudah dilakukan.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
         $read = PlatformAnnouncementRead::query()->firstOrNew([
             'platform_announcement_id' => $announcement->getKey(),
             'tenant_id' => $tenantId,

@@ -4,6 +4,7 @@ namespace Modules\PPDB\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\PublicTenantDomain;
 use App\Support\TenantCustomizationRegistry;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class LandingRegistrationController extends Controller
         PpdbRegistrationNumberService $registrationNumberService,
         AlbaKidsRegistrationNotificationService $notificationService,
     ): RedirectResponse {
+        PublicTenantDomain::resolve($request);
         abort_unless($this->inlineAdmissionEnabled(), 404);
 
         $validated = $request->validate([

@@ -31,12 +31,12 @@ class PlatformOperationsConsoleTest extends TestCase
         $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles',
-            'platform_support_tickets', 'platform_support_replies', 'platform_announcements',
+            'platform_support_tickets', 'platform_support_replies', 'platform_support_attachments', 'platform_announcements',
             'platform_announcement_reads', 'failed_jobs', 'jobs',
             'platform_runtime_heartbeats',
         ]);
         $this->truncatePpdbTables([
-            'platform_support_replies', 'platform_support_tickets', 'platform_announcement_reads',
+            'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets', 'platform_announcement_reads',
             'platform_announcements', 'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
             'platform_runtime_heartbeats',
         ]);
@@ -144,6 +144,7 @@ class PlatformOperationsConsoleTest extends TestCase
     public function test_operator_dapat_mengubah_status_dan_membalas_kasus_dengan_izin_pusat(): void
     {
         $admin = $this->makeUser('support@pesantren.test', null, 'super_admin');
+        $assignee = $this->makeUser('assignee@pesantren.test', null, 'super_admin');
         $tenant = $this->createTestTenant('tenant-support', 'Pesantren Support');
         $ticket = PlatformSupportTicket::query()->create([
             'ticket_number' => 'PO-TEST-002',
@@ -161,6 +162,11 @@ class PlatformOperationsConsoleTest extends TestCase
             ->set('selectedTicketId', $ticket->id)
             ->set('replyBody', 'Kami sedang memeriksa akses akun Anda.')
             ->call('reply')
+            ->set('assignedToUserId', $assignee->id)
+            ->set('category', 'website')
+            ->set('status', 'waiting')
+            ->set('priority', 'high')
+            ->call('updateStatus')
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('platform_support_replies', [
@@ -169,6 +175,36 @@ class PlatformOperationsConsoleTest extends TestCase
             'body' => 'Kami sedang memeriksa akses akun Anda.',
         ]);
         $this->assertSame('waiting', $ticket->fresh()->status);
+        $this->assertSame('website', $ticket->fresh()->category);
+        $this->assertSame('high', $ticket->fresh()->priority);
+        $this->assertSame($assignee->id, $ticket->fresh()->assigned_to_user_id);
+    }
+
+    public function test_assignment_kasus_menolak_staf_tenant(): void
+    {
+        $admin = $this->makeUser('support-assignment@pesantren.test', null, 'super_admin');
+        $tenant = $this->createTestTenant('tenant-assignment-gate', 'Pesantren Assignment Gate');
+        $tenantStaff = $this->makeUser('tenant-assignment@pesantren.test', $tenant->id, 'super_admin');
+        $ticket = PlatformSupportTicket::query()->create([
+            'ticket_number' => 'PO-TEST-ASSIGNMENT-GATE',
+            'tenant_id' => $tenant->id,
+            'created_by_user_id' => $admin->id,
+            'category' => 'teknis',
+            'subject' => 'Uji batas penanggung jawab',
+            'description' => 'Staf tenant tidak boleh menerima assignment platform.',
+            'status' => 'open',
+            'priority' => 'normal',
+        ]);
+
+        $this->actingAs($admin);
+        Livewire::test(SupportDesk::class)
+            ->set('selectedTicketId', $ticket->id)
+            ->set('assignedToUserId', $tenantStaff->id)
+            ->call('updateStatus')
+            ->assertHasErrors(['assignedToUserId']);
+
+        $this->assertNull($ticket->fresh()->assigned_to_user_id);
+        $this->assertSame($tenant->id, $ticket->fresh()->tenant_id);
     }
 
     public function test_admin_surface_mengharuskan_superadmin_platform(): void

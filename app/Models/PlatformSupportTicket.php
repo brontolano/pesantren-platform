@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PlatformSupportTicket extends Model
 {
     protected $fillable = [
-        'ticket_number', 'tenant_id', 'created_by_user_id', 'category', 'impact', 'priority', 'subject', 'description',
+        'ticket_number', 'tenant_id', 'created_by_user_id', 'assigned_to_user_id', 'category', 'impact', 'priority', 'subject', 'description',
         'status', 'status_updated_by', 'status_updated_at', 'last_reply_at',
     ];
 
@@ -29,9 +29,19 @@ class PlatformSupportTicket extends Model
         return $this->hasMany(PlatformSupportReply::class);
     }
 
+    public function attachments(): HasMany
+    {
+        return $this->hasMany(PlatformSupportAttachment::class);
+    }
+
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class, 'tenant_id');
+    }
+
+    public function assignedTo(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to_user_id');
     }
 
     public function getConnectionName(): ?string

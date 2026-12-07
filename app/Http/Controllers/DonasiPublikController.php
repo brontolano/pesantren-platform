@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use App\Support\PublicTenantDomain;
 use App\Support\TenantBranding;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class DonasiPublikController extends Controller
 {
     public function index(): View
     {
-        abort_unless(tenancy()->initialized && tenant() !== null, 404);
+        $this->ensurePublicTenant();
 
         return view('tenant.donasi.index', [
             'nama' => TenantBranding::name(tenant('name') ?? 'Pesantren'),
@@ -36,7 +37,7 @@ class DonasiPublikController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_unless(tenancy()->initialized && tenant() !== null, 404);
+        $this->ensurePublicTenant();
 
         $data = $request->validate([
             'program_donasi_id' => ['required', 'integer', 'exists:program_donasi,id'],
@@ -63,7 +64,7 @@ class DonasiPublikController extends Controller
 
     public function terimaKasih(string $ref): View
     {
-        abort_unless(tenancy()->initialized && tenant() !== null, 404);
+        $this->ensurePublicTenant();
 
         $donasi = Donasi::query()->where('client_ref', $ref)->firstOrFail();
 
@@ -77,7 +78,7 @@ class DonasiPublikController extends Controller
 
     public function uploadBukti(Request $request, string $ref): RedirectResponse
     {
-        abort_unless(tenancy()->initialized && tenant() !== null, 404);
+        $this->ensurePublicTenant();
 
         $donasi = Donasi::query()
             ->where('client_ref', $ref)
@@ -103,5 +104,10 @@ class DonasiPublikController extends Controller
         return redirect()
             ->route('tenant.donasi.terima-kasih', ['ref' => $donasi->client_ref])
             ->with('bukti_sukses', true);
+    }
+
+    private function ensurePublicTenant(): void
+    {
+        PublicTenantDomain::resolve(request());
     }
 }

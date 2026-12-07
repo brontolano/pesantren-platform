@@ -29,6 +29,11 @@ class TenantWebsiteService
         $contact = is_array($previewDraft['contact'] ?? null)
             ? $previewDraft['contact']
             : WebsiteSetting::getTenantValue('contact', []);
+        $mapsUrl = is_string($contact['maps_url'] ?? null)
+            && preg_match('/^https?:\/\//i', $contact['maps_url'])
+            ? $contact['maps_url']
+            : null;
+        $officialLinks = $this->buildOfficialLinks($contact);
         $seo = is_array($previewDraft['seo'] ?? null)
             ? $previewDraft['seo']
             : WebsiteSetting::getTenantValue('seo', []);
@@ -68,6 +73,8 @@ class TenantWebsiteService
                 'address' => $contact['address'] ?? 'Alamat pesantren belum diatur.',
                 'phone' => $contact['phone'] ?? '',
                 'email' => $contact['email'] ?? '',
+                'mapsUrl' => $mapsUrl,
+                'officialLinks' => $officialLinks,
             ],
             'seo' => [
                 'title' => $title,
@@ -88,6 +95,7 @@ class TenantWebsiteService
                     'image' => $ogImageUrl,
                     'telephone' => $contact['phone'] ?? null,
                     'email' => $contact['email'] ?? null,
+                    'sameAs' => array_column($officialLinks, 'url'),
                     'address' => array_filter([
                         '@type' => 'PostalAddress',
                         'streetAddress' => $contact['address'] ?? null,
@@ -347,9 +355,9 @@ class TenantWebsiteService
             'imageUrl' => $config['imageUrl'] ?? null,
             'imageAlt' => $config['imageAlt'] ?? ($config['title'] ?? 'Hero pesantren'),
             'primaryCtaLabel' => $config['primaryCtaLabel'] ?? 'Daftar PPDB',
-            'primaryCtaHref' => $config['primaryCtaHref'] ?? '/ppdb',
+            'primaryCtaHref' => $this->normalizePublicHref($config['primaryCtaHref'] ?? null, '/ppdb'),
             'secondaryCtaLabel' => $config['secondaryCtaLabel'] ?? 'Hubungi Pesantren',
-            'secondaryCtaHref' => $config['secondaryCtaHref'] ?? '#kontak',
+            'secondaryCtaHref' => $this->normalizePublicHref($config['secondaryCtaHref'] ?? null, '#kontak'),
             'stats' => array_values(array_map(
                 fn (array $stat): array => [
                     'label' => $stat['label'] ?? 'Info',
@@ -493,7 +501,7 @@ class TenantWebsiteService
             'title' => $config['title'] ?? 'Penerimaan Santri Baru',
             'body' => $config['body'] ?? 'Pendaftaran online tersedia 24 jam. Isi formulir PPDB dan pantau progres secara mandiri.',
             'buttonLabel' => $config['buttonLabel'] ?? 'Buka Form PPDB',
-            'buttonHref' => $config['buttonHref'] ?? '/ppdb',
+            'buttonHref' => $this->normalizePublicHref($config['buttonHref'] ?? null, '/ppdb'),
             'helperText' => $config['helperText'] ?? 'Calon santri dapat mengisi formulir, mengunggah dokumen, dan memantau status seleksi dari tenant ini.',
         ];
     }
@@ -602,7 +610,7 @@ class TenantWebsiteService
             'leaderRole' => $config['leaderRole'] ?? 'Mudir Aam',
             'leaderPhotoUrl' => $config['leaderPhotoUrl'] ?? null,
             'ctaLabel' => $config['ctaLabel'] ?? 'Hubungi Pesantren',
-            'ctaHref' => $config['ctaHref'] ?? '#kontak',
+            'ctaHref' => $this->normalizePublicHref($config['ctaHref'] ?? null, '#kontak'),
             'highlights' => array_values(array_filter(
                 array_map(
                     fn ($item): ?string => is_string($item) && trim($item) !== '' ? trim($item) : null,
@@ -624,6 +632,56 @@ class TenantWebsiteService
         $description = is_string($preferredDescription) ? trim($preferredDescription) : '';
 
         return $description !== '' ? Str::limit($description, 160, '') : Str::limit($fallback, 160, '');
+    }
+
+    /**
+     * Keep editor-controlled CTA targets navigable without allowing script or
+     * scheme-relative URLs to reach public anchor attributes.
+     */
+    protected function normalizePublicHref(mixed $value, string $fallback): string
+    {
+        $value = is_string($value) ? trim($value) : '';
+
+        if ($value === '' || str_contains($value, '\\') || preg_match('/[\s<>"\']/', $value) === 1 || str_starts_with($value, '//')) {
+            return $fallback;
+        }
+
+        if (str_starts_with($value, '#') || str_starts_with($value, '/')) {
+            return $value;
+        }
+
+        if (preg_match('/^https?:\/\//i', $value) === 1 && filter_var($value, FILTER_VALIDATE_URL) !== false) {
+            return $value;
+        }
+
+        if (preg_match('/^(?:mailto|tel):[^\s<>"\']+$/i', $value) === 1) {
+            return $value;
+        }
+
+        return $fallback;
+    }
+
+    /** Tautan resmi yang dipilih tenant, hanya URL HTTP(S) yang boleh tampil publik. */
+    protected function buildOfficialLinks(array $contact): array
+    {
+        $definitions = [
+            'website_url' => 'Website resmi',
+            'instagram_url' => 'Instagram',
+            'facebook_url' => 'Facebook',
+            'youtube_url' => 'YouTube',
+        ];
+
+        return collect($definitions)
+            ->map(function (string $label, string $key) use ($contact): ?array {
+                $url = $this->normalizePublicHref($contact[$key] ?? null, '');
+
+                return preg_match('/^https?:\/\//i', $url) === 1
+                    ? ['label' => $label, 'url' => $url]
+                    : null;
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 
     /**

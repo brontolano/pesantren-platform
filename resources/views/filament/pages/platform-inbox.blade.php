@@ -26,7 +26,11 @@
                         @else
                             <x-filament::button size="sm" color="gray" wire:click="markAsRead({{ $announcement->id }})" wire:loading.attr="disabled" wire:target="markAsRead">Tandai sudah dibaca</x-filament::button>
                         @endif
-                        <x-filament::button size="sm" color="gray" wire:click="toggleArchive({{ $announcement->id }})" wire:loading.attr="disabled" wire:target="toggleArchive">{{ $folder === 'archive' ? 'Kembalikan' : 'Arsipkan' }}</x-filament::button>
+                        @if ($announcement->priority === 'mendesak')
+                            <span class="text-xs font-medium text-rose-700 dark:text-rose-300">Tetap di kotak masuk</span>
+                        @else
+                            <x-filament::button size="sm" color="gray" wire:click="toggleArchive({{ $announcement->id }})" wire:loading.attr="disabled" wire:target="toggleArchive">{{ $folder === 'archive' ? 'Kembalikan' : 'Arsipkan' }}</x-filament::button>
+                        @endif
                     </div>
                 </div>
                 <div class="mt-3 whitespace-pre-line text-sm leading-6 text-gray-700 dark:text-gray-300">{{ $announcement->body }}</div>

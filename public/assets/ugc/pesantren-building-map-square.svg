@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+<title id="title">Pesantren.Online building map</title>
+<desc id="desc">Original square isometric cutaway illustration of a multi-floor Pesantren.Online building.</desc>
+<defs>
+  <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#0b211c"/><stop offset="1" stop-color="#173f35"/></linearGradient>
+  <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#4d927d" stop-opacity=".72"/><stop offset="1" stop-color="#173f35" stop-opacity=".92"/></linearGradient>
+  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#c7e2d3" stroke-opacity=".12"/></pattern>
+  <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1000" height="1000" fill="url(#bg)"/>
+<rect x="60" y="60" width="880" height="880" fill="url(#grid)" stroke="#d4a84f" stroke-opacity=".5"/>
+<g opacity=".7" fill="none" stroke="#d4a84f"><path d="M90 810H910M130 850H870"/><path d="M500 100V880" stroke-dasharray="4 12"/></g>
+<g transform="translate(150 120)">
+  <path d="M100 170L500 40L750 160L350 300Z" fill="#4d927d" fill-opacity=".45" stroke="#d4a84f" stroke-width="3"/>
+  <path d="M100 170V650L350 790V300Z" fill="#102d26" stroke="#c7e2d3" stroke-opacity=".6" stroke-width="3"/>
+  <path d="M350 300V790L750 650V160Z" fill="url(#glass)" stroke="#c7e2d3" stroke-opacity=".6" stroke-width="3"/>
+  <g fill="none" stroke="#d4a84f" stroke-width="4" stroke-opacity=".9">
+    <path d="M100 290L350 430L750 290"/><path d="M100 410L350 550L750 410"/><path d="M100 530L350 670L750 530"/>
+  </g>
+  <g fill="#d4a84f" filter="url(#glow)"><circle cx="205" cy="234" r="7"/><circle cx="455" cy="374" r="7"/><circle cx="605" cy="334" r="7"/><circle cx="350" cy="610" r="7"/></g>
+  <g fill="#f7f1e7" font-family="Arial, sans-serif" font-weight="700" text-anchor="middle"><text x="500" y="115" font-size="30" letter-spacing="5">PESANTREN</text><text x="500" y="150" font-size="28" fill="#d4a84f" letter-spacing="4">.ONLINE</text></g>
+  <g fill="#c7e2d3" font-family="monospace" font-size="16" letter-spacing="2"><text x="35" y="205">99 // CONTROL</text><text x="35" y="325">01—03 // MODULES</text><text x="35" y="445">00 // RECEPTION</text></g>
+  <g stroke="#d4a84f" stroke-width="2" fill="none"><path d="M35 215H90"/><path d="M35 335H90"/><path d="M35 455H90"/></g>
+</g>
+<g fill="#c7e2d3" font-family="monospace" font-size="14" letter-spacing="2"><text x="85" y="900">ISOMETRIC CAMPUS MAP / 01</text><text x="735" y="900">COORD 00.99</text></g>
+</svg>

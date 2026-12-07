@@ -3,6 +3,7 @@
 namespace Modules\CMS\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\Response;
 use Modules\CMS\Models\Article;
 
@@ -10,6 +11,8 @@ class SitemapController extends Controller
 {
     public function __invoke(): Response
     {
+        PublicTenantDomain::resolve(request());
+
         $urls = collect([
             [
                 'loc' => url('/'),

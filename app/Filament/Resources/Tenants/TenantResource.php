@@ -7,7 +7,9 @@ use App\Filament\Resources\Tenants\Pages\EditTenant;
 use App\Filament\Resources\Tenants\Pages\ListTenants;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Services\DnsOtomasiService;
+use App\Services\DomainVerificationService;
 use App\Services\TenantHealthCheck;
 use App\Services\TenantRecoveryService;
 use Filament\Actions\Action;
@@ -27,6 +29,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 class TenantResource extends Resource
@@ -84,6 +87,30 @@ class TenantResource extends Resource
             ->all();
     }
 
+    /** Ringkasan status tujuan domain agar operator tidak hanya melihat hostname. */
+    public static function domainStatusSummary(Tenant $record): string
+    {
+        if ($record->domains->isEmpty()) {
+            return 'Belum ada domain';
+        }
+
+        return $record->domains->map(function ($domain): string {
+            $type = match ((string) $domain->type) {
+                'website' => 'website publik',
+                'sistem' => 'sistem/login',
+                default => 'subdomain platform',
+            };
+
+            $status = (string) $domain->type === 'subdomain'
+                ? 'dikelola platform'
+                : (filled($domain->verified_at)
+                    ? 'terverifikasi'
+                    : (filled($domain->verification_token) ? 'menunggu bukti' : 'belum diverifikasi'));
+
+            return "{$domain->domain} ({$type}: {$status})";
+        })->implode(' · ');
+    }
+
     /** Jalankan aksi DNS (cek/otomasi) untuk semua custom domain lalu tampilkan notifikasi ramah. */
     protected static function jalankanAksiDns(Tenant $record, \Closure $aksi): void
     {
@@ -133,7 +160,7 @@ class TenantResource extends Resource
                     ->label('Telepon / WhatsApp (internal platform)')
                     ->tel()
                     ->maxLength(40),
-                Textarea::make('address')
+                Textarea::make('contact_address')
                     ->label('Alamat Korespondensi (internal platform)')
                     ->rows(3)
                     ->maxLength(500)
@@ -174,6 +201,11 @@ class TenantResource extends Resource
                 TextColumn::make('id')->label('Tenant ID')->searchable()->sortable(),
                 TextColumn::make('name')->label('Nama Pesantren')->searchable()->sortable(),
                 TextColumn::make('domains.domain')->label('Domain')->badge()->separator(','),
+                TextColumn::make('domain_status')
+                    ->label('Status domain')
+                    ->state(fn (Tenant $record): string => static::domainStatusSummary($record))
+                    ->wrap()
+                    ->limit(140),
                 IconColumn::make('is_active')->label('Aktif')->boolean(),
                 TextColumn::make('created_at')->label('Dibuat')->dateTime('d M Y H:i')->sortable(),
             ])
@@ -210,15 +242,115 @@ class TenantResource extends Resource
                     ->label('Suspend')
                     ->icon('heroicon-o-pause-circle')
                     ->color('danger')
-                    ->action(fn (Tenant $record) => $record->update(['is_active' => false]))
+                    ->action(function (Tenant $record): void {
+                        abort_unless(static::userCanManageTenants(), 403);
+                        $record->update(['is_active' => false]);
+                        app(AuditLogger::class)->log('tenant.status_changed', auth()->user(), $record, [
+                            'before' => true,
+                            'after' => false,
+                            'source' => 'table_action',
+                        ]);
+                    })
                     ->requiresConfirmation()
                     ->visible(fn (Tenant $record): bool => $record->is_active),
                 Action::make('activate')
                     ->label('Aktifkan')
                     ->icon('heroicon-o-play-circle')
                     ->color('success')
-                    ->action(fn (Tenant $record) => $record->update(['is_active' => true]))
+                    ->action(function (Tenant $record): void {
+                        abort_unless(static::userCanManageTenants(), 403);
+                        $record->update(['is_active' => true]);
+                        app(AuditLogger::class)->log('tenant.status_changed', auth()->user(), $record, [
+                            'before' => false,
+                            'after' => true,
+                            'source' => 'table_action',
+                        ]);
+                    })
                     ->visible(fn (Tenant $record): bool => ! $record->is_active),
+
+                Action::make('domain_verification')
+                    ->label('Cek verifikasi domain')
+                    ->icon('heroicon-o-shield-check')
+                    ->color('gray')
+                    ->visible(fn (Tenant $record): bool => $record->domains->isNotEmpty())
+                    ->form(fn (Tenant $record): array => [
+                        Select::make('domain_id')
+                            ->label('Tujuan domain')
+                            ->options($record->domains->mapWithKeys(fn ($domain): array => [
+                                (string) $domain->getKey() => "{$domain->domain} ({$domain->type})",
+                            ])->all())
+                            ->required()
+                            ->native(false),
+                        Toggle::make('rotate_token')
+                            ->label('Putar token verifikasi')
+                            ->helperText('Gunakan jika token lama bocor atau bukti kepemilikan perlu diulang.')
+                            ->default(false),
+                    ])
+                    ->action(function (Tenant $record, array $data): void {
+                        abort_unless(static::userCanManageTenants(), 403);
+
+                        $domain = $record->domains()->whereKey($data['domain_id'] ?? null)->firstOrFail();
+                        $rotateToken = (bool) ($data['rotate_token'] ?? false);
+                        if ((string) $domain->type === 'subdomain') {
+                            Notification::make()
+                                ->title('Subdomain platform dikelola otomatis')
+                                ->body('Subdomain ini tidak memerlukan verifikasi kepemilikan manual.')
+                                ->info()
+                                ->send();
+
+                            return;
+                        }
+
+                        if (filled($domain->verified_at) && ! $rotateToken) {
+                            Notification::make()
+                                ->title('Domain sudah terverifikasi')
+                                ->body("{$domain->domain} terakhir diverifikasi pada ".Carbon::parse($domain->verified_at)->format('d M Y H:i').'.')
+                                ->success()
+                                ->send();
+
+                            return;
+                        }
+
+                        $service = app(DomainVerificationService::class);
+                        $hadToken = filled($domain->verification_token);
+                        $token = $rotateToken
+                            ? $service->rotateToken($domain)
+                            : $service->issueToken($domain);
+                        $hasil = $service->verify($domain->fresh());
+
+                        app(AuditLogger::class)->log(
+                            'domain.verification_checked',
+                            auth()->user(),
+                            $domain->fresh(),
+                            [
+                                'domain' => $domain->domain,
+                                'type' => (string) $domain->type,
+                                'challenge' => $rotateToken ? 'rotated' : ($hadToken ? 'reused' : 'issued'),
+                                'status' => $hasil['verified'] ? 'verified' : 'pending',
+                                'method' => $hasil['method'],
+                            ],
+                        );
+
+                        if ($hasil['verified']) {
+                            Notification::make()
+                                ->title('Domain terverifikasi')
+                                ->body("{$domain->domain} terverifikasi melalui {$hasil['method']}.")
+                                ->success()
+                                ->send();
+
+                            return;
+                        }
+
+                        Notification::make()
+                            ->title('Domain belum terverifikasi')
+                            ->body(
+                                "Pasang TXT {$domain->domain} dengan nilai ".DomainVerificationService::TXT_PREFIX.$token
+                                ." atau unggah nilai token yang sama ke https://{$domain->domain}/.well-known/pesantren-verify.txt, lalu klik cek lagi."
+                            )
+                            ->warning()
+                            ->persistent()
+                            ->send();
+                    }),
 
                 // === DNS custom domain: 2 opsi (manual + otomasi) — Refs #350 ===
                 ActionGroup::make([
@@ -262,6 +394,10 @@ class TenantResource extends Resource
                     ->icon('heroicon-o-arrow-uturn-right')
                     ->color('gray')
                     ->visible(fn (Tenant $record): bool => $record->domains->count() > 1)
+                    ->requiresConfirmation()
+                    ->modalHeading('Ubah domain utama tenant?')
+                    ->modalDescription('Perubahan ini memengaruhi redirect kanonis untuk permintaan GET. Domain lain tetap disimpan.')
+                    ->modalSubmitActionLabel('Simpan domain utama')
                     ->form(fn (Tenant $record): array => [
                         Select::make('canonical_domain')
                             ->label('Jadikan Domain Utama (kanonis)')
@@ -282,6 +418,11 @@ class TenantResource extends Resource
                         if ($pilihan !== '') {
                             $record->domains()->where('domain', $pilihan)->update(['is_canonical' => true]);
                         }
+
+                        app(AuditLogger::class)->log('domain.canonicality_updated', auth()->user(), $record, [
+                            'tenant_id' => $record->getKey(),
+                            'canonical_domain' => $pilihan !== '' ? $pilihan : null,
+                        ]);
 
                         Notification::make()
                             ->title($pilihan !== ''

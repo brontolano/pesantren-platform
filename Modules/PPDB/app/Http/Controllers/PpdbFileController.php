@@ -3,6 +3,7 @@
 namespace Modules\PPDB\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Support\PublicTenantDomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Modules\PPDB\Models\CalonSantri;
@@ -55,6 +56,7 @@ class PpdbFileController extends Controller
      */
     public function signedDoc(Request $request, int $candidate, string $type): StreamedResponse
     {
+        PublicTenantDomain::resolve($request);
         abort_unless(in_array($type, ['bukti', 'kk', 'akta'], true), 404);
 
         $c = CalonSantri::findOrFail($candidate);

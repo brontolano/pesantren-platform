@@ -45,9 +45,20 @@ class TenantCustomizationRegistry
         static::$settingMemo = [];
     }
 
-    /** Komponen halaman landing Inertia untuk tenant saat ini. */
-    public static function landingComponent(): string
+    /**
+     * Komponen halaman landing Inertia untuk tenant saat ini.
+     *
+     * Pilihan tema publik yang tersimpan hanya mengalahkan config legacy bila
+     * tema tersebut tersedia untuk tenant aktif. Custom component lama tetap
+     * menjadi fallback agar tenant yang belum punya kontrak tema tidak berubah.
+     */
+    public static function landingComponent(?string $theme = null): string
     {
+        $themeComponent = PublicWebsiteThemeRegistry::componentFor($theme);
+        if ($themeComponent !== null) {
+            return $themeComponent;
+        }
+
         return (string) static::value('landing_component');
     }
 
