@@ -40,7 +40,7 @@
                 </p>
             </div>
         @else
-            @if($errors->any())
+            @if(isset($errors) && $errors->any())
                 <div role="alert">
                     <strong>Periksa isian:</strong>
                     <ul>
