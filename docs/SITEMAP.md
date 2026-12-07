@@ -5,7 +5,7 @@ Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `t
 ## Halaman utama
 
 - `/`
-- `/platform`
+- `/platform-info`
 - `/jelajahi-platform`
 - `/layanan`
 - `/cara-kerja`

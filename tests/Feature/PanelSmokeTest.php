@@ -20,6 +20,7 @@ class PanelSmokeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->withoutVite();
 
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions',
@@ -40,6 +41,14 @@ class PanelSmokeTest extends TestCase
 
         $this->assertNotSame(500, $response->getStatusCode(), 'Dashboard panel platform tidak boleh 500');
         $response->assertRedirect();
+    }
+
+    public function test_halaman_informasi_platform_memakai_rute_publik_terpisah(): void
+    {
+        $response = $this->get('/platform-info');
+
+        $response->assertSuccessful();
+        $response->assertSee('Satu platform, ruang lembaga tetap terpisah.');
     }
 
     public function test_health_endpoint_200(): void

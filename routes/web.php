@@ -76,7 +76,9 @@ Route::get('/', function () {
     return app()->call([app(TenantLandingPageController::class), '__invoke']);
 })->name('home');
 
-Route::get('/platform', fn () => app(PublicPlatformController::class)->page('platform'))->name('public.platform');
+// `/platform` dicadangkan untuk dashboard Filament pusat. Halaman informasi
+// publik memakai URL terpisah agar tidak menimpa route root panel admin.
+Route::get('/platform-info', fn () => app(PublicPlatformController::class)->page('platform'))->name('public.platform.info');
 Route::view('/jelajahi-platform', 'platform-explore')->name('public.platform.explore');
 Route::get('/blog', [CentralBlogController::class, 'index'])->name('public.blog.index');
 Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
@@ -137,7 +139,7 @@ Route::get('/sitemap.xml', function () {
     $urls = ['/'];
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
         $urls = array_merge($urls, [
-            '/platform', '/jelajahi-platform', '/layanan', '/cara-kerja', '/untuk-lembaga',
+            '/platform-info', '/jelajahi-platform', '/layanan', '/cara-kerja', '/untuk-lembaga',
             '/status', '/bantuan', '/tentang', '/kontak', '/privasi', '/ketentuan',
             '/aksesibilitas', '/daftar', '/brand', '/resepsionis', '/kesantrian', '/sdm',
             '/sarpras', '/komunikasi', '/administrasi', '/akademik', '/keuangan', '/pusat-kendali',
