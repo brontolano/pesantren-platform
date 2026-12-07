@@ -53,7 +53,7 @@
 
             <form method="post" action="{{ route('public.register.store') }}">
                 @csrf
-                <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) Str::uuid()) }}">
+                <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::uuid()) }}">
                 <input type="hidden" name="source" value="website">
                 <div style="position:absolute;left:-10000px" aria-hidden="true">
                     <label>Website<input name="website" tabindex="-1" autocomplete="off"></label>
