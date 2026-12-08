@@ -14,13 +14,13 @@
     <link rel="canonical" href="{{ url('/') }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
-    <meta property="og:title" content="pesantren.online · Pendamping digital lembaga">
+    <meta property="og:title" content="pesantren.online · Pendamping digitalisasi pesantren">
     <meta property="og:description" content="Pendamping digital untuk pesantren dan lembaga Islam serta sosial yang terus bertumbuh.">
     <meta property="og:image" content="{{ asset('assets/landing/hero-product.png') }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
-    <title>pesantren.online · Pendamping digital lembaga</title>
+    <title>pesantren.online · Pendamping digitalisasi pesantren</title>
     @vite(['resources/css/app.css', 'resources/css/public-home.css', 'resources/js/public-home.js'])
 </head>
 <body class="site-home">
