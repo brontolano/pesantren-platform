@@ -43,12 +43,11 @@ class PanelSmokeTest extends TestCase
         $response->assertRedirect();
     }
 
-    public function test_halaman_informasi_platform_memakai_rute_publik_terpisah(): void
+    public function test_halaman_informasi_platform_lama_sudah_dihapus(): void
     {
         $response = $this->get('/platform-info');
 
-        $response->assertSuccessful();
-        $response->assertSee('Satu platform, ruang lembaga tetap terpisah.');
+        $response->assertNotFound();
     }
 
     public function test_health_endpoint_200(): void

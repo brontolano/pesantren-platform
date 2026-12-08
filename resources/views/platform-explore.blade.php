@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Jelajahi ruang kerja digital pesantren.online untuk membantu lembaga menata pekerjaan dan mengembangkan layanan.">
     <meta name="theme-color" content="#102d26">
+    @include('partials.favicon')
     <title>Jelajahi platform · pesantren.online</title>
     @vite(['resources/css/app.css', 'resources/css/public-home.css'])
     <style>
@@ -32,13 +33,30 @@
         .explore-section-heading { display:flex; justify-content:space-between; align-items:end; gap:40px; margin-bottom:44px; }
         .explore-section h2 { max-width:680px; margin:0; font:700 clamp(38px,5vw,68px)/.98 var(--display); letter-spacing:-.065em; }
         .explore-section-heading > p { max-width:330px; margin:0; color:var(--explore-muted); font-size:14px; }
-        .explore-module-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-        .explore-module-card { min-height:220px; padding:24px; background:#fff9ef; border:1px solid var(--explore-line); transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-        .explore-module-card:hover { transform:translateY(-5px); border-color:var(--explore-green); box-shadow:8px 8px 0 var(--explore-gold); }
-        .explore-module-index { color:var(--explore-gold); font:700 12px monospace; }
-        .explore-module-card h3 { margin:44px 0 8px; font:700 26px/1 var(--display); letter-spacing:-.05em; }
-        .explore-module-card p { max-width:240px; margin:0; color:var(--explore-muted); font-size:13px; }
-        .explore-module-card a { display:inline-block; margin-top:22px; color:var(--explore-green); font-size:11px; font-weight:800; }
+        .explore-controls { display:grid; grid-template-columns:minmax(230px,.7fr) 1.3fr; gap:18px 28px; align-items:center; margin-bottom:42px; padding:16px; border:1px solid var(--explore-line); border-radius:18px; background:#f4f0e7; }
+        .explore-search { display:flex; align-items:center; gap:10px; min-height:44px; padding:0 14px; border:1px solid var(--explore-line); border-radius:12px; background:#fffdf8; color:var(--explore-green); }
+        .explore-search input { width:100%; border:0; outline:0; background:transparent; color:var(--explore-ink); font:inherit; font-size:13px; }
+        .explore-search:focus-within { border-color:var(--explore-green); box-shadow:0 0 0 3px #087a5820; }
+        .explore-filters { display:flex; flex-wrap:wrap; gap:8px; }
+        .explore-filters button { border:1px solid var(--explore-line); border-radius:999px; padding:9px 12px; background:#fffdf8; color:var(--explore-muted); cursor:pointer; font:700 11px var(--body); transition:background .2s ease,color .2s ease,transform .2s ease; }
+        .explore-filters button:hover { transform:translateY(-2px); color:var(--explore-green); }
+        .explore-filters button.is-active { border-color:var(--explore-green); background:var(--explore-green); color:#fffdf6; }
+        .explore-result { grid-column:1 / -1; margin:0; color:var(--explore-muted); font-size:11px; }
+        .explore-group[hidden], .explore-module-card[hidden] { display:none; }
+        .explore-module-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px; }
+        .explore-group, .explore-app-grid { display:contents; }
+        .explore-group > h3 { display:none; }
+        .explore-app-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:18px; }
+        .explore-module-card { position:relative; min-height:190px; padding:18px 12px 16px; background:#fffdf8; border:1px solid var(--explore-line); border-radius:20px; text-align:center; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+        .explore-group, .explore-app-grid { display:contents; }
+        .explore-module-card:hover, .explore-module-card:focus-within { transform:translateY(-5px); border-color:var(--explore-green); box-shadow:8px 8px 0 var(--explore-gold); }
+        .explore-module-index { color:var(--explore-gold); font:700 12px var(--body); }
+        .explore-module-icon { display:grid; place-items:center; width:112px; height:112px; margin:12px auto 14px; padding:0; border-radius:0; background:transparent; }
+        .explore-module-icon img { display:block; width:100%; height:100%; object-fit:contain; }
+        .explore-module-card h3, .explore-module-card h4 { margin:0; font:700 15px/1.08 var(--display); letter-spacing:-.025em; }
+        .explore-module-card p { display:none; }
+        .explore-module-card a { display:inline-block; margin-top:9px; color:var(--explore-green); font-size:10px; font-weight:800; }
+        .explore-module-index { display:block; text-align:left; }
         .explore-process { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
         .explore-step { padding:28px; background:var(--explore-deep); color:var(--explore-paper); }
         .explore-step span { color:var(--explore-gold); font:700 34px var(--display); }
@@ -50,7 +68,10 @@
         .explore-footer { padding:26px 0 34px; border-top:1px solid var(--explore-line); color:var(--explore-muted); font-size:11px; }
         .explore-footer-inner { display:flex; justify-content:space-between; gap:24px; }
         .explore-footer a:hover { color:var(--explore-green); }
-        @media (max-width:800px) { .explore-wrap{width:min(100% - 40px,600px)} .explore-nav-links{display:none} .explore-hero{grid-template-columns:1fr; gap:42px; padding:56px 0 72px} .explore-hero h1{font-size:clamp(48px,14vw,76px)} .explore-section{padding:72px 0} .explore-section-heading,.explore-cta{display:block} .explore-section-heading>p,.explore-cta p{margin-top:20px} .explore-module-grid,.explore-process{grid-template-columns:1fr} .explore-module-card{min-height:180px} .explore-module-card h3{margin-top:28px} .explore-footer-inner{display:block}.explore-footer-inner span{display:block;margin-top:10px} }
+        @media (max-width:1100px) { .explore-module-grid{grid-template-columns:repeat(4,1fr)} }
+        @media (max-width:1000px) { .explore-module-grid{grid-template-columns:repeat(3,1fr)} }
+        @media (max-width:800px) { .explore-wrap{width:min(100% - 40px,600px)} .explore-nav-links{display:none} .explore-hero{grid-template-columns:1fr; gap:42px; padding:56px 0 72px} .explore-hero h1{font-size:clamp(48px,14vw,76px)} .explore-section{padding:72px 0} .explore-section-heading,.explore-cta{display:block} .explore-section-heading>p,.explore-cta p{margin-top:20px} .explore-controls{grid-template-columns:1fr; gap:12px; margin-bottom:28px}.explore-result{grid-column:auto}.explore-module-grid,.explore-process{grid-template-columns:repeat(2,1fr)} .explore-module-card{min-height:180px} .explore-footer-inner{display:block}.explore-footer-inner span{display:block;margin-top:10px} }
+        @media (max-width:480px) { .explore-module-grid{grid-template-columns:repeat(2,1fr);gap:10px}.explore-module-card{min-height:170px;padding:14px;border-radius:18px}.explore-module-icon{width:84px;height:84px}.explore-module-card h3,.explore-module-card h4{font-size:14px}.explore-module-card a{font-size:10px} }
         @media (prefers-reduced-motion:reduce) { .explore-module-card{transition:none} }
     </style>
 </head>
@@ -71,10 +92,29 @@
         </section>
         <section class="explore-section" id="ruang" aria-labelledby="ruang-title">
             <div class="explore-section-heading"><div><p class="explore-kicker">RUANG YANG BISA TUMBUH</p><h2 id="ruang-title">Mulai dari kebutuhan yang <em>paling nyata.</em></h2></div><p>Setiap lembaga punya ritme yang berbeda. Pilih ruang yang membantu pekerjaan hari ini, lalu kembangkan saat dibutuhkan.</p></div>
+            <div class="explore-controls" aria-label="Filter ruang kerja">
+                <label class="explore-search"><i class="ti ti-search" aria-hidden="true"></i><span class="sr-only">Cari modul</span><input id="explore-search" type="search" placeholder="Cari modul atau pekerjaan…" autocomplete="off"></label>
+                <div class="explore-filters" role="group" aria-label="Filter kategori">
+                    <button class="is-active" type="button" data-explore-filter="all">Semua</button>
+                    <button type="button" data-explore-filter="Inti & Fondasi">Inti</button>
+                    <button type="button" data-explore-filter="Publik & Relasi">Publik</button>
+                    <button type="button" data-explore-filter="Pendidikan & Mutu">Pendidikan</button>
+                    <button type="button" data-explore-filter="Kesantrian & Asrama">Kesantrian</button>
+                    <button type="button" data-explore-filter="Keuangan & Akuntansi">Keuangan</button>
+                    <button type="button" data-explore-filter="Logistik & Usaha">Logistik</button>
+                </div>
+                <p class="explore-result" id="explore-result" aria-live="polite">22 ruang kerja tersedia</p>
+            </div>
             <div class="explore-module-grid">
-                @php $exploreModules = [['resepsionis','Resepsionis','Pintu pertama untuk setiap kebutuhan.','door-enter'],['kesantrian','Kesantrian','Data santri yang lebih terarah.','users'],['sdm','SDM','Peran dan perkembangan tim dalam satu ruang.','users-group'],['sarpras','Sarpras','Rawat aset dan fasilitas dengan tenang.','building-warehouse'],['komunikasi','Komunikasi','Jaga pesan tetap sampai pada waktunya.','message-circle'],['administrasi','Administrasi','Kurangi pekerjaan yang berulang.','file-description'],['akademik','Akademik','Ruang belajar yang lebih fokus.','school'],['keuangan','Keuangan','Amanah yang mudah dipahami.','wallet'],['pusat-kendali','Pusat Kendali','Lihat gerak lembaga secara utuh.','dashboard']]; @endphp
-                @foreach($exploreModules as $index => [$slug, $label, $description, $icon])
-                    <article class="explore-module-card"><span class="explore-module-index">{{ str_pad($index + 1, 2, '0', STR_PAD_LEFT) }}</span><div class="explore-module-icon"><i class="ti ti-{{ $icon }}" aria-hidden="true"></i></div><h3>{{ $label }}</h3><p>{{ $description }}</p><a href="{{ url('/'.$slug) }}">Jelajahi ruang <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></article>
+                @php $exploreGroups = [['Inti & Fondasi', [['core','Inti Sistem','Fondasi akses dan kerja lintas unit'],['kesantrian','Kesantrian','Data dan layanan santri'],['keuangan','Keuangan','Pencatatan amanah'],['notifikasi','Notifikasi WA','Informasi yang sampai'],['cms','Website & CMS','Wajah publik lembaga']]], ['Publik & Relasi', [['ppdb','PPDB','Penerimaan peserta didik'],['portal_wali','Portal Wali','Jembatan lembaga dan keluarga'],['crm','CRM & Penawaran','Relasi mitra dan donatur']]], ['Pendidikan & Mutu', [['akademik','Akademik','Ruang belajar yang terarah'],['tahfidz','Tahfidz','Setoran dan murojaah'],['mutu','Mutu / SYAMIL','Kebiasaan mutu berbasis data']]], ['Kesantrian & Asrama', [['asrama','Asrama','Kehidupan asrama'],['kesehatan','Kesehatan & Konseling','Layanan kesehatan'],['kegiatan','Kegiatan & Perizinan','Agenda dan perizinan']]], ['Keuangan & Akuntansi', [['ledger','Buku Besar','Akuntansi yang tertelusur'],['pajak','Pajak','Kepatuhan administratif'],['payroll','Payroll','Penggajian tim'],['pembiayaan','Pembiayaan','Rencana cicilan']]], ['Logistik & Usaha', [['pengadaan','Pengadaan','Kebutuhan barang'],['koperasi','Koperasi / POS','Unit usaha'],['file_storage','File Storage','Arsip lembaga'],['ai','AI Khadim Digital','Bantuan digital ber-governance']]]]; @endphp
+                @php($moduleIndex = 0)
+                @foreach($exploreGroups as [$groupLabel, $items])
+                    <div class="explore-group" data-explore-group="{{ $groupLabel }}"><h3>{{ $groupLabel }}</h3><div class="explore-app-grid">
+                    @foreach($items as [$slug, $label, $description])
+                        @php($moduleIndex++)
+                        <article class="explore-module-card"><span class="explore-module-index">{{ str_pad($moduleIndex, 2, '0', STR_PAD_LEFT) }}</span><div class="explore-module-icon"><img src="{{ asset('assets/brand/icons/ekosistem/modules-transparent-v2/'.str_replace('_', '-', $slug).'.png') }}" alt="" aria-hidden="true"></div><h4>{{ $label }}</h4><p>{{ $description }}</p><a href="{{ url('/modul/'.$slug) }}">Buka modul <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></article>
+                    @endforeach
+                    </div></div>
                 @endforeach
             </div>
         </section>
@@ -87,4 +127,33 @@
 </main>
 @include('partials.public-footer')
 </body>
+<script>
+(() => {
+    const search = document.querySelector('#explore-search');
+    const result = document.querySelector('#explore-result');
+    const groups = [...document.querySelectorAll('[data-explore-group]')];
+    const buttons = [...document.querySelectorAll('[data-explore-filter]')];
+    const cards = () => groups.flatMap(group => [...group.querySelectorAll('.explore-module-card')]);
+    let active = 'all';
+    const render = () => {
+        const query = (search?.value || '').trim().toLowerCase();
+        let visible = 0;
+        groups.forEach(group => {
+            const matchesGroup = active === 'all' || group.dataset.exploreGroup === active;
+            let groupVisible = 0;
+            group.querySelectorAll('.explore-module-card').forEach(card => {
+                const matchesQuery = !query || card.textContent.toLowerCase().includes(query);
+                const show = matchesGroup && matchesQuery;
+                card.hidden = !show;
+                if (show) groupVisible++;
+            });
+            group.hidden = groupVisible === 0;
+            visible += groupVisible;
+        });
+        if (result) result.textContent = `${visible} ruang kerja ${visible === 1 ? 'tersedia' : 'tersedia'}`;
+    };
+    search?.addEventListener('input', render);
+    buttons.forEach(button => button.addEventListener('click', () => { active = button.dataset.exploreFilter; buttons.forEach(item => item.classList.toggle('is-active', item === button)); render(); }));
+})();
+</script>
 </html>

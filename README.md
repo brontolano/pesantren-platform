@@ -29,8 +29,22 @@ Tambahkan ke `C:\Windows\System32\drivers\etc\hosts` (sebagai Administrator):
 
 ### Langkah 2 — Build & jalankan container
 
+Pada Windows, jika perintah `docker` belum dikenali oleh PowerShell, tambahkan path Docker Desktop untuk sesi terminal tersebut:
+
+```powershell
+$env:Path = "C:\Users\User\AppData\Local\Programs\DockerDesktop\resources\bin;$env:Path"
+```
+
+Lalu jalankan:
+
 ```bash
 docker compose up -d --build
+```
+
+Development lokal saat ini menjalankan app, PostgreSQL, dan Redis. `n8n` serta `WAHA` berada di profile `notifikasi` dan tidak dijalankan sebelum integrasi lokalnya disiapkan:
+
+```bash
+docker compose --profile notifikasi up -d
 ```
 
 ### Langkah 3 — Setup (WAJIB setelah build pertama)

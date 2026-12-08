@@ -12,6 +12,24 @@ Sebelum rilis, verifikasi route `pesantren.online` tidak memiliki file tenant Ca
 
 Repositori tidak menetapkan bahwa setiap perubahan branch otomatis menjadi rilis produksi. Sebelum merge atau rilis, periksa konfigurasi pipeline yang aktif dan pastikan targetnya lingkungan yang dimaksud.
 
+## Prosedur deployment VPS yang menjadi acuan
+
+Gunakan prosedur ini ketika commit sudah berada di `origin/main` tetapi versi live perlu dipastikan mengikuti commit terbaru. Jalankan dari `/opt/pesantren-platform` di VPS:
+
+```bash
+cd /opt/pesantren-platform
+git fetch origin main
+git reset --hard origin/main
+docker compose -f docker-compose.production.yml config --quiet
+docker compose -f docker-compose.production.yml up -d --build app
+docker compose -f docker-compose.production.yml exec -T app php artisan optimize:clear
+curl -sS https://pesantren.online/ | grep -o '<title>[^<]*</title>'
+```
+
+Deployment dianggap berhasil jika `git rev-parse HEAD` sama dengan `git rev-parse origin/main`, container `app` berstatus `healthy`, dan pemeriksaan HTTP menampilkan judul versi terbaru. Periksa log dengan `tail -80 /var/log/pesantren-platform-deploy.log` bila hasilnya belum berubah.
+
+Jangan menghapus volume, database, atau project Docker `pesantren-platform`. Jangan menjalankan `git reset --hard` pada VPS lain atau project retired.
+
 ## Alur rilis
 
 1. Tinjau perubahan kode, migrasi, izin, dan dokumentasi. Pastikan pemeriksaan CI untuk commit kandidat lulus.

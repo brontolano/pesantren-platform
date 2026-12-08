@@ -93,40 +93,64 @@
         <p>Modul operasional dirancang untuk membantu unit lembaga menyelesaikan pekerjaan tertentu. Modul dapat dipasang dan dikembangkan sesuai kebutuhan.</p>
     </div>
     @php
-        $landingModules = [
-            ['label' => 'Resepsionis', 'thumbnail' => 'resepsionis.png', 'solution' => 'Pintu pertama lembaga', 'benefit' => 'Sambut tamu, catat kebutuhan, dan arahkan layanan dengan lebih teratur.', 'slug' => 'resepsionis'],
-            ['label' => 'Kesantrian', 'thumbnail' => 'kesantrian.png', 'solution' => 'Ruang tumbuh santri', 'benefit' => 'Kelola data, layanan, dan perkembangan santri dalam satu ruang kerja.', 'slug' => 'kesantrian'],
-            ['label' => 'SDM', 'thumbnail' => 'sdm.png', 'solution' => 'Orang di balik gerak lembaga', 'benefit' => 'Selaraskan peran, koordinasi, dan perkembangan tim pesantren.', 'slug' => 'sdm'],
-            ['label' => 'Sarpras', 'thumbnail' => 'sarpras.png', 'solution' => 'Ruang dan fasilitas', 'benefit' => 'Pantau aset, kebutuhan, dan pemeliharaan fasilitas dengan mudah.', 'slug' => 'sarpras'],
-            ['label' => 'Komunikasi', 'thumbnail' => 'komunikasi.png', 'solution' => 'Terhubung setiap hari', 'benefit' => 'Jaga informasi antara lembaga, santri, wali, dan komunitas tetap sampai.', 'slug' => 'komunikasi'],
-            ['label' => 'Administrasi', 'thumbnail' => 'administrasi.png', 'solution' => 'Kerja yang tertata', 'benefit' => 'Kurangi pekerjaan berulang dan satukan alur dokumen harian.', 'slug' => 'administrasi'],
-            ['label' => 'Akademik', 'thumbnail' => 'akademik.png', 'solution' => 'Belajar dengan arah', 'benefit' => 'Kelola jadwal, guru, kurikulum, dan perkembangan pembelajaran.', 'slug' => 'akademik'],
-            ['label' => 'Keuangan', 'thumbnail' => 'keuangan.png', 'solution' => 'Amanah yang transparan', 'benefit' => 'Buat pencatatan, perencanaan, dan laporan keuangan lebih tertib.', 'slug' => 'keuangan'],
-            ['label' => 'Pusat Kendali', 'thumbnail' => 'pusat-kendali.png', 'solution' => 'Gambaran besar lembaga', 'benefit' => 'Lihat hal penting yang bergerak dan tentukan langkah berikutnya.', 'slug' => 'pusat-kendali'],
+        $landingGroups = [
+            ['label' => 'Pesantren', 'slug' => 'pesantren', 'icon' => 'pesantren.png'],
+            ['label' => 'Madrasah & Sekolah', 'slug' => 'madrasah-sekolah', 'icon' => 'madrasah-sekolah.png'],
+            ['label' => 'Yayasan & LAZIS', 'slug' => 'yayasan-lazis', 'icon' => 'yayasan-lazis.png'],
+            ['label' => 'Majelis Taklim & Komunitas', 'slug' => 'majelis-taklim-komunitas', 'icon' => 'majelis-taklim-komunitas.png'],
+            ['label' => 'KBIHU', 'slug' => 'kbihu', 'icon' => 'kbihu.png'],
+            ['label' => 'DKM Masjid', 'slug' => 'dkm-masjid', 'icon' => 'dkm-masjid.png'],
+            ['label' => 'Rumah Tahfidz & TPQ', 'slug' => 'rumah-tahfidz-tpq', 'icon' => 'rumah-tahfidz-tpq.png'],
+            ['label' => 'Panti Asuhan & LKSA', 'slug' => 'panti-asuhan-lksa', 'icon' => 'panti-asuhan-lksa.png'],
+            ['label' => 'Nazhir Wakaf & BMT', 'slug' => 'nazhir-wakaf-bmt', 'icon' => 'nazhir-wakaf-bmt.png'],
+            ['label' => 'Klinik & Kesehatan', 'slug' => 'klinik-kesehatan', 'icon' => 'klinik-kesehatan.png'],
+            ['label' => 'Koperasi & Usaha', 'slug' => 'koperasi-usaha', 'icon' => 'koperasi-usaha.png'],
+            ['label' => 'Perpustakaan & Literasi', 'slug' => 'perpustakaan-literasi', 'icon' => 'perpustakaan-literasi.png'],
+        ];
+        $landingCatalog = [
+            'core' => ['label' => 'Inti Sistem', 'benefit' => 'Fondasi akses, pengaturan, dan kerja lintas unit.'], 'kesantrian' => ['label' => 'Kesantrian', 'benefit' => 'Data dan layanan santri dalam satu ruang.'], 'keuangan' => ['label' => 'Keuangan', 'benefit' => 'Pencatatan amanah yang mudah ditinjau.'], 'notifikasi' => ['label' => 'Notifikasi WA', 'benefit' => 'Informasi penting sampai pada waktunya.'], 'cms' => ['label' => 'Website & CMS', 'benefit' => 'Wajah publik lembaga yang mudah dikelola.'], 'ppdb' => ['label' => 'PPDB', 'benefit' => 'Penerimaan peserta didik yang lebih tertata.'], 'portal_wali' => ['label' => 'Portal Wali', 'benefit' => 'Jembatan informasi lembaga dan keluarga.'], 'crm' => ['label' => 'CRM & Penawaran', 'benefit' => 'Relasi donatur, jemaah, dan mitra terawat.'], 'akademik' => ['label' => 'Akademik', 'benefit' => 'Ruang belajar yang memiliki arah.'], 'tahfidz' => ['label' => 'Tahfidz', 'benefit' => 'Setoran dan murojaah lebih terpantau.'], 'mutu' => ['label' => 'Mutu / SYAMIL', 'benefit' => 'Kebiasaan mutu tumbuh dari data yang rapi.'], 'asrama' => ['label' => 'Asrama', 'benefit' => 'Kehidupan asrama dan perizinan lebih terarah.'], 'kesehatan' => ['label' => 'Kesehatan & Konseling', 'benefit' => 'Layanan kesehatan hadir dengan konteks.'], 'kegiatan' => ['label' => 'Kegiatan & Perizinan', 'benefit' => 'Agenda dan izin bergerak dalam satu alur.'], 'ledger' => ['label' => 'Buku Besar', 'benefit' => 'Akuntansi yang dapat ditelusuri.'], 'pajak' => ['label' => 'Pajak', 'benefit' => 'Kepatuhan administratif lebih siap.'], 'payroll' => ['label' => 'Payroll', 'benefit' => 'Penggajian tim tercatat dengan tertib.'], 'pembiayaan' => ['label' => 'Pembiayaan', 'benefit' => 'Rencana cicilan dan pembiayaan lebih jelas.'], 'pengadaan' => ['label' => 'Pengadaan', 'benefit' => 'Kebutuhan barang mengikuti prioritas.'], 'koperasi' => ['label' => 'Koperasi / POS', 'benefit' => 'Unit usaha bertumbuh dengan catatan yang rapi.'], 'file_storage' => ['label' => 'File Storage', 'benefit' => 'Arsip lembaga tersusun dan mudah dicari.'], 'ai' => ['label' => 'AI Khadim Digital', 'benefit' => 'Bantuan digital dengan tata kelola yang jelas.'],
         ];
     @endphp
-    <div class="landing-module-grid">
-        @foreach ($landingModules as $module)
-            <article class="landing-module-card">
-                <div class="landing-module-thumbnail">
-                    <img src="{{ asset('images/landing/thumbnail-modules/'.$module['thumbnail']) }}" alt="Ilustrasi modul {{ $module['label'] }}" loading="lazy" width="256" height="256">
+    <div class="landing-module-bento">
+        @foreach ($landingGroups as $groupIndex => $group)
+            <article class="landing-module-bento-card landing-module-bento-card--{{ $groupIndex + 1 }}">
+                <div class="landing-module-bento-copy">
+                    <span class="landing-module-bento-index">{{ str_pad($groupIndex + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                    <h3>{{ $group['label'] }}</h3>
+                    <p>{{ $group['label'] }} untuk kebutuhan operasional lembaga.</p>
                 </div>
-                <h3>{{ $module['label'] }}</h3>
-                <p class="landing-module-solution">{{ $module['solution'] }}</p>
-                <p>{{ $module['benefit'] }}</p>
-                <a href="{{ url('/'.$module['slug']) }}">Lihat solusi <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+                <div class="landing-module-bento-icons">
+                    <a href="{{ url('/jelajahi-platform#ruang') }}" title="{{ $group['label'] }}">
+                        <img src="{{ asset('assets/brand/icons/ekosistem/institutions-transparent/'.$group['icon']) }}" alt="Ikon {{ $group['label'] }}" loading="lazy" width="220" height="220">
+                        <span>{{ $group['label'] }}</span>
+                    </a>
+                </div>
+                <a class="landing-module-bento-link" href="{{ url('/jelajahi-platform#ruang') }}">Lihat ruangnya <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
             </article>
         @endforeach
+        <article class="landing-module-bento-wide">
+            <div>
+                <p class="eyebrow">SATU FONDASI, BANYAK KONTEKS</p>
+                <h3>Satu sistem untuk pesantren, yayasan, majelis, dan lembaga layanan umat.</h3>
+                <p>Mulai dari pekerjaan yang paling dekat. Tambahkan ruang kerja ketika lembaga sudah siap.</p>
+            </div>
+            <div class="landing-module-bento-mascot">
+                <img src="{{ asset('assets/brand/mascot-khadim.png') }}" alt="Maskot pendamping digital pesantren" loading="lazy" width="520" height="520">
+            </div>
+        </article>
     </div>
 </section>
 
 <section class="landing-cta" aria-labelledby="landing-cta-title">
-    <div>
-        <p class="eyebrow">SIAP MULAI?</p>
-        <h2 id="landing-cta-title">Ceritakan kebutuhan <em>lembaga Anda.</em></h2>
-        <p>Kami membantu memetakan pekerjaan, kebutuhan modul, dan langkah digital yang sesuai untuk dimulai.</p>
+    <div class="landing-cta-copy">
+        <p class="eyebrow">LANGKAH PERTAMA</p>
+        <h2 id="landing-cta-title">Mulai dari pekerjaan yang paling <em>dekat.</em></h2>
+        <p>Ceritakan kondisi lembaga Anda. Kami bantu menemukan ruang kerja dan urutan langkah yang paling masuk akal untuk dimulai.</p>
     </div>
-    <a class="button button-dark" href="{{ route('public.contact') }}">Hubungi kami <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+    <div class="landing-cta-action">
+        <span class="landing-cta-action-label">Butuh teman memetakan kebutuhan?</span>
+        <a class="button button-dark" href="{{ route('public.contact') }}">Bicarakan kebutuhan <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+    </div>
 </section>
 
 <section class="landing-blog" aria-labelledby="landing-blog-title">

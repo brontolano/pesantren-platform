@@ -85,7 +85,6 @@ Route::get('/', function () {
 
 // `/platform` dicadangkan untuk dashboard Filament pusat. Halaman informasi
 // publik memakai URL terpisah agar tidak menimpa route root panel admin.
-Route::get('/platform-info', fn () => app(PublicPlatformController::class)->page('platform'))->name('public.platform.info');
 Route::view('/jelajahi-platform', 'platform-explore')->name('public.platform.explore');
 Route::get('/blog', [CentralBlogController::class, 'index'])->name('public.blog.index');
 Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
@@ -95,18 +94,25 @@ Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
 Route::get('/blog/{slug}', [CentralBlogController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('public.blog.show');
-foreach (['resepsionis', 'kesantrian', 'sdm', 'sarpras', 'komunikasi', 'administrasi', 'akademik', 'keuangan', 'pusat-kendali'] as $modulePath) {
+foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
     Route::get('/'.$modulePath, function () use ($modulePath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
         return view('module', ['slug' => $modulePath]);
     })->name('public.module.'.$modulePath);
 }
-Route::get('/layanan', fn () => app(PublicPlatformController::class)->page('layanan'))->name('public.services');
-Route::get('/cara-kerja', fn () => app(PublicPlatformController::class)->page('cara-kerja'))->name('public.how');
-Route::get('/untuk-lembaga', fn () => app(PublicPlatformController::class)->page('untuk-lembaga'))->name('public.audience');
-Route::get('/status', fn () => app(PublicPlatformController::class)->page('status'))->name('public.status');
-Route::get('/bantuan', fn () => app(PublicPlatformController::class)->page('bantuan'))->name('public.help');
+Route::get('/modul/ppdb', function () {
+    abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
+
+    return view('module', ['slug' => 'ppdb']);
+})->name('public.module.ppdb.detail');
+foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
+    Route::get('/modul/'.$modulePath, function () use ($modulePath) {
+        abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
+
+        return view('module', ['slug' => $modulePath]);
+    })->name('public.module.catalog.'.$modulePath);
+}
 Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
 Route::get('/kontak', fn () => app(PublicPlatformController::class)->page('kontak'))->name('public.contact');
 Route::get('/privasi', fn () => app(PublicPlatformController::class)->page('privasi'))->name('public.privacy');
@@ -146,10 +152,11 @@ Route::get('/sitemap.xml', function () {
     $urls = ['/'];
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
         $urls = array_merge($urls, [
-            '/platform-info', '/jelajahi-platform', '/layanan', '/cara-kerja', '/untuk-lembaga',
-            '/status', '/bantuan', '/tentang', '/kontak', '/privasi', '/ketentuan',
-            '/aksesibilitas', '/daftar', '/brand', '/resepsionis', '/kesantrian', '/sdm',
-            '/sarpras', '/komunikasi', '/administrasi', '/akademik', '/keuangan', '/pusat-kendali',
+            '/jelajahi-platform', '/tentang', '/kontak', '/privasi', '/ketentuan',
+            '/aksesibilitas', '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
+            '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
+            '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
+            '/crm', '/koperasi', '/file_storage', '/ai',
             '/blog',
         ]);
         $centralConnection = config('tenancy.database.central_connection', config('database.default'));

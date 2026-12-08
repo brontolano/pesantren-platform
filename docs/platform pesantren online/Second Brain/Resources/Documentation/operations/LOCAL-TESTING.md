@@ -3,8 +3,42 @@
 ## Prasyarat
 
 - Dependensi PHP dan Node sudah dipasang dari `composer.lock` dan `package-lock.json`.
+- Docker Desktop sudah berjalan dan status Docker Engine menunjukkan `Running`.
+- Pada instalasi Windows ini, Docker CLI berada di `C:\Users\User\AppData\Local\Programs\DockerDesktop\resources\bin`. Jika `docker` belum dikenali, tambahkan folder tersebut ke `PATH` atau jalankan perintah dari terminal baru.
 - PHP 8.3 dan PostgreSQL 16 tersedia. Pada workspace pengembangan ini, runtime portable berada di folder `.runtime` yang satu tingkat di atas repository.
 - Database khusus pengujian bernama `pesantren_test_asrama_solo` tersedia di `127.0.0.1:5432`.
+
+## Status development saat ini
+
+Stack lokal yang sudah diverifikasi:
+
+- `app`: sehat di `http://localhost:8000`.
+- PostgreSQL: sehat di port `5432`.
+- Redis: sehat di port `6379`.
+- `n8n` dan `WAHA`: belum dijalankan. Keduanya berada di profile Compose `notifikasi` dan ditunda sampai konfigurasi integrasi lokal siap.
+
+Jalankan pemeriksaan konfigurasi dan stack utama dengan perintah berikut di PowerShell:
+
+```powershell
+$env:Path = "C:\Users\User\AppData\Local\Programs\DockerDesktop\resources\bin;$env:Path"
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+```
+
+Endpoint health aplikasi:
+
+```powershell
+Invoke-WebRequest http://localhost:8000/up -UseBasicParsing
+```
+
+Untuk menyalakan `n8n` dan `WAHA` nanti, gunakan profile secara eksplisit:
+
+```powershell
+docker compose --profile notifikasi up -d
+```
+
+Compose development tidak lagi menetapkan `container_name` tetap. Nama container dikelola Compose agar tidak bentrok dengan stack lain di mesin yang sama.
 
 ## Perintah
 

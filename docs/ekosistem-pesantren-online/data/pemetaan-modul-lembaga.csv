@@ -1,0 +1,37 @@
+﻿Segmen Lembaga,Tahap,Klasifikasi Kebutuhan,Fokus Utama,Daftar Modul,File Gambar
+Pesantren,1,Identitas & Data Dasar,Hadir online & tertib administrasi,"Core, CMS, PPDB, Kesantrian, Notifikasi",gambar/01-kebutuhan-pesantren.jpg
+Pesantren,2,Pengasuhan & Pendidikan,"Aktivitas belajar, hafalan & asrama","Akademik, Tahfidz, Asrama, Kesehatan, Kegiatan, Portal Wali",gambar/01-kebutuhan-pesantren.jpg
+Pesantren,3,Keuangan & Tata Kelola,"Transparansi kas, gaji & akuntansi","Keuangan, Ledger, Payroll, Pajak, Pembiayaan",gambar/01-kebutuhan-pesantren.jpg
+Pesantren,4,Kemandirian & Pengembangan,"Unit usaha, mutu & dukungan AI","Koperasi, Pengadaan, Mutu, CRM, File Storage, AI",gambar/01-kebutuhan-pesantren.jpg
+Madrasah & Sekolah,1,Identitas & Penerimaan,Profil sekolah & pendaftaran siswa,"Core, CMS, PPDB, Notifikasi",gambar/02-kebutuhan-madrasah-sekolah.jpg
+Madrasah & Sekolah,2,Akademik & Kesiswaan,"Belajar, tahfidz & akses orang tua","Akademik, Tahfidz, Kegiatan, Kesehatan, Portal Wali",gambar/02-kebutuhan-madrasah-sekolah.jpg
+Madrasah & Sekolah,3,Keuangan & SDM,"SPP, gaji guru & pembukuan rapi","Keuangan, Ledger, Payroll, Pajak",gambar/02-kebutuhan-madrasah-sekolah.jpg
+Madrasah & Sekolah,4,Mutu & Layanan Pendukung,"Akreditasi, koperasi & arsip digital","Mutu, Pengadaan, Koperasi, File Storage, AI",gambar/02-kebutuhan-madrasah-sekolah.jpg
+Yayasan & LAZIS,1,Publikasi & Transparansi,Situs resmi & laporan ke publik,"Core, CMS, Notifikasi, File Storage",gambar/03-kebutuhan-yayasan-lazis.jpg
+Yayasan & LAZIS,2,Relasi Donatur & Program,Kelola donatur & penyaluran sosial,"CRM, Kegiatan, Kesehatan, Portal Wali",gambar/03-kebutuhan-yayasan-lazis.jpg
+Yayasan & LAZIS,3,Akuntabilitas Keuangan,"Dana amanah, audit & pelaporan","Keuangan, Ledger, Pembiayaan, Pajak, Payroll",gambar/03-kebutuhan-yayasan-lazis.jpg
+Yayasan & LAZIS,4,Tata Kelola & Efisiensi,"Pengadaan, mutu & asisten AI","Pengadaan, Mutu, Koperasi, AI",gambar/03-kebutuhan-yayasan-lazis.jpg
+Majelis Taklim & Komunitas,1,Wajah Digital & Informasi,Website kajian & info jadwal rutin,"Core, CMS, Notifikasi",gambar/04-kebutuhan-majelis-taklim-komunitas.jpg
+Majelis Taklim & Komunitas,2,Manajemen Jemaah & Kajian,"Database jemaah, kelas & agenda","CRM, Kegiatan, Akademik, Tahfidz",gambar/04-kebutuhan-majelis-taklim-komunitas.jpg
+Majelis Taklim & Komunitas,3,Kas & Transparansi Dana,Infak operasional & laporan kas,"Keuangan, Ledger, Payroll",gambar/04-kebutuhan-majelis-taklim-komunitas.jpg
+Majelis Taklim & Komunitas,4,Ekonomi Umat & Arsip,"Koperasi jemaah, materi & AI","Koperasi, Pengadaan, File Storage, AI",gambar/04-kebutuhan-majelis-taklim-komunitas.jpg
+KBIHU,1,Pendaftaran & Informasi,Situs resmi & registrasi jemaah,"Core, CMS, PPDB, Notifikasi",gambar/05-kebutuhan-kbihu.jpg
+KBIHU,2,Bimbingan & Pendampingan,"Manasik, kesehatan & jadwal safar","Kegiatan, Akademik, Kesehatan, CRM",gambar/05-kebutuhan-kbihu.jpg
+KBIHU,3,Keuangan & Pembiayaan,"Cicilan, akuntansi & administrasi","Keuangan, Pembiayaan, Ledger, Payroll, Pajak",gambar/05-kebutuhan-kbihu.jpg
+KBIHU,4,Logistik & Dokumen Jemaah,"Perlengkapan, arsip paspor & AI","Pengadaan, File Storage, Mutu, AI",gambar/05-kebutuhan-kbihu.jpg
+DKM & Masjid,1,Informasi & Layanan Umat,"Situs masjid, jadwal & pengumuman","Core, CMS, Notifikasi, File Storage",gambar/06-kebutuhan-dkm-masjid.jpg
+DKM & Masjid,2,Dakwah & Pembinaan,"Agenda kajian, jemaah & kelas","Kegiatan, CRM, Tahfidz, Akademik",gambar/06-kebutuhan-dkm-masjid.jpg
+DKM & Masjid,3,Kas & Transparansi Dana,"Laporan infak, honor & akuntansi","Keuangan, Ledger, Payroll, Pajak",gambar/06-kebutuhan-dkm-masjid.jpg
+DKM & Masjid,4,"Aset, Usaha & Sosial","Inventaris, koperasi & klinik umat","Pengadaan, Koperasi, Kesehatan, AI",gambar/06-kebutuhan-dkm-masjid.jpg
+Rumah Tahfidz & TPQ,1,Profil & Pendaftaran,Website lembaga & daftar santri,"Core, CMS, PPDB, Notifikasi",gambar/07-kebutuhan-rumah-tahfidz-tpq.jpg
+Rumah Tahfidz & TPQ,2,Hafalan & Pantauan Wali,Setoran harian & laporan ke orang tua,"Tahfidz, Akademik, Kegiatan, Portal Wali",gambar/07-kebutuhan-rumah-tahfidz-tpq.jpg
+Rumah Tahfidz & TPQ,3,Iuran & Honor Pengajar,Syahriah santri & gaji musyrif,"Keuangan, Ledger, Payroll",gambar/07-kebutuhan-rumah-tahfidz-tpq.jpg
+Rumah Tahfidz & TPQ,4,Mutu & Dukungan Operasional,"Standar kualitas, donatur & arsip","Mutu, CRM, File Storage, AI",gambar/07-kebutuhan-rumah-tahfidz-tpq.jpg
+Panti Asuhan & LKSA,1,Identitas & Data Anak Asuh,Profil panti & database terpusat,"Core, CMS, Kesantrian, Notifikasi",gambar/08-kebutuhan-panti-asuhan-lksa.jpg
+Panti Asuhan & LKSA,2,Pengasuhan & Pendidikan,"Asrama, kesehatan & pembinaan rutin","Asrama, Kesehatan, Akademik, Tahfidz, Kegiatan",gambar/08-kebutuhan-panti-asuhan-lksa.jpg
+Panti Asuhan & LKSA,3,Donasi & Akuntabilitas,"Relasi donatur, kas & laporan rapi","CRM, Keuangan, Ledger, Payroll",gambar/08-kebutuhan-panti-asuhan-lksa.jpg
+Panti Asuhan & LKSA,4,Logistik & Kemandirian,"Kebutuhan harian, usaha & arsip","Pengadaan, Koperasi, File Storage, AI",gambar/08-kebutuhan-panti-asuhan-lksa.jpg
+Nazhir Wakaf & BMT,1,Portal Publik & Edukasi,"Situs resmi, laporan & dokumen","Core, CMS, Notifikasi, File Storage",gambar/09-kebutuhan-nazhir-wakaf-bmt.jpg
+Nazhir Wakaf & BMT,2,Relasi Wakif & Anggota,"Database wakif, agenda & mutu","CRM, Kegiatan, Mutu",gambar/09-kebutuhan-nazhir-wakaf-bmt.jpg
+Nazhir Wakaf & BMT,3,Pembiayaan & Akuntansi,"Transaksi, buku besar & kepatuhan","Keuangan, Pembiayaan, Ledger, Pajak, Payroll",gambar/09-kebutuhan-nazhir-wakaf-bmt.jpg
+Nazhir Wakaf & BMT,4,Aset Produktif & Usaha,"Unit usaha, pengadaan & analisis AI","Koperasi, Pengadaan, AI",gambar/09-kebutuhan-nazhir-wakaf-bmt.jpg

@@ -3,7 +3,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dev
-    container_name: pesantren-app
     restart: unless-stopped
     # Port 8000 untuk akses langsung (localhost:8000)
     # Port 80 di-handle Traefik untuk subdomain routing (asy-syifaa.localhost:80)
@@ -31,7 +30,6 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    container_name: pesantren-postgres
     restart: unless-stopped
     ports:
       - "5432:5432"
@@ -51,7 +49,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: pesantren-redis
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -67,7 +64,6 @@ services:
 
   traefik:
     image: traefik:v3.4
-    container_name: pesantren-traefik
     restart: unless-stopped
     command:
       - "--api.insecure=true"
@@ -84,7 +80,6 @@ services:
 
   uptime-kuma:
     image: louislam/uptime-kuma:1
-    container_name: pesantren-uptime-kuma
     restart: unless-stopped
     profiles:
       - monitoring
@@ -97,7 +92,6 @@ services:
 
   n8n:
     image: n8nio/n8n:1.98.2
-    container_name: pesantren-n8n
     restart: unless-stopped
     profiles:
       - notifikasi
@@ -115,7 +109,6 @@ services:
 
   waha:
     image: devlikeapro/waha:latest
-    container_name: pesantren-waha
     restart: unless-stopped
     profiles:
       - notifikasi

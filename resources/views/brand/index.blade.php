@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
+    @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Panduan brand — pesantren.online</title>
@@ -73,7 +74,9 @@
     <p>Paket ini memuat 300 ikon dalam enam tema. Contoh berikut memakai file PNG produksi dari katalog canonical.</p>
     <div class="icon-theme-list">
         @foreach ($themeLabels as $themeKey => $themeLabel)
-            @php($icons = $themeIcons->get($themeKey, collect()))
+            @php
+                $icons = $themeIcons->get($themeKey, collect());
+            @endphp
             @if ($icons->isNotEmpty())
                 <section class="icon-theme" aria-labelledby="icon-theme-{{ $themeKey }}">
                     <div class="icon-theme-heading">
