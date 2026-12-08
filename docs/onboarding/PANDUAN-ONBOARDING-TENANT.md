@@ -78,7 +78,7 @@ Modul akan otomatis aktif sesuai paket. Untuk toggle manual:
 
 ## Langkah 3 — Setup DNS (oleh Pesantren)
 
-Kirimkan instruksi berikut ke pesantren (atau buka `docs/DNS-ONBOARDING.md`):
+Kirimkan instruksi berikut ke pesantren (atau buka `docs/onboarding/DNS-ONBOARDING.md`):
 
 ```
 IP VPS: [ISI IP VPS]

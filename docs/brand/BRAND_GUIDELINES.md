@@ -1,30 +1,30 @@
-# Pesantren.Online — Brand Guidelines
+# pesantren.online — Brand Guidelines
 
-Versi 1.0 · 5 Desember 2026
+Versi 1.1 · 8 Desember 2026
 
 ## Tentang dokumen ini
 
-Dokumen ini adalah sumber acuan utama untuk penggunaan identitas Pesantren.Online oleh tim produk, desain, engineering, pemasaran, mitra, dan vendor. Gunakan aturan ini untuk menjaga konsistensi logo, warna, tipografi, ilustrasi, bahasa, dan penerapan digital.
+Dokumen ini adalah sumber acuan utama untuk penggunaan identitas pesantren.online oleh tim produk, desain, engineering, pemasaran, mitra, dan vendor. Gunakan aturan ini untuk menjaga konsistensi logo, warna, tipografi, ilustrasi, bahasa, dan penerapan digital. Untuk positioning, audiens, tiga lapisan produk, dan status klaim, baca `docs/brand/BRAND-CONTEXT.md`.
 
 ## 1. Fondasi brand
 
-**Esensi:** Satu platform, banyak peran, terhubung untuk memajukan pesantren.
+**Esensi:** Pendamping digital bagi lembaga yang ingin menata pekerjaan dan tumbuh bertahap.
 
-**Misi:** Membantu pesantren mengelola operasional, layanan, dan komunikasi melalui platform digital yang terintegrasi, mudah dipahami, dan tetap dekat dengan nilai pendidikan pesantren.
+**Misi:** Membantu pesantren dan lembaga Islam serta sosial memahami kebutuhan digitalnya, menata pekerjaan, mengelola layanan, dan mengembangkan sistem yang dapat digunakan secara mandiri.
 
-**Visi:** Menjadi infrastruktur digital tepercaya bagi pesantren yang bertumbuh, terhubung, dan berdampak.
+**Visi:** Menjadi fondasi digital yang tepercaya bagi pesantren dan lembaga yang terus bertumbuh.
 
 **Nilai:** Amanah, terhubung, bertumbuh, sederhana, berdampak.
 
 **Kepribadian:** Hangat, cerdas, tertata, terpercaya, progresif.
 
-**Positioning:** Platform operasional pesantren yang menghubungkan manusia, modul, dan keputusan dalam satu ruang kerja digital.
+**Positioning:** Platform pendamping digital yang membantu lembaga menata pekerjaan, mengelola layanan, dan mengembangkan sistem sesuai tahap pertumbuhannya.
 
 ## 2. Sistem logo
 
 ### Logo utama
 
-Logo terdiri dari simbol dan wordmark “Pesantren.Online”. Simbol menggabungkan lengkung pesantren, buku terbuka, node AI, dan jalur teknologi. Gunakan logo utama pada website, presentasi, dokumen resmi, dan komunikasi eksternal.
+Logo terdiri dari simbol dan wordmark “pesantren.online”. Simbol menggabungkan lengkung pesantren, buku terbuka, node AI, dan jalur teknologi. Gunakan logo utama pada website, presentasi, dokumen resmi, dan komunikasi eksternal.
 
 ### Varian resmi
 
@@ -98,11 +98,11 @@ Simbol brand membawa tiga lapisan makna: pesantren melalui lengkung dan buku, te
 
 ### Paket ikon tematik
 
-Paket ikon tematik berisi 300 ikon dalam enam tema dan tersedia di `brand-assets/ikon-tematik-pesantren-online-300/`. Gunakan `docs/BRAND-ICON-SYSTEM.md` untuk aturan ekspor, aksesibilitas, dan reuse. Referensi gaya UGC ImageGen disimpan bersama paket sebagai art direction, sedangkan aset produksi tetap memakai SVG dan PNG yang memiliki nama serta ukuran stabil.
+Paket ikon tematik berisi 300 ikon dalam enam tema dan tersedia di `brand-assets/ikon-tematik-pesantren-online-300/`. Gunakan `docs/brand/BRAND-ICON-SYSTEM.md` untuk aturan ekspor, aksesibilitas, dan reuse. Referensi gaya UGC ImageGen disimpan bersama paket sebagai art direction, sedangkan aset produksi tetap memakai SVG dan PNG yang memiliki nama serta ukuran stabil.
 
 ### Mascot modul
 
-Setiap modul pada `ModuleRegistrySeeder::CATALOG` memiliki mascot di `public/assets/brand/icons/modules/`. Mascot memakai rangka brand yang sama dengan simbol fungsi di tengah. Gunakan `docs/BRAND-MODULE-MASCOTS.md` untuk pemetaan key, format, dan aturan perubahan.
+Setiap modul pada `ModuleRegistrySeeder::CATALOG` memiliki mascot di `public/assets/brand/icons/modules/`. Mascot memakai rangka brand yang sama dengan simbol fungsi di tengah. Gunakan `docs/brand/BRAND-MODULE-MASCOTS.md` untuk pemetaan key, format, dan aturan perubahan.
 
 ## 6. Ilustrasi dan imagery
 
@@ -112,7 +112,7 @@ Hindari: fotorealisme berlebihan, suasana gelap tanpa konteks, gedung yang tampa
 
 ## 7. Suara brand
 
-Pesantren.Online berbicara dengan jelas, hangat, tenang, dan membantu. Gunakan bahasa Indonesia yang mudah dipahami tanpa jargon berlebihan.
+pesantren.online berbicara dengan jelas, hangat, tenang, dan membantu. Gunakan bahasa Indonesia yang mudah dipahami tanpa jargon berlebihan.
 
 **Kita mengatakan:** ruang kerja, modul, terhubung, amanah, bantu, kelola, tumbuh, data, layanan, pesantren.
 
@@ -120,11 +120,13 @@ Pesantren.Online berbicara dengan jelas, hangat, tenang, dan membantu. Gunakan b
 
 ## 8. Pesan utama
 
-**Core message:** Satu bangunan, setiap ruang punya peran.
+**Core message:** Setiap lembaga memiliki pekerjaan yang perlu ditata. pesantren.online membantu menyiapkan ruang kerja dan solusi yang sesuai.
 
-**Value proposition:** Pesantren.Online menyatukan ruang kerja operasional pesantren dalam satu platform yang terhubung—dari resepsionis, modul mitra, hingga pusat kendali.
+**Value proposition:** pesantren.online membantu lembaga mengelola situs publik, ruang kerja pengelola, dan modul operasional dalam satu fondasi yang dapat dikembangkan bertahap.
 
-**Tagline kerja:** Satu bangunan. Setiap ruang punya peran.
+**Tagline kerja:** Ruang kerja digital untuk lembaga yang terus bertumbuh.
+
+**Status penerapan:** Token warna, Plus Jakarta Sans, Tabler Icons, logo resmi, header/footer publik, landing page, halaman platform, halaman modul, blog, kontak, registrasi, legal, dan `/brand` telah diarahkan ke sistem ini. Halaman `/v3` tetap merupakan preview legacy dengan stylesheet terpisah dan bukan acuan production.
 
 ## 9. Penerapan digital
 
@@ -147,5 +149,5 @@ CTA menggunakan emerald sebagai aksi utama dan gold hanya sebagai penekanan. Sta
 
 Lihat folder `assets/` untuk logo PNG, versi simbol, dan contoh penerapan. File sumber sebaiknya disimpan dalam SVG/Figma dan diekspor ke PNG/WebP sesuai kebutuhan kanal.
 
-**Brand guardian:** Pemilik produk Pesantren.Online.
+**Brand guardian:** Pemilik produk pesantren.online.
 

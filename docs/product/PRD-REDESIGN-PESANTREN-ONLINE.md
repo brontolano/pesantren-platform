@@ -2,7 +2,7 @@
 
 | Atribut | Nilai |
 |---|---|
-| Produk | Pesantren.online — platform pengelolaan layanan digital untuk banyak pesantren |
+| Produk | pesantren.online — platform dan pendamping digital untuk pesantren serta lembaga Islam dan sosial |
 | Versi | 0.3 — penyelarasan dengan riset dan usulan PRD v1.0 |
 | Tanggal | 2026-11-29 |
 | Status | Draf untuk keputusan pemilik produk dan validasi pilot; PRD v1.0 sumber baru masih berstatus usulan, bukan persetujuan kebijakan atau bukti kesiapan rilis |
@@ -10,11 +10,11 @@
 | Cakupan | Situs pusat, ruang kerja superadmin, modul platform, ruang kerja tenant dan situs publik tenant |
 | Baseline repo | Aplikasi lama: `main` pada `cf87b257dc99663ea34714e85d340b3795de7960`; platform Laravel v2: `apps/platform-v2` ditinjau 29 November 2026, belum dianggap tervalidasi produksi |
 
-> PRD ini menjadi dokumen produk baru yang fokus pada Pesantren.online. Dokumen ini melengkapi, bukan menggantikan, [`docs/PRD.md`](PRD.md), yang membahas platform operasional Asy-Syifaa. PRD ini menjelaskan kebutuhan dan hasil yang diinginkan. Keputusan teknis rinci dibuat setelah alur prioritas tervalidasi.
+> PRD ini menjadi dokumen produk baru yang fokus pada Pesantren.online. Dokumen ini melengkapi, bukan menggantikan, [`docs/product/PRD.md`](PRD.md), yang membahas platform operasional Asy-Syifaa. PRD ini menjelaskan kebutuhan dan hasil yang diinginkan. Keputusan teknis rinci dibuat setelah alur prioritas tervalidasi.
 
 ## 1. Ringkasan
 
-Pesantren.online perlu berfungsi sebagai **layanan platform yang mudah dipahami dan dioperasikan oleh pesantren**, bukan sekadar kumpulan modul administrasi. Ada tiga permukaan produk yang harus terasa menyatu tetapi mempunyai tanggung jawab dan hak akses berbeda:
+Pesantren.online perlu berfungsi sebagai **platform dan pendamping digital yang mudah dipahami oleh pesantren**, dengan kemungkinan penggunaan oleh madrasah, sekolah, majelis taklim, komunitas Islam, yayasan, lembaga amil zakat, infak, dan sedekah, lembaga penggalangan dana sosial, KBIHU, serta lembaga lain yang memiliki kebutuhan kerja serupa. Produk bukan sekadar kumpulan modul administrasi. Ada tiga permukaan yang harus terasa menyatu tetapi mempunyai tanggung jawab dan hak akses berbeda:
 
 1. **Situs pusat Pesantren.online** untuk menjelaskan manfaat, membangun kepercayaan, menunjukkan cara kerja, dan mengarahkan pesantren ke konsultasi atau onboarding.
 2. **Ruang kerja platform (superadmin)** untuk mengelola tenant, konfigurasi dasar dan domain, komunikasi resmi, dukungan, kondisi layanan, modul, serta kontribusi/donasi.
@@ -35,8 +35,8 @@ Model utama pada PRD ini adalah **platform layanan dengan aktivasi bertahap**: t
 | Pengelolaan tenant punya resource khusus. | [`app/Filament/Resources/Tenants/TenantResource.php`](../app/Filament/Resources/Tenants/TenantResource.php) dan [`app/Models/Tenant.php`](../app/Models/Tenant.php) | Struktur field perlu dipetakan kembali terhadap informasi tenant yang benar-benar dibutuhkan. |
 | Modul dikelola melalui pusat modul, aktivasi tenant, service, dan konfigurasi tersendiri. | [`app/Filament/Pages/PusatModul.php`](../app/Filament/Pages/PusatModul.php), [`app/Filament/Pages/AktivasiModulTenant.php`](../app/Filament/Pages/AktivasiModulTenant.php), [`app/Services/ModuleService.php`](../app/Services/ModuleService.php), [`config/tenant_modules.php`](../config/tenant_modules.php) | Perlu validasi dengan pengguna apakah pembagian dan istilah modul masuk akal. |
 | Tenant telah memiliki builder situs dan konten CMS seperti profil, artikel, galeri, serta komentar. | [`Modules/CMS/app/Filament/Pages/WebsiteBuilder.php`](../Modules/CMS/app/Filament/Pages/WebsiteBuilder.php), [`Modules/CMS/app/Http/Controllers/TenantLandingPageController.php`](../Modules/CMS/app/Http/Controllers/TenantLandingPageController.php), [`Modules/CMS/app/Services/TenantWebsiteService.php`](../Modules/CMS/app/Services/TenantWebsiteService.php) | Keberadaan CMS tidak menjamin editor mudah dipakai atau mendukung semua kebutuhan publik. |
-| Sudah ada konsep integrasi situs eksternal dengan layanan platform melalui subdomain, embed, atau API. | [`docs/PLAN-INTEGRASI-WEBSITE.md`](PLAN-INTEGRASI-WEBSITE.md) | Dokumen itu berstatus perencanaan; jangan menganggap semua pola sudah tersedia di produksi. |
-| Panduan onboarding yang ada melibatkan pembuatan tenant, pengaturan domain/modul, DNS, kredensial, branding, dan input data. | [`docs/PANDUAN-ONBOARDING-TENANT.md`](PANDUAN-ONBOARDING-TENANT.md) | Panduan adalah bukti beban langkah yang direncanakan, bukan pengukuran lama onboarding aktual. |
+| Sudah ada konsep integrasi situs eksternal dengan layanan platform melalui subdomain, embed, atau API. | [`docs/integrations/PLAN-INTEGRASI-WEBSITE.md`](../integrations/PLAN-INTEGRASI-WEBSITE.md) | Dokumen itu berstatus perencanaan; jangan menganggap semua pola sudah tersedia di produksi. |
+| Panduan onboarding yang ada melibatkan pembuatan tenant, pengaturan domain/modul, DNS, kredensial, branding, dan input data. | [`docs/onboarding/PANDUAN-ONBOARDING-TENANT.md`](../onboarding/PANDUAN-ONBOARDING-TENANT.md) | Panduan adalah bukti beban langkah yang direncanakan, bukan pengukuran lama onboarding aktual. |
 | Invoice platform dan pengaturan notifikasi tersedia sebagai permukaan yang berbeda dari pengumuman dukungan lintas tenant. | [`PlatformInvoiceResource.php`](../app/Filament/Resources/Billing/PlatformInvoiceResource.php), [`PengaturanNotifikasi.php`](../app/Filament/Pages/PengaturanNotifikasi.php) | Donasi dan pengumuman resmi membutuhkan model dan alur produk yang ditetapkan, bukan sekadar mengganti label. |
 
 Fakta di atas menjelaskan aplikasi lama yang memakai Filament dan menjadi baseline eksplorasi awal; ini bukan sumber kebenaran untuk status UI Laravel v2.
@@ -527,7 +527,7 @@ PRD v1.0 juga memilih jadwal–presensi sebagai alur layanan pertama, sementara 
 - Model dan resource tenant: [`Tenant.php`](../app/Models/Tenant.php), [`TenantResource.php`](../app/Filament/Resources/Tenants/TenantResource.php)
 - Pengaturan modul platform: [`PusatModul.php`](../app/Filament/Pages/PusatModul.php), [`AktivasiModulTenant.php`](../app/Filament/Pages/AktivasiModulTenant.php), [`ModuleService.php`](../app/Services/ModuleService.php), [`tenant_modules.php`](../config/tenant_modules.php)
 - Website tenant: [`WebsiteBuilder.php`](../Modules/CMS/app/Filament/Pages/WebsiteBuilder.php), [`TenantLandingPageController.php`](../Modules/CMS/app/Http/Controllers/TenantLandingPageController.php), [`TenantWebsiteService.php`](../Modules/CMS/app/Services/TenantWebsiteService.php)
-- Dokumen konteks onboarding dan integrasi: [`PANDUAN-ONBOARDING-TENANT.md`](PANDUAN-ONBOARDING-TENANT.md), [`PLAN-INTEGRASI-WEBSITE.md`](PLAN-INTEGRASI-WEBSITE.md), [`SLA-SUPPORT-TIER.md`](SLA-SUPPORT-TIER.md)
+- Dokumen konteks onboarding dan integrasi: [`PANDUAN-ONBOARDING-TENANT.md`](../onboarding/PANDUAN-ONBOARDING-TENANT.md), [`PLAN-INTEGRASI-WEBSITE.md`](../integrations/PLAN-INTEGRASI-WEBSITE.md)
 - Peta Graphify terkurasi: [GRAPH_REPORT.md](../.unlazy/prd-pesantren-online-20261127/corpus/graphify-out/GRAPH_REPORT.md) dan [graph.html](../.unlazy/prd-pesantren-online-20261127/corpus/graphify-out/graph.html)
 
 ## Lampiran B — Ketentuan makna istilah

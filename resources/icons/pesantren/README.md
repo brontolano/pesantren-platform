@@ -1,6 +1,6 @@
 # Pesantren.Online custom icons
 
-Ikon UI native untuk website Pesantren.Online, mengikuti `BRAND_GUIDELINES.md`.
+Ikon UI native untuk website pesantren.online, mengikuti `docs/brand/BRAND_GUIDELINES.md`.
 
 ## Prinsip
 

@@ -1,4 +1,12 @@
-# Pesantren.Online Brand Portal
+# pesantren.online Brand Portal
+
+Gunakan `docs/brand/BRAND-CONTEXT.md` sebagai acuan positioning, audiens, arsitektur produk, aturan penamaan, status klaim, dan status penerapan halaman publik. `BRAND_GUIDELINES.md` tetap menjadi acuan visual dan verbal lengkap di folder ini.
+
+## Status saat ini
+
+Brand production memakai `pesantren.online` sebagai nama resmi. Fokus utamanya pesantren, dengan cakupan terbuka untuk lembaga Islam dan sosial yang memiliki kebutuhan kerja serupa. Pesan utama menjual manfaat dan pendampingan, bukan daftar fitur.
+
+Seluruh halaman publik production yang memakai header/footer bersama menggunakan token brand, Plus Jakarta Sans, dan Tabler Icons. `/v3` hanya preview legacy dan tidak menjadi sumber desain production.
 
 This package is organized like a public brand portal: each brand element has an approved asset, a usage rule, and a clear handoff for designers and developers.
 
@@ -22,8 +30,8 @@ This package is organized like a public brand portal: each brand element has an 
 | `pesantren-online-logo-mono-black.png` | One-color print and light backgrounds |
 | `pesantren-online-logo-reverse.png` | Dark backgrounds and hero overlays |
 | `pesantren-online-icon.png` | Favicon, app icon, avatar, compact UI |
-| `BRAND_GUIDELINES.md` | Full rules and brand system |
-| `docs/BRAND-ICON-SYSTEM.md` | Thematic icon rules and reuse contract |
+| `docs/brand/BRAND_GUIDELINES.md` | Full rules and brand system |
+| `docs/brand/BRAND-ICON-SYSTEM.md` | Thematic icon rules and reuse contract |
 | `brand-assets/ikon-tematik-pesantren-online-300/` | 300 production icons, previews, and UGC style reference |
 | `public/assets/brand/icons/modules/` | Registry-keyed module mascot SVG and PNG assets |
 
@@ -31,7 +39,7 @@ This package is organized like a public brand portal: each brand element has an 
 
 ```html
 <img src="/assets/pesantren-online-logo-primary.png"
-     alt="Pesantren.Online"
+     alt="pesantren.online"
      width="240" height="auto">
 ```
 

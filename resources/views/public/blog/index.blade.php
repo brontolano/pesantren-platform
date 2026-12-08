@@ -22,7 +22,7 @@
     <main id="main" class="central-blog" tabindex="-1">
         <p class="eyebrow">Catatan Pesantren.online</p>
         <h1>Blog pusat</h1>
-        <p>Gagasan, pembaruan layanan, dan cerita tentang kerja digital pesantren.</p>
+        <p>Gagasan, pembaruan layanan, dan catatan tentang penataan kerja digital lembaga.</p>
         @if ($articles->isEmpty())
             <p class="notice" role="status">Belum ada artikel yang diterbitkan.</p>
         @else

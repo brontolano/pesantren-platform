@@ -33,4 +33,4 @@ Jangan menimpa paket yang sudah diterbitkan. Versi baru menggunakan nama arsip d
 
 ## Referensi brand
 
-Palet dan batasan ikon berasal dari `BRAND_GUIDELINES.md` §3 dan §5, `BRAND_PORTAL.md`, serta `resources/icons/pesantren/README.md`.
+Palet dan batasan ikon berasal dari `docs/brand/BRAND_GUIDELINES.md` §3 dan §5, `docs/brand/BRAND_PORTAL.md`, serta `resources/icons/pesantren/README.md`.

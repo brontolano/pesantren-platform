@@ -1,0 +1,230 @@
+{
+  "main": {
+    "id": "6794ccd5daea2edf",
+    "type": "split",
+    "children": [
+      {
+        "id": "279dce01fbcba74e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "61f77170cd52de0c",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "README.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "README"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "a300427c58bee93d",
+    "type": "split",
+    "children": [
+      {
+        "id": "363cc098d431322e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "9a753aa53c4345a9",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Penjelajah berkas"
+            }
+          },
+          {
+            "id": "e290518ea1eafa38",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Penelusuran"
+            }
+          },
+          {
+            "id": "5ae97dabc1542496",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Penanda"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "2549543695e0b147",
+    "type": "split",
+    "children": [
+      {
+        "id": "43f097da469ac904",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "2f9e8892a39fc546",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Selamat datang.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlink"
+            }
+          },
+          {
+            "id": "4a85e3620eb78d87",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Selamat datang.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Tautan Keluar"
+            }
+          },
+          {
+            "id": "fcd04befd8e14c55",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tag"
+            }
+          },
+          {
+            "id": "11ae1db67ff9c660",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "Semua properti"
+            }
+          },
+          {
+            "id": "9a1e283c934f2da2",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Selamat datang.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Kerangka"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Buka peralih cepat": false,
+      "graph:Buka tampilan grafik": false,
+      "canvas:Buat kanvas baru": false,
+      "daily-notes:Buka catatan hari ini": false,
+      "templates:Masukkan template": false,
+      "command-palette:Buka palet perintah": false,
+      "bases:Buat basis baru": false
+    }
+  },
+  "active": "9a753aa53c4345a9",
+  "lastOpenFiles": [
+    "Second Brain/Resources/Documentation/public/SITEMAP.md",
+    "Second Brain/Resources/Documentation/public/README.md",
+    "Second Brain/Resources/Documentation/public/PUBLIC-ABOUT-CONTACT.md",
+    "Second Brain/Resources/Documentation/public",
+    "Second Brain/Resources/Documentation/product/VIBE-CODING-PRD.md",
+    "Second Brain/Resources/Documentation/product/README.md",
+    "Second Brain/Resources/Documentation/product/PROJECT-MVP-PESANTREN-ONLINE.md",
+    "Second Brain/Resources/Documentation/product/PRD.md",
+    "Second Brain/Resources/Documentation/product/PRD-REDESIGN-PESANTREN-ONLINE.md",
+    "Second Brain/Resources/Documentation/product/PLAN-CMS-PESANTREN-ONLINE.md",
+    "Second Brain/Resources/Documentation/product",
+    "Second Brain/Resources/Documentation/operations/TWA.md",
+    "Second Brain/Resources/Documentation/operations/RUNBOOK-PEMULIHAN-BENCANA.md",
+    "Second Brain/Resources/Documentation/operations/README.md",
+    "Second Brain/Resources/Documentation/operations/LOCAL-TESTING.md",
+    "Second Brain/Resources/Documentation/operations/DEPLOYMENT-TOPOLOGY.md",
+    "Second Brain/Resources/Documentation/operations/DEPLOY-VPS.md",
+    "Second Brain/Resources/Documentation/operations",
+    "Second Brain/Resources/Documentation/onboarding/SOP-SUBDOMAIN-DELEGATION.md",
+    "Second Brain/Resources/Documentation/onboarding/README.md",
+    "Second Brain/Resources/Documentation/onboarding/PANDUAN-TAMBAH-PESANTREN.md",
+    "Second Brain/Resources/Documentation/onboarding/PANDUAN-ONBOARDING-TENANT.md",
+    "Second Brain/Resources/Documentation/onboarding/DNS-ONBOARDING.md",
+    "Second Brain/Resources/Documentation/onboarding",
+    "Second Brain/Resources/Documentation/integrations/SPEC-API-WEBSITE-ASY-SYIFAA.md",
+    "Second Brain/Resources/Documentation/integrations/README.md",
+    "Second Brain/Resources/Documentation/integrations/PLAN-INTEGRASI-WEBSITE.md",
+    "Second Brain/Resources/Documentation/integrations/N8N.md",
+    "Second Brain/Resources/Documentation/integrations/INTEGRASI-API.md",
+    "Second Brain/Resources/Documentation/integrations/ASF-PPDB-WA-Notify.json",
+    "Second Brain/Resources/Documentation/integrations",
+    "Second Brain/Resources/Documentation/brand/README.md",
+    "Second Brain/Resources/Documentation/brand",
+    "Second Brain/Resources/Documentation/architecture",
+    "Second Brain/Resources/Documentation",
+    "Second Brain/Archive"
+  ]
+}

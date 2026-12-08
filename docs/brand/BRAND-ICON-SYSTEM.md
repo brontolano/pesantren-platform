@@ -1,6 +1,6 @@
-# Sistem Ikon Pesantren.Online
+# Sistem ikon pesantren.online
 
-Dokumen ini menjadi acuan penggunaan ulang paket ikon tematik Pesantren.Online. Paket ini mengikuti gaya UGC yang dibuat dengan ImageGen sebagai referensi art direction, lalu diwujudkan ke SVG dan PNG yang konsisten untuk kebutuhan produk.
+Dokumen ini menjadi acuan penggunaan ulang paket ikon tematik pesantren.online. Paket ini mengikuti gaya ilustrasi 2D editorial/isometrik brand sebagai referensi art direction, lalu diwujudkan ke SVG dan PNG yang konsisten untuk kebutuhan produk.
 
 ## Aset resmi
 
@@ -34,6 +34,8 @@ Ikon dekoratif di samping label memakai `aria-hidden="true"` atau `alt=""`. Ikon
 
 Jangan menimpa paket yang sudah diterbitkan. Versi baru menggunakan nama arsip dan folder baru. Setiap revisi harus menyertakan pratinjau per tema, katalog CSV, pemeriksaan XML SVG, transparansi PNG, dan uji keterbacaan 24 px.
 
-## Referensi brand
+## Status dan referensi brand
 
-Palet dan batasan ikon berasal dari `BRAND_GUIDELINES.md` §3 dan §5, `BRAND_PORTAL.md`, serta `resources/icons/pesantren/README.md`.
+Ikon produksi dipakai pada halaman brand, kartu modul, navigasi, dan materi platform publik. Ikon tidak menjadi bukti bahwa modul terkait sudah aktif; status kemampuan tetap mengikuti registry modul dan dokumentasi produk.
+
+Palet dan batasan ikon berasal dari `docs/brand/BRAND_GUIDELINES.md` §3 dan §5, `docs/brand/BRAND-CONTEXT.md`, `docs/brand/BRAND_PORTAL.md`, serta `resources/icons/pesantren/README.md`.

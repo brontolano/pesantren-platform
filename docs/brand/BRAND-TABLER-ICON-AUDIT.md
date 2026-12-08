@@ -26,5 +26,5 @@ Audit ini memetakan titik yang layak diberi ikon Tabler. Ikon hanya ditambahkan 
 - Ikon dekoratif memakai `aria-hidden="true"`; kontrol yang hanya berisi ikon wajib punya accessible name.
 - Ukuran default UI 1rem–1.25rem; hero highlight maksimal 1.5rem–2rem.
 - Warna mengikuti token: `--emerald`, `--deep-teal`, atau `--gold`.
-- Jangan memakai Tabler untuk logo Pesantren.Online atau mascot modul.
+- Jangan memakai Tabler untuk logo pesantren.online atau mascot modul.
 - Implementasikan prioritas P1 terlebih dahulu; lakukan visual QA pada desktop dan mobile sebelum memperluas ke halaman tenant.

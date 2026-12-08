@@ -1,4 +1,4 @@
-# Mascot modul Pesantren.Online
+# Mascot modul pesantren.online
 
 ## Sumber katalog
 
@@ -21,8 +21,8 @@ Mascot berbagi rangka yang sama agar terbaca sebagai satu keluarga brand. Simbol
 
 ## Reuse dan perubahan
 
-Mascot mengikuti referensi robot Pesantren.Online: crest hijau-teal, outline tebal, aksen emas, ekspresi ramah, dan prop yang menjelaskan fungsi modul. Sheet sumber tersimpan di `public/assets/brand/icons/modules/ugc-reference.png`; potongan per modul dibuat oleh `tools/crop-module-mascot-sheet.py`.
+Mascot mengikuti keluarga visual pesantren.online: crest hijau-teal, outline tebal, aksen emas, ekspresi ramah, dan prop yang menjelaskan fungsi modul. Sheet sumber tersimpan di `public/assets/brand/icons/modules/ugc-reference.png`; potongan per modul dibuat oleh `tools/crop-module-mascot-sheet.py`.
 
 Gunakan key registry sebagai nama file. Halaman brand dan kartu modul memakai PNG sebagai format tampilan resmi karena hasil mascot lebih rapi pada raster yang sudah diekspor. SVG tetap disimpan sebagai sumber generator internal, tetapi tidak ditampilkan sebagai format mascot di halaman brand. Jika katalog modul berubah, jalankan generator dan renderer, lalu perbarui manifest serta halaman `/brand`.
 
-Perubahan ini berkaitan dengan MOD-01 sampai MOD-04. Ikon menjelaskan fungsi dan identitas modul. Ikon tidak mengubah status aktivasi, dependensi, izin, atau isolasi tenant.
+Perubahan ini berkaitan dengan MOD-01 sampai MOD-04. Ikon menjelaskan fungsi dan identitas modul. Ikon tidak mengubah status aktivasi, dependensi, izin, atau isolasi tenant. Penggunaan mascot lintas pesantren tetap mengikuti identitas tenant dan hak akses yang berlaku.

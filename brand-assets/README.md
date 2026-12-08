@@ -1,6 +1,6 @@
-# Brand assets
+# Brand assets pesantren.online
 
-Folder ini menampung aset identitas Pesantren.Online.
+Folder ini menampung aset identitas `pesantren.online`. Untuk positioning dan aturan penamaan, baca `docs/brand/BRAND-CONTEXT.md` dan `docs/brand/BRAND_GUIDELINES.md`.
 
 Disarankan menambahkan:
 
@@ -15,4 +15,4 @@ Gunakan file PNG transparan dari sesi desain sebagai aset sementara sampai file 
 
 ## Sistem ikon
 
-Paket produksi 300 ikon dan dokumentasi reuse tersedia di `ikon-tematik-pesantren-online-300/` dan `docs/BRAND-ICON-SYSTEM.md`. Simpan arsip versi sebagai aset rilis dan jangan menimpa versi sebelumnya. Gunakan katalog CSV di dalam arsip untuk menemukan pasangan SVG dan PNG.
+Paket produksi 300 ikon dan dokumentasi reuse tersedia di `ikon-tematik-pesantren-online-300/` dan `docs/brand/BRAND-ICON-SYSTEM.md`. Simpan arsip versi sebagai aset rilis dan jangan menimpa versi sebelumnya. Gunakan katalog CSV di dalam arsip untuk menemukan pasangan SVG dan PNG.

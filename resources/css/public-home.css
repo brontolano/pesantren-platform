@@ -5,9 +5,9 @@
 @import "@fontsource/plus-jakarta-sans/800.css";
 
 :root {
-    --ink: #12352f;
-    --paper: #f8f5ed;
-    --cream: #e4f0e9;
+    --ink: #102b3a;
+    --paper: #fff9ef;
+    --cream: #e8f3ef;
     --emerald: #087a58;
     --deep-teal: #064c4a;
     --gold: #d9a52e;
@@ -22,6 +22,16 @@
         "Plus Jakarta Sans", "Instrument Sans", ui-sans-serif, system-ui,
         sans-serif;
 }
+/* Brand contract: every public surface uses the same type, color, icon, and focus tokens. */
+body.site-public,
+body.site-home {
+    background: var(--paper);
+    color: var(--ink);
+}
+body.site-public a,
+body.site-home a { text-decoration-thickness: .08em; text-underline-offset: .16em; }
+body.site-public .ti,
+body.site-home .ti { font-family: "tabler-icons" !important; }
 .brand-tabler-icon {
     color: var(--emerald);
     font-size: 2rem;

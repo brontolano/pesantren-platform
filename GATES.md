@@ -1,6 +1,6 @@
 # Gates: raster icon system
 
-OWNS: public/assets/brand/icons/300/png/**, public/assets/brand/icons/modules/**, resources/views/brand/index.blade.php, tools/crop-theme-sheet.py, docs/BRAND-MODULE-MASCOTS.md
+OWNS: public/assets/brand/icons/300/png/**, public/assets/brand/icons/modules/**, resources/views/brand/index.blade.php, tools/crop-theme-sheet.py, docs/brand/BRAND-MODULE-MASCOTS.md
 
 Scope: production PNG icon themes and mascot module assets are present and the brand page references raster theme icons.
 

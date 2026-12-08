@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Jelajahi ruang kerja digital Pesantren.online untuk mengelola lembaga dengan lebih terarah.">
+    <meta name="description" content="Jelajahi ruang kerja digital pesantren.online untuk membantu lembaga menata pekerjaan dan mengembangkan layanan.">
     <meta name="theme-color" content="#102d26">
-    <title>Jelajahi Platform — Pesantren.online</title>
+    <title>Jelajahi platform · pesantren.online</title>
     @vite(['resources/css/app.css', 'resources/css/public-home.css'])
     <style>
         :root { --explore-ink:#102b3a; --explore-deep:#064c4a; --explore-paper:#fff9ef; --explore-cream:#e8f3ef; --explore-gold:#d9a52e; --explore-green:#087a58; --explore-muted:#48606a; --explore-line:#cfe0da; }
@@ -63,11 +63,11 @@
             <div>
                 <p class="explore-kicker">JELAJAHI PLATFORM</p>
                 <h1 id="explore-title">Satu ruang untuk <em>gerak lembaga.</em></h1>
-                <p class="explore-lead">Pesantren.online membantu tim melihat pekerjaan dengan lebih utuh, menjalankan amanah dengan lebih rapi, dan menambahkan kemampuan saat lembaga siap.</p>
+                <p class="explore-lead">Pesantren.online membantu pesantren dan lembaga Islam serta sosial memahami pekerjaan, menyiapkan ruang kerja, dan menambahkan kemampuan saat lembaga siap.</p>
                 <a class="explore-button" href="#ruang">Lihat ruang kerja <span aria-hidden="true">↓</span></a>
                 <div class="explore-hero-note"><span><b>01</b> Terarah</span><span><b>02</b> Bertahap</span><span><b>03</b> Terhubung</span></div>
             </div>
-            <figure class="explore-art"><img src="{{ asset('images/landing/jelajahi-platform-interface.png') }}" alt="Ilustrasi interface platform digital Pesantren.online" width="1672" height="941" fetchpriority="high"><figcaption>Gambaran ruang kerja digital Pesantren.online.</figcaption></figure>
+            <figure class="explore-art"><img src="{{ asset('images/landing/jelajahi-platform-interface.png') }}" alt="Ilustrasi ruang kerja digital pesantren.online" width="1672" height="941" fetchpriority="high"><figcaption>Gambaran ruang kerja digital pesantren.online.</figcaption></figure>
         </section>
         <section class="explore-section" id="ruang" aria-labelledby="ruang-title">
             <div class="explore-section-heading"><div><p class="explore-kicker">RUANG YANG BISA TUMBUH</p><h2 id="ruang-title">Mulai dari kebutuhan yang <em>paling nyata.</em></h2></div><p>Setiap lembaga punya ritme yang berbeda. Pilih ruang yang membantu pekerjaan hari ini, lalu kembangkan saat dibutuhkan.</p></div>

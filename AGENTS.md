@@ -12,12 +12,12 @@
 
 ## Dokumen acuan
 
-- PRD produk baru: `docs/PRD-REDESIGN-PESANTREN-ONLINE.md`. Dokumen ini berstatus draf 0.1 dan mencakup situs pusat, ruang kerja superadmin, aktivasi modul, serta situs publik tenant.
-- `docs/PRD.md` adalah PRD lama untuk kebutuhan operasional pesantren. Jangan mencampur dua cakupan itu tanpa permintaan.
+- PRD produk baru: `docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md`. Dokumen ini berstatus draf 0.1 dan mencakup situs pusat, ruang kerja superadmin, aktivasi modul, serta situs publik tenant.
+- `docs/product/PRD.md` adalah PRD lama untuk kebutuhan operasional pesantren. Jangan mencampur dua cakupan itu tanpa permintaan.
 - Persyaratan PRD baru memiliki ID seperti `TEN-01`, `SUP-01`, dan `CMS-02`. Cantumkan ID terkait pada rencana kerja dan catatan implementasi.
-- `docs/BLUEPRINT-ARSITEKTUR.md` menjelaskan batas arsitektur. Cocokkan keputusan di sana dengan kode dan `composer.json` sebelum mengubah sistem.
-- `docs/LOCAL-TESTING.md` berisi cara menjalankan aplikasi dan pemeriksaan lokal. Baca sebelum menyalakan proses atau memakai basis data uji.
-- `docs/VIBE-CODING-PRD.md` berisi cara kerja Codex bersama pemilik produk.
+- `docs/architecture/BLUEPRINT-ARSITEKTUR.md` menjelaskan batas arsitektur. Cocokkan keputusan di sana dengan kode dan `composer.json` sebelum mengubah sistem.
+- `docs/operations/LOCAL-TESTING.md` berisi cara menjalankan aplikasi dan pemeriksaan lokal. Baca sebelum menyalakan proses atau memakai basis data uji.
+- `docs/product/VIBE-CODING-PRD.md` berisi cara kerja Codex bersama pemilik produk.
 
 ## Batas produk yang harus dijaga
 

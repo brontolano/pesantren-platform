@@ -6,7 +6,7 @@
 
 Tidak perlu berpindah ke mode lain atau memasang plugin khusus. Buka folder `pesantren-online-27112026` sebagai proyek di Codex. Codex membaca `AGENTS.md` dari folder itu.
 
-PRD baru ada di `docs/PRD-REDESIGN-PESANTREN-ONLINE.md`. Statusnya masih draf 0.1. Isinya mengarahkan produk, belum menjadi persetujuan untuk membangun semua modul sekaligus.
+PRD baru ada di `docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md`. Statusnya masih draf 0.1. Isinya mengarahkan produk, belum menjadi persetujuan untuk membangun semua modul sekaligus.
 
 ## Siklus kerja
 
@@ -24,7 +24,7 @@ Kerjakan satu alur pengguna dalam satu tugas. Hindari meminta Codex membangun se
 ```text
 Saya ingin mengeksekusi PRD baru Pesantren.online secara bertahap.
 
-Baca AGENTS.md, docs/PRD-REDESIGN-PESANTREN-ONLINE.md, dan dokumen kode yang terkait. Jangan ubah berkas dulu.
+Baca AGENTS.md, docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md, dan dokumen kode yang terkait. Jangan ubah berkas dulu.
 
 Fokus pertama: alur superadmin untuk mengelola profil, alamat, kontak, dan status domain tenant. Petakan requirement TEN-01 sampai TEN-04 ke implementasi yang sudah ada. Tunjukkan:
 1. alur pengguna yang sekarang dan masalah yang masih ada;
@@ -91,8 +91,8 @@ PRD masih memuat pertanyaan terbuka tentang pesantren uji, arti tenant aktif, ka
 ## Rujukan proyek
 
 - `AGENTS.md`: petunjuk otomatis untuk Codex di proyek ini.
-- `docs/PRD-REDESIGN-PESANTREN-ONLINE.md`: kebutuhan produk baru dan kriteria penerimaannya.
-- `docs/BLUEPRINT-ARSITEKTUR.md`: batas arsitektur dan tenancy.
-- `docs/LOCAL-TESTING.md`: pemeriksaan serta cara membuka aplikasi lokal.
-- `docs/DEPLOY-VPS.md`: kondisi deploy produksi yang sudah diverifikasi.
+- `docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md`: kebutuhan produk baru dan kriteria penerimaannya.
+- `docs/architecture/BLUEPRINT-ARSITEKTUR.md`: batas arsitektur dan tenancy.
+- `docs/operations/LOCAL-TESTING.md`: pemeriksaan serta cara membuka aplikasi lokal.
+- `docs/operations/DEPLOY-VPS.md`: kondisi deploy produksi yang sudah diverifikasi.
 - `.unlazy/prd-pesantren-online-20261127/corpus/graphify-out/GRAPH_REPORT.md`: peta hubungan kode yang dibuat dari baseline `cf87b257`; buka sumber aktual sebelum mengubah kode karena peta mungkin tertinggal dari branch sekarang.

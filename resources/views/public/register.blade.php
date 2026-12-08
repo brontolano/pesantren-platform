@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftarkan lembaga — Pesantren.online</title>
-    <meta name="description" content="Kirim permohonan lembaga untuk ditinjau tim Pesantren.online.">
+    <title>Ajukan konsultasi — pesantren.online</title>
+    <meta name="description" content="Ceritakan kebutuhan lembaga Anda kepada tim pesantren.online.">
     @vite(['resources/css/public-home.css'])
     <style>
         .register-page{max-width:720px;margin:auto;padding:48px 20px 80px}
@@ -23,9 +23,9 @@
 <body>
     <a class="skip-link" href="#konten">Lewati ke isi utama</a>
     <main id="konten" class="register-page" tabindex="-1">
-        <p><a href="/">← Pesantren.online</a></p>
-        <h1>Daftarkan lembaga</h1>
-        <p>Kirim data minimum. Tim meninjau permohonan sebelum langkah berikutnya.</p>
+        <p><a href="/">← pesantren.online</a></p>
+        <h1>Ajukan konsultasi</h1>
+        <p>Ceritakan kebutuhan lembaga Anda. Tim akan membantu memetakan langkah awal dan ruang kerja yang sesuai.</p>
 
         @if(session('reference'))
             <div class="notice" role="status">
@@ -59,7 +59,7 @@
                     <label>Website<input name="website" tabindex="-1" autocomplete="off"></label>
                 </div>
                 <label>Nama lembaga<input name="organization" value="{{ old('organization') }}" required maxlength="180"></label>
-                <label>Jenis lembaga<select name="institution_type" required><option value="">Pilih</option><option>Pesantren</option><option>Yayasan</option><option>Sekolah</option><option>Lainnya</option></select></label>
+                <label>Jenis lembaga<select name="institution_type" required><option value="">Pilih</option><option>Pesantren</option><option>Madrasah</option><option>Sekolah</option><option>Majelis taklim</option><option>Komunitas Islam</option><option>Yayasan</option><option>LAZIS</option><option>KBIHU</option><option>Lembaga sosial</option><option>Lainnya</option></select></label>
                 <label>Nama kontak<input name="contact_name" value="{{ old('contact_name') }}" required maxlength="120"></label>
                 <label>Email<input type="email" name="email" value="{{ old('email') }}" required maxlength="180"></label>
                 <label>WhatsApp<input name="whatsapp" value="{{ old('whatsapp') }}" required maxlength="30"></label>

@@ -32,9 +32,9 @@ Landing utama kini menyebut empat ruang kerja secara langsung: Resepsionis, Kesa
 
 ## Sumber pelacakan
 
-- PRD: docs/PRD-REDESIGN-PESANTREN-ONLINE.md
-- Rencana CMS: docs/PLAN-CMS-PESANTREN-ONLINE.md
-- Rencana integrasi: docs/PLAN-INTEGRASI-WEBSITE.md
+- PRD: docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md
+- Rencana CMS: docs/product/PLAN-CMS-PESANTREN-ONLINE.md
+- Rencana integrasi: docs/integrations/PLAN-INTEGRASI-WEBSITE.md
 - Findings: findings.md
 - Progress: progress.md
 - Task plan: task_plan.md

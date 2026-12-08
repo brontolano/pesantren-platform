@@ -1,7 +1,7 @@
 <footer class="site-footer landing-footer" id="kontak">
     <div class="landing-footer-main">
-        <a class="landing-footer-logo" href="{{ route('home') }}" aria-label="Pesantren.Online, kembali ke beranda">
-            <img src="{{ asset('assets/brand/pesantren-online-logo-primary.png') }}" alt="Pesantren.Online" width="240" height="auto">
+        <a class="landing-footer-logo" href="{{ route('home') }}" aria-label="pesantren.online, kembali ke beranda">
+            <img src="{{ asset('assets/brand/pesantren-online-logo-primary.png') }}" alt="pesantren.online" width="240" height="auto">
         </a>
         <nav class="landing-footer-nav" aria-label="Navigasi footer">
             <a href="{{ route('public.about') }}">Tentang</a>
@@ -15,7 +15,7 @@
         </div>
     </div>
     <div class="landing-footer-bottom">
-        <small>© {{ date('Y') }} Pesantren.Online. Semua hak dilindungi.</small>
+        <small>© {{ date('Y') }} pesantren.online. Semua hak dilindungi.</small>
         <nav class="landing-footer-legal" aria-label="Tautan legal">
             <a href="{{ route('legal.terms') }}">Ketentuan</a>
             <a href="{{ route('legal.privacy') }}">Privasi</a>

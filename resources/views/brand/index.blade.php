@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Panduan Brand — Pesantren.Online</title>
+    <title>Panduan brand — pesantren.online</title>
     @vite(['resources/css/public-home.css'])
     @php
         $moduleManifestPath = public_path('assets/brand/icons/modules/manifest.json');
@@ -55,11 +55,11 @@
 @include('partials.public-header')
 <main class="public-document-shell"><article class="public-document brand-document">
     <h1>Panduan brand</h1>
-    <p class="lead">Pedoman ringkas identitas Pesantren.Online: jelas, hangat, tenang, dan membantu.</p>
+    <p class="lead">Pedoman ringkas identitas pesantren.online: jelas, hangat, tenang, dan membantu.</p>
     <h2>Logo</h2>
     <div class="grid">
-        <div class="card"><div class="logo-card light"><img src="{{ asset('assets/brand/pesantren-online-logo-primary.png') }}" alt="Logo utama Pesantren.Online"></div><p>Logo utama untuk latar terang.</p></div>
-        <div class="card"><div class="logo-card"><img src="{{ asset('assets/brand/pesantren-online-logo-reverse.png') }}" alt="Logo reverse Pesantren.Online"></div><p>Logo reverse untuk latar gelap.</p></div>
+        <div class="card"><div class="logo-card light"><img src="{{ asset('assets/brand/pesantren-online-logo-primary.png') }}" alt="Logo utama pesantren.online"></div><p>Logo utama untuk latar terang.</p></div>
+        <div class="card"><div class="logo-card"><img src="{{ asset('assets/brand/pesantren-online-logo-reverse.png') }}" alt="Logo reverse pesantren.online"></div><p>Logo reverse untuk latar gelap.</p></div>
     </div>
     <h2>Aturan penggunaan</h2>
     <ul><li>Jaga clear space minimal setinggi titik pada “.Online”.</li><li>Ukuran minimum logo horizontal digital: 160 px.</li><li>Jangan stretch, rotate, recolor, outline, glow, crop, atau menggambar ulang logo.</li></ul>

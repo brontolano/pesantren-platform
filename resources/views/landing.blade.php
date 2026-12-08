@@ -9,18 +9,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Pesantren.online membantu lembaga Islam membangun kehadiran publik dan menata kerja bersama dalam satu ruang digital.">
+    <meta name="description" content="pesantren.online membantu pesantren dan lembaga Islam serta sosial menata pekerjaan, mengelola layanan, dan mengembangkan sistem digital.">
     <meta name="theme-color" content="#102d26">
     <link rel="canonical" href="{{ url('/') }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
-    <meta property="og:title" content="Pesantren.online — Ruang kerja lembaga Islam">
-    <meta property="og:description" content="Fondasi digital untuk pesantren, yayasan, dan komunitas Islam.">
+    <meta property="og:title" content="pesantren.online · Pendamping digital lembaga">
+    <meta property="og:description" content="Pendamping digital untuk pesantren dan lembaga Islam serta sosial yang terus bertumbuh.">
     <meta property="og:image" content="{{ asset('assets/landing/hero-product.png') }}">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
-    <title>Pesantren.online — Ruang kerja lembaga Islam</title>
+    <title>pesantren.online · Pendamping digital lembaga</title>
     @vite(['resources/css/app.css', 'resources/css/public-home.css', 'resources/js/public-home.js'])
 </head>
 <body class="site-home">
@@ -34,14 +34,14 @@
 </div>
 <main id="konten" class="full-map-page" tabindex="-1">
 <section class="full-building-map landing-hero" id="peta-ruang" aria-labelledby="building-map-title">
-    <h1 id="building-map-title" class="sr-only">Peta Platform Pesantren.Online</h1>
-    <div class="full-map-viewport" aria-label="Peta platform Pesantren.Online">
-        <img class="full-map-art full-map-video full-map-image-map" src="{{ asset('images/landing/00-image-map.png') }}" alt="Peta gedung modul Pesantren.Online">
+    <h1 id="building-map-title" class="sr-only">Ruang kerja digital pesantren.online</h1>
+    <div class="full-map-viewport" aria-label="Ruang kerja digital pesantren.online">
+        <img class="full-map-art full-map-video full-map-image-map" src="{{ asset('images/landing/00-image-map.png') }}" alt="Ilustrasi ruang kerja digital pesantren.online">
         <div class="landing-hero-content">
             <p class="eyebrow">Platform pesantren.online</p>
             <p class="hero-status"><i class="ti ti-clock-check" aria-hidden="true"></i> Siaga 24/7</p>
             <h2>Pesantren<br><em>lebih terfokus.</em></h2>
-            <p>Fondasi digital untuk mengelola, bertumbuh, dan hadir bersama.</p>
+            <p>Pendamping digital untuk menata pekerjaan, mengelola layanan, dan bertumbuh sesuai kebutuhan lembaga.</p>
             <a class="button button-dark module-transition-link" href="{{ route('public.platform.explore') }}">Jelajahi Platform <span aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span></a>
         </div>
     </div>
@@ -52,13 +52,13 @@
             <p class="eyebrow">CARA MEMULAI</p>
             <h2 id="start-title">Mulai dari yang <em>paling penting.</em></h2>
         </div>
-        <p>Pesantren.online membantu lembaga bergerak bertahap: dari fokus kerja, menuju digitalisasi yang rapi dan kolaboratif.</p>
+        <p>Pesantren.online membantu pesantren dan lembaga Islam serta sosial bergerak bertahap, dari kebutuhan yang paling penting menuju sistem kerja yang lebih tertata.</p>
     </div>
     <div class="landing-start-steps">
         <article class="landing-start-step">
             <span><i class="ti ti-map" aria-hidden="true"></i> 01</span>
             <h3>Petakan kebutuhan</h3>
-            <p>Tentukan pekerjaan pesantren yang paling perlu dibuat lebih fokus dan teratur.</p>
+            <p>Tentukan pekerjaan lembaga yang paling perlu dibuat lebih fokus dan teratur.</p>
         </article>
         <article class="landing-start-step">
             <span><i class="ti ti-layout-grid" aria-hidden="true"></i> 02</span>
@@ -80,17 +80,17 @@
         </video>
     </div>
     <div class="landing-story-heading">
-        <p class="eyebrow">DIGITALISASI PESANTREN</p>
-        <h2 id="story-title">Tingkatkan efisiensi <em>pesantren.</em></h2>
-        <p>Solusi digitalisasi pesantren.online dirancang untuk menyederhanakan operasional dan meningkatkan kolaborasi.</p>
+        <p class="eyebrow">PENDAMPING DIGITAL LEMBAGA</p>
+        <h2 id="story-title">Mulai dari pekerjaan yang <em>paling penting.</em></h2>
+        <p>Pesantren.online membantu lembaga memilih ruang kerja, mengatur akses, mengelola layanan, dan mengembangkan modul sesuai tahap pertumbuhan.</p>
     </div>
 </section>
 
 <section class="landing-module" id="modul" aria-labelledby="module-title">
     <div class="landing-module-heading">
         <p class="eyebrow">MODUL</p>
-        <h2 id="module-title">Ruang kerja <em>pesantren.</em></h2>
-        <p>Modul Pesantren.online membantu lembaga Islam mengelola pekerjaan dan berkolaborasi dalam satu ruang digital.</p>
+        <h2 id="module-title">Solusi untuk pekerjaan <em>lembaga.</em></h2>
+        <p>Modul operasional dirancang untuk membantu unit lembaga menyelesaikan pekerjaan tertentu. Modul dapat dipasang dan dikembangkan sesuai kebutuhan.</p>
     </div>
     @php
         $landingModules = [
@@ -123,8 +123,8 @@
 <section class="landing-cta" aria-labelledby="landing-cta-title">
     <div>
         <p class="eyebrow">SIAP MULAI?</p>
-        <h2 id="landing-cta-title">Bangun ruang kerja pesantren yang <em>lebih terarah.</em></h2>
-        <p>Mulai dari kebutuhan paling penting, lalu tumbuh bersama platform yang dirancang untuk lembaga Islam.</p>
+        <h2 id="landing-cta-title">Ceritakan kebutuhan <em>lembaga Anda.</em></h2>
+        <p>Kami membantu memetakan pekerjaan, kebutuhan modul, dan langkah digital yang sesuai untuk dimulai.</p>
     </div>
     <a class="button button-dark" href="{{ route('public.contact') }}">Hubungi kami <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
 </section>
