@@ -3206,6 +3206,34 @@ summary span {
     text-align: center;
     min-width: 140px;
 }
+
+/* Keep the brand icon catalog at eight items per row on desktop. */
+.brand-document--full .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 24px 16px;
+    justify-content: initial;
+}
+.brand-document--full .icon-item {
+    min-width: 0;
+    max-width: none;
+    width: auto;
+}
+@media (max-width: 1024px) {
+    .brand-document--full .icon-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+}
+@media (max-width: 768px) {
+    .brand-document--full .icon-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .brand-document--full .icon-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
 .brand-document--full .module-mascot-item img {
     width: 136px;
     height: 136px;
