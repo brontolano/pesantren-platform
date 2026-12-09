@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\AktivasiModulTenant;
+use App\Filament\Pages\Auth\PlatformLogin;
 use App\Filament\Pages\InstalasiTenant;
 use App\Filament\Pages\KalkulatorLangganan;
 use App\Filament\Pages\KelolaKuotaPenyimpanan;
@@ -44,7 +45,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('platform')
-            ->login()
+            ->login(PlatformLogin::class)
             ->passwordReset()
             ->profile()
             ->multiFactorAuthentication(
