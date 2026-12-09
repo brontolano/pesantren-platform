@@ -86,14 +86,15 @@
     <h2>Maskot modul</h2>
     <p>Maskot resmi dipakai sebelum dokumentasi icon. Key harus mengikuti registry modul.</p>
     <div class="module-mascot-grid module-mascot-grid--featured">
-        @foreach ([
-            ['key' => 'khadim', 'label' => 'Maskot utama'],
-            ['key' => 'core', 'label' => 'Core'],
-            ['key' => 'akademik', 'label' => 'Akademik'],
-            ['key' => 'kesantrian', 'label' => 'Kesantrian'],
-            ['key' => 'keuangan', 'label' => 'Keuangan'],
-            ['key' => 'ai', 'label' => 'AI'],
-        ] as $mascot)
+        @php
+            $manifestPath = public_path('assets/brand/icons/modules/manifest.json');
+            $allMascots = is_file($manifestPath)
+                ? (json_decode(file_get_contents($manifestPath), true) ?: [])
+                : [];
+            // Add main khadim mascot at the beginning
+            array_unshift($allMascots, ['key' => 'khadim', 'label' => 'Maskot utama']);
+        @endphp
+        @foreach ($allMascots as $mascot)
             <div class="module-mascot-item">
                 <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" loading="lazy">
                 <span class="mascot-key">{{ $mascot['key'] }}</span>
