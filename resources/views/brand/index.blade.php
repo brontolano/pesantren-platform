@@ -61,6 +61,7 @@
     <div class="grid">
         <div class="card"><div class="logo-card light"><img src="{{ asset('assets/brand/pesantren-online-logo-primary.png') }}" alt="Logo utama pesantren.online"></div><p>Logo utama untuk latar terang.</p></div>
         <div class="card"><div class="logo-card"><img src="{{ asset('assets/brand/pesantren-online-logo-reverse.png') }}" alt="Logo reverse pesantren.online"></div><p>Logo reverse untuk latar gelap.</p></div>
+        <div class="card"><div class="logo-card light"><img src="{{ asset('assets/brand/pesantren-online-logo-mono-black.png') }}" alt="Logo monokrom pesantren.online"></div><p>Logo monokrom untuk cetak satu warna.</p></div>
     </div>
     <h2>Aturan penggunaan</h2>
     <ul><li>Jaga clear space minimal setinggi titik pada “.Online”.</li><li>Ukuran minimum logo horizontal digital: 160 px.</li><li>Jangan stretch, rotate, recolor, outline, glow, crop, atau menggambar ulang logo.</li></ul>
@@ -68,6 +69,25 @@
     <div class="grid">@foreach ([['Emerald','#087A58'],['Deep Teal','#064C4A'],['Knowledge Gold','#D9A52E'],['Soft Gold','#F3D98B'],['Warm Ivory','#FFF9EF'],['Ink Navy','#102B3A'],['Sky Teal','#48C8B0'],['Mist','#E8F3EF']] as [$name, $hex])<div class="card"><div class="swatch" style="background:{{ $hex }}"></div><strong>{{ $name }}</strong><code>{{ $hex }}</code></div>@endforeach</div>
     <h2>Tipografi dan suara</h2>
     <p><strong>Plus Jakarta Sans</strong> untuk UI dan heading. <strong>Noto Sans</strong> untuk teks panjang. Tulis dalam bahasa Indonesia yang jelas, hangat, tenang, dan membantu.</p>
+    <h2>Maskot modul</h2>
+    <p>Maskot resmi dipakai sebelum dokumentasi icon. Key harus mengikuti registry modul.</p>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        @foreach ([
+            ['key' => 'khadim', 'label' => 'Maskot utama'],
+            ['key' => 'core', 'label' => 'Core'],
+            ['key' => 'akademik', 'label' => 'Akademik'],
+            ['key' => 'kesantrian', 'label' => 'Kesantrian'],
+            ['key' => 'keuangan', 'label' => 'Keuangan'],
+            ['key' => 'ai', 'label' => 'AI'],
+        ] as $mascot)
+            <div class="rounded-xl border border-gray-200 p-2 text-center dark:border-gray-700">
+                <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" class="mx-auto h-24 w-24 object-contain" loading="lazy">
+                <p class="mt-1 text-xs font-semibold">{{ $mascot['label'] }}</p>
+                <code class="text-[10px] text-gray-500">{{ $mascot['key'] }}</code>
+            </div>
+        @endforeach
+    </div>
+
     <h2>Asset siap reuse</h2>
     <p>Aset produksi tersedia sebagai PNG dengan nama dan jalur yang stabil. Gunakan manifest atau katalog saat memilih ikon agar label dan tema tetap konsisten.</p>
     <h3>Paket ikon tematik</h3>
@@ -133,6 +153,17 @@
         </div>
         <p class="module-mascot-note">Perubahan key modul harus mengikuti registry dan manifest agar pemetaan aset tidak putus.</p>
     </section>
+
+    <section aria-labelledby="brand-guide-title" class="space-y-3">
+        <h2 id="brand-guide-title" class="text-lg font-bold">Panduan brand</h2>
+        <div class="grid gap-3 sm:grid-cols-2">
+            <a class="rounded-xl border border-gray-200 p-4 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800" href="{{ asset('docs/brand/BRAND_GUIDELINES.md') }}"><strong>Brand Guidelines</strong><span class="mt-1 block text-sm text-gray-500">Logo, warna, tipografi, suara brand, dan penerapan digital.</span></a>
+            <a class="rounded-xl border border-gray-200 p-4 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800" href="{{ asset('docs/brand/BRAND-ICON-SYSTEM.md') }}"><strong>Icon System</strong><span class="mt-1 block text-sm text-gray-500">Aturan SVG, PNG, aksesibilitas, dan reuse icon.</span></a>
+            <a class="rounded-xl border border-gray-200 p-4 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800" href="{{ asset('docs/brand/BRAND-MODULE-MASCOTS.md') }}"><strong>Module Mascots</strong><span class="mt-1 block text-sm text-gray-500">Pemetaan key, format, dan aturan maskot modul.</span></a>
+            <a class="rounded-xl border border-gray-200 p-4 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800" href="{{ asset('docs/brand/BRAND_PORTAL.md') }}"><strong>Brand Portal</strong><span class="mt-1 block text-sm text-gray-500">Peta asset dan checklist handoff.</span></a>
+        </div>
+    </section>
+
     <h2>Tabler Icons</h2>
     <p>Gunakan <a href="https://github.com/tabler/tabler-icons" rel="noreferrer">Tabler Icons</a> untuk ikon UI umum. Paket ini berlisensi MIT dan di-load melalui `@tabler/icons-webfont`; gunakan class <code>ti ti-*</code> agar ikon konsisten, ringan, dan mudah dipakai ulang.</p>
     <div class="card brand-tabler-demo"><i class="ti ti-school brand-tabler-icon" aria-hidden="true"></i><i class="ti ti-book brand-tabler-icon" aria-hidden="true"></i><i class="ti ti-message brand-tabler-icon" aria-hidden="true"></i><code>&lt;i class=&quot;ti ti-school&quot;&gt;&lt;/i&gt;</code></div>
