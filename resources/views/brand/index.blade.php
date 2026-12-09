@@ -71,7 +71,7 @@
     <p><strong>Plus Jakarta Sans</strong> untuk UI dan heading. <strong>Noto Sans</strong> untuk teks panjang. Tulis dalam bahasa Indonesia yang jelas, hangat, tenang, dan membantu.</p>
     <h2>Maskot modul</h2>
     <p>Maskot resmi dipakai sebelum dokumentasi icon. Key harus mengikuti registry modul.</p>
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div class="module-mascot-grid">
         @foreach ([
             ['key' => 'khadim', 'label' => 'Maskot utama'],
             ['key' => 'core', 'label' => 'Core'],
@@ -80,11 +80,15 @@
             ['key' => 'keuangan', 'label' => 'Keuangan'],
             ['key' => 'ai', 'label' => 'AI'],
         ] as $mascot)
-            <div class="rounded-xl border border-gray-200 p-2 text-center dark:border-gray-700">
-                <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" class="mx-auto h-24 w-24 object-contain" loading="lazy">
-                <p class="mt-1 text-xs font-semibold">{{ $mascot['label'] }}</p>
-                <code class="text-[10px] text-gray-500">{{ $mascot['key'] }}</code>
-            </div>
+            <figure class="module-mascot-card">
+                <div class="module-mascot-art">
+                    <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" loading="lazy">
+                </div>
+                <figcaption>
+                    <h4>{{ $mascot['label'] }}</h4>
+                    <code>{{ $mascot['key'] }}</code>
+                </figcaption>
+            </figure>
         @endforeach
     </div>
 
