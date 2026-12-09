@@ -49,7 +49,7 @@
         $themeIcons = collect($iconManifest['icons'] ?? [])
             ->filter(fn (array $icon): bool => ! empty($icon['theme']) && ! empty($icon['slug']))
             ->groupBy('theme')
-            ->map(fn ($icons) => $icons->take(6));
+            ->map(fn ($icons) => $icons->take(50));
     @endphp
 </head>
 <body class="site-public">
@@ -121,7 +121,7 @@
                             <p class="icon-theme-kicker">Tema ikon</p>
                             <h3 id="icon-theme-{{ $themeKey }}">{{ $themeLabel }}</h3>
                         </div>
-                        <span>{{ $icons->count() }} contoh dari 50 ikon</span>
+                        <span>{{ $icons->count() }} ikon</span>
                     </div>
                     <div class="icon-grid">
                         @foreach ($icons as $icon)
@@ -132,7 +132,6 @@
                             @endphp
                             <div class="icon-item">
                                 <img src="{{ asset($iconPath) }}" alt="{{ $catalogName }}" loading="lazy">
-                                <span class="icon-label">{{ $catalogName }}</span>
                                 <span class="icon-slug">{{ $icon['slug'] }}</span>
                             </div>
                         @endforeach
