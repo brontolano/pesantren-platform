@@ -94,15 +94,11 @@
             ['key' => 'keuangan', 'label' => 'Keuangan'],
             ['key' => 'ai', 'label' => 'AI'],
         ] as $mascot)
-            <figure class="module-mascot-card">
-                <div class="module-mascot-art">
-                    <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" loading="lazy">
-                </div>
-                <figcaption>
-                    <h4>{{ $mascot['label'] }}</h4>
-                    <code>{{ $mascot['key'] }}</code>
-                </figcaption>
-            </figure>
+            <div class="module-mascot-item">
+                <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" loading="lazy">
+                <span class="mascot-label">{{ $mascot['label'] }}</span>
+                <span class="mascot-key">{{ $mascot['key'] }}</span>
+            </div>
         @endforeach
     </div>
 
@@ -134,16 +130,11 @@
                                 $catalogKey = 'png/256/'.$icon['theme'].'/'.$icon['slug'].'.png';
                                 $catalogName = $catalogNames[$catalogKey] ?? ucwords(str_replace('-', ' ', $icon['slug']));
                             @endphp
-                            <figure class="icon-tile">
-                                <div class="icon-tile-art">
-                                    <img src="{{ asset($iconPath) }}" alt="{{ $catalogName }}" loading="lazy">
-                                </div>
-                                <figcaption>
-                                    <h4>{{ $catalogName }}</h4>
-                                    <code>{{ $icon['slug'] }}</code>
-                                    <a href="{{ asset($iconPath) }}" target="_blank" rel="noopener">Lihat PNG</a>
-                                </figcaption>
-                            </figure>
+                            <div class="icon-item">
+                                <img src="{{ asset($iconPath) }}" alt="{{ $catalogName }}" loading="lazy">
+                                <span class="icon-label">{{ $catalogName }}</span>
+                                <span class="icon-slug">{{ $icon['slug'] }}</span>
+                            </div>
                         @endforeach
                     </div>
                 </section>

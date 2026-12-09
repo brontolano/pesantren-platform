@@ -3191,3 +3191,96 @@ summary span {
         border-right: 0;
     }
 }
+/* Clean inline galleries: no figure, just inline items with small labels */
+.brand-document--full .module-mascot-grid--featured {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 32px;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+.brand-document--full .module-mascot-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 140px;
+}
+.brand-document--full .module-mascot-item img {
+    width: 136px;
+    height: 136px;
+    object-fit: contain;
+}
+.brand-document--full .module-mascot-item .mascot-label {
+    margin-top: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+}
+.brand-document--full .module-mascot-item .mascot-key {
+    margin-top: 4px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: var(--mono);
+}
+
+.brand-document--full .icon-theme {
+    padding: 28px 0 36px;
+    border-top: 1px solid var(--line);
+}
+.brand-document--full .icon-theme:first-child {
+    border-top: 0;
+    padding-top: 8px;
+}
+.brand-document--full .icon-theme-heading {
+    padding: 0 0 18px;
+    border-bottom: 0;
+}
+.brand-document--full .icon-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 32px;
+    justify-content: center;
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+.brand-document--full .icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 96px;
+}
+.brand-document--full .icon-item img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+.brand-document--full .icon-item .icon-label {
+    margin-top: 10px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.3;
+}
+.brand-document--full .icon-item .icon-slug {
+    margin-top: 4px;
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-family: var(--mono);
+}
+@media (max-width: 600px) {
+    .brand-document--full .module-mascot-grid--featured,
+    .brand-document--full .icon-grid {
+        gap: 16px 24px;
+    }
+    .brand-document--full .module-mascot-item img {
+        width: 112px;
+        height: 112px;
+    }
+    .brand-document--full .icon-item img {
+        width: 56px;
+        height: 56px;
+    }
+}
