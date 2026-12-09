@@ -53,3 +53,7 @@ For dark hero backgrounds, use the reverse asset. Do not recreate the logo with 
 - Minimum size is respected.
 - Background does not compete with the symbol.
 - Icon and wordmark are not redrawn or rearranged.
+
+## Asset halaman brand
+
+Halaman /brand menampilkan logo utama, reverse, monokrom, favicon/icon, maskot modul resmi, serta tautan dokumentasi. Favicon memakai public/assets/brand/pesantren-online-icon.png pada ukuran 192 dan 512 px.

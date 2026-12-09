@@ -39,3 +39,7 @@ Jangan menimpa paket yang sudah diterbitkan. Versi baru menggunakan nama arsip d
 Ikon produksi dipakai pada halaman brand, kartu modul, navigasi, dan materi platform publik. Ikon tidak menjadi bukti bahwa modul terkait sudah aktif; status kemampuan tetap mengikuti registry modul dan dokumentasi produk.
 
 Palet dan batasan ikon berasal dari `docs/brand/BRAND_GUIDELINES.md` §3 dan §5, `docs/brand/BRAND-CONTEXT.md`, `docs/brand/BRAND_PORTAL.md`, serta `resources/icons/pesantren/README.md`.
+
+## Urutan penggunaan
+
+Gunakan maskot modul resmi di public/assets/brand/mascot-*.png untuk halaman brand dan dokumentasi modul sebelum memakai icon tematik. Icon tematik (public/assets/brand/icons/300/) hanya untuk navigasi, aksi, dan metadata; jangan menggantikan maskot modul.
