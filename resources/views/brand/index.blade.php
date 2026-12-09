@@ -132,6 +132,7 @@
                             @endphp
                             <div class="icon-item">
                                 <img src="{{ asset($iconPath) }}" alt="{{ $catalogName }}" loading="lazy">
+                                <span class="icon-label">{{ $catalogName }}</span>
                                 <span class="icon-slug">{{ $icon['slug'] }}</span>
                             </div>
                         @endforeach

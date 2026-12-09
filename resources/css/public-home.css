@@ -3270,6 +3270,26 @@ summary span {
     color: var(--muted);
     font-family: var(--mono);
 }
+
+/* Icon gallery follows the same neat inline rhythm as the mascot gallery. */
+.brand-document--full .icon-grid {
+    gap: 24px 32px;
+}
+.brand-document--full .icon-item {
+    min-width: 140px;
+    max-width: 156px;
+    padding: 8px;
+}
+.brand-document--full .icon-item img {
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+    object-position: center;
+}
+.brand-document--full .icon-item .icon-slug {
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
 @media (max-width: 600px) {
     .brand-document--full .module-mascot-grid--featured,
     .brand-document--full .icon-grid {
@@ -3280,9 +3300,10 @@ summary span {
         height: 112px;
     }
     .brand-document--full .icon-item img {
-        width: 56px;
-        height: 56px;
+        width: 88px;
+        height: 88px;
     }
+    .brand-document--full .icon-item { min-width: 112px; max-width: 124px; }
 }
 /* Fix icon centering and prevent clipping */
 .brand-document--full .icon-item img {

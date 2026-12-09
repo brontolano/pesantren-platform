@@ -1,0 +1,4 @@
+<?php
+$root=__DIR__.'/../public/assets/brand/icons/300'; $src='C:/Users/User/.codex/generated_images/01a25aa7-1a56-7220-b0a6-cb9ed5509f89';
+$items=['pintu-utama'=>'exec-a32cd1b9-4e07-413e-b10d-57943fe4a7db.png','pos-jaga-malam'=>'exec-3cae4917-b122-470e-9ac8-846fb32b624a.png','pos-satpam'=>'exec-8eef3484-aa11-4cee-b44d-9a5c08891e87.png','resepsionis'=>'exec-83881ea1-b0c6-40ea-bb5d-0bb131fcc90f.png','ruang-bahasa'=>'exec-74d3c93f-692a-4ed5-ae6f-8359e5b6f954.png'];
+foreach($items as $name=>$file){$s=imagecreatefrompng("$src/$file");foreach([256,24] as $n){$t=imagecreatetruecolor($n,$n);imagealphablending($t,false);imagesavealpha($t,true);imagefill($t,0,0,imagecolorallocatealpha($t,0,0,0,127));imagecopyresampled($t,$s,0,0,0,0,$n,$n,imagesx($s),imagesy($s));imagepng($t,"$root/png/$n/ruang-pesantren/$name.png",9);imagedestroy($t);}imagedestroy($s);echo"Installed $name\n";}
