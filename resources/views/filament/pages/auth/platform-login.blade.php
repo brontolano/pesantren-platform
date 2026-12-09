@@ -8,10 +8,10 @@
     @vite('resources/css/filament/pesantren/theme.css')
     @livewireStyles
     @livewireScriptConfig
-    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::HEAD_END, scopes: $getRenderHookScopes()) }}
+    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::HEAD_END, scopes: $this->getRenderHookScopes()) }}
 </head>
 <body class="fi-simple fi-ta-center antialiased">
-    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::BODY_START, scopes: $getRenderHookScopes()) }}
+    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::BODY_START, scopes: $this->getRenderHookScopes()) }}
 
     <div class="fi-simple-layout">
         <main class="fi-simple-main-ctn">
@@ -147,8 +147,8 @@
         </main>
     </div>
 
-    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::FOOTER, scopes: $getRenderHookScopes()) }}
-    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::BODY_END, scopes: $getRenderHookScopes()) }}
+    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::FOOTER, scopes: $this->getRenderHookScopes()) }}
+    {{ \Filament\Support\Facades\FilamentView::renderHook(\Filament\View\PanelsRenderHook::BODY_END, scopes: $this->getRenderHookScopes()) }}
     @livewireScripts
     <script>
         document.getElementById('password-toggle')?.addEventListener('click', function () {
