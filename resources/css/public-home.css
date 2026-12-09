@@ -3284,3 +3284,49 @@ summary span {
         height: 56px;
     }
 }
+/* Fix icon centering and prevent clipping */
+.brand-document--full .icon-item img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    object-position: center;
+    flex-shrink: 0;
+}
+.brand-document--full .icon-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 96px;
+    padding: 8px;
+}
+.brand-document--full .icon-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    justify-content: center;
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+}
+.brand-document--full .module-mascot-item img {
+    width: 136px;
+    height: 136px;
+    object-fit: contain;
+    object-position: center;
+    flex-shrink: 0;
+}
+.brand-document--full .module-mascot-grid--featured {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 32px;
+    justify-content: center;
+    margin-bottom: 40px;
+}
+.brand-document--full .module-mascot-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 140px;
+}

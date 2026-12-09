@@ -96,7 +96,6 @@
         ] as $mascot)
             <div class="module-mascot-item">
                 <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" loading="lazy">
-                <span class="mascot-label">{{ $mascot['label'] }}</span>
                 <span class="mascot-key">{{ $mascot['key'] }}</span>
             </div>
         @endforeach
@@ -132,7 +131,6 @@
                             @endphp
                             <div class="icon-item">
                                 <img src="{{ asset($iconPath) }}" alt="{{ $catalogName }}" loading="lazy">
-                                <span class="icon-label">{{ $catalogName }}</span>
                                 <span class="icon-slug">{{ $icon['slug'] }}</span>
                             </div>
                         @endforeach
