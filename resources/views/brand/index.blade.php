@@ -71,7 +71,7 @@
     <p><strong>Plus Jakarta Sans</strong> untuk UI dan heading. <strong>Noto Sans</strong> untuk teks panjang. Tulis dalam bahasa Indonesia yang jelas, hangat, tenang, dan membantu.</p>
     <h2>Maskot modul</h2>
     <p>Maskot resmi dipakai sebelum dokumentasi icon. Key harus mengikuti registry modul.</p>
-    <div class="module-mascot-grid">
+    <div class="module-mascot-grid module-mascot-grid--featured">
         @foreach ([
             ['key' => 'khadim', 'label' => 'Maskot utama'],
             ['key' => 'core', 'label' => 'Core'],

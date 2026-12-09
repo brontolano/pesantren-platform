@@ -2740,3 +2740,26 @@ summary span {
     .landing-cta { padding-top: 68px; padding-bottom: 68px; }
     .landing-cta h2 { font-size: clamp(36px, 12vw, 52px); }
 }
+.brand-document .module-mascot-grid--featured {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-bottom: 34px;
+}
+.brand-document .module-mascot-grid--featured .module-mascot-art {
+    min-height: 126px;
+}
+.brand-document .module-mascot-grid--featured .module-mascot-art img {
+    width: 112px;
+    height: 112px;
+    max-width: 100%;
+    object-fit: contain;
+}
+@media (max-width: 600px) {
+    .brand-document .module-mascot-grid--featured {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 601px) and (max-width: 1100px) {
+    .brand-document .module-mascot-grid--featured {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
