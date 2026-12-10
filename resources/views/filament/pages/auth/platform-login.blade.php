@@ -1,12 +1,12 @@
 <div class="platform-login-page">
     <picture class="platform-login-backdrop">
-        <source media="(max-width: 47.99rem)" srcset="{{ asset('assets/auth/login-courtyard-mobile.webp') }}">
+        <source media="(max-width: 47.99rem)" srcset="{{ asset('assets/auth/login-campus-mobile.webp') }}">
         <img
             class="platform-login-photo"
-            src="{{ asset('assets/auth/login-courtyard.webp') }}"
+            src="{{ asset('assets/auth/login-campus.webp') }}"
             alt=""
-            width="1536"
-            height="1024"
+            width="2400"
+            height="1350"
             fetchpriority="high"
         >
     </picture>
