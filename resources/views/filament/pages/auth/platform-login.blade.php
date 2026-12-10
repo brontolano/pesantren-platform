@@ -13,19 +13,14 @@
 
     <main class="platform-login-panel">
         <header class="platform-login-masthead">
-            <div class="platform-login-brand">
-                <div class="platform-login-brandmark">
-                    <img
-                        class="platform-login-mascot"
-                        src="{{ asset('assets/auth/login-khadim.webp') }}"
-                        alt=""
-                        width="192"
-                        height="210"
-                        decoding="async"
-                    >
-                </div>
-                <span>Pesantren.online</span>
-            </div>
+            <img
+                class="platform-login-logo"
+                src="{{ asset('assets/brand/pesantren-online-logo-primary.png') }}"
+                alt="Pesantren.online"
+                width="2164"
+                height="727"
+                decoding="async"
+            >
 
             <a href="/" class="platform-login-home">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true">
@@ -40,7 +35,7 @@
         <section class="platform-login-content" aria-labelledby="platform-login-title">
             <header class="platform-login-heading">
                 <h1 id="platform-login-title" class="platform-login-title">{{ $isMfaChallenge ? 'Verifikasi akun' : 'Masuk ke platform' }}</h1>
-                <p class="platform-login-subtitle">{{ $isMfaChallenge ? $this->getSubheading() : 'Gunakan akun pengelola Pesantren.online.' }}</p>
+                <p class="platform-login-subtitle">{{ $isMfaChallenge ? $this->getSubheading() : 'Gunakan akun pengelola.' }}</p>
             </header>
 
             @if ($isMfaChallenge)

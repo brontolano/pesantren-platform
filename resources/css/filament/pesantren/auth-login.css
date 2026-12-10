@@ -50,7 +50,6 @@
 }
 
 .platform-login-masthead,
-.platform-login-brand,
 .platform-login-home {
     display: flex;
     align-items: center;
@@ -62,31 +61,15 @@
     margin-bottom: clamp(1.5rem, 4.2vh, 2.25rem);
 }
 
-.platform-login-brand {
-    gap: .625rem;
-    font-size: clamp(.875rem, 1.4vw, 1.0625rem);
-    font-weight: 750;
-    letter-spacing: -.025em;
-}
-
-.platform-login-brandmark {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 3.75rem;
-    height: 3.75rem;
-    border-radius: 1.15rem;
-    background: var(--po-brand-soft);
-}
-
-.platform-login-mascot {
+.platform-login-logo {
     display: block;
-    width: 3rem;
-    height: 3.25rem;
-    object-fit: contain;
+    width: 13rem;
+    min-width: 0;
+    height: auto;
 }
 
 .platform-login-home {
+    flex: none;
     justify-content: center;
     gap: .4375rem;
     min-height: 2.75rem;
@@ -295,18 +278,12 @@
     }
 
     .platform-login-masthead {
+        gap: .625rem;
         margin-bottom: 1.5rem;
     }
 
-    .platform-login-brandmark {
-        width: 3rem;
-        height: 3rem;
-        border-radius: .875rem;
-    }
-
-    .platform-login-mascot {
-        width: 2.375rem;
-        height: 2.625rem;
+    .platform-login-home {
+        padding-inline: .25rem;
     }
 
     .platform-login-footer {
