@@ -2,50 +2,48 @@
     --login-field-border: #7d9386;
     --login-action: #176747;
     --login-action-hover: #0f5037;
+    --login-panel: #fff9ef;
 
+    position: relative;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
     min-height: 100vh;
     min-height: 100dvh;
+    padding: clamp(1.5rem, 6vh, 4.5rem) clamp(1.5rem, 7vw, 9rem);
     color: var(--po-ink);
-    background: var(--po-surface);
+    background: #293e2b;
 }
 
 .dark .platform-login-page {
     --login-field-border: #758c7e;
     --login-action-hover: #135a3d;
+    --login-panel: var(--po-surface);
 }
 
-.platform-login-visual {
-    position: relative;
-    min-width: 0;
-    background: #e8efdf;
+.platform-login-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
 }
 
 .platform-login-photo {
-    position: absolute;
-    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center;
+    object-position: 65% 50%;
 }
 
 .platform-login-panel {
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: clamp(1.75rem, 5vh, 3.5rem);
+    justify-self: start;
+    width: min(100%, 30rem);
     min-width: 0;
-    padding: clamp(1.5rem, 4vh, 3.25rem) clamp(1.5rem, 4vw, 4rem);
-}
-
-.platform-login-masthead,
-.platform-login-content,
-.platform-login-footer {
-    width: 100%;
-    max-width: 27.5rem;
-    margin-inline: auto;
+    padding: clamp(1.5rem, 3vw, 2.625rem);
+    border-radius: 1.5rem;
+    background: var(--login-panel);
+    box-shadow: 0 1rem 3.5rem #12241640;
 }
 
 .platform-login-masthead,
@@ -58,6 +56,7 @@
 .platform-login-masthead {
     justify-content: space-between;
     gap: .75rem;
+    margin-bottom: clamp(1.75rem, 5vh, 2.75rem);
 }
 
 .platform-login-brand {
@@ -88,8 +87,7 @@
     justify-content: center;
     gap: .4375rem;
     min-height: 2.75rem;
-    padding-inline: .75rem;
-    border: 1px solid var(--po-border);
+    padding-inline: .5rem;
     border-radius: .5rem;
     color: var(--po-text);
     font-size: .8125rem;
@@ -97,7 +95,6 @@
 }
 
 .platform-login-home:hover {
-    border-color: var(--po-brand);
     color: var(--po-brand);
     background: var(--po-canvas);
 }
@@ -106,18 +103,14 @@
     flex: none;
 }
 
-.platform-login-content {
-    align-self: center;
-}
-
 .platform-login-heading {
-    margin-bottom: clamp(1.375rem, 3.4vh, 2.125rem);
+    margin-bottom: 1.5rem;
 }
 
 .platform-login-title {
     margin: 0;
     color: var(--po-ink);
-    font-size: clamp(1.875rem, 3.05vw, 2.875rem);
+    font-size: clamp(1.875rem, 2.9vw, 2.5rem);
     font-weight: 800;
     letter-spacing: -.052em;
     line-height: 1.12;
@@ -271,7 +264,8 @@
 }
 
 .platform-login-footer {
-    padding-top: .75rem;
+    margin-top: 1.5rem;
+    padding-top: .625rem;
     border-top: 1px solid var(--po-border);
     color: var(--po-muted);
 }
@@ -283,25 +277,22 @@
 
 @media (max-width: 47.99rem) {
     .platform-login-page {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto 1fr;
-    }
-
-    .platform-login-visual {
-        height: clamp(6rem, 30vw, 10rem);
+        align-items: end;
+        padding: clamp(6rem, 16svh, 10rem) .875rem .875rem;
     }
 
     .platform-login-photo {
-        object-position: 50% 48%;
+        object-position: center;
     }
 
     .platform-login-panel {
-        gap: 1.5rem;
-        padding: 1rem clamp(1rem, 5vw, 2rem) .75rem;
+        justify-self: center;
+        padding: clamp(1rem, 5vw, 1.5rem);
+        border-radius: 1.25rem;
     }
 
-    .platform-login-content {
-        align-self: start;
+    .platform-login-masthead {
+        margin-bottom: 1.5rem;
     }
 
     .platform-login-brandmark {
@@ -316,6 +307,7 @@
     }
 
     .platform-login-footer {
+        margin-top: 1.25rem;
         padding-top: .5rem;
     }
 }

@@ -1,14 +1,15 @@
 <div class="platform-login-page">
-    <div class="platform-login-visual">
+    <picture class="platform-login-backdrop">
+        <source media="(max-width: 47.99rem)" srcset="{{ asset('assets/auth/login-courtyard-mobile.webp') }}">
         <img
             class="platform-login-photo"
-            src="{{ asset('assets/auth/login-photo.webp') }}"
+            src="{{ asset('assets/auth/login-courtyard.webp') }}"
             alt=""
-            width="1800"
-            height="1350"
+            width="1536"
+            height="1024"
             fetchpriority="high"
         >
-    </div>
+    </picture>
 
     <main class="platform-login-panel">
         <header class="platform-login-masthead">
