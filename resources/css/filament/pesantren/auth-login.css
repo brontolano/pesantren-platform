@@ -1,177 +1,152 @@
-/* ==========================================================================
-   Platform Login Page — Custom Styles
-   Background: login_bg.jpeg (full-screen cover)
-   Card: semi-transparent, centered, accessible
-   ========================================================================== */
-
-/* CSS Custom Properties for login page */
-:root {
-    --login-bg: url('/assets/auth/login_bg.jpeg');
-    --login-overlay: rgba(15, 81, 50, 0.72);
-    --login-card-bg: color-mix(in srgb, var(--po-surface) 94%, transparent);
-    --login-card-border: color-mix(in srgb, var(--po-border) 40%, transparent);
-    --login-input-bg: var(--po-surface);
-    --login-input-border: var(--po-border-strong);
-    --login-input-focus: var(--po-focus);
-    --login-brand: var(--po-brand);
-    --login-brand-strong: var(--po-brand-strong);
-    --login-text: var(--po-text);
-    --login-text-muted: var(--po-muted);
-    --login-error-bg: color-mix(in srgb, var(--po-danger) 12%, transparent);
-    --login-error-border: color-mix(in srgb, var(--po-danger) 40%, transparent);
-    --login-error-text: var(--po-danger);
-    --login-shadow: 0 24px 48px -24px rgba(15, 81, 50, 0.32),
-                    0 8px 16px -8px rgba(15, 81, 50, 0.16);
-    --login-radius: 1.25rem;
-    --login-transition: 160ms ease;
-}
-
-/* Dark mode adjustments */
-.dark {
-    --login-overlay: rgba(8, 56, 34, 0.84);
-    --login-card-bg: color-mix(in srgb, var(--po-surface-raised) 96%, transparent);
-    --login-card-border: color-mix(in srgb, var(--po-border-strong) 30%, transparent);
-    --login-input-bg: var(--po-surface-raised);
-    --login-input-border: var(--po-border-strong);
-    --login-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.48),
-                    0 8px 16px -8px rgba(0, 0, 0, 0.32);
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-    .platform-login-page *,
-    .platform-login-page *::before,
-    .platform-login-page *::after {
-        animation-duration: 0.001ms !important;
-        transition-duration: 0.001ms !important;
-    }
-}
-
-/* ==========================================================================
-   Page Layout
-   ========================================================================== */
-
 .platform-login-page {
-    position: relative;
+    --login-field-border: #7d9386;
+    --login-action: #176747;
+    --login-action-hover: #0f5037;
+
+    display: grid;
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    min-height: 100vh;
     min-height: 100dvh;
-    min-height: 100vh; /* fallback */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1.5rem;
-    overflow: hidden;
+    color: var(--po-ink);
+    background: var(--po-surface);
 }
 
-/* Background image layer */
-.platform-login-bg {
-    position: fixed;
-    inset: 0;
-    background-image: var(--login-bg);
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    z-index: 0;
+.dark .platform-login-page {
+    --login-field-border: #758c7e;
+    --login-action-hover: #135a3d;
 }
 
-.platform-login-bg::after {
-    content: '';
+.platform-login-visual {
+    position: relative;
+    min-width: 0;
+    background: #e8efdf;
+}
+
+.platform-login-photo {
     position: absolute;
     inset: 0;
-    background: var(--login-overlay);
-    z-index: 1;
-}
-
-/* Card container */
-.platform-login-card {
-    position: relative;
-    z-index: 10;
+    display: block;
     width: 100%;
-    max-width: 420px;
-    background: var(--login-card-bg);
-    border: 1px solid var(--login-card-border);
-    border-radius: var(--login-radius);
-    box-shadow: var(--login-shadow);
-    padding: 2.5rem 2rem;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    animation: platform-login-fade-in 0.4s ease-out;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
 }
 
-@keyframes platform-login-fade-in {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.platform-login-panel {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(1.75rem, 5vh, 3.5rem);
+    min-width: 0;
+    padding: clamp(1.5rem, 4vh, 3.25rem) clamp(1.5rem, 4vw, 4rem);
 }
 
-/* ==========================================================================
-   Brand Header
-   ========================================================================== */
+.platform-login-masthead,
+.platform-login-content,
+.platform-login-footer {
+    width: 100%;
+    max-width: 27.5rem;
+    margin-inline: auto;
+}
 
-.platform-login-header {
-    text-align: center;
-    margin-bottom: 2rem;
+.platform-login-masthead,
+.platform-login-brand,
+.platform-login-home {
+    display: flex;
+    align-items: center;
+}
+
+.platform-login-masthead {
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.platform-login-brand {
+    gap: .625rem;
+    font-size: clamp(.875rem, 1.4vw, 1.0625rem);
+    font-weight: 750;
+    letter-spacing: -.025em;
 }
 
 .platform-login-brandmark {
-    display: inline-flex;
-    align-items: center;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 1.15rem;
+    background: var(--po-brand-soft);
+}
+
+.platform-login-mascot {
+    display: block;
+    width: 3rem;
+    height: 3.25rem;
+    object-fit: contain;
+}
+
+.platform-login-home {
     justify-content: center;
-    width: 72px;
-    height: 72px;
-    border-radius: 1.25rem;
-    background: linear-gradient(135deg, var(--login-brand), var(--login-brand-strong));
-    box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--login-brand) 60%, transparent);
-    margin: 0 auto 1rem;
-    color: white;
+    gap: .4375rem;
+    min-height: 2.75rem;
+    padding-inline: .75rem;
+    border: 1px solid var(--po-border);
+    border-radius: .5rem;
+    color: var(--po-text);
+    font-size: .8125rem;
+    font-weight: 650;
+}
+
+.platform-login-home:hover {
+    border-color: var(--po-brand);
+    color: var(--po-brand);
+    background: var(--po-canvas);
+}
+
+.platform-login-home svg {
+    flex: none;
+}
+
+.platform-login-content {
+    align-self: center;
+}
+
+.platform-login-heading {
+    margin-bottom: clamp(1.375rem, 3.4vh, 2.125rem);
 }
 
 .platform-login-title {
     margin: 0;
-    font-size: 1.5rem;
+    color: var(--po-ink);
+    font-size: clamp(1.875rem, 3.05vw, 2.875rem);
     font-weight: 800;
-    color: var(--login-text);
-    letter-spacing: -0.02em;
+    letter-spacing: -.052em;
+    line-height: 1.12;
+    text-wrap: balance;
 }
 
 .platform-login-subtitle {
-    margin: 0.375rem 0 0;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--login-text-muted);
+    margin-top: .625rem;
+    color: var(--po-muted);
+    font-size: .9375rem;
+    line-height: 1.55;
 }
-
-/* ==========================================================================
-   Form
-   ========================================================================== */
 
 .platform-login-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
+    display: grid;
+    gap: 1.0625rem;
 }
 
-/* Field wrapper */
 .platform-login-field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    text-align: left;
+    display: grid;
+    gap: .375rem;
 }
 
 .platform-login-label {
-    font-size: 0.75rem;
+    color: var(--po-ink);
+    font-size: .875rem;
     font-weight: 700;
-    color: var(--login-text);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 
-/* Input wrapper with icon + toggle */
 .platform-login-input-wrapper {
     position: relative;
     display: flex;
@@ -180,329 +155,173 @@
 
 .platform-login-input-icon {
     position: absolute;
-    left: 1rem;
-    color: var(--login-text-muted);
+    inset-inline-start: .875rem;
+    color: var(--po-muted);
     pointer-events: none;
-    z-index: 2;
-    transition: color var(--login-transition);
 }
 
 .platform-login-input {
     width: 100%;
-    padding: 0.875rem 3rem 0.875rem 3rem;
+    min-height: 3.25rem;
+    padding: .75rem .875rem .75rem 2.75rem;
+    border: 1px solid var(--login-field-border);
+    border-radius: .625rem;
+    color: var(--po-ink);
+    background: var(--po-surface-raised);
     font-size: 1rem;
-    font-family: inherit;
-    color: var(--login-text);
-    background: var(--login-input-bg);
-    border: 1.5px solid var(--login-input-border);
-    border-radius: 0.75rem;
-    transition: border-color var(--login-transition), box-shadow var(--login-transition);
+    line-height: 1.4;
 }
 
 .platform-login-input::placeholder {
-    color: var(--login-text-muted);
-    opacity: 0.7;
+    color: var(--po-muted);
+    font-size: .875rem;
 }
 
-.platform-login-input:focus {
-    outline: none;
-    border-color: var(--login-input-focus);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-input-focus) 20%, transparent);
+.platform-login-input--password {
+    padding-inline-end: 3.5rem;
 }
 
-.platform-login-input:focus + .platform-login-input-icon,
-.platform-login-input:focus ~ .platform-login-toggle .platform-login-input-icon {
-    color: var(--login-input-focus);
-}
-
-/* Error state */
-.platform-login-input--error {
-    border-color: var(--login-error-text) !important;
-}
-
-.platform-login-input--error:focus {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-error-text) 20%, transparent);
+.platform-login-input[aria-invalid="true"] {
+    border-color: var(--po-danger);
 }
 
 .platform-login-error {
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--login-error-text);
-    background: var(--login-error-bg);
-    border: 1px solid var(--login-error-border);
-    border-radius: 0.5rem;
+    color: var(--po-danger);
+    font-size: .8125rem;
+    line-height: 1.45;
 }
 
-/* Password toggle button */
 .platform-login-toggle {
     position: absolute;
-    right: 0.75rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    padding: 0;
-    background: transparent;
-    border: none;
-    border-radius: 0.5rem;
-    color: var(--login-text-muted);
+    inset-inline-end: .25rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: .4375rem;
+    color: var(--po-muted);
     cursor: pointer;
-    transition: color var(--login-transition), background-color var(--login-transition);
-    z-index: 3;
 }
 
 .platform-login-toggle:hover {
-    color: var(--login-text);
-    background: color-mix(in srgb, var(--login-text) 8%, transparent);
+    color: var(--po-brand);
+    background: var(--po-canvas);
 }
 
-.platform-login-toggle:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--login-input-focus) 65%, transparent);
-    outline-offset: 2px;
-}
-
-.platform-login-toggle:active {
-    transform: scale(0.95);
-}
-
-/* Remember me checkbox */
-.platform-login-remember {
+.platform-login-options,
+.platform-login-footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.25rem;
+    justify-content: space-between;
+    gap: .375rem 1rem;
+    font-size: .8125rem;
+}
+
+.platform-login-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2rem;
+    color: var(--po-text);
+    cursor: pointer;
 }
 
 .platform-login-checkbox {
-    width: 1.125rem;
-    height: 1.125rem;
-    accent-color: var(--login-brand);
-    flex-shrink: 0;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--login-action);
     cursor: pointer;
 }
 
-.platform-login-remember-label {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--login-text);
-    cursor: pointer;
-    user-select: none;
-}
-
-/* Submit button */
 .platform-login-submit {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    padding: 1rem 1.5rem;
-    margin-top: 0.5rem;
-    font-size: 1rem;
-    font-weight: 800;
-    font-family: inherit;
-    color: white;
-    background: linear-gradient(135deg, var(--login-brand), var(--login-brand-strong));
-    border: none;
-    border-radius: 9999px;
-    box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--login-brand) 60%, transparent);
+    min-height: 3.375rem;
+    padding: .625rem 1rem;
+    border-radius: .625rem;
+    color: #fff;
+    background: var(--login-action);
+    font-size: .9375rem;
+    font-weight: 750;
     cursor: pointer;
-    transition: transform var(--login-transition), box-shadow var(--login-transition);
 }
 
-.platform-login-submit:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 14px 32px -14px color-mix(in srgb, var(--login-brand) 70%, transparent);
-}
-
-.platform-login-submit:active:not(:disabled) {
-    transform: scale(0.98);
-}
-
-.platform-login-submit:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--login-input-focus) 65%, transparent);
-    outline-offset: 3px;
+.platform-login-submit:hover {
+    background: var(--login-action-hover);
 }
 
 .platform-login-submit:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-/* Spinner */
-.platform-login-spinner {
-    width: 1.25rem;
-    height: 1.25rem;
-    border: 2.5px solid transparent;
-    border-top-color: white;
-    border-radius: 50%;
-    animation: platform-login-spin 0.7s linear infinite;
-}
-
-@keyframes platform-login-spin {
-    to { transform: rotate(360deg); }
-}
-
-/* Forgot password link */
-.platform-login-forgot {
-    margin: 0.5rem 0 0;
-    text-align: center;
+    cursor: wait;
 }
 
 .platform-login-link {
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--login-brand);
-    text-decoration: none;
-    transition: color var(--login-transition);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: var(--po-brand);
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
 }
 
 .platform-login-link:hover {
-    color: var(--login-brand-strong);
-    text-decoration: underline;
+    color: var(--po-brand-strong);
 }
-
-.platform-login-link:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--login-input-focus) 65%, transparent);
-    outline-offset: 2px;
-    border-radius: 2px;
-}
-
-/* ==========================================================================
-   Footer
-   ========================================================================== */
 
 .platform-login-footer {
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--login-card-border);
-    text-align: center;
+    padding-top: .75rem;
+    border-top: 1px solid var(--po-border);
+    color: var(--po-muted);
 }
 
-.platform-login-footer p {
-    margin: 0;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--login-text-muted);
+.platform-login-page :is(.platform-login-home, .platform-login-input, .platform-login-toggle, .platform-login-checkbox, .platform-login-submit, .platform-login-link):focus-visible {
+    outline: 2px solid var(--po-focus);
+    outline-offset: 2px;
 }
 
-.platform-login-footer .platform-login-link {
-    font-weight: 700;
-}
+@media (max-width: 47.99rem) {
+    .platform-login-page {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 1fr;
+    }
 
-/* ==========================================================================
-   Responsive
-   ========================================================================== */
+    .platform-login-visual {
+        height: clamp(6rem, 30vw, 10rem);
+    }
 
-@media (max-width: 480px) {
-    .platform-login-card {
-        max-width: 100%;
-        padding: 2rem 1.5rem;
-        border-radius: 1rem;
+    .platform-login-photo {
+        object-position: 50% 48%;
+    }
+
+    .platform-login-panel {
+        gap: 1.5rem;
+        padding: 1rem clamp(1rem, 5vw, 2rem) .75rem;
+    }
+
+    .platform-login-content {
+        align-self: start;
     }
 
     .platform-login-brandmark {
-        width: 64px;
-        height: 64px;
-        border-radius: 1rem;
+        width: 3rem;
+        height: 3rem;
+        border-radius: .875rem;
     }
 
-    .platform-login-title {
-        font-size: 1.375rem;
+    .platform-login-mascot {
+        width: 2.375rem;
+        height: 2.625rem;
     }
 
-    .platform-login-input {
-        padding: 0.875rem 2.75rem 0.875rem 2.75rem;
-    }
-
-    .platform-login-toggle {
-        right: 0.5rem;
+    .platform-login-footer {
+        padding-top: .5rem;
     }
 }
-
-@media (min-width: 768px) {
-    .platform-login-page {
-        padding: 2rem;
-    }
-
-    .platform-login-card {
-        padding: 3rem 2.5rem;
-    }
-}
-
-/* ==========================================================================
-   High Contrast Mode Support
-   ========================================================================== */
 
 @media (forced-colors: active) {
-    .platform-login-card {
-        border: 2px solid CanvasText;
-        background: Canvas;
-    }
-
-    .platform-login-input {
-        border: 2px solid CanvasText;
-        background: Canvas;
-        color: CanvasText;
-    }
-
-    .platform-login-input:focus {
-        outline: 3px solid Highlight;
-        outline-offset: 2px;
-    }
-
     .platform-login-submit {
-        border: 2px solid CanvasText;
-        background: CanvasText;
-        color: Canvas;
-    }
-
-    .platform-login-submit:focus-visible {
-        outline: 3px solid Highlight;
-        outline-offset: 3px;
-    }
-
-    .platform-login-toggle {
-        border: 2px solid transparent;
-    }
-
-    .platform-login-toggle:focus-visible {
-        outline: 3px solid Highlight;
-        outline-offset: 2px;
-    }
-
-    .platform-login-error {
-        border: 2px solid CanvasText;
-        background: Canvas;
-        color: CanvasText;
-    }
-}
-
-/* ==========================================================================
-   Print Styles
-   ========================================================================== */
-
-@media print {
-    .platform-login-bg,
-    .platform-login-toggle,
-    .platform-login-submit,
-    .platform-login-forgot {
-        display: none !important;
-    }
-
-    .platform-login-page {
-        min-height: auto;
-        padding: 0;
-    }
-
-    .platform-login-card {
-        box-shadow: none;
-        border: 1px solid #000;
-        background: white !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        border: 1px solid ButtonText;
     }
 }
