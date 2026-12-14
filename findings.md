@@ -8,6 +8,7 @@
 - Risiko yang masih perlu diuji: navigasi dari panel ke surface non-panel melalui full reload, browser cache lama, dan kemungkinan komponen vendor yang diam-diam mengandalkan preflight Tailwind global. Pemeriksaan browser localhost dan build menjadi gate sebelum merge ke `main`.
 - Empty state Pendaftaran kini memiliki blok copy terpisah, `role=status`, `aria-live`, layout terpusat, dan visual ringan. Bila pengguna masih melihat teks polos, itu mengarah ke asset build/cache browser lama, bukan data pendaftaran.
 - Browser login lokal setelah build tidak lagi menemukan `fonts.bunny.net`; `auth-login` memuat font Plus Jakarta Sans dari asset lokal. Smoke panel lulus **16 test / 63 assertion**.
+- Preview uji disposable berhasil login dan sweep **29 route panel terautentikasi** tanpa error render maupun console; navigasi mobile membuka/menutup dengan ARIA dan restore focus. Ini membuktikan route/shell lokal, tetapi belum menjadi network trace cache-bersih atau acceptance staging.
 - Release candidate berada di `codex/release-ready-2026-12-14` pada commit `b24bef98` dan sudah dipush; `origin/main` tidak berubah. Ini membuktikan jalur version control, bukan persetujuan merge atau health production.
 - Gate sebelum merge/main: authenticated network trace, sweep route panel dengan cache bersih, secret/environment production nyata, staging, provider/worker/delivery eksternal, pilot terisolasi, dan approval aset/produk.
 

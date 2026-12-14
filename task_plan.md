@@ -7,7 +7,8 @@
 - [x] Build ulang Vite dan ukur ukuran asset panel sebagai bukti regresi performance awal.
 - [x] Bundel font panel/login secara lokal dan verifikasi browser tidak lagi meminta Bunny Fonts.
 - [x] Commit dan push release candidate ke branch `codex/release-ready-2026-12-14` tanpa mengubah `main` atau deployment.
-- [ ] Lakukan authenticated network trace dengan cache bersih dan sweep route panel sebelum merge ke `main`.
+- [ ] Lakukan authenticated network trace dengan cache bersih sebelum merge ke `main`.
+- [x] Sweep 29 route panel terautentikasi dan uji toggle navigasi mobile tanpa error render/console.
 
 ## Audit PRD dan optimasi Theme 1 — 2026-12-14
 
