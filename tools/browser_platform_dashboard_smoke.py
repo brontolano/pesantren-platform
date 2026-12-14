@@ -131,11 +131,27 @@ def assert_mobile_layout(page, path: str, viewport: dict[str, int]) -> None:
             document_width: document.documentElement.scrollWidth,
             body_width: document.body.scrollWidth,
             populated_tables: [...document.querySelectorAll('table')]
-                .filter(table => table.querySelector('tbody tr'))
                 .map(table => ({
-                    rows: table.querySelectorAll('tbody tr').length,
+                    rows: [...table.querySelectorAll('tbody tr')]
+                        .filter(row => !row.querySelector('td[colspan]')
+                            && !row.classList.contains('platform-table-empty')
+                            && !row.classList.contains('platform-response-empty-row')).length,
                     labelled_cells: table.querySelectorAll('tbody [data-label]').length,
-                })),
+                }))
+                .filter(table => table.rows.length),
+            overflowing_nodes: [...document.querySelectorAll('body *')]
+                .map(element => {
+                    const rect = element.getBoundingClientRect();
+                    return {
+                        tag: element.tagName.toLowerCase(),
+                        class_name: element.className?.toString?.().slice(0, 120) || '',
+                        left: Math.round(rect.left),
+                        right: Math.round(rect.right),
+                        width: Math.round(rect.width),
+                    };
+                })
+                .filter(item => item.right > window.innerWidth + 1)
+                .slice(0, 12),
         })
         """
     )

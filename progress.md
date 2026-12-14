@@ -5,6 +5,7 @@
 - Tabel AI Platform, storage Server, dan Knowledge Resmi kini memiliki `data-label` per kolom dan berubah menjadi kartu/list pada viewport kecil; desktop tetap memakai tabel dengan header aksesibel.
 - `tools/browser_platform_dashboard_smoke.py` sekarang memeriksa viewport mobile secara eksplisit: lebar dokumen/body tidak boleh melebihi viewport dan tabel berisi wajib memiliki label kartu.
 - Acceptance browser pada `390×844` lulus untuk lima route: `/platform/ai-platform`, `/platform/server`, `/platform/knowledge-resmi`, `/platform/platform-ai-provider-configs`, dan `/platform/platform-institution-leads`. Semua route HTTP 200, shell hydrate, tidak ada overflow horizontal, dan tidak ada page/console error.
+- Audit diperluas ke seluruh **30 route panel**. Ditemukan cascade `.platform-table { min-width: 720px }` yang mengalahkan kartu mobile Dashboard; override final ditambahkan, lalu Dashboard, Registry Mitra, dan Pendaftaran diberi `data-label`. Sweep ulang **30 route × 2 viewport** lulus tanpa overflow horizontal atau page/console error.
 - Bukti tambahan: `npm run build` lulus **862 module transformed**; regresi panel/Pendaftaran/Customer Service lulus **22 test / 120 assertion**; smoke runner lolos `py_compile` dan `git diff --check` lulus.
 - Ini adalah verifikasi lokal pada database uji disposable. Production, staging, provider/delivery eksternal, pilot Asy-Syifaa, dan merge ke `main` tetap belum dilakukan.
 
@@ -20,7 +21,7 @@
 - Preview akun uji lokal di `18088` berhasil login. Sweep runtime terautentikasi mencakup **16 route inti + 13 route sekunder**; seluruhnya memiliki shell Theme 1, heading sesuai, dan tanpa marker error. Toggle navigasi mobile membuka 17 link, Escape menutupnya, dan fokus kembali ke tombol pembuka.
 - Smoke runner sekarang menunggu `.platform-app` selesai hydrate dan mendukung trace opt-in tanpa kredensial. Trace fresh browser context pada preview `18088` lulus untuk **29 route**; baseline full reload berada pada kisaran **2,0–8,0 detik** (median sekitar **2,9 detik**). Angka ini baseline PHP built-in + database uji Windows, bukan SLA production.
 - Assertion smoke yang tertinggal dari layout lama diselaraskan dengan kontrak Theme 1: Dashboard memeriksa `Peta mitra`/`Kondisi layanan`, Server memeriksa metrik `Kunjungan situs pusat`/`Kunjungan seluruh situs mitra`, dan Provider AI memeriksa tombol `Buat provider`.
-- Release candidate saat ini berada di branch `codex/release-ready-2026-12-14`; branch akan dipush ulang setelah mobile table/card pass ini dan `origin/main` tetap tidak berubah.
+- Release candidate saat ini berada di branch `codex/release-ready-2026-12-14`; `origin/main` tetap tidak berubah.
 - Pemeriksaan lokal sebelum merge sudah mencakup authenticated trace fresh context dan sweep route panel. Gate yang tersisa: acceptance staging/provider/delivery, pilot terisolasi, secret production nyata, serta approval pemilik produk. Tenant Asy-Syifaa aktif tidak disentuh.
 
 ## Audit PRD dan optimasi navigasi Theme 1 — 2026-12-14

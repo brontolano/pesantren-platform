@@ -246,6 +246,16 @@
     .platform-state.is-compact .platform-state-action { width: auto; margin-inline-start: auto; }
 }
 
+/* The dashboard table already has a card layout on small screens. Keep the
+ * generic table baseline from restoring its desktop minimum width later in
+ * the cascade. */
+@media (max-width: 600px) {
+    .platform-dashboard-tenant-table-wrap { overflow: visible; }
+    .platform-dashboard-tenant-table { width: 100%; min-width: 0; }
+    .platform-dashboard-tenant-table th:first-child,
+    .platform-dashboard-tenant-table td:first-child { position: static; box-shadow: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .platform-app *, .platform-app *::before, .platform-app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }

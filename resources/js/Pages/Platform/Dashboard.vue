@@ -126,12 +126,12 @@ function issueLabel(issue) {
                                 <thead><tr><th scope="col">Mitra</th><th scope="col">Status</th><th scope="col">Domain</th><th scope="col">Kendala aktif</th><th scope="col">Kunjungan berikutnya</th><th scope="col"><span class="platform-sr-only">Aksi</span></th></tr></thead>
                                 <tbody>
                                     <tr v-for="tenant in displayedTenants.slice(0, 8)" :key="tenant.id">
-                                        <td><div class="platform-tenant-name"><span class="platform-avatar platform-avatar--tenant">{{ tenant.name?.slice(0, 1) }}</span><strong>{{ tenant.name }}</strong></div></td>
-                                        <td><span class="platform-status" :class="tenant.status === 'active' ? 'is-ok' : 'is-neutral'"><i></i>{{ tenant.status_label }}</span></td>
-                                        <td><span class="platform-domain">{{ tenant.primary_domain || 'Belum ada domain' }}</span></td>
-                                        <td><span v-if="tenant.issues?.length" class="platform-issue-count">{{ tenant.issues.length }} kendala · {{ issueLabel(tenant.issues[0]) }}</span><span v-else class="platform-muted">Tidak ada</span></td>
-                                        <td><span v-if="tenant.next_visit">{{ formatDate(tenant.next_visit.scheduled_at) }}</span><span v-else class="platform-muted">Belum dijadwalkan</span></td>
-                                        <td><Link :href="`/platform/tenants/${tenant.id}`" class="platform-row-action" :aria-label="`Buka ${tenant.name}`" prefetch="hover">→</Link></td>
+                                        <td data-label="Mitra"><div class="platform-tenant-name"><span class="platform-avatar platform-avatar--tenant">{{ tenant.name?.slice(0, 1) }}</span><strong>{{ tenant.name }}</strong></div></td>
+                                        <td data-label="Status"><span class="platform-status" :class="tenant.status === 'active' ? 'is-ok' : 'is-neutral'"><i></i>{{ tenant.status_label }}</span></td>
+                                        <td data-label="Domain"><span class="platform-domain">{{ tenant.primary_domain || 'Belum ada domain' }}</span></td>
+                                        <td data-label="Kendala"><span v-if="tenant.issues?.length" class="platform-issue-count">{{ tenant.issues.length }} kendala · {{ issueLabel(tenant.issues[0]) }}</span><span v-else class="platform-muted">Tidak ada</span></td>
+                                        <td data-label="Kunjungan"><span v-if="tenant.next_visit">{{ formatDate(tenant.next_visit.scheduled_at) }}</span><span v-else class="platform-muted">Belum dijadwalkan</span></td>
+                                        <td data-label="Aksi"><Link :href="`/platform/tenants/${tenant.id}`" class="platform-row-action" :aria-label="`Buka ${tenant.name}`" prefetch="hover">→</Link></td>
                                     </tr>
                                     <tr v-if="!displayedTenants.length"><td colspan="6" class="platform-table-empty">Belum ada data mitra untuk ditampilkan.</td></tr>
                                 </tbody>
