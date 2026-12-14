@@ -22,12 +22,20 @@
 - [x] Terapkan pola kartu mobile berlabel pada tabel ringkasan Dashboard dan Registry Mitra (`DASH-01`, `TEN-01`).
 - [x] Terapkan pola kartu mobile berlabel pada Provider AI Tenant dan manajemen akses pusat (`DASH-01`, `ISO-01`).
 - [x] Terapkan pola kartu mobile berlabel pada Domain & Website dan Statistik Respons CS, termasuk memperbaiki target selector tabel statistik (`DASH-01`, `VIS-01`).
-- [ ] Rancang ulang tabel mobile menjadi list/card tanpa overflow (`DASH-01`, `VIS-01`) setelah acceptance viewport 390px disepakati.
+- [x] Rancang ulang tabel mobile menjadi list/card tanpa overflow pada AI Platform, Server, dan Knowledge Resmi; acceptance viewport 390px lulus (`DASH-01`, `VIS-01`).
 - [x] Tambahkan helper focus dialog untuk modal utama dengan Escape, Tab trap, fokus awal, dan restore fokus (`DASH-01`, `CHAT-01`).
 - [x] Buat helper state bersama untuk loading/empty/error/success (`DASH-01`, `CHAT-01`, `BLOG-03`).
 - [ ] Putuskan dan kerjakan vertical slice pilot serta konteks keanggotaan/unit/periode (`OPS-01`, `PIL-01`, `PIL-02`, `WFL-03`, `TEN-07`).
 
 ## Pekerjaan terbaru — empty state dan runtime localhost — 2026-12-14
+
+## Pekerjaan terbaru — mobile table/card pass — 2026-12-14
+
+- [x] Tambahkan `data-label` dan layout kartu mobile untuk tabel AI Platform, storage Server, dan sumber Knowledge Resmi; tabel tetap desktop pada viewport besar.
+- [x] Tambahkan acceptance mobile ke `tools/browser_platform_dashboard_smoke.py`: viewport <=700px memeriksa tidak ada overflow horizontal dan setiap tabel berisi memiliki label kartu.
+- [x] Browser smoke akun uji lokal pada `390x844` lulus untuk `/platform/ai-platform`, `/platform/server`, `/platform/knowledge-resmi`, `/platform/platform-ai-provider-configs`, dan `/platform/platform-institution-leads`; semua route hydrate tanpa page/console error.
+- [x] `npm run build` lulus **862 module transformed**, `python -m py_compile tools/browser_platform_dashboard_smoke.py`, `git diff --check`, dan regresi terarah lulus **22 test / 120 assertion**.
+- [x] Sisa checklist saat ini adalah keputusan vertical slice/pilot, trace before/after yang terukur, dan gate staging/production/provider/delivery/approval eksternal; tidak ada deployment yang dilakukan.
 
 - [x] Satukan state Theme 1 untuk Pendaftaran, Blog Pusat, dan Live Chat Pusat: empty state konsisten, error dapat dicoba ulang, dan helper siap untuk loading/success.
 - [x] Jalankan smoke browser terautentikasi setelah perubahan pada tiga halaman terdampak tanpa page error atau console error; server preview lokal dihentikan kembali.

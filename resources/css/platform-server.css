@@ -123,5 +123,11 @@
     .platform-server-panel-heading .platform-segmented { margin-top: 14px; }
     .platform-server-chart-grid { grid-template-columns: 1fr; padding: 0 16px 16px; }
     .platform-server-runtime-list { padding-left: 16px; padding-right: 16px; }
-    .platform-server-table th, .platform-server-table td { padding-left: 16px; padding-right: 16px; }
+    .platform-server-storage .platform-table-wrap { overflow: visible; }
+    .platform-server-table { display: block; min-width: 0; }
+    .platform-server-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    .platform-server-table tbody { display: grid; gap: 12px; padding: 14px 16px; }
+    .platform-server-table tr { display: grid; gap: 10px; padding: 15px; border: 1px solid #e6eee8; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(21,57,41,.05); }
+    .platform-server-table td { display: grid; grid-template-columns: minmax(96px,.38fr) minmax(0,1fr); gap: 10px; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+    .platform-server-table td::before { content: attr(data-label); color: #8a9a91; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 }

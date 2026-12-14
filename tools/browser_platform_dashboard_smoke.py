@@ -120,6 +120,38 @@ def wait_for_page(page, path: str) -> None:
         )
 
 
+def assert_mobile_layout(page, path: str, viewport: dict[str, int]) -> None:
+    if viewport["width"] > 700:
+        return
+
+    layout = page.evaluate(
+        """
+        () => ({
+            viewport_width: window.innerWidth,
+            document_width: document.documentElement.scrollWidth,
+            body_width: document.body.scrollWidth,
+            populated_tables: [...document.querySelectorAll('table')]
+                .filter(table => table.querySelector('tbody tr'))
+                .map(table => ({
+                    rows: table.querySelectorAll('tbody tr').length,
+                    labelled_cells: table.querySelectorAll('tbody [data-label]').length,
+                })),
+        })
+        """
+    )
+    if (
+        layout["document_width"] > layout["viewport_width"] + 1
+        or layout["body_width"] > layout["viewport_width"] + 1
+    ):
+        raise AssertionError(f"Layout mobile melebar pada {path}: {layout}")
+
+    for table in layout["populated_tables"]:
+        if table["labelled_cells"] < table["rows"]:
+            raise AssertionError(f"Tabel mobile belum memiliki label kartu pada {path}: {layout}")
+
+    print(f"mobile layout: {path} tidak overflow dan tabel berlabel OK")
+
+
 def main() -> None:
     if MEDIA_FILES and PARTIAL_FAILURE_MEDIA_FILES:
         raise AssertionError(
@@ -197,6 +229,7 @@ def main() -> None:
             for path in AUTH_PATHS:
                 wait_for_page(page, path)
                 assert "/login" not in page.url
+                assert_mobile_layout(page, path, viewport)
                 print(f"authenticated: {path} OK")
 
                 if path == "/platform":

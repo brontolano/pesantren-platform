@@ -1,5 +1,12 @@
 # Findings — Project MVP Pesantren.online
 
+## Mobile table/card hardening — 14 Desember 2026
+
+- Sisa tabel yang masih berpotensi terasa berat di ponsel bukan semata masalah server: tabel AI Platform, storage Server, dan Knowledge Resmi mempertahankan lebar minimum desktop. Sekarang baris berisi berubah menjadi kartu berlabel melalui `data-label`, sehingga tidak memaksa scroll horizontal.
+- Acceptance 390×844 memeriksa dua hal yang sebelumnya belum menjadi kontrak runner: `document/body.scrollWidth` tidak boleh melebihi viewport, dan setiap tabel berisi harus memiliki label kartu. Lima route pusat lulus tanpa page/console error.
+- Perubahan ini menjaga kontrak desktop dan tidak mengubah query, tenancy, otorisasi, provider AI, atau data tenant. Bukti lokalnya adalah build **862 module**, regresi **22 test / 120 assertion**, dan screenshot smoke yang menunjukkan empty state Pendaftaran tetap rapi.
+- Performa yang terasa berat masih perlu dibaca berdasarkan environment: browser smoke lokal membuktikan tidak ada layout overflow, tetapi durasi Docker Desktop/bind-mount Windows bukan SLA production. Staging dan production belum diverifikasi.
+
 ## Release candidate: isolasi asset panel — 14 Desember 2026
 
 - Beban panel sebelumnya bukan hanya PHP/Docker: `resources/js/app.js` mengimpor `app.css`, sementara `app.css` juga memuat token, utilitas, dan gaya website publik. Karena itu dashboard ikut mengunduh sekitar **188,1 KiB** CSS sebelum kompresi pada build terakhir.
@@ -12,7 +19,7 @@
 - Preview uji disposable berhasil login dan sweep **29 route panel terautentikasi** tanpa error render maupun console; navigasi mobile membuka/menutup dengan ARIA dan restore focus. Ini membuktikan route/shell lokal; acceptance staging tetap terpisah.
 - Setelah helper state diterapkan, browser smoke terautentikasi menguji Pendaftaran, Blog Pusat, dan Live Chat Pusat pada database uji disposable. Tiga halaman HTTP 200, shell hydrate, screenshot state kosong tampil utuh, dan console/page error kosong. Akun dan server preview hanya digunakan lokal lalu dihentikan.
 - Klaim trace kini memiliki bukti yang dapat diulang melalui `PLATFORM_BROWSER_TRACE=1`: browser context baru, durasi navigasi, dan daftar path asset ditulis tanpa kredensial. Run 29 route lulus; baseline full reload preview PHP built-in **2,0–8,0 detik** dengan median sekitar **2,9 detik**. Pengukuran Docker `8000`, staging, dan production tetap perlu dipisahkan karena runtime berbeda.
-- Release candidate berada di `codex/release-ready-2026-12-14` pada commit `4a37c967` dan sudah dipush; `origin/main` tidak berubah. Ini membuktikan jalur version control, bukan persetujuan merge atau health production.
+- Release candidate berada di `codex/release-ready-2026-12-14` dan akan dipush ulang setelah mobile table/card pass; `origin/main` tidak berubah. Ini membuktikan jalur version control, bukan persetujuan merge atau health production.
 - Gate sebelum merge/main: secret/environment production nyata, staging, provider/worker/delivery eksternal, pilot terisolasi, dan approval aset/produk.
 
 ## Audit implementasi dan navigasi Theme 1 — 14 Desember 2026
