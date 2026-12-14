@@ -5,8 +5,10 @@
 - Beban panel sebelumnya bukan hanya PHP/Docker: `resources/js/app.js` mengimpor `app.css`, sementara `app.css` juga memuat token, utilitas, dan gaya website publik. Karena itu dashboard ikut mengunduh sekitar **188,1 KiB** CSS sebelum kompresi pada build terakhir.
 - Perbaikannya dibuat tanpa mengubah kontrak halaman tenant/website: `app.js` sekarang hanya menjadi bootstrap Inertia; `app.blade.php` memilih `platform-base.css` untuk `/platform` dan `app.css` untuk route non-panel. `platform.css` dan CSS modul tetap dimuat sesuai route.
 - Build lulus **861 module**. Asset fondasi panel sekitar **8,5 KiB** sebelum kompresi dan **1,2 KiB gzip**, sehingga beban CSS global yang tidak dibutuhkan panel tidak lagi ikut first paint. Pengukuran waktu terautentikasi tetap diperlukan sebelum menyatakan persentase peningkatan.
-- Risiko yang masih perlu diuji: navigasi dari panel ke surface non-panel melalui full reload, browser cache lama, dan kemungkinan komponen vendor yang diam-diam mengandalkan preflight Tailwind global. Pemeriksaan browser localhost dan build menjadi gate sebelum commit.
+- Risiko yang masih perlu diuji: navigasi dari panel ke surface non-panel melalui full reload, browser cache lama, dan kemungkinan komponen vendor yang diam-diam mengandalkan preflight Tailwind global. Pemeriksaan browser localhost dan build menjadi gate sebelum merge ke `main`.
 - Empty state Pendaftaran kini memiliki blok copy terpisah, `role=status`, `aria-live`, layout terpusat, dan visual ringan. Bila pengguna masih melihat teks polos, itu mengarah ke asset build/cache browser lama, bukan data pendaftaran.
+- Release candidate telah di-commit sebagai `8e16670a` dan di-push ke `codex/release-ready-2026-12-14`; `origin/main` tidak berubah. Ini membuktikan jalur version control, bukan persetujuan merge atau health production.
+- Gate sebelum merge/main: authenticated network trace, sweep route panel dengan cache bersih, secret/environment production nyata, staging, provider/worker/delivery eksternal, pilot terisolasi, dan approval aset/produk.
 
 ## Audit implementasi dan navigasi Theme 1 — 14 Desember 2026
 

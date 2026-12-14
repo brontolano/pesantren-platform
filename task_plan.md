@@ -5,7 +5,8 @@
 - [x] Pisahkan fondasi CSS ringan panel dari `app.css` website agar `/platform` tidak memuat asset global yang tidak dipakai.
 - [x] Perhalus empty state Pendaftaran dan tambahkan status aksesibel untuk kondisi tanpa data/filter kosong.
 - [x] Build ulang Vite dan ukur ukuran asset panel sebagai bukti regresi performance awal.
-- [ ] Lakukan authenticated network trace dengan cache bersih dan sweep route panel sebelum commit/push.
+- [x] Commit dan push release candidate ke branch `codex/release-ready-2026-12-14` tanpa mengubah `main` atau deployment.
+- [ ] Lakukan authenticated network trace dengan cache bersih dan sweep route panel sebelum merge ke `main`.
 
 ## Audit PRD dan optimasi Theme 1 — 2026-12-14
 
