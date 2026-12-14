@@ -6,7 +6,10 @@ PLATFORM_BROWSER_PASSWORD; credentials are never written to disk or output.
 
 import os
 import re
+import json
+import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -47,6 +50,18 @@ PARTIAL_FAILURE_MEDIA_FILES = tuple(
 )
 RETRY_MEDIA_NAME = os.environ.get("PLATFORM_BROWSER_RETRY_MEDIA_NAME")
 PERMANENT_MEDIA_NAME = os.environ.get("PLATFORM_BROWSER_PERMANENT_MEDIA_NAME")
+TRACE_ENABLED = os.environ.get("PLATFORM_BROWSER_TRACE", "0").lower() in {
+    "1",
+    "true",
+    "yes",
+}
+TRACE_OUTPUT = Path(
+    os.environ.get(
+        "PLATFORM_BROWSER_TRACE_OUTPUT",
+        "storage/framework/testing/platform-dashboard-trace.json",
+    )
+)
+NAVIGATION_TRACE: list[dict] = []
 
 
 def viewport_from_environment() -> dict[str, int]:
@@ -68,9 +83,41 @@ def wait_for_page(page, path: str) -> None:
     # Filament pages can render a large navigation tree and several Livewire
     # assets on a cold local PHP server. DOM readiness is the acceptance point;
     # waiting for network idle makes a healthy page look hung on this stack.
+    started_at = time.perf_counter()
+    page.evaluate("performance.clearResourceTimings()")
     response = page.goto(BASE_URL + path, wait_until="domcontentloaded", timeout=120_000)
     if response is None or response.status >= 500:
         raise AssertionError(f"HTTP gagal untuk {path}: {response.status if response else 'none'}")
+
+    # Platform routes are Inertia surfaces. A successful HTTP response alone is
+    # not enough: wait until the shared shell is attached so a slow/hydration
+    # failure cannot be reported as a false-positive blank page.
+    if "/platform/login" not in page.url:
+        page.locator(".platform-app").wait_for(state="attached", timeout=120_000)
+
+    if TRACE_ENABLED:
+        resources = page.evaluate(
+            """
+            () => performance.getEntriesByType('resource').map((entry) => ({
+                path: new URL(entry.name, window.location.origin).pathname,
+                duration_ms: Math.round(entry.duration),
+                transfer_bytes: entry.transferSize || 0,
+            }))
+            """
+        )
+        NAVIGATION_TRACE.append(
+            {
+                "requested_path": path,
+                "final_path": urlsplit(page.url).path,
+                "status": response.status,
+                "elapsed_ms": round((time.perf_counter() - started_at) * 1000),
+                "resource_count": len(resources),
+                "resource_duration_ms": round(
+                    sum(resource["duration_ms"] for resource in resources)
+                ),
+                "resources": resources,
+            }
+        )
 
 
 def main() -> None:
@@ -152,11 +199,20 @@ def main() -> None:
                 assert "/login" not in page.url
                 print(f"authenticated: {path} OK")
 
-                if path in {"/platform", "/platform/server"}:
+                if path == "/platform":
+                    assert page.get_by_text("Peta mitra", exact=True).count() >= 1, (
+                        "Section Peta mitra tidak ditemukan pada dashboard"
+                    )
+                    assert page.get_by_text("Kondisi layanan", exact=True).count() >= 1, (
+                        "Section Kondisi layanan tidak ditemukan pada dashboard"
+                    )
+                    print("dashboard Theme 1: Peta mitra/Kondisi layanan OK")
+
+                if path == "/platform/server":
                     assert page.get_by_text("Kunjungan situs pusat", exact=True).count() >= 1, (
                         f"Seri metrik pusat tidak ditemukan pada {path}"
                     )
-                    assert page.get_by_text("Kunjungan seluruh situs tenant", exact=True).count() >= 1, (
+                    assert page.get_by_text("Kunjungan seluruh situs mitra", exact=True).count() >= 1, (
                         f"Seri metrik tenant tidak ditemukan pada {path}"
                     )
                     print(f"traffic series: {path} central/tenant labels OK")
@@ -165,8 +221,8 @@ def main() -> None:
                     assert page.get_by_text("Provider AI tenant", exact=False).count() >= 1, (
                         "Heading resource Provider AI tenant tidak ditemukan"
                     )
-                    assert page.get_by_text("Buat provider AI tenant", exact=True).count() >= 1, (
-                        "Tombol buat provider AI tenant tidak ditemukan"
+                    assert page.get_by_text("Buat provider", exact=True).count() >= 1, (
+                        "Tombol buat provider tidak ditemukan"
                     )
                     print("provider AI tenant: halaman list dan tombol buat OK")
 
@@ -446,6 +502,23 @@ def main() -> None:
                 "page_errors": page_errors,
                 "http_failures": http_failures,
             })
+
+        if TRACE_ENABLED:
+            TRACE_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+            TRACE_OUTPUT.write_text(
+                json.dumps(
+                    {
+                        "base_url": BASE_URL,
+                        "viewport": viewport,
+                        "cache": "fresh browser context",
+                        "navigations": NAVIGATION_TRACE,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                encoding="utf-8",
+            )
+            print(f"trace: {TRACE_OUTPUT}")
 
         browser.close()
 
