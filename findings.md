@@ -6,6 +6,7 @@
 - Perbandingan kandidat sebelum/sesudah di preview PHP tercatat **2.897 ms → 2.533 ms** untuk median dan **4.698 ms → 4.379 ms** untuk p95. Ini belum cukup untuk mengklaim persentase peningkatan karena kedua pengambilan terjadi pada waktu/cache yang berbeda dan belum memakai environment acceptance/staging yang sama.
 - Rata-rata resource tetap sekitar **14 request** per route; pengurangan beban utama berasal dari isolasi CSS panel, font lokal, prefetch navigasi, cache badge/schema, dan optimasi query Pendaftaran yang telah dicatat sebelumnya. Trace tidak menemukan page/console error.
 - Kesimpulan release: localhost Docker bukan bukti SLA production. Acceptance staging dengan konfigurasi nyata, perangkat/jaringan representatif, dan baseline before/after yang berpasangan masih diperlukan.
+- Status checklist saat ini adalah **113/119 selesai (95,0%)**. Angka 77/81 yang muncul di catatan historis tidak lagi mewakili branch terbaru; enam item terbuka sudah dipisahkan antara keputusan/baseline acceptance dan gate eksternal.
 
 ## Mobile table/card hardening — 14 Desember 2026
 
@@ -100,7 +101,7 @@
 ## Audit worktree dan checklist — 14 Desember 2026
 
 - `git diff --check` seluruh worktree tidak menemukan error whitespace; output hanya memberi warning normal tentang normalisasi CRLF/LF pada beberapa file.
-- Hitungan aktual `task_plan.md` adalah **77 checkbox selesai, 4 terbuka, total 81**. Empat checkbox tersebut tetap gate environment/persetujuan eksternal.
+- Catatan audit lama menyebut **77/81**; itu adalah snapshot historis. Hitungan branch terbaru adalah **113/119**, dengan 6 item terbuka yang sudah dirinci di `task_plan.md`.
 
 ## Audit aset maskot runtime — 14 Desember 2026
 
