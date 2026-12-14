@@ -7,12 +7,12 @@
 - Empty state Pendaftaran diperhalus: ikon, copy, spacing, dan tombol filter berada dalam blok terpusat yang aksesibel (`role=status`, `aria-live`). Pesan tanpa data dan hasil filter kosong tetap dibedakan.
 - State Theme 1 sekarang memakai helper bersama untuk Pendaftaran, Blog Pusat, dan Live Chat Pusat. State error pada Pendaftaran memiliki aksi `Coba lagi`; state kosong tidak lagi bergantung pada markup dan selector khusus yang mudah terpotong.
 - Auth panel kini memakai Plus Jakarta Sans dari bundle lokal; provider Filament tidak lagi menyisipkan stylesheet Bunny Fonts. Browser lokal mengonfirmasi `/platform/login` memuat `auth-login` lokal dan tidak memiliki link `fonts.bunny.net`.
-- Smoke panel setelah perubahan font lulus **16 test / 63 assertion**; `npm run build` lulus **861 module transformed**.
+- Smoke panel setelah perubahan font lulus **16 test / 63 assertion**; `npm run build` lulus **862 module transformed**.
 - Setelah helper state, smoke browser terautentikasi lulus untuk `/platform/platform-institution-leads`, `/platform/central-articles`, dan `/platform/central-chat-conversations`; semua HTTP 200, shell terpasang, dan tidak ada page/console error. Trace preview PHP built-in pada tiga halaman berada di sekitar **3,2–4,4 detik** setelah login; ini baseline development Windows, bukan SLA production.
 - Preview akun uji lokal di `18088` berhasil login. Sweep runtime terautentikasi mencakup **16 route inti + 13 route sekunder**; seluruhnya memiliki shell Theme 1, heading sesuai, dan tanpa marker error. Toggle navigasi mobile membuka 17 link, Escape menutupnya, dan fokus kembali ke tombol pembuka.
 - Smoke runner sekarang menunggu `.platform-app` selesai hydrate dan mendukung trace opt-in tanpa kredensial. Trace fresh browser context pada preview `18088` lulus untuk **29 route**; baseline full reload berada pada kisaran **2,0–8,0 detik** (median sekitar **2,9 detik**). Angka ini baseline PHP built-in + database uji Windows, bukan SLA production.
 - Assertion smoke yang tertinggal dari layout lama diselaraskan dengan kontrak Theme 1: Dashboard memeriksa `Peta mitra`/`Kondisi layanan`, Server memeriksa metrik `Kunjungan situs pusat`/`Kunjungan seluruh situs mitra`, dan Provider AI memeriksa tombol `Buat provider`.
-- Release candidate saat ini berada di branch `codex/release-ready-2026-12-14` pada commit `b24bef98`; branch sudah dipush dan `origin/main` tetap tidak berubah.
+- Release candidate saat ini berada di branch `codex/release-ready-2026-12-14` pada commit `4a37c967`; branch sudah dipush setelah perubahan state terakhir dan `origin/main` tetap tidak berubah.
 - Pemeriksaan lokal sebelum merge sudah mencakup authenticated trace fresh context dan sweep route panel. Gate yang tersisa: acceptance staging/provider/delivery, pilot terisolasi, secret production nyata, serta approval pemilik produk. Tenant Asy-Syifaa aktif tidak disentuh.
 
 ## Audit PRD dan optimasi navigasi Theme 1 — 2026-12-14
