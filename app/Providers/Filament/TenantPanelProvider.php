@@ -40,6 +40,7 @@ use App\Services\ModuleService;
 use App\Support\TenantBranding;
 use App\Support\TenantCustomizationRegistry;
 use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -378,7 +379,7 @@ class TenantPanelProvider extends PanelProvider
             // Pixio Design System: emerald #059669 sbg satu-satunya aksen (CTA,
             // active, link). gray = Slate (ramp ink). Tenant boleh override via
             // ApplyPanelTheme/preset warna.
-            ->font('Plus Jakarta Sans')
+            ->font('Plus Jakarta Sans', provider: LocalFontProvider::class)
             ->colors([
                 'primary' => Color::Emerald,
                 'gray' => Color::Slate,

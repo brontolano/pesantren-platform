@@ -44,7 +44,8 @@ class PanelSmokeTest extends TestCase
             ->assertSee('class="skip-link"', false)
             ->assertSee('href="#main"', false)
             ->assertSee('<main id="main"', false)
-            ->assertSee('tabindex="-1"', false);
+            ->assertSee('tabindex="-1"', false)
+            ->assertDontSee('fonts.bunny.net', false);
     }
 
     public function test_dashboard_platform_redirect_login_saat_guest(): void

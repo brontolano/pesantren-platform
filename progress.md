@@ -5,7 +5,9 @@
 - Panel `/platform` sekarang tidak lagi memuat `app.css` website yang berisi token/utilitas portal dan landing page. `app.js` dipisahkan dari impor CSS global; `app.blade.php` memilih `platform-base.css` untuk panel dan `app.css` untuk surface non-panel. Dengan demikian website dan dashboard tetap terisolasi secara visual dan beban first paint panel berkurang.
 - Build terbaru lulus **861 module transformed**. Asset panel awal kini memakai fondasi sekitar **8,5 KiB** gzip **1,2 KiB**, dibanding `app.css` sekitar **188,1 KiB** gzip **30,7 KiB** yang sebelumnya ikut masuk ke panel. Angka ini adalah ukuran asset, bukan janji waktu buka karena Docker Desktop/bind-mount Windows tetap berpengaruh.
 - Empty state Pendaftaran diperhalus: ikon, copy, spacing, dan tombol filter berada dalam blok terpusat yang aksesibel (`role=status`, `aria-live`). Pesan tanpa data dan hasil filter kosong tetap dibedakan.
-- Release candidate sudah di-commit dan di-push ke branch `codex/release-ready-2026-12-14` pada commit `03c588e7`; `origin/main` tetap pada commit sebelumnya dan tidak ada deploy production.
+- Auth panel kini memakai Plus Jakarta Sans dari bundle lokal; provider Filament tidak lagi menyisipkan stylesheet Bunny Fonts. Browser lokal mengonfirmasi `/platform/login` memuat `auth-login` lokal dan tidak memiliki link `fonts.bunny.net`.
+- Smoke panel setelah perubahan font lulus **16 test / 63 assertion**; `npm run build` lulus **861 module transformed**.
+- Release candidate saat ini berada di branch `codex/release-ready-2026-12-14`; setelah perubahan ini akan dipush pada commit terbaru dan `origin/main` tetap tidak berubah.
 - Pemeriksaan sebelum merge ke `main`: authenticated network trace pada localhost setelah browser cache bersih, sweep route panel, acceptance staging/provider/delivery, pilot terisolasi, serta approval pemilik produk. Tenant Asy-Syifaa aktif tidak disentuh.
 
 ## Audit PRD dan optimasi navigasi Theme 1 — 2026-12-14

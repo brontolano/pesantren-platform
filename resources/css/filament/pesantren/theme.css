@@ -1,4 +1,8 @@
 @import "../../../../vendor/filament/filament/resources/css/theme.css";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
 
 @source '../../../../app/Filament';
 @source '../../../../resources/views/filament';

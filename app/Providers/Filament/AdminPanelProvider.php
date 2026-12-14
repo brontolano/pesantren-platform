@@ -6,6 +6,7 @@ use App\Filament\Pages\Auth\PlatformLogin;
 use App\Http\Middleware\EnsureCentralPlatformHost;
 use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Enums\ThemeMode;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -42,7 +43,10 @@ class AdminPanelProvider extends PanelProvider
             // Dashboard pusat /platform memakai shell Tema 1 berbasis
             // Inertia/Vue. Resource Filament tetap terdaftar sebagai jembatan
             // migrasi per modul, tetapi tidak lagi menerima shell visual lama.
-            ->font('Plus Jakarta Sans')
+            // Font panel memakai berkas lokal agar login tidak menunggu
+            // koneksi ke Bunny Fonts. Auth/profile tetap memakai Filament,
+            // tetapi dependensi font eksternal tidak ikut menghambat render.
+            ->font('Plus Jakarta Sans', provider: LocalFontProvider::class)
             ->brandName('Pesantren.online')
             ->brandLogo(fn () => view('filament.brand', ['name' => 'Pesantren.online']))
             ->brandLogoHeight('2.25rem')
