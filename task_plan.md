@@ -528,3 +528,14 @@ Bukti matriks ISO-01 terbaru: gabungan `PlatformExportIsolationTest`, `TenantAiC
 - [x] Jalankan regresi **33 test / 200 assertion** pada area pendaftaran, knowledge, panel, maintenance, dan broadcast; Blade cache dan lint lulus.
 - [x] Tambahkan pagination/load-more transcript operator dengan komponen Livewire 50 pesan per batch dan guard akses pusat; `CentralChatTranscriptTest` lulus **1/4**.
 - [x] Acceptance browser MSG-01 lokal sudah selesai; [ ] provider nyata, tenant pilot, staging, production, SOP, dan approval aset visual.
+# 2026-12-15 — Verifikasi Live Chat lintas halaman
+
+- [x] Reproduksi bug tombol tutup terintersep maskot pada browser.
+- [x] Perbaiki stacking layer widget tanpa mengubah backend/API.
+- [x] Tambahkan assertion regresi z-index pada `CentralChatWidgetTest`.
+- [x] Tambahkan smoke runner Playwright untuk desktop/mobile, tombol tutup, `Escape`, full-page chat, maskot overlap, dan console error.
+- [x] Build frontend dan verifikasi targeted widget test.
+- [ ] Selesaikan full PHPUnit tanpa signal 9/OOM/timeout.
+- [ ] Pulihkan dan verifikasi worker default serta worker broadcast lokal.
+- [ ] Ulangi acceptance backend/API setelah resource Docker stabil.
+- [ ] Verifikasi production compose dengan secret runtime yang disediakan melalui environment resmi, lalu acceptance staging/production. Jangan deploy sebelum gate ini terbukti.

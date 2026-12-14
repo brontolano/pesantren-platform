@@ -1819,3 +1819,12 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Inbox operator mengambil 100 pesan terbaru, bukan 100 pesan pertama. UI memberi penanda saat transcript lebih panjang dari pratinjau.
 - Transcript operator kini memakai komponen Livewire dengan 50 pesan per batch dan tombol `Muat pesan sebelumnya`; akses operator tetap diperiksa server-side. `CentralChatTranscriptTest` lulus **1/4**.
 - Bukti pada snapshot historis ini: pendaftaran + knowledge + panel **19/134**, maintenance + broadcast **14/66**, transcript **1/4**, `view:cache`, lint PHP, dan `git diff --check` lulus. Acceptance browser MSG-01 kemudian ditutup pada fixture disposable; provider nyata, pilot, staging, dan production tetap menjadi gate terpisah.
+# 2026-12-15 — Hardening close Live Chat dan verifikasi lintas halaman
+
+- Ditemukan bug nyata pada widget Live Chat: saat maskot Khadim diseret tepat menutupi tombol `×`, `.khadim-path` dengan `z-index: 10001` menangkap pointer event sehingga panel tidak dapat ditutup.
+- Perbaikan diterapkan pada `resources/css/public-home.css`: root `.central-chat` sekarang berada pada `z-index: 10002`, di atas layer maskot. Backend, endpoint chat, consent, handoff, dan API tidak diubah.
+- Smoke browser Playwright menguji halaman publik resmi dan katalog `/modul/*` pada desktop 1440×900 serta mobile 390×844. Setiap widget diuji buka, tutup tombol, tutup `Escape`, dan maskot diposisikan sengaja di atas tombol tutup. `/chat` diuji sebagai halaman penuh; `/v3` diuji tanpa widget. Rute resmi yang valid lulus tanpa console error.
+- `CentralChatWidgetTest` lulus **4 test / 62 assertion**; `npm run build` lulus dengan **862 modules transformed**; `git diff --check` dan `py_compile` smoke runner lulus.
+- `PanelSmokeTest` lulus dalam suite penuh. Suite PHPUnit penuh belum menjadi PASS: proses dihentikan signal 9 setelah `PanelThemeTest` lulus, sehingga hasil penuh harus dianggap belum selesai.
+- Snapshot Docker terakhir: `app`, PostgreSQL, Redis, scheduler, worker AI sehat; worker default sedang restart dan worker broadcast unhealthy. Ini blocker verifikasi backend/queue lokal, bukan akibat perubahan z-index yang hanya menyentuh widget.
+- `docker-compose.production.yml config --quiet` belum dapat dibuktikan pada mesin lokal karena variable wajib `MINIO_ROOT_PASSWORD` tidak tersedia. Perubahan tetap berada di branch fitur; tidak ada push ke `main`, deploy, atau perubahan VPS/Asy-Syifaa.

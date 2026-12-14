@@ -2200,3 +2200,10 @@ Pemeriksaan setelah resolusi: Broadcast **8 test**, renderer central embed **6 t
 - Pemeriksaan Computer secara read-only menemukan Docker Desktop aktif dan hanya project lokal `pesantren-platform`; target `pesantren-platform-stage` tidak terlihat. Chrome menunjukkan landing `http://localhost/`, sedangkan `/platform` berhasil menuju halaman login lokal. Tidak ada perubahan atau deploy production.
 - Smoke browser publik fresh pada `http://127.0.0.1` lulus **14 route × 2 viewport = 28 pemeriksaan**, dengan HTTP 200, fokus skip link benar, satu target `<main tabindex="-1">`, dan tanpa console error. `/chat` secara benar menampilkan pesan mode AI disabled karena flag provider tidak diaktifkan di development.
 - Gate yang masih memerlukan input/lingkungan eksternal: URL/host staging, provider AI nyata, scanner/ffprobe dan worker production, delivery WhatsApp/SMTP/push, provisioning pilot Asy-Syifaa, serta persetujuan aset maskot final.
+# 2026-12-15 — Root cause Live Chat tidak bisa ditutup
+
+- Reproduksi browser: buka widget, drag maskot ke koordinat tombol `×`, lalu klik tombol. Playwright melaporkan `.central-chat-mascot-shell` dari `.khadim-path` mengintersep pointer event.
+- Akar masalah adalah urutan stacking layer, bukan route/controller/API. `khadim-path` memang dibuat selalu di atas halaman (`z-index: 10001`), sementara root chat hanya `z-index: 80`.
+- Solusi paling kecil dan aman adalah menaikkan root widget ke `z-index: 10002`; maskot tetap bebas melayang, tetapi panel, tombol, input, dan tombol tutup selalu menerima interaksi.
+- Regresi static/feature widget dan browser setelah rebuild lulus. Jalur backend/API tidak disentuh; coverage alur session/consent/message/status/handoff/timeout/isolasi tetap berasal dari test Live Chat yang sudah ada.
+- Full suite tidak dapat dijadikan gate release saat ini: runner dihentikan signal 9 setelah test tema panel yang sangat lambat. Selain itu worker default lokal restart dan worker broadcast unhealthy; perlu pemeriksaan resource/log service terpisah sebelum acceptance environment.

@@ -3127,7 +3127,7 @@ summary span {
 }
 
 /* CHAT-01 — central guest chat, kept compact on mobile and keyboard-visible. */
-.central-chat { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 80; font-family: var(--body, inherit); }
+.central-chat { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 10002; font-family: var(--body, inherit); }
 .central-chat--full-page { position: static; right: auto; bottom: auto; z-index: auto; width: 100%; }
 .central-chat-toggle { display: inline-flex; align-items: center; gap: .55rem; border: 0; border-radius: 999px; padding: .5rem .9rem .5rem .55rem; background: var(--emerald, #087653); color: #fff; box-shadow: 0 12px 30px rgba(16, 42, 34, .22); font: inherit; font-weight: 800; cursor: pointer; }
 .central-chat-toggle-mascot-wrap { position: relative; display: grid; width: 1.8rem; height: 1.8rem; place-items: center; flex: 0 0 auto; }

@@ -94,6 +94,8 @@ class CentralChatWidgetTest extends TestCase
         $this->assertStringContainsString('.central-chat[data-chat-state="thinking"]', $styles);
         $this->assertStringContainsString('prefers-reduced-motion: reduce', $styles);
         $this->assertStringContainsString('.central-chat-mascot-orbit', $styles);
+        $this->assertStringContainsString('z-index: 10002', $styles);
+        $this->assertStringContainsString('z-index: 10001', $styles);
     }
 
     public function test_maskot_chat_memiliki_animasi_lottie_drag_dan_perpindahan_area(): void
