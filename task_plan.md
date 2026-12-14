@@ -24,11 +24,13 @@
 - [x] Terapkan pola kartu mobile berlabel pada Domain & Website dan Statistik Respons CS, termasuk memperbaiki target selector tabel statistik (`DASH-01`, `VIS-01`).
 - [ ] Rancang ulang tabel mobile menjadi list/card tanpa overflow (`DASH-01`, `VIS-01`) setelah acceptance viewport 390px disepakati.
 - [x] Tambahkan helper focus dialog untuk modal utama dengan Escape, Tab trap, fokus awal, dan restore fokus (`DASH-01`, `CHAT-01`).
-- [ ] Buat helper state bersama untuk loading/empty/error/success (`DASH-01`, `CHAT-01`, `BLOG-03`).
+- [x] Buat helper state bersama untuk loading/empty/error/success (`DASH-01`, `CHAT-01`, `BLOG-03`).
 - [ ] Putuskan dan kerjakan vertical slice pilot serta konteks keanggotaan/unit/periode (`OPS-01`, `PIL-01`, `PIL-02`, `WFL-03`, `TEN-07`).
 
 ## Pekerjaan terbaru — empty state dan runtime localhost — 2026-12-14
 
+- [x] Satukan state Theme 1 untuk Pendaftaran, Blog Pusat, dan Live Chat Pusat: empty state konsisten, error dapat dicoba ulang, dan helper siap untuk loading/success.
+- [x] Jalankan smoke browser terautentikasi setelah perubahan pada tiga halaman terdampak tanpa page error atau console error; server preview lokal dihentikan kembali.
 - [x] Perbaiki selector dan layout empty state Pendaftaran dari blank/terpotong menjadi panel terpusat Theme 1.
 - [x] Kurangi metadata schema check berulang pada shared props `/platform`.
 - [x] Turunkan overhead OPcache bind-mount development menjadi pemeriksaan timestamp satu kali per detik dan rebuild container aplikasi lokal.

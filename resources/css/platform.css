@@ -175,6 +175,26 @@
 .platform-quick-links span .platform-svg-icon { width: 16px; height: 16px; }
 .platform-app :where(a, button):focus-visible { outline: 3px solid rgba(196, 155, 67, .8); outline-offset: 3px; }
 
+.platform-state { display: flex; align-items: center; gap: 14px; min-height: 112px; padding: 22px 24px; border: 1px solid var(--platform-border); border-radius: 0 0 16px 16px; background: #fff; color: var(--platform-ink); }
+.platform-state-icon { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; border: 1px solid #d7e9dc; border-radius: 15px; background: linear-gradient(145deg, #edf8f0, #e1f1e6); color: var(--platform-green); }
+.platform-state-icon .platform-svg-icon { width: 23px; height: 23px; }
+.platform-state-copy { min-width: 0; }
+.platform-state-copy h3 { margin: 0; color: var(--platform-ink); font-size: 15px; line-height: 1.35; letter-spacing: -.025em; }
+.platform-state-copy p { max-width: 620px; margin: 5px 0 0; color: var(--platform-muted); font-size: 11px; line-height: 1.55; }
+.platform-state-action { margin-inline-start: auto; flex: 0 0 auto; }
+.platform-state.is-compact { min-height: 0; padding: 10px 14px; border-radius: 11px; }
+.platform-state.is-compact .platform-state-icon { width: 30px; height: 30px; border-radius: 10px; }
+.platform-state.is-compact .platform-state-icon .platform-svg-icon { width: 16px; height: 16px; }
+.platform-state.is-compact .platform-state-copy h3 { font-size: 11px; }
+.platform-state.is-compact .platform-state-copy p { font-size: 10px; }
+.platform-state--loading { background: #fbfdfb; }
+.platform-state--loading .platform-state-icon { color: #718b7c; animation: platform-state-pulse 1.5s ease-in-out infinite; }
+.platform-state--error { border-color: #efd7d2; background: #fff9f7; }
+.platform-state--error .platform-state-icon { border-color: #efd7d2; background: #fff0ed; color: #b35f54; }
+.platform-state--success { border-color: #cfe8d7; background: #f5fbf6; }
+.platform-state--success .platform-state-icon { border-color: #cfe8d7; background: #e4f5e8; color: #087a58; }
+@keyframes platform-state-pulse { 0%, 100% { opacity: .72; transform: scale(1); } 50% { opacity: 1; transform: scale(1.04); } }
+
 @media (min-width: 901px) {
     .platform-app.is-sidebar-collapsed .platform-sidebar { width: 82px; flex-basis: 82px; padding-left: 12px; padding-right: 12px; transition: width .2s ease, flex-basis .2s ease, padding .2s ease; }
     .platform-app.is-sidebar-collapsed .platform-brand { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -220,6 +240,10 @@
     .platform-health-list { padding: 0 16px; }
     .platform-panel-link { padding-left: 16px; padding-right: 16px; }
     .platform-panel--compact { padding: 18px; }
+    .platform-state { align-items: flex-start; flex-wrap: wrap; padding: 20px 16px; }
+    .platform-state-action { width: 100%; margin-inline-start: 62px; }
+    .platform-state.is-compact { align-items: center; flex-wrap: nowrap; }
+    .platform-state.is-compact .platform-state-action { width: auto; margin-inline-start: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {

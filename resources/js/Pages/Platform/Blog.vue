@@ -4,6 +4,7 @@ import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformState from '@/Components/Platform/PlatformState.vue';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -131,12 +132,9 @@ function statusClass(status) {
                     </article>
                 </div>
 
-                <div v-else class="platform-blog-empty">
-                    <span class="platform-blog-empty-icon"><PlatformIcon name="book" /></span>
-                    <h3>{{ hasSearch || activeStatus !== 'all' ? 'Artikel tidak ditemukan' : 'Belum ada artikel pusat' }}</h3>
-                    <p>{{ hasSearch || activeStatus !== 'all' ? 'Coba ubah kata kunci atau filter status.' : 'Mulai dari draf pertama untuk mengisi Blog Pusat.' }}</p>
-                    <div><button v-if="hasSearch || activeStatus !== 'all'" type="button" class="platform-blog-secondary-action" @click="clearFilters">Hapus filter</button><a v-if="permissions.create" class="platform-blog-primary-action" :href="actions.create"><PlatformIcon name="plus" />Tulis artikel pertama</a></div>
-                </div>
+                <PlatformState v-else variant="empty" :title="hasSearch || activeStatus !== 'all' ? 'Artikel tidak ditemukan' : 'Belum ada artikel pusat'" :message="hasSearch || activeStatus !== 'all' ? 'Coba ubah kata kunci atau filter status.' : 'Mulai dari draf pertama untuk mengisi Blog Pusat.'">
+                    <template #action><div class="platform-blog-empty-actions"><button v-if="hasSearch || activeStatus !== 'all'" type="button" class="platform-blog-secondary-action" @click="clearFilters">Hapus filter</button><a v-if="permissions.create" class="platform-blog-primary-action" :href="actions.create"><PlatformIcon name="plus" />Tulis artikel pertama</a></div></template>
+                </PlatformState>
 
                 <nav v-if="articles?.last_page > 1" class="platform-blog-pagination" aria-label="Paginasi artikel">
                     <span>Halaman {{ articles.current_page }} dari {{ articles.last_page }}</span>

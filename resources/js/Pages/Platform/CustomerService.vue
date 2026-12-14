@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Head, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformState from '@/Components/Platform/PlatformState.vue';
 
 const props = defineProps({
     operator: Object,
@@ -183,7 +184,7 @@ function confirmAndPost(action, message) {
                             <small>{{ conversation.assigned_to || 'Belum ditugaskan' }} · {{ formatDate(conversation.last_activity_at) }}</small>
                         </button>
                     </div>
-                    <div v-else class="platform-chat-empty"><PlatformIcon name="chat" /><h3>Belum ada percakapan</h3><p>Antrean dengan filter ini masih kosong.</p><button v-if="searchTerm || filters.status !== 'all'" type="button" @click="searchTerm = ''; go('all', '')">Hapus filter</button></div>
+                    <PlatformState v-else variant="empty" compact title="Belum ada percakapan" message="Antrean dengan filter ini masih kosong."><template #action><button v-if="searchTerm || filters.status !== 'all'" type="button" @click="searchTerm = ''; go('all', '')">Hapus filter</button></template></PlatformState>
                 </aside>
 
                 <article class="platform-chat-detail" aria-label="Detail percakapan" :aria-hidden="mobileViewport && !mobileDetailOpen ? 'true' : undefined" @keydown.esc="closeMobileDetail">
