@@ -1,5 +1,12 @@
 # Progress log — Project MVP Pesantren.online
 
+## Authenticated performance trace — 14 Desember 2026
+
+- Network trace browser context baru dijalankan pada **30 route panel** dengan viewport desktop `1440×900`, tanpa page/console error. Trace kandidat sebelumnya mencatat median navigasi **2.897 ms**, p95 **4.698 ms**, rata-rata **13,6 resource** dan **459,6 ms** durasi resource.
+- Trace sesudah pass mobile terakhir pada preview PHP lokal mencatat median **2.533 ms**, p95 **4.379 ms**, rata-rata **13,8 resource** dan **467,2 ms** durasi resource. Perbandingan ini berguna sebagai regresi development, bukan klaim peningkatan performa karena cold start, cache, dan beban Docker/Windows dapat berubah.
+- Profil Docker development yang sedang berjalan juga diuji pada 30 route: median **1.033 ms**, p95 **1.841 ms**, rata-rata **14,1 resource** dan **24,9 ms** durasi resource. Angka ini menunjukkan perbedaan runtime PHP preview versus FrankenPHP/Caddy Docker, bukan perbandingan production.
+- Bukti trace tersimpan sebagai artefak lokal `storage/framework/testing/platform-dashboard-trace-after.json` dan `platform-dashboard-trace-docker-after.json`; kredensial tidak ditulis ke file. Gate before/after pada environment acceptance/staging yang sama, production, dan SLA perangkat nyata tetap terbuka.
+
 ## Mobile table/card hardening — 14 Desember 2026
 
 - Tabel AI Platform, storage Server, dan Knowledge Resmi kini memiliki `data-label` per kolom dan berubah menjadi kartu/list pada viewport kecil; desktop tetap memakai tabel dengan header aksesibel.

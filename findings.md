@@ -1,5 +1,12 @@
 # Findings — Project MVP Pesantren.online
 
+## Authenticated performance trace — 14 Desember 2026
+
+- Performa yang terasa lambat tidak boleh disimpulkan dari satu laptop. Trace 30 route pada browser context baru membuktikan perbedaan runtime: preview PHP lokal berada pada median **2.533 ms** dan p95 **4.379 ms**, sedangkan Docker development berada pada median **1.033 ms** dan p95 **1.841 ms** pada kondisi uji saat ini.
+- Perbandingan kandidat sebelum/sesudah di preview PHP tercatat **2.897 ms → 2.533 ms** untuk median dan **4.698 ms → 4.379 ms** untuk p95. Ini belum cukup untuk mengklaim persentase peningkatan karena kedua pengambilan terjadi pada waktu/cache yang berbeda dan belum memakai environment acceptance/staging yang sama.
+- Rata-rata resource tetap sekitar **14 request** per route; pengurangan beban utama berasal dari isolasi CSS panel, font lokal, prefetch navigasi, cache badge/schema, dan optimasi query Pendaftaran yang telah dicatat sebelumnya. Trace tidak menemukan page/console error.
+- Kesimpulan release: localhost Docker bukan bukti SLA production. Acceptance staging dengan konfigurasi nyata, perangkat/jaringan representatif, dan baseline before/after yang berpasangan masih diperlukan.
+
 ## Mobile table/card hardening — 14 Desember 2026
 
 - Sisa tabel yang masih berpotensi terasa berat di ponsel bukan semata masalah server: tabel AI Platform, storage Server, dan Knowledge Resmi mempertahankan lebar minimum desktop. Sekarang baris berisi berubah menjadi kartu berlabel melalui `data-label`, sehingga tidak memaksa scroll horizontal.

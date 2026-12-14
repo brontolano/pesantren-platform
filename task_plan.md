@@ -55,6 +55,7 @@
 
 ## Latest hardening evidence — 2026-12-14
 
+- Network trace terautentikasi terbaru mencakup 30 route pada browser context baru: preview PHP lokal median **2.533 ms**/p95 **4.379 ms**, Docker development median **1.033 ms**/p95 **1.841 ms**. Trace before/after ini dipakai sebagai baseline development dan regresi, bukan SLA; pasangan acceptance/staging dengan environment yang sama masih terbuka.
 - Release preflight: production Compose gagal-closed tanpa `DB_PASSWORD`/`MINIO_ROOT_PASSWORD`, lalu `docker compose -f docker-compose.production.yml config --quiet` lulus dengan placeholder proses sementara. Ini bukan verifikasi runtime production dan tidak mengubah secret, VPS, atau deployment.
 - Runtime development terbaru: delapan service Compose sehat, endpoint `/up`, `/`, `/chat`, dan `/platform/login` HTTP 200, serta `platform:chat-runtime-check --strict` lulus. Media runtime default lokal tetap fail-closed saat driver `disabled`; override proses `CENTRAL_MEDIA_SCANNER=clamav` + `CENTRAL_MEDIA_METADATA_DRIVER=ffprobe` lulus `ready`, sehingga konfigurasi environment acceptance masih menjadi gate.
 - Validasi terbaru akses/shell: `CentralBlogRbacTest` + `PlatformPanelAuthedSmokeTest` lulus **11 test / 78 assertion**; `/platform/roles` memakai `PlatformAccessController` + Inertia/Vue dan toggle sidebar Theme 1 tetap teruji beserta persistensi/ARIA. Catatan historis `RoleResource` tidak lagi diperlakukan sebagai surface runtime pusat.
