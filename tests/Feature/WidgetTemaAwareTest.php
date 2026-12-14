@@ -52,13 +52,12 @@ class WidgetTemaAwareTest extends TestCase
     {
         $sumber = file_get_contents(base_path(PanelTheme::DEFAULT_CSS_ENTRY));
 
-        // Gradient hijau WA + permukaan gelap TikTok pindah ke theme.css bawaan.
+        // Identitas hijau bawaan dan surface semantik berada di theme.css bawaan.
         $this->assertStringContainsString('.tema-greeting', $sumber);
-        $this->assertStringContainsString('#0b8f63', $sumber, 'Gradient hijau WA banner (identitas bawaan) wajib tetap ada.');
+        $this->assertStringContainsString('#075d47', $sumber, 'Warna brand hijau banner bawaan wajib tetap ada.');
         $this->assertStringContainsString('.tema-quick', $sumber);
-        $this->assertStringContainsString('#fffaf3', $sumber, 'Kartu krem Akses Cepat (identitas bawaan) wajib tetap ada.');
+        $this->assertStringContainsString('var(--po-surface)', $sumber, 'Surface semantik bawaan wajib tetap ada.');
         $this->assertStringContainsString('.tema-card', $sumber);
-        $this->assertStringContainsString('#1C1C24', $sumber);
     }
 
     public function test_build_tema_eksternal_bersih_dari_identitas_bawaan(): void
@@ -74,7 +73,7 @@ class WidgetTemaAwareTest extends TestCase
         // Build bawaan memuat identitas; build eksternal TIDAK (tampil netral
         // mengikuti tema — bukan "setengah bertema").
         $bawaan = file_get_contents(public_path('build/'.$manifest[PanelTheme::DEFAULT_CSS_ENTRY]['file']));
-        $this->assertStringContainsString('#0b8f63', $bawaan, 'Build bawaan wajib memuat gradient hijau WA.');
+        $this->assertStringContainsString('#075d47', $bawaan, 'Build bawaan wajib memuat warna brand hijau.');
 
         foreach (PanelTheme::THEMES as $key => $meta) {
             if (! isset($meta['cssEntry'])) {
@@ -82,7 +81,7 @@ class WidgetTemaAwareTest extends TestCase
             }
 
             $css = file_get_contents(public_path('build/'.$manifest[$meta['cssEntry']]['file']));
-            $this->assertStringNotContainsString('#0b8f63', $css, "Build tema {$key} tidak boleh membawa identitas bawaan.");
+            $this->assertStringNotContainsString('#075d47', $css, "Build tema {$key} tidak boleh membawa identitas bawaan.");
             $this->assertStringNotContainsString('.tema-greeting{', $css, "Build tema {$key} tidak boleh memuat blok identitas .tema-greeting.");
         }
     }

@@ -11,6 +11,14 @@
 - Branch `codex/release-ready-2026-12-14` bersih dan sudah **15 commit di depan `origin/main`**. Tidak ada perubahan pada `main`, deployment, VPS, atau tenant Asy-Syifaa.
 - Full PHPUnit suite belum dinyatakan lulus karena runner sebelumnya dihentikan signal 9 setelah test tema panel yang sangat lambat. Targeted regression di atas lulus; full-suite/resource gate, provider nyata, acceptance staging/production, pilot, dan approval pemilik produk masih terbuka.
 
+## Release verification follow-up — 15 Desember 2026 (batch tenant/platform)
+
+- Seluruh batch test platform yang sebelumnya berhenti pada 419 CSRF atau kontrak resource legacy sudah diperbaiki pada fixture/kontrak test tanpa menonaktifkan proteksi request forgery. Provider AI tenant dan logout lulus **10 test / 76 assertion**; kuota, media, notifikasi, support, dan pendampingan lulus **16 test / 155 assertion**; registry mitra lulus **6 test / 87 assertion**.
+- Batch pusat yang mencakup CMS Blog, embed, media, Live Chat, provider kompatibel, RBAC, statistik, retensi, dan transcript tetap lulus **126 test / 799 assertion**.
+- Sweep website/tenant yang relevan lulus ulang: pendaftaran publik **4 test / 18 assertion**, profil panel tenant **5 test / 81 assertion**, widget theme-aware **4 test**, dan panel tenant terautentikasi **1 test / 220 assertion**. Panel tenant tersebut merender dashboard serta resource inti dan tidak menemukan HTTP 500 setelah `PusatModul` diperbaiki.
+- Bug runtime baru yang ditemukan dan diperbaiki: `app/Filament/Pages/PusatModul.php` memakai type-hint `App\\Filament\\Pages\\Tenant` yang salah; sekarang menggunakan `App\\Models\\Tenant`. Kontrak warna widget diperbarui mengikuti Tema 1 saat ini (`#075d47` dan token surface), bukan menghidupkan kembali warna legacy.
+- Hasil ini meningkatkan bukti lokal, tetapi belum menutup full-suite 418 file. Suite penuh tetap perlu dijalankan dengan strategi batch/CI yang stabil; provider AI nyata, delivery eksternal, staging/production, pilot, dan approval pemilik produk juga tetap terbuka.
+
 ## Authenticated performance trace — 14 Desember 2026
 
 - Network trace browser context baru dijalankan pada **30 route panel** dengan viewport desktop `1440×900`, tanpa page/console error. Trace kandidat sebelumnya mencatat median navigasi **2.897 ms**, p95 **4.698 ms**, rata-rata **13,6 resource** dan **459,6 ms** durasi resource.

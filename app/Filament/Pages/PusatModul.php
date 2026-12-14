@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Tenant;
 use App\Models\ModuleRegistry;
 use App\Models\Setting;
 use App\Models\TenantModule;

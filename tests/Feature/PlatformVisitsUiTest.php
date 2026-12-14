@@ -53,11 +53,11 @@ class PlatformVisitsUiTest extends TestCase
             'tenant_id' => $tenant->id, 'type' => 'workshop', 'scheduled_at' => now()->addDays(2), 'status' => 'scheduled',
             'needs' => ['description' => 'Workshop admin.'],
         ], $admin->id);
-        $this->actingAs($admin)->post('/platform/platform-visit-schedules/'.$visit->id.'/reschedule', [
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-visit-schedules/'.$visit->id.'/reschedule', [
             'scheduled_at' => now()->addDays(3)->format('Y-m-d H:i:s'), 'reason' => 'Petugas berhalangan.',
         ])->assertRedirect();
         $this->assertSame('coordinating', $visit->fresh()->status);
-        $this->actingAs($admin)->post('/platform/platform-visit-schedules/'.$visit->id.'/confirm')->assertRedirect();
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-visit-schedules/'.$visit->id.'/confirm')->assertRedirect();
         $this->assertSame('scheduled', $visit->fresh()->status);
         $this->assertNull($visit->fresh()->pending_scheduled_at);
     }

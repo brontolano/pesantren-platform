@@ -73,7 +73,7 @@ class PlatformTenantsTest extends TestCase
                 ->has('tenant.location')
                 ->has('tenant.visits'));
 
-        $this->actingAs($admin)
+        $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/tenants/'.$tenant->id.'/status', [
                 'status' => 'suspended',
                 'reason' => 'Perlu peninjauan sementara.',
@@ -121,7 +121,7 @@ class PlatformTenantsTest extends TestCase
                 ->where('tenant.id', $tenant->id)
                 ->where('tenant.primary_domain', 'lama-'.$this->runId.'.pesantren.online'));
 
-        $this->actingAs($admin)
+        $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/tenants/'.$tenant->id, [
                 'name' => 'Mitra Baru '.$this->runId,
                 'contact_person' => 'PIC Baru',
@@ -153,7 +153,7 @@ class PlatformTenantsTest extends TestCase
             ]);
         });
 
-        $this->actingAs($admin)
+        $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/tenants', [
                 'id' => 'mitra-baru-'.$this->runId,
                 'name' => 'Mitra Baru '.$this->runId,

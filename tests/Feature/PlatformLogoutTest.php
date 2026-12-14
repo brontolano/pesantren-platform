@@ -13,6 +13,6 @@ class PlatformLogoutTest extends TestCase
 
     public function test_logout_dari_domain_pusat_kembali_ke_login_platform(): void
     {
-        $this->post('/keluar')->assertRedirect('/platform/login');
+        $this->withTestingCsrfToken()->post('/keluar')->assertRedirect('/platform/login');
     }
 }

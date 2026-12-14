@@ -168,7 +168,7 @@ class TenantPanelProfileTest extends TestCase
 
         $tenant = $this->createRuntimeTenant('prof-sys', 'Alba Kids Sistem');
         $host = $tenant->domains()->value('domain');
-        $tenant->domains()->update(['type' => 'sistem']);
+        $tenant->domains()->update(['type' => 'sistem', 'verified_at' => now()]);
         $this->applyAlbaKidsEntryFor((string) $tenant->getTenantKey());
         tenancy()->end();
 

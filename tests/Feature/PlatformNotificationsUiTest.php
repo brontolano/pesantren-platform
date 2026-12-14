@@ -101,12 +101,12 @@ class PlatformNotificationsUiTest extends TestCase
             'ends_at' => now()->addDay()->addHour(),
         ], $admin);
 
-        $this->actingAs($admin)->post('/platform/platform-broadcasts/'.$broadcast->id.'/publish', [
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-broadcasts/'.$broadcast->id.'/publish', [
             'confirm_recipient' => '1',
         ])->assertRedirect();
         $this->assertSame(PlatformBroadcast::STATUS_PUBLISHED, $broadcast->fresh()->status);
 
-        $this->actingAs($admin)->post('/platform/platform-maintenance-windows/'.$window->id.'/schedule')->assertRedirect();
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-maintenance-windows/'.$window->id.'/schedule')->assertRedirect();
         $this->assertSame(PlatformMaintenanceWindow::STATUS_SCHEDULED, $window->fresh()->status);
         Queue::assertPushed(\App\Jobs\DeliverPlatformBroadcastJob::class);
         Queue::assertPushed(\App\Jobs\DeliverPlatformMaintenanceJob::class);
@@ -123,7 +123,7 @@ class PlatformNotificationsUiTest extends TestCase
 
         $this->actingAs($admin)->get('/platform/platform-broadcasts/create')
             ->assertOk()->assertInertia(fn ($page) => $page->component('Platform/NotificationEditor')->where('kind', 'broadcasts')->where('mode', 'create'));
-        $this->actingAs($admin)->post('/platform/platform-broadcasts', $broadcastPayload)->assertRedirect();
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-broadcasts', $broadcastPayload)->assertRedirect();
         $broadcast = PlatformBroadcast::query()->where('title', 'Draf pesan baru')->firstOrFail();
         $this->assertSame(PlatformBroadcast::STATUS_DRAFT, $broadcast->status);
         $this->actingAs($admin)->get('/platform/platform-broadcasts/'.$broadcast->id.'/edit')
@@ -138,7 +138,7 @@ class PlatformNotificationsUiTest extends TestCase
         ];
         $this->actingAs($admin)->get('/platform/platform-maintenance-windows/create')
             ->assertOk()->assertInertia(fn ($page) => $page->component('Platform/NotificationEditor')->where('kind', 'maintenance')->where('mode', 'create'));
-        $this->actingAs($admin)->post('/platform/platform-maintenance-windows', $maintenancePayload)->assertRedirect();
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-maintenance-windows', $maintenancePayload)->assertRedirect();
         $this->assertDatabaseHas('platform_maintenance_windows', ['title' => 'Draf pemeliharaan', 'status' => PlatformMaintenanceWindow::STATUS_DRAFT]);
     }
 

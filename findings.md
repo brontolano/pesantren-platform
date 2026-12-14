@@ -9,6 +9,15 @@
 - Full PHPUnit masih terbuka sebagai gate karena proses suite besar sebelumnya mendapat signal 9 setelah test PanelTheme. Ini belum membuktikan kegagalan fungsional tertentu, tetapi juga belum boleh dianggap lulus.
 - Branch fitur bersih dan telah didorong ke remote fitur; `main`, production, VPS, dan tenant pilot Asy-Syifaa tidak disentuh. Sebelum merge/release diperlukan full-suite yang stabil atau strategi batch CI, secret/runtime resmi, provider/delivery nyata, acceptance staging/production, dan approval pemilik produk.
 
+## Batch tenant/platform follow-up — 15 Desember 2026
+
+- Kegagalan HTTP 419 pada beberapa feature test bukan celah production: route mutasi memang dilindungi CSRF, sedangkan test lama tidak menyiapkan token. Fixture sekarang memakai `withTestingCsrfToken()`; regresi setelah perbaikan lulus dan middleware production tetap aktif.
+- Kontrak test Provider AI Tenant masih memeriksa class Filament lama walaupun panel pusat sengaja tidak lagi mendaftarkan resource legacy. Assertion kini memverifikasi surface Theme 1 `/platform/platform-ai-provider-configs` sekaligus memastikan resource legacy tetap tidak terdaftar.
+- Smoke tenant menemukan bug nyata pada `/admin/pusat-modul`: parameter `Tenant` terselesaikan ke namespace `App\\Filament\\Pages` sehingga `App\\Models\\Tenant` memicu `TypeError`. Import model eksplisit memperbaiki HTTP 500; smoke panel penuh lulus **220 assertion**.
+- Boundary login custom tenant mengembalikan 404 secara benar untuk domain sistem yang belum terverifikasi. Fixture test diperbaiki menjadi domain sistem terverifikasi; perilaku guard tidak dilonggarkan.
+- Kontrak warna lama mengharapkan `#0b8f63`, `#fffaf3`, dan permukaan gelap legacy. Tema 1 saat ini menggunakan brand `#075d47` serta token `var(--po-surface)`; test diperbarui untuk kontrak desain aktif dan build bawaan/eksternal kembali lulus.
+- Sisa risiko tetap bersifat release gate: full suite 418 file belum selesai dalam satu run karena signal 9, environment/provider/delivery nyata, acceptance staging/production, dan pilot Asy-Syifaa belum dijalankan.
+
 ## Authenticated performance trace — 14 Desember 2026
 
 - Performa yang terasa lambat tidak boleh disimpulkan dari satu laptop. Trace 30 route pada browser context baru membuktikan perbedaan runtime: preview PHP lokal berada pada median **2.533 ms** dan p95 **4.379 ms**, sedangkan Docker development berada pada median **1.033 ms** dan p95 **1.841 ms** pada kondisi uji saat ini.

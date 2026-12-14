@@ -52,14 +52,16 @@ class PublicPlatformLeadTest extends TestCase
             'unit_count' => 2,
             'need' => 'Website dan administrasi pesantren',
             'consent' => '1',
+            'password' => 'kata-sandi-uji-1234',
+            'password_confirmation' => 'kata-sandi-uji-1234',
             'idempotency_key' => $key,
         ];
 
-        $first = $this->post('/daftar', $payload);
+        $first = $this->withTestingCsrfToken()->post('/daftar', $payload);
         $first->assertSessionHas('reference');
         $firstReference = session('reference');
 
-        $second = $this->post('/daftar', $payload);
+        $second = $this->withTestingCsrfToken()->post('/daftar', $payload);
         $second->assertSessionHas('reference');
         $secondReference = session('reference');
 
@@ -81,7 +83,7 @@ class PublicPlatformLeadTest extends TestCase
 
     public function test_tenant_get_daftar_never_renders_the_platform_lead_form(): void
     {
-        $tenant = $this->createTestTenant('route-boundary', 'Tenant Route', 'route-boundary.localhost');
+        $tenant = $this->createRuntimeTenant('route-boundary', 'Tenant Route', 'route-boundary.localhost');
 
         $response = $this->call('GET', 'http://route-boundary.localhost/daftar', [], [], [], [
             'HTTP_HOST' => 'route-boundary.localhost',

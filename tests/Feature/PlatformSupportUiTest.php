@@ -53,10 +53,10 @@ class PlatformSupportUiTest extends TestCase
         $admin = $this->admin('support-actions');
         $ticket = $this->ticket($admin, 'support-actions-tenant', 'Tiket aksi');
 
-        $this->actingAs($admin)->post('/platform/support-desk/'.$ticket->id.'/update', [
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/support-desk/'.$ticket->id.'/update', [
             'status' => 'waiting', 'priority' => 'high', 'category' => 'website', 'assigned_to_user_id' => $admin->id,
         ])->assertRedirect();
-        $this->actingAs($admin)->post('/platform/support-desk/'.$ticket->id.'/reply', [
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/support-desk/'.$ticket->id.'/reply', [
             'body' => 'Kami sedang memeriksa gangguan ini.', 'internal_note' => false,
         ])->assertRedirect();
 

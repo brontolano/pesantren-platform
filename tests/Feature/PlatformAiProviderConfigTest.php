@@ -71,10 +71,18 @@ class PlatformAiProviderConfigTest extends TestCase
         $this->assertTrue($user->isPlatformSuperAdmin());
         $this->assertTrue(PlatformAiProviderConfigResource::canAccess());
         $this->assertTrue(PlatformAiProviderConfigResource::canCreate());
-        $this->assertContains(
+        // Surface user-facing pusat sudah memakai Theme 1; resource Filament
+        // lama sengaja tidak didaftarkan pada panel admin.
+        $this->assertNotContains(
             PlatformAiProviderConfigResource::class,
             app('filament')->getPanel('admin')->getResources(),
         );
+
+        $this->get('/platform/platform-ai-provider-configs')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Platform/AiProviderConfigs')
+                ->where('mode', 'list'));
 
         Livewire::test(ListPlatformAiProviderConfigs::class)
             ->assertSee('Buat provider AI tenant');
@@ -212,7 +220,7 @@ class PlatformAiProviderConfigTest extends TestCase
                 ->component('Platform/AiProviderConfigs')
                 ->where('mode', 'list'));
 
-        $this->actingAs($admin)->post('/platform/platform-ai-provider-configs', [
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-ai-provider-configs', [
             'tenant_id' => $tenant->id,
             'provider' => 'compatible',
             'endpoint' => 'https://provider.example.test/v1',
@@ -232,7 +240,7 @@ class PlatformAiProviderConfigTest extends TestCase
                 ->where('record.has_api_key', true)
                 ->missing('record.api_key'));
 
-        $this->actingAs($admin)->patch('/platform/platform-ai-provider-configs/'.$config->id, [
+        $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/platform-ai-provider-configs/'.$config->id, [
             'tenant_id' => $tenant->id,
             'provider' => 'compatible',
             'endpoint' => 'https://provider-baru.example.test/v1',

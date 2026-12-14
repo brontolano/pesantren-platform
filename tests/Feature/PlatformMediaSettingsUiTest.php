@@ -46,9 +46,9 @@ class PlatformMediaSettingsUiTest extends TestCase
         CentralMediaSetting::query()->create(['id' => 1, 'quota_gb' => 100]);
 
         $this->actingAs($editor)->get('/platform/central-media-settings')->assertForbidden();
-        $this->actingAs($editor)->patch('/platform/central-media-settings', ['quota_gb' => 200])->assertForbidden();
+        $this->withTestingCsrfToken()->actingAs($editor)->patch('/platform/central-media-settings', ['quota_gb' => 200])->assertForbidden();
 
-        $this->actingAs($admin)->patch('/platform/central-media-settings', ['quota_gb' => 200])
+        $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/central-media-settings', ['quota_gb' => 200])
             ->assertRedirect('/platform/central-media-settings')
             ->assertSessionHas('success');
 
@@ -60,7 +60,7 @@ class PlatformMediaSettingsUiTest extends TestCase
         $admin = $this->user('media-settings-validation@example.test', null, true);
         CentralMediaSetting::query()->create(['id' => 1, 'quota_gb' => 100]);
 
-        $this->actingAs($admin)->patch('/platform/central-media-settings', ['quota_gb' => 0])
+        $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/central-media-settings', ['quota_gb' => 0])
             ->assertSessionHasErrors('quota_gb');
 
         $this->assertDatabaseHas('central_media_settings', ['id' => 1, 'quota_gb' => 100]);

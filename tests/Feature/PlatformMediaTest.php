@@ -64,7 +64,7 @@ class PlatformMediaTest extends TestCase
             'visibility' => 'private', 'status' => 'ready', 'alt_text' => null,
         ]);
 
-        $this->actingAs($admin)
+        $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/central-media-files/'.$media->id, ['alt_text' => 'Alt baru'])
             ->assertRedirect();
 

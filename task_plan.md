@@ -8,6 +8,8 @@
 - [x] Jalankan regresi panel admin: 22 test / 120 assertion lulus.
 - [x] Pulihkan dan verifikasi snapshot health seluruh service Docker development, termasuk worker default dan worker broadcast.
 - [x] Jalankan build frontend, config check development/production, `git diff --check`, dan compile smoke runner.
+- [x] Audit dan ulangi batch platform/tenant yang gagal: CSRF fixture, resource legacy Theme 1, registry mitra, kuota/media, notifikasi, support, pendampingan, public registration, tenant login, theme contract, dan panel tenant.
+- [x] Perbaiki type-hint `PusatModul` ke `App\\Models\\Tenant`; tenant panel smoke lulus 220 assertion.
 - [ ] Selesaikan full PHPUnit suite tanpa signal 9/OOM/timeout; bila perlu pecah menjadi batch CI yang terdokumentasi.
 - [ ] Jalankan acceptance dengan secret/runtime resmi pada staging dan production; jangan deploy sebelum gate ini terbukti.
 
