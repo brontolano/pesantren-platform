@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Coba Demo — {{ $namaPesantren }}</title>
+    @vite('resources/css/public-home.css')
     <style>
         :root { --brand: {{ $warna }}; }
         * { box-sizing: border-box; }
@@ -77,5 +78,6 @@
             <a class="tamu" href="/">Lihat sebagai Tamu (tanpa login) →</a>
         </footer>
     </div>
+    @include('partials.central-chat')
 </body>
 </html>

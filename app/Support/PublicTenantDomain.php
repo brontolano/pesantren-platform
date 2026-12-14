@@ -37,6 +37,10 @@ final class PublicTenantDomain
         abort_unless($tenant !== null, 404);
         abort_unless((bool) $tenant->is_active, 503, 'Website pesantren sedang tidak aktif. Silakan hubungi admin.');
 
+        // Middleware telemetry dapat membedakan website publik tenant dari
+        // domain sistem tanpa melakukan query domain tambahan setelah response.
+        $request->attributes->set('platform_public_tenant_website', true);
+
         return $domain;
     }
 }

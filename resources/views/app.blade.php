@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     {{-- Dark Mode "Nur" — terapkan SEBELUM CSS/Vue mount (anti-flash).
          OPT-IN dulu: hanya aktif bila pengguna sudah menyetel via toggle
          (localStorage 'nur-theme' === 'dark'). Auto-ikut-sistem (prefers-color-
@@ -71,14 +72,90 @@
         @endif
     @endif
     <title inertia>{{ tenant()?->name ?? config('app.name', '') }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @if (request()->is('platform', 'platform/*'))
+        @vite(['resources/css/platform-base.css', 'resources/js/app.js'])
+    @else
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @endif
+    @if (request()->is('platform', 'platform/*'))
+        @vite('resources/css/platform.css')
+    @endif
+    @if (request()->is('platform/server'))
+        @vite('resources/css/platform-server.css')
+    @endif
+    @if (request()->is('platform/domain-website'))
+        @vite('resources/css/platform-domain.css')
+    @endif
+    @if (request()->is('platform/ai-platform'))
+        @vite('resources/css/platform-ai.css')
+    @endif
+    @if (request()->is('platform/platform-ai-provider-configs*'))
+        @vite('resources/css/platform-ai-provider-configs.css')
+    @endif
+    @if (request()->is('platform/knowledge-resmi'))
+        @vite('resources/css/platform-knowledge.css')
+    @endif
+    @if (request()->is('platform/central-articles*'))
+        @vite('resources/css/platform-blog.css')
+    @endif
+    @if (request()->is('platform/central-articles/create', 'platform/central-articles/*/edit'))
+        @vite('resources/css/platform-blog-editor.css')
+    @endif
+    @if (request()->is('platform/central-media-files*'))
+        @vite('resources/css/platform-media.css')
+    @endif
+    @if (request()->is('platform/central-media-upload-attempts*'))
+        @vite('resources/css/platform-media-attempts.css')
+    @endif
+    @if (request()->is('platform/central-media-settings*'))
+        @vite('resources/css/platform-media-settings.css')
+    @endif
+    @if (request()->is('platform/tenants*'))
+        @vite('resources/css/platform-tenants.css')
+        @vite('resources/css/platform-tenant-editor.css')
+    @endif
+    @if (request()->is('platform/instalasi-tenant'))
+        @vite('resources/css/platform-tenant-installation.css')
+    @endif
+    @if (request()->is('platform/users*', 'platform/roles*'))
+        @vite('resources/css/platform-access.css')
+    @endif
+    @if (request()->is('platform/aktivasi-modul-tenant*') || request()->is('platform/tenants/*/modules'))
+        @vite('resources/css/platform-module-activation.css')
+    @endif
+    @if (request()->is('platform/platform-institution-leads*'))
+        @vite('resources/css/platform-leads.css')
+    @endif
+    @if (request()->is('platform/platform-broadcasts*', 'platform/platform-maintenance-windows*'))
+        @vite('resources/css/platform-notifications.css')
+    @endif
+    @if (request()->is('platform/platform-broadcasts/create', 'platform/platform-broadcasts/*/edit', 'platform/platform-maintenance-windows/create', 'platform/platform-maintenance-windows/*/edit'))
+        @vite('resources/css/platform-notification-editor.css')
+    @endif
+    @if (request()->is('platform/support-desk*'))
+        @vite('resources/css/platform-support.css')
+    @endif
+    @if (request()->is('platform/platform-visit-schedules*'))
+        @vite('resources/css/platform-visits.css')
+    @endif
+    @if (request()->is('platform/log-gangguan*'))
+        @vite('resources/css/platform-incidents.css')
+    @endif
+    @if (request()->is('platform/central-chat-conversations*'))
+        @vite('resources/css/platform-customer-service.css')
+    @endif
+    @if (request()->is('platform/statistik-respons-cs*'))
+        @vite('resources/css/platform-response-statistics.css')
+    @endif
     @inertiaHead
 </head>
 <body class="font-sans antialiased">
     @inertia
     {{-- Tombol tema mengambang "Nur" — hadir di semua halaman Vue tanpa mengedit
          tiap layout. Vanilla JS (di luar Vue), persist localStorage 'nur-theme'.
-         AlbaKids dikecualikan (dark-nya di-reset di app.css). --}}
+         AlbaKids dikecualikan (dark-nya di-reset di app.css). Shell pusat memiliki
+         kontrol visual sendiri dan tidak menerima tombol global ini. --}}
+    @if (! request()->is('platform', 'platform/*'))
     <button id="nurThemeFab" type="button" aria-label="Ganti tema gelap/terang"
         style="position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:44px;height:44px;border-radius:9999px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;background:var(--brand-primary,#0b6e4f);color:#fff;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)">
         <svg id="nurThemeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -97,5 +174,6 @@
             });
         })();
     </script>
+    @endif
 </body>
 </html>

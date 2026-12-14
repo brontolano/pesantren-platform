@@ -175,6 +175,8 @@ class PolicyEngine
             ditolakPolicy: $result->ditolakPolicy,
             sitasi: $result->sitasi,
             verdictSitasi: $result->verdictSitasi,
+            runtimeScope: $result->runtimeScope,
+            recommendCentral: $result->recommendCentral,
         );
     }
 

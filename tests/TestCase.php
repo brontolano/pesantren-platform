@@ -17,6 +17,7 @@ abstract class TestCase extends BaseTestCase
     {
         $this->memoryLimitBeforeTest = (string) ini_get('memory_limit');
 
+        $this->configureTestingDatabaseEndpoint();
         parent::setUp();
 
         $this->restoreTestingTenantAlias();
@@ -58,5 +59,43 @@ abstract class TestCase extends BaseTestCase
         if (app()->environment('testing') && is_array($pgsql) && ! config('database.connections.tenant')) {
             Config::set('database.connections.tenant', $pgsql);
         }
+    }
+
+    protected function configureTestingDatabaseEndpoint(): void
+    {
+        foreach ([
+            'TEST_DB_HOST' => 'DB_HOST',
+            'TEST_DB_PORT' => 'DB_PORT',
+            'TEST_DB_DATABASE' => 'DB_DATABASE',
+            'TEST_DB_USERNAME' => 'DB_USERNAME',
+            'TEST_DB_PASSWORD' => 'DB_PASSWORD',
+        ] as $source => $target) {
+            $value = getenv($source);
+
+            if ($value === false || $value === '') {
+                continue;
+            }
+
+            putenv($target.'='.$value);
+            $_ENV[$target] = $value;
+            $_SERVER[$target] = $value;
+        }
+    }
+
+    /**
+     * Sediakan token CSRF untuk request HTTP feature yang melewati middleware
+     * web sungguhan. Helper ini menjaga test tetap menguji route production
+     * tanpa mematikan proteksi CSRF.
+     */
+    protected function withTestingCsrfToken(): static
+    {
+        // `csrf_token()` belum tentu memiliki session aktif sebelum request
+        // pertama pada HTTP test. Buat token fixture eksplisit lalu pasang pada
+        // session dan header yang sama.
+        $token = \Illuminate\Support\Str::random(40);
+
+        return $this
+            ->withSession(['_token' => $token])
+            ->withHeader('X-CSRF-TOKEN', $token);
     }
 }

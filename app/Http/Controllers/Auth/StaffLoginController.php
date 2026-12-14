@@ -119,8 +119,14 @@ class StaffLoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        // Login terpusat di "/" (satu pintu) — kembalikan ke sana setelah keluar.
-        return redirect()->to('/');
+        // Di domain pusat, arahkan kembali ke pintu masuk panel agar pengguna
+        // tidak jatuh ke landing publik. Domain tenant tetap memakai perilaku
+        // lama dan kembali ke beranda lembaga.
+        $destination = in_array($request->getHost(), config('tenancy.central_domains', []), true)
+            ? '/platform/login'
+            : '/';
+
+        return redirect()->to($destination);
     }
 
     private function routeOr(string $name, string $fallback): string

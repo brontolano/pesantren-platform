@@ -42,3 +42,7 @@ testsprite_tests\tmp\config.json
 /.unlazy/
 
 /graphify-out/
+
+# Cache bytecode dari utility Python pemeriksaan lokal.
+__pycache__/
+*.pyc

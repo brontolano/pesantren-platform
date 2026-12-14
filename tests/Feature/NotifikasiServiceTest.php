@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Models\Tenant;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Notifikasi\Jobs\BroadcastWaJob;
 use Modules\Notifikasi\Models\BroadcastWa;
@@ -20,22 +22,28 @@ class NotifikasiServiceTest extends TestCase
 {
     private Tenant $tenant;
 
+    /** @var array<int, string> */
+    private array $createdTenantIds = [];
+
     protected function setUp(): void
     {
         parent::setUp();
 
         Config::set('database.default', 'pgsql');
-        Config::set('database.connections.pgsql.host', '127.0.0.1');
-        Config::set('database.connections.pgsql.port', '5432');
-        Config::set('database.connections.pgsql.database', 'pesantren_platform_test');
-        Config::set('database.connections.pgsql.username', 'postgres');
-        Config::set('database.connections.pgsql.password', 'secret');
+        Config::set('database.connections.pgsql.host', env('TEST_DB_HOST', env('DB_HOST', '127.0.0.1')));
+        Config::set('database.connections.pgsql.port', env('TEST_DB_PORT', env('DB_PORT', '5432')));
+        Config::set('database.connections.pgsql.database', env('TEST_DB_DATABASE', 'pesantren_platform_test'));
+        Config::set('database.connections.pgsql.username', env('TEST_DB_USERNAME', env('DB_USERNAME', 'postgres')));
+        Config::set('database.connections.pgsql.password', env('TEST_DB_PASSWORD', env('DB_PASSWORD', 'secret')));
 
         Artisan::call('migrate:fresh', ['--force' => true]);
 
-        $this->tenant = Tenant::create(['id' => 'notif-a', 'name' => 'Pesantren Notif']);
-        $this->tenant->domains()->create(['domain' => 'notif-a']);
+        $tenantId = 'notif-a-'.Str::lower(Str::random(8));
+        $this->tenant = Tenant::create(['id' => $tenantId, 'name' => 'Pesantren Notif']);
+        $this->createdTenantIds[] = $tenantId;
+        $this->tenant->domains()->create(['domain' => $tenantId]);
         tenancy()->initialize($this->tenant);
+        $this->seedTenantRow($this->tenant);
     }
 
     protected function tearDown(): void
@@ -43,6 +51,8 @@ class NotifikasiServiceTest extends TestCase
         if (tenancy()->initialized) {
             tenancy()->end();
         }
+
+        Tenant::query()->whereIn('id', $this->createdTenantIds)->get()->each->delete();
 
         parent::tearDown();
     }
@@ -179,9 +189,50 @@ class NotifikasiServiceTest extends TestCase
 
         app(BroadcastWaService::class)->queue($broadcast);
 
-        Queue::assertPushed(BroadcastWaJob::class);
+        $tenantAId = (string) $this->tenant->getTenantKey();
+        Queue::assertPushed(BroadcastWaJob::class, function (BroadcastWaJob $job) use ($broadcast, $tenantAId): bool {
+            return $job->broadcastId === $broadcast->id
+                && $job->tenantId === $tenantAId
+                && $job->queue === 'broadcast';
+        });
         $this->assertDatabaseHas('broadcast_wa', [
             'id' => $broadcast->id,
+            'status' => 'queued',
+        ]);
+
+        tenancy()->end();
+
+        $tenantBId = $this->tenant->id.'-b';
+        $tenantB = Tenant::create(['id' => $tenantBId, 'name' => 'Pesantren Notif B']);
+        $this->createdTenantIds[] = $tenantBId;
+        $tenantB->domains()->create(['domain' => $tenantBId]);
+        tenancy()->initialize($tenantB);
+        $this->seedTenantRow($tenantB);
+
+        $templateB = TemplateNotifikasi::create([
+            'kode_template' => 'queue-reminder-b',
+            'judul' => 'Queue Reminder B',
+            'isi' => 'Pesan queue B',
+            'channel' => 'wa',
+        ]);
+
+        $broadcastB = BroadcastWa::create([
+            'template_id' => $templateB->id,
+            'target_group' => 'custom',
+            'filter_criteria' => ['targets' => ['628166666666']],
+            'status' => 'draft',
+        ]);
+
+        app(BroadcastWaService::class)->queue($broadcastB);
+
+        $tenantBId = (string) $tenantB->getTenantKey();
+        Queue::assertPushed(BroadcastWaJob::class, function (BroadcastWaJob $job) use ($broadcastB, $tenantBId): bool {
+            return $job->broadcastId === $broadcastB->id
+                && $job->tenantId === $tenantBId
+                && $job->queue === 'broadcast';
+        });
+        $this->assertDatabaseHas('broadcast_wa', [
+            'id' => $broadcastB->id,
             'status' => 'queued',
         ]);
     }
@@ -208,5 +259,19 @@ class NotifikasiServiceTest extends TestCase
             'target' => 'wali@example.test',
             'status' => 'sent',
         ]);
+    }
+
+    private function seedTenantRow(Tenant $tenant): void
+    {
+        DB::connection('tenant')->table('tenants')->updateOrInsert(
+            ['id' => $tenant->id],
+            [
+                'name' => $tenant->name,
+                'is_active' => true,
+                'data' => json_encode([]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        );
     }
 }

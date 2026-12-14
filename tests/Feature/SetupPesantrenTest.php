@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\SetupPesantren;
 use App\Models\Setting;
+use App\Models\PlatformTenantLocationHistory;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\ModuleRegistrySeeder;
@@ -123,6 +124,41 @@ class SetupPesantrenTest extends TestCase
         $this->assertTrue(FiturKeuangan::pemisahanKehalalanAktif());
     }
 
+    public function test_admin_mitra_dapat_memperbarui_lokasi_dan_riwayat_pusat_tercatat(): void
+    {
+        $this->actingAs($admin = $this->admin());
+
+        (new SetupPesantren)->persist([
+            'contact_address' => 'Jl. Baru No. 10',
+            'location_latitude' => '-6.9175',
+            'location_longitude' => '107.6191',
+        ]);
+
+        $tenant = $this->tenant->fresh();
+        $this->assertSame('Jl. Baru No. 10', $tenant->getAttribute('contact_address'));
+        $this->assertSame('-6.9175000', (string) $tenant->getAttribute('location_latitude'));
+        $this->assertSame('107.6191000', (string) $tenant->getAttribute('location_longitude'));
+
+        $history = PlatformTenantLocationHistory::query()
+            ->where('tenant_id', $this->tenant->getKey())
+            ->latest('id')
+            ->firstOrFail();
+        $this->assertSame('tenant_admin', $history->source);
+        $this->assertSame($admin->name, $history->actor_name);
+        $this->assertSame('Jl. Baru No. 10', $history->address);
+    }
+
+    public function test_lokasi_menolak_koordinat_di_luar_batas_dan_pasangan_tidak_lengkap(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        (new SetupPesantren)->persist([
+            'location_latitude' => '91',
+            'location_longitude' => '107.6191',
+        ]);
+    }
+
     public function test_penanggung_jawab_setup_disimpan_dan_akun_eksternal_ditolak(): void
     {
         $admin = $this->admin();
@@ -208,6 +244,17 @@ class SetupPesantrenTest extends TestCase
                 'tanggal_mulai' => '2027-07-14',
                 'tanggal_akhir' => '2027-12-31',
             ])
+            // Filament's fillForm helper does not hydrate Wizard children on
+            // this version; set the real state path so this remains a true
+            // Livewire submit regression rather than a direct persist test.
+            ->set('data.nama', 'Pondok Lewat Form')
+            ->set('data.lembaga_nama', 'Pondok Pusat')
+            ->set('data.lembaga_jenis', 'pondok')
+            ->set('data.periode_nama', '2027/2028 Ganjil')
+            ->set('data.tahun_akademik', '2027/2028')
+            ->set('data.semester', 'ganjil')
+            ->set('data.tanggal_mulai', '2027-07-14')
+            ->set('data.tanggal_akhir', '2027-12-31')
             ->call('simpan')
             ->assertHasNoFormErrors();
 

@@ -26,7 +26,7 @@ class SuratIzinSantriService
             throw new RuntimeException('Hanya izin berstatus "disetujui" yang bisa di-cetak.');
         }
 
-        $cacheKey = "surat_izin_{$izin->id}_v1";
+        $cacheKey = $this->cacheKey($izin);
         $cached = Cache::get($cacheKey);
 
         if ($cached) {
@@ -251,5 +251,15 @@ HTML;
         if (! tenancy()->initialized || tenancy()->tenant === null) {
             throw new RuntimeException('Tenant context belum aktif.');
         }
+    }
+
+    private function cacheKey(IzinSantri $izin): string
+    {
+        return self::cacheKeyFor((string) tenant('id'), (string) $izin->getKey());
+    }
+
+    private static function cacheKeyFor(string $tenantId, string $izinId): string
+    {
+        return 'surat_izin_'.$tenantId.'_'.$izinId.'_v1';
     }
 }

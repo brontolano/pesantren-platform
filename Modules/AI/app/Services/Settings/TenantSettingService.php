@@ -416,6 +416,10 @@ class TenantSettingService
      */
     private function validasi(array $payload): array
     {
+        // Kompat-mundur untuk payload tenant lama sebelum pemisahan runtime
+        // diperkenalkan: mode pusat adalah default aman.
+        $payload['sumber_ai'] ??= 'central';
+
         $dikenal = array_keys(AiTenantSettingDefaults::konservatif());
         $asing = array_diff(array_keys($payload), $dikenal);
 
@@ -453,6 +457,7 @@ class TenantSettingService
             'scope_data.*' => ['boolean'],
             'bahasa' => ['required', 'string', 'in:id,id_jawa,id_sunda'],
             'gaya' => ['required', 'string', 'in:formal_santun,hangat'],
+            'sumber_ai' => ['required', 'string', 'in:central,mandiri'],
             // gap-135 — toggle mode uji chatbot WA (non-sensitif).
             'mode_uji_wa' => ['required', 'boolean'],
             'jam_layanan' => ['required', 'array'],

@@ -25,6 +25,15 @@ class RatingJawabanController extends Controller
     {
         abort_unless(tenancy()->initialized, 404);
 
+        // Rating membawa tenant ID ke telemetri. Tolak sesi dari domain lain
+        // sebelum data rating atau konfigurasi riset tenant dibaca.
+        $user = $request->user();
+        abort_unless(
+            $user !== null
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey(),
+            403,
+        );
+
         abort_unless(
             app(ModuleService::class)->isVisibleForTenant('ai', tenant()),
             404,

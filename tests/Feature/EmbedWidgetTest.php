@@ -65,4 +65,39 @@ class EmbedWidgetTest extends TestCase
         $this->assertStringContainsString('pesantren-widget', $response->getContent());
         $this->assertStringContainsString('/embed/data.json', $response->getContent());
     }
+
+    public function test_cache_widget_tetap_terpisah_antar_tenant(): void
+    {
+        $idA = 'embed-cache-a-'.Str::lower(Str::random(5));
+        $idB = 'embed-cache-b-'.Str::lower(Str::random(5));
+        $tenantA = $this->createProvisionedTenant($idA, 'Pesantren Cache A', $idA.'.localhost');
+        $tenantB = $this->createProvisionedTenant($idB, 'Pesantren Cache B', $idB.'.localhost');
+
+        tenancy()->initialize($tenantA);
+        Article::create([
+            'tenant_id' => $tenantA->id, 'title' => 'Berita Cache A', 'slug' => 'berita-cache-a',
+            'content' => 'isi', 'is_published' => true, 'published_at' => now(),
+        ]);
+        tenancy()->end();
+
+        tenancy()->initialize($tenantB);
+        Article::create([
+            'tenant_id' => $tenantB->id, 'title' => 'Berita Cache B', 'slug' => 'berita-cache-b',
+            'content' => 'isi', 'is_published' => true, 'published_at' => now(),
+        ]);
+        tenancy()->end();
+
+        $responseA = $this->call('GET', "http://{$tenantA->id}.localhost/embed/data.json", [], [], [], [
+            'HTTP_HOST' => $tenantA->id.'.localhost', 'SERVER_NAME' => $tenantA->id.'.localhost',
+        ]);
+        tenancy()->end();
+        $responseB = $this->call('GET', "http://{$tenantB->id}.localhost/embed/data.json", [], [], [], [
+            'HTTP_HOST' => $tenantB->id.'.localhost', 'SERVER_NAME' => $tenantB->id.'.localhost',
+        ]);
+
+        $responseA->assertJsonFragment(['judul' => 'Berita Cache A'])
+            ->assertJsonMissing(['judul' => 'Berita Cache B']);
+        $responseB->assertJsonFragment(['judul' => 'Berita Cache B'])
+            ->assertJsonMissing(['judul' => 'Berita Cache A']);
+    }
 }

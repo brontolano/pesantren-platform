@@ -1,0 +1,164 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { Head, Link } from '@inertiajs/vue3';
+import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
+import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+
+const props = defineProps({
+    operator: { type: Object, required: true },
+    snapshot: { type: Object, required: true },
+    navigation: { type: Array, required: true },
+    legacyPanelUrl: { type: String, required: true },
+});
+
+const activeSection = ref('semua');
+
+const snapshot = computed(() => props.snapshot || {});
+const tenants = computed(() => snapshot.value.tenants || {});
+const registration = computed(() => snapshot.value.registration || {});
+const mentoring = computed(() => snapshot.value.mentoring || {});
+const chat = computed(() => snapshot.value.chat || {});
+const tenantsTable = computed(() => snapshot.value.tenants_table || []);
+const activeIncidents = computed(() => snapshot.value.active_incidents || []);
+const criticalAlerts = computed(() => snapshot.value.critical_alerts || []);
+const checks = computed(() => [
+    ...(snapshot.value.checks || []),
+    ...(snapshot.value.runtime || []),
+]);
+
+const displayedTenants = computed(() => {
+    if (activeSection.value === 'attention') {
+        return tenantsTable.value.filter((tenant) => (tenant.issues || []).length > 0);
+    }
+
+    return tenantsTable.value;
+});
+
+const attentionCount = computed(() => checks.value.filter((item) => item.status !== 'ok').length);
+const totalAttention = computed(() => criticalAlerts.value.length + activeIncidents.value.length);
+const checkedAt = computed(() => formatDate(snapshot.value.checked_at));
+
+function formatDate(value) {
+    if (!value) return 'Belum tersedia';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Belum tersedia';
+    return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    }).format(date);
+}
+
+function statusLabel(status) {
+    return {
+        ok: 'Berjalan', warning: 'Perlu ditinjau', stale: 'Tertunda',
+        missing: 'Belum aktif', error: 'Gangguan', unknown: 'Belum ada data',
+    }[status] || 'Belum diketahui';
+}
+
+function statusClass(status) {
+    return ['ok', 'warning', 'stale', 'missing', 'error', 'unknown'].includes(status) ? `is-${status}` : 'is-unknown';
+}
+
+function issueLabel(issue) {
+    return {
+        domain: 'Domain & Website', system: 'Tiket Sistem', mentoring: 'Pendampingan',
+    }[issue?.category] || issue?.category || 'Kendala';
+}
+
+</script>
+
+<template>
+    <Head title="Ruang kendali" />
+    <PlatformAppLayout
+        :operator="operator"
+        :navigation="navigation"
+        :legacy-panel-url="legacyPanelUrl"
+        :handoff-count="chat.handoff_count ?? 0"
+    >
+        <div class="platform-content">
+                <section class="platform-page-heading">
+                    <div>
+                        <p class="platform-eyebrow">Ringkasan hari ini · ruang kendali pusat</p>
+                        <h1>Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
+                        <p>Pantau kondisi mitra dan lanjutkan pekerjaan paling penting hari ini.</p>
+                    </div>
+                    <div class="platform-heading-meta">
+                        <span class="platform-live-dot"></span>
+                        <span>Diperbarui {{ checkedAt }}</span>
+                    </div>
+                </section>
+
+                <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
+                    <span class="platform-alert-mark">!</span>
+                    <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
+                        <Link href="/platform/log-gangguan" prefetch="hover">Buka log gangguan <PlatformIcon name="arrow" /></Link>
+                </section>
+
+                <section class="platform-stats-grid" aria-label="Ringkasan utama">
+                    <Link href="/platform/tenants" class="platform-stat-card platform-stat-card--green" prefetch="hover">
+                        <span class="platform-stat-icon"><PlatformIcon name="users" /></span><span class="platform-stat-label">Mitra aktif</span>
+                        <strong>{{ tenants.enabled ?? '—' }}</strong><small>{{ tenants.total ?? '—' }} total terdaftar</small>
+                    </Link>
+                    <Link href="/platform/platform-institution-leads" class="platform-stat-card platform-stat-card--cream" prefetch="hover">
+                        <span class="platform-stat-icon"><PlatformIcon name="clipboard" /></span><span class="platform-stat-label">Pendaftaran baru</span>
+                        <strong>{{ registration.new ?? '—' }}</strong><small>{{ registration.processing ?? 0 }} sedang diproses</small>
+                    </Link>
+                    <Link href="/platform/platform-visit-schedules" class="platform-stat-card platform-stat-card--blue" prefetch="hover">
+                        <span class="platform-stat-icon"><PlatformIcon name="calendar" /></span><span class="platform-stat-label">Pendampingan</span>
+                        <strong>{{ mentoring.scheduled ?? '—' }}</strong><small>{{ mentoring.waiting_contact ?? 0 }} menunggu dihubungi</small>
+                    </Link>
+                    <Link href="/platform/central-chat-conversations" class="platform-stat-card platform-stat-card--orange" prefetch="hover">
+                        <span class="platform-stat-icon"><PlatformIcon name="chat" /></span><span class="platform-stat-label">Antrean petugas</span>
+                        <strong>{{ chat.handoff_count ?? 0 }}</strong><small>percakapan menunggu respons</small>
+                    </Link>
+                </section>
+
+                <section class="platform-content-grid">
+                    <div class="platform-panel platform-panel--wide">
+                        <div class="platform-panel-header">
+                            <div><p class="platform-eyebrow">Peta mitra</p><h2>Yang perlu perhatian</h2></div>
+                            <div class="platform-segmented" role="tablist" aria-label="Filter mitra">
+                                <button type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'semua'" :class="{ 'is-active': activeSection === 'semua' }" @click="activeSection = 'semua'">Semua mitra</button>
+                                <button type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'attention'" :class="{ 'is-active': activeSection === 'attention' }" @click="activeSection = 'attention'">Perlu perhatian</button>
+                            </div>
+                        </div>
+                        <div id="platform-tenant-list" class="platform-table-wrap platform-dashboard-tenant-table-wrap" role="tabpanel">
+                            <table class="platform-table platform-dashboard-tenant-table">
+                                <thead><tr><th scope="col">Mitra</th><th scope="col">Status</th><th scope="col">Domain</th><th scope="col">Kendala aktif</th><th scope="col">Kunjungan berikutnya</th><th scope="col"><span class="platform-sr-only">Aksi</span></th></tr></thead>
+                                <tbody>
+                                    <tr v-for="tenant in displayedTenants.slice(0, 8)" :key="tenant.id">
+                                        <td><div class="platform-tenant-name"><span class="platform-avatar platform-avatar--tenant">{{ tenant.name?.slice(0, 1) }}</span><strong>{{ tenant.name }}</strong></div></td>
+                                        <td><span class="platform-status" :class="tenant.status === 'active' ? 'is-ok' : 'is-neutral'"><i></i>{{ tenant.status_label }}</span></td>
+                                        <td><span class="platform-domain">{{ tenant.primary_domain || 'Belum ada domain' }}</span></td>
+                                        <td><span v-if="tenant.issues?.length" class="platform-issue-count">{{ tenant.issues.length }} kendala · {{ issueLabel(tenant.issues[0]) }}</span><span v-else class="platform-muted">Tidak ada</span></td>
+                                        <td><span v-if="tenant.next_visit">{{ formatDate(tenant.next_visit.scheduled_at) }}</span><span v-else class="platform-muted">Belum dijadwalkan</span></td>
+                                        <td><Link :href="`/platform/tenants/${tenant.id}`" class="platform-row-action" :aria-label="`Buka ${tenant.name}`" prefetch="hover">→</Link></td>
+                                    </tr>
+                                    <tr v-if="!displayedTenants.length"><td colspan="6" class="platform-table-empty">Belum ada data mitra untuk ditampilkan.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="platform-panel-footer"><Link href="/platform/tenants" prefetch="hover">Lihat seluruh mitra <span>→</span></Link><span>{{ tenants.total ?? 0 }} mitra terdaftar</span></div>
+                    </div>
+
+                    <div class="platform-panel platform-panel--health">
+                        <div class="platform-panel-header"><div><p class="platform-eyebrow">Kondisi layanan</p><h2>Semua sistem</h2></div><span class="platform-health-ring" :class="{ 'has-attention': attentionCount }">{{ attentionCount ? attentionCount : '✓' }}</span></div>
+                        <div class="platform-health-list">
+                            <div v-for="check in checks.slice(0, 7)" :key="check.label" class="platform-health-row"><span class="platform-health-indicator" :class="statusClass(check.status)"></span><span><strong>{{ check.label }}</strong><small>{{ check.detail }}</small></span><em :class="statusClass(check.status)">{{ statusLabel(check.status) }}</em></div>
+                            <div v-if="!checks.length" class="platform-table-empty">Pemeriksaan belum tersedia.</div>
+                        </div>
+                        <Link href="/platform/server" class="platform-panel-link" prefetch="hover">Buka pusat server <span>→</span></Link>
+                    </div>
+                </section>
+
+                <section class="platform-bottom-grid">
+                    <div class="platform-panel platform-panel--compact platform-panel--accent">
+                        <div class="platform-mini-icon"><PlatformIcon name="sparkles" /></div><div><p class="platform-eyebrow">Live Chat AI</p><h2>Antrean petugas</h2><strong>{{ chat.handoff_count ?? 0 }} percakapan</strong><p>Berikan respons agar pengunjung tidak menunggu terlalu lama.</p></div><Link href="/platform/central-chat-conversations" class="platform-round-arrow" aria-label="Buka antrean petugas" prefetch="hover"><PlatformIcon name="arrow" /></Link>
+                    </div>
+                    <div class="platform-panel platform-panel--compact">
+                        <div class="platform-panel-header"><div><p class="platform-eyebrow">Pekerjaan cepat</p><h2>Lanjutkan dari sini</h2></div></div>
+                        <div class="platform-quick-links"><Link href="/platform/tenants/create" prefetch="hover"><span><PlatformIcon name="plus" /></span>Tambah mitra</Link><Link href="/platform/platform-institution-leads" prefetch="hover"><span><PlatformIcon name="clipboard" /></span>Tinjau pendaftaran</Link><Link href="/platform/central-articles" prefetch="hover"><span><PlatformIcon name="book" /></span>Kelola Blog Pusat</Link><Link href="/platform/platform-broadcasts" prefetch="hover"><span><PlatformIcon name="bell" /></span>Kirim broadcast</Link></div>
+                    </div>
+                </section>
+        </div>
+    </PlatformAppLayout>
+</template>

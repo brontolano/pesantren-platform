@@ -48,7 +48,9 @@ class AktivasiModulTenant extends Page implements HasForms
 
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canAccess();
+        // Aktivasi modul merupakan tindakan dari alur detail mitra, bukan item
+        // sidebar terpisah pada PRD baru.
+        return false;
     }
 
     public function mount(): void

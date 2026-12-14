@@ -41,6 +41,25 @@ return [
         'webhook' => env('PPDB_WA_WEBHOOK_URL', 'http://n8n:5678/webhook/ppdb-wa'),
     ],
 
+    // Eskalasi WhatsApp Live Chat pusat. Target wajib eksplisit agar nomor
+    // pribadi tidak pernah dipilih atau dikirim tanpa konfigurasi operator.
+    'platform_chat' => [
+        'whatsapp_webhook' => env('PLATFORM_CHAT_WA_WEBHOOK_URL'),
+        'whatsapp_enabled' => (bool) env('CENTRAL_CHAT_WA_ENABLED', false),
+        'whatsapp_recipients' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('PLATFORM_CHAT_WA_RECIPIENTS', '')),
+        ))),
+    ],
+
+    // Delivery pemeliharaan pusat. Kanal eksternal harus di-opt-in per
+    // environment setelah consent operasional; default mati dan tidak retry.
+    'platform_notifications' => [
+        'whatsapp_webhook' => env('PLATFORM_NOTIFICATION_WA_WEBHOOK_URL'),
+        'whatsapp_enabled' => (bool) env('PLATFORM_NOTIFICATION_WA_ENABLED', false),
+        'push_enabled' => (bool) env('PLATFORM_NOTIFICATION_PUSH_ENABLED', false),
+    ],
+
     // API publik headless per tenant: batas laju default (per menit).
     // Dipakai App\Support\PublicApiThrottle untuk named limiter 'public-api'.
     'public_api' => [

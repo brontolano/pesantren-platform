@@ -37,6 +37,18 @@ class KhadimChatController extends Controller
     {
         abort_unless(tenancy()->initialized, 404);
 
+        // Auth yang tersisa dari domain tenant lain tidak boleh dipakai untuk
+        // mengirim prompt ke konteks tenant saat ini. Middleware tenancy
+        // memilih koneksi berdasarkan host, sedangkan guard ini memastikan
+        // identitas yang sudah login memiliki tenant yang sama sebelum
+        // ModuleService atau AiGateway membaca data/setting tenant.
+        $user = $request->user();
+        abort_unless(
+            $user !== null
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey(),
+            403,
+        );
+
         // Gerbang modul (selaras gating halaman T-A011 / TanyaUstadzController).
         abort_unless(
             app(ModuleService::class)->isVisibleForTenant('ai', tenant()),

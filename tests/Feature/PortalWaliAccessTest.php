@@ -218,4 +218,31 @@ class PortalWaliAccessTest extends TestCase
         $this->assertCount(1, $santriB->waliPortal()->get());
         $this->assertSame($waliB->id, $santriB->waliPortal()->first()->id);
     }
+
+    public function test_wali_session_from_another_tenant_is_forbidden(): void
+    {
+        $tenantA = $this->createRuntimeTenant('wali-session-a', 'Wali Session A');
+        $tenantB = $this->createRuntimeTenant('wali-session-b', 'Wali Session B');
+        $hostB = $tenantB->domains->first()->domain;
+
+        tenancy()->initialize($tenantA);
+        $this->seedTenantRow($tenantA);
+        $this->seed(RolesAndPermissionsSeeder::class);
+
+        $waliA = User::create([
+            'tenant_id' => $tenantA->id,
+            'name' => 'Wali Tenant A',
+            'email' => 'wali-session-a@test.local',
+            'password' => 'password',
+        ]);
+        $waliA->assignRole('wali');
+        tenancy()->end();
+
+        $this->actingAs($waliA)
+            ->get("http://{$hostB}/wali", [
+                'HTTP_HOST' => $hostB,
+                'SERVER_NAME' => $hostB,
+            ])
+            ->assertForbidden();
+    }
 }

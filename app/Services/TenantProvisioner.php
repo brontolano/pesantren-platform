@@ -44,7 +44,12 @@ class TenantProvisioner
      * @return array{email: string, password: ?string}
      *                                                 password = null bila user admin sudah ada sebelumnya.
      */
-    public function provision(Tenant $tenant, ?string $adminEmail = null): array
+    public function provision(
+        Tenant $tenant,
+        ?string $adminEmail = null,
+        ?string $adminPassword = null,
+        ?string $adminPasswordHash = null,
+    ): array
     {
         $adminEmail ??= 'admin@'.$tenant->getKey().'.localhost';
 
@@ -63,7 +68,7 @@ class TenantProvisioner
         app(AiBudgetProvisioner::class)
             ->provision((string) $tenant->getKey());
 
-        return $tenant->run(function () use ($tenant, $adminEmail): array {
+        return $tenant->run(function () use ($tenant, $adminEmail, $adminPassword, $adminPasswordHash): array {
             // (a0) Extension pgvector untuk Modul AI (RAG/embeddings).
             // Idempoten; toleran bila server PG belum menyediakan extension
             // (mis. dev lokal tanpa pgvector) — provisioning tidak boleh gagal
@@ -177,22 +182,26 @@ class TenantProvisioner
             // (c) User admin super_admin.
             $existing = User::withoutGlobalScopes()->where('email', $adminEmail)->first();
             if ($existing) {
+                if ((string) $existing->tenant_id !== (string) $tenant->getKey()) {
+                    throw new \RuntimeException('Email admin sudah terhubung ke ruang kerja lain.');
+                }
+
                 $existing->assignRole('super_admin');
 
                 return ['email' => $adminEmail, 'password' => null];
             }
 
             // Alfanumerik (tanpa simbol) — mudah diketik & aman ditampilkan.
-            $password = Str::password(14, letters: true, numbers: true, symbols: false);
+            $password = $adminPassword ?? Str::password(14, letters: true, numbers: true, symbols: false);
             $admin = User::withoutGlobalScopes()->create([
                 'email' => $adminEmail,
                 'name' => 'Admin '.$tenant->name,
                 'tenant_id' => $tenant->getKey(),
-                'password' => Hash::make($password),
+                'password' => $adminPasswordHash ?? Hash::make($password),
             ]);
             $admin->assignRole('super_admin');
 
-            return ['email' => $adminEmail, 'password' => $password];
+            return ['email' => $adminEmail, 'password' => $adminPasswordHash === null ? $password : null];
         });
     }
 

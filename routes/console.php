@@ -10,6 +10,22 @@ Schedule::command('platform:heartbeat')
     ->everyMinute()
     ->withoutOverlapping();
 
+Schedule::command('platform:metrics-sample')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('platform:ai-tenant-health')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
+
+Schedule::command('platform:domain-health-check')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
+
+Schedule::command('platform:metrics-prune')
+    ->dailyAt('03:30')
+    ->withoutOverlapping();
+
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
@@ -56,6 +72,40 @@ Schedule::command('ai:anomali')
 // SLA per jam (loop semua tenant; pengingat hanya terkirim SEKALI per tenggat).
 Schedule::command('ai:eskalasi-pengingat')
     ->hourly()
+    ->withoutOverlapping();
+
+// SLA 15 menit Live Chat pusat: tiket internal dibuat idempoten per percakapan.
+// Jalur WhatsApp tetap dipisahkan agar kegagalan gateway tidak menghapus tiket.
+Schedule::command('platform:chat-sla-escalate')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('platform:chat-notification-prune')
+    ->dailyAt('03:10')
+    ->withoutOverlapping();
+
+Schedule::command('platform:chat-handoff-prune')
+    ->everyTenMinutes()
+    ->withoutOverlapping();
+
+Schedule::command('platform:chat-handoff-timeout')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('platform:chat-anonymize')
+    ->dailyAt('02:45')
+    ->withoutOverlapping();
+
+Schedule::command('platform:maintenance-deliver')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('platform:maintenance-prune')
+    ->dailyAt('03:15')
+    ->withoutOverlapping();
+
+Schedule::command('platform:broadcast-prune')
+    ->dailyAt('03:20')
     ->withoutOverlapping();
 
 // T-A023: laporan bulanan Tanya Ustadz untuk kyai/pimpinan — tanggal 1 pagi,

@@ -123,6 +123,12 @@ class RingkasanKebijakan
 
         $retensi = (int) ($payload['retensi_hari'] ?? 90);
         $retensiSantri = (int) ($payload['retensi_hari_santri'] ?? 30);
+        if (($payload['sumber_ai'] ?? 'central') === 'mandiri') {
+            $akan[] = 'menggunakan endpoint AI mandiri pesantren yang dikonfigurasi tim platform';
+            $tidakAkan[] = 'tidak akan berpindah otomatis ke AI pusat bila provider mandiri gagal — sistem hanya merekomendasikan AI pusat';
+        } else {
+            $akan[] = 'menggunakan AI pusat Pesantren.online melalui gateway platform';
+        }
         $akan[] = sprintf(
             'menghapus riwayat percakapan setelah %d hari (riwayat santri setelah %d hari)',
             $retensi,

@@ -4,9 +4,12 @@ use App\Http\Middleware\AuthenticateTenantApiKey;
 use App\Http\Middleware\CheckModuleActive;
 use App\Http\Middleware\EnsureUserIsJemaah;
 use App\Http\Middleware\EnsureUserIsWali;
+use App\Http\Middleware\EnsureCentralPlatformHost;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InitializeTenancyForWebRequests;
 use App\Http\Middleware\RedirectDomainKanonis;
+use App\Http\Middleware\RecordPlatformTraffic;
+use App\Http\Middleware\RedirectDomainFallback;
 use App\Http\Middleware\SecurityHeaders;
 use Filament\Notifications\Notification;
 use Illuminate\Foundation\Application;
@@ -47,6 +50,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(
             prepend: [
+                // Panel pusat harus ditolak sebelum middleware tenancy mencoba
+                // mencari database tenant dari host yang salah. Guard yang sama
+                // tetap dipasang di AdminPanelProvider sebagai defense-in-depth.
+                EnsureCentralPlatformHost::class,
+                // Fallback hanya aktif dari ledger scheduler setelah domain
+                // custom gagal 24 jam dan subdomain telah terbukti sehat.
+                RedirectDomainFallback::class,
                 // Kanonisasi domain tenant (opt-in) SEBELUM tenancy init —
                 // 301 GET/HEAD ke domain kanonis bila diset (hapus dualitas panel).
                 RedirectDomainKanonis::class,
@@ -57,10 +67,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 HandleInertiaRequests::class,
                 // Header keamanan global aman (nosniff/HSTS/Referrer-Policy).
                 SecurityHeaders::class,
+                RecordPlatformTraffic::class,
             ],
         );
         $middleware->api(append: [
             SecurityHeaders::class,
+            RecordPlatformTraffic::class,
         ]);
         $middleware->alias([
             'module' => CheckModuleActive::class,

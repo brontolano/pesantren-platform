@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Traits\BelongsToTenant;
+use App\Support\CentralBlogAccess;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Models\Contracts\FilamentUser;
@@ -53,8 +54,9 @@ class User extends Authenticatable implements FilamentUser, HasEmailAuthenticati
     public function canAccessPanel(Panel $panel): bool
     {
         if ($panel->getId() === 'admin') {
-            // Panel platform (central) — hanya pemilik platform (super_admin tanpa tenant)
-            return $this->isPlatformSuperAdmin();
+            // Panel platform (central) — akun pusat berizin boleh masuk ke
+            // ruang kerja yang relevan; semua resource tetap punya gerbangnya.
+            return CentralBlogAccess::canEnterPanel($this);
         }
 
         // Panel tenant (staf). Peserta/wali ditolak (portal sendiri).

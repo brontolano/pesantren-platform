@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Tenants\Pages;
 use App\Filament\Resources\Tenants\TenantResource;
 use App\Models\Tenant;
 use App\Services\AuditLogger;
+use App\Services\PlatformTenantLocationHistoryService;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -83,6 +84,7 @@ class EditTenant extends EditRecord
                 'after' => $this->auditSnapshot($tenant),
             ],
         );
+        app(PlatformTenantLocationHistoryService::class)->record($tenant, auth()->user(), 'platform_edit');
 
         return $record;
     }
@@ -98,6 +100,8 @@ class EditTenant extends EditRecord
             'contact_email' => $tenant->getAttribute('contact_email'),
             'contact_phone' => $tenant->getAttribute('contact_phone'),
             'contact_address' => $tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address'),
+            'location_latitude' => $tenant->getAttribute('location_latitude'),
+            'location_longitude' => $tenant->getAttribute('location_longitude'),
             'domains' => $tenant->domains()
                 ->get(['domain', 'type', 'is_primary', 'verified_at'])
                 ->map(fn ($domain): array => [

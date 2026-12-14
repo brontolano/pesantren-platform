@@ -15,7 +15,7 @@ PPDB/SPMB menjadi modul pemilik proses pendaftaran. CMS tenant hanya menghubungk
 ## Aturan implementasi
 
 - Laravel menjadi sumber kebenaran akun, tenant, domain, izin, modul, CMS, dan PPDB/SPMB.
-- Filament menjadi panel dashboard setelah alur akses dipilih dan diuji.
+- `/platform` memakai shell Theme 1 custom berbasis Inertia/Vue setelah alur akses dipilih dan diuji. Filament tetap terbatas pada panel tenant serta auth/profile/password reset yang belum dimigrasikan; UI operasional pusat lama bukan kontrak desain.
 - Kode lama dapat dipakai ulang, dirapikan, atau diganti. Tidak ada rute, panel, atau builder lama yang dianggap kontrak desain tanpa bukti pemakaian.
 - Isolasi tenant wajib ditegakkan di server pada query, policy, binding, media, cache, job, notifikasi, dan ekspor.
 - Konten publik hanya berasal dari versi terbit.
@@ -156,3 +156,11 @@ Browser smoke kemudian mencakup 15 route publik pusat. Semua route mengembalikan
 Runner PostgreSQL lokal diperkuat agar cleanup database-per-tenant tidak meninggalkan database invalid yang mengganggu preview berikutnya. Database disposable kini dipaksa dihapus dan ditunggu sampai hilang dari katalog; slice `PublicPlatformLeadTest` lulus 1 test/5 assertion dan database tidak tersisa setelah sesi.
 
 Runtime CMS-02 kemudian lulus 1 test/15 assertion pada dua tenant fisik: draf, signed preview, isolasi tenant, publish, history, restore, dan publish ulang. `WebsiteBuilder::restoreVersion()` menormalkan snapshot lama ke tujuh section template agar hasil restore dapat diterbitkan kembali.
+
+## 2026-12-10 — Sinkronisasi Dokumentasi
+
+- Memperbarui `progress.md`, `task_plan.md`, `docs/product/PROJECT-MVP-PESANTREN-ONLINE.md`, dan `findings.md` dengan status terkini per 2026-12-07.
+- Tidak ada implementasi kode baru; sesi ini hanya menyelaraskan catatan proyek agar Agents Orchestrator dan pekerjaan lanjutan memiliki konteks akurat.
+- Branch `main` dengan perubahan lokal uncommitted; tidak ada commit, push, atau deploy.
+- Semua bukti runtime lokal (PostgreSQL database-per-tenant, PHPUnit contract suite, browser smoke 15 route) tetap valid.
+- Blocker eksternal tidak berubah: Docker executable, akses staging/Hostinger, keputusan Kanban Site.

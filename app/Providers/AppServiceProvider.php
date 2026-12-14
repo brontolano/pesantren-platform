@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use App\Contracts\CentralChatRetentionRunner;
+use App\Contracts\CentralChatSlaEscalationRunner;
 use App\Services\AuditLogger;
+use App\Services\CentralChatRetentionService;
+use App\Services\CentralChatSlaEscalationService;
 use App\Support\PublicApiThrottle;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -22,7 +26,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(CentralChatRetentionRunner::class, CentralChatRetentionService::class);
+        $this->app->bind(CentralChatSlaEscalationRunner::class, CentralChatSlaEscalationService::class);
     }
 
     /**
@@ -87,6 +92,11 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(10)->by('komentar:'.$tenantId.':'.$by);
         });
 
+        // CHAT-01 — setiap operasi chat pusat memiliki bucket sendiri. Throttle
+        // numerik bawaan Laravel hanya memakai host + IP, sehingga session,
+        // message, dan handoff pada IP yang sama dapat saling menggerus jatah.
+        $this->registerCentralChatLimiters();
+
         Event::listen(Login::class, function (Login $event): void {
             app(AuditLogger::class)->log(
                 action: 'auth.login',
@@ -114,5 +124,23 @@ class AppServiceProvider extends ServiceProvider
                 user: $event->user,
             );
         });
+    }
+
+    private function registerCentralChatLimiters(): void
+    {
+        foreach ([
+            'central-chat-session' => ['session', 30],
+            'central-chat-status' => ['status', 60],
+            'central-chat-message' => ['message', 30],
+            'central-chat-handoff' => ['handoff', 10],
+        ] as $name => [$bucket, $perMinute]) {
+            RateLimiter::for($name, function (Request $request) use ($bucket, $perMinute) {
+                $host = $request->getHost() !== '' ? $request->getHost() : 'central';
+                $ip = (string) ($request->ip() ?: 'unknown');
+
+                return Limit::perMinute($perMinute)
+                    ->by('central-chat:'.$bucket.':'.$host.':'.$ip);
+            });
+        }
     }
 }

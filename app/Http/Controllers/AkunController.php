@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PlatformDemoApplicantService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -20,6 +21,7 @@ class AkunController extends Controller
     public function profil(Request $request): Response
     {
         $user = $request->user();
+        $this->pastikanUserTenant($user);
 
         return Inertia::render('Akun/Profil', [
             'user' => [
@@ -29,6 +31,7 @@ class AkunController extends Controller
                 'phone' => $user->phone ?? null,
             ],
             'from' => $request->query('from'),
+            'application' => app(PlatformDemoApplicantService::class)->statusFor($user),
             // F6 — Web Push opt-in: kunci publik VAPID (kosong = tombol
             // disembunyikan, sama seperti pola PortalWaliNotificationController).
             'vapidPublicKey' => (string) config('services.webpush.public_key'),
@@ -38,6 +41,7 @@ class AkunController extends Controller
     public function updatePassword(Request $request): RedirectResponse
     {
         $user = $request->user();
+        $this->pastikanUserTenant($user);
 
         $validated = $request->validate([
             'current_password' => ['required', 'string'],
@@ -57,5 +61,40 @@ class AkunController extends Controller
         return back()->with('flash', [
             'success' => 'Kata sandi berhasil diperbarui.',
         ]);
+    }
+
+    public function resubmitApplication(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $this->pastikanUserTenant($user);
+
+        $data = $request->validate([
+            'organization' => ['required', 'string', 'max:180'],
+            'institution_type' => ['required', 'string', 'max:80'],
+            'contact_name' => ['required', 'string', 'max:120'],
+            'whatsapp' => ['required', 'string', 'max:30'],
+            'location' => ['required', 'string', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+            'unit_count' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'need' => ['required', 'string', 'max:2000'],
+            'idempotency_key' => ['required', 'string', 'max:120'],
+        ]);
+
+        app(PlatformDemoApplicantService::class)->resubmit($user, $data);
+
+        return back()->with('flash', [
+            'success' => 'Pengajuan ulang tersimpan. Tim akan memeriksanya sebagai pengajuan baru.',
+        ]);
+    }
+
+    private function pastikanUserTenant(?\App\Models\User $user): void
+    {
+        abort_unless(
+            $user !== null
+                && tenancy()->initialized
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey(),
+            403,
+        );
     }
 }

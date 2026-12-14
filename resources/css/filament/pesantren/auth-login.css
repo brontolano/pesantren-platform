@@ -1,9 +1,26 @@
 .platform-login-page {
-    --login-field-border: #7d9386;
-    --login-action: #176747;
-    --login-action-hover: #0f5037;
+    /*
+     * Login pusat adalah bagian dari panel admin, bukan website publik atau
+     * tema tenant. Token lokal ini membuat stylesheet tetap mandiri saat
+     * dipanggil langsung oleh view PlatformLogin.
+     */
+    --po-canvas: var(--p01-canvas, #f4f6f2);
+    --po-surface: var(--p01-surface, #ffffff);
+    --po-surface-raised: var(--p01-surface-soft, #ffffff);
+    --po-border: var(--p01-border, #e1e7e1);
+    --po-ink: var(--p01-ink, #17251f);
+    --po-text: var(--p01-text, #34483e);
+    --po-muted: var(--p01-muted, #596c60);
+    --po-brand: var(--p01-brand, #176747);
+    --po-brand-strong: var(--p01-brand-hover, #0f5037);
+    --po-danger: var(--p01-danger, #b4232a);
+    --po-focus: var(--p01-brand, #176747);
+
+    --login-field-border: #9eb3a7;
+    --login-action: #087a58;
+    --login-action-hover: #064c4a;
     --login-panel: #fffdf7;
-    --login-panel-border: #ded2af;
+    --login-panel-border: #e2d7b9;
 
     position: relative;
     isolation: isolate;
@@ -14,7 +31,27 @@
     min-height: 100dvh;
     padding: clamp(1.5rem, 6vh, 4.5rem) clamp(1.5rem, 7vw, 9rem);
     color: var(--po-ink);
-    background: #f4efe1;
+    background: #fff9ef;
+}
+
+.platform-login-page > .skip-link {
+    position: absolute;
+    z-index: 3;
+    inset-inline-start: 1rem;
+    top: -4rem;
+    padding: .625rem .875rem;
+    border-radius: .5rem;
+    color: #fff;
+    background: var(--login-action);
+    font-size: .875rem;
+    font-weight: 700;
+    transition: top .2s ease;
+}
+
+.platform-login-page > .skip-link:focus {
+    top: 1rem;
+    outline: 2px solid var(--po-focus);
+    outline-offset: 2px;
 }
 
 .dark .platform-login-page {

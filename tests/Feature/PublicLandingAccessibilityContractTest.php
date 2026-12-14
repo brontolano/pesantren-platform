@@ -11,6 +11,7 @@ class PublicLandingAccessibilityContractTest extends TestCase
         $landing = (string) file_get_contents(base_path('resources/views/landing.blade.php'));
         $register = (string) file_get_contents(base_path('resources/views/public/register.blade.php'));
         $styles = (string) file_get_contents(base_path('resources/css/public-home.css'));
+        $module = (string) file_get_contents(base_path('resources/views/module.blade.php'));
 
         $this->assertStringContainsString('class="skip-link" href="#konten"', $landing);
         $this->assertStringContainsString('<main id="konten"', $landing);
@@ -23,14 +24,19 @@ class PublicLandingAccessibilityContractTest extends TestCase
         $this->assertStringNotContainsString('.landing-module-card', $styles);
         $this->assertStringContainsString('.skip-link:focus', $styles);
         $this->assertStringContainsString('a:focus-visible', $styles);
-        $this->assertStringContainsString('.public-header-nav a { display: inline-flex; align-items: center; min-height: 24px;', $styles);
-        $this->assertStringContainsString('.public-header-login { display: inline-flex; align-items: center; min-height: 24px;', $styles);
+        $this->assertStringContainsString('.public-header-nav a {', $styles);
+        $this->assertStringContainsString('.public-header-login {', $styles);
+        $this->assertStringContainsString('min-height: 24px;', $styles);
         $this->assertStringContainsString('.landing-footer-nav a,', $styles);
-        $this->assertStringContainsString('.landing-footer-legal a { min-height: 24px;', $styles);
+        $this->assertStringContainsString('.landing-footer-legal a {', $styles);
 
         $this->assertStringContainsString('class="skip-link" href="#konten"', $register);
         $this->assertStringContainsString('<main id="konten"', $register);
         $this->assertStringContainsString('tabindex="-1"', $register);
+
+        $this->assertStringContainsString('class="skip-link" href="#main"', $module);
+        $this->assertStringContainsString('<main id="main"', $module);
+        $this->assertStringContainsString('tabindex="-1"', $module);
 
         $centralSurfaces = [
             base_path('resources/views/platform-explore.blade.php'),

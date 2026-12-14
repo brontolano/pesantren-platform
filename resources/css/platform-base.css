@@ -1,0 +1,49 @@
+/*
+ * Fondasi ringan untuk ruang kendali /platform.
+ *
+ * Panel pusat tidak membutuhkan token dan utilitas website publik. Memisahkan
+ * fondasi ini dari app.css membuat first paint panel lebih kecil dan menjaga
+ * perubahan tampilan website tidak ikut mengubah dashboard.
+ */
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/plus-jakarta-sans/800.css";
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100%;
+    margin: 0;
+    background: #f7faf7;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
+a,
+button {
+    -webkit-tap-highlight-color: transparent;
+}

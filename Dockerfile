@@ -36,7 +36,7 @@ RUN install-php-extensions \
 # postgresql-client 16 (cocok dgn server pg16) untuk backup/restore DB tenant dari panel.
 # Default Debian bookworm = pg15 → mismatch; pakai repo PGDG untuk v16.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gnupg lsb-release wget ca-certificates gzip \
+    && apt-get install -y --no-install-recommends gnupg lsb-release wget ca-certificates gzip clamav ffmpeg \
     && install -d /usr/share/postgresql-common/pgdg \
     && wget --quiet -O /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
     && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
@@ -51,9 +51,11 @@ opcache.max_accelerated_files=20000\n\
 opcache.validate_timestamps=0\n\
 opcache.interned_strings_buffer=16" > /usr/local/etc/php/conf.d/opcache-prod.ini
 
-# Batas upload (default PHP 2M terlalu kecil untuk foto branding/hero & dokumen).
-RUN echo "upload_max_filesize=16M\n\
-post_max_size=20M\n\
+# Batas transport upload mengikuti maksimum video Blog Pusat 1 GB. Validasi
+# per MIME/jenis file tetap dilakukan oleh CentralMediaLibrary (20/50/100/1024
+# MB), sehingga menaikkan batas transport tidak melonggarkan kebijakan produk.
+RUN echo "upload_max_filesize=1024M\n\
+post_max_size=1024M\n\
 memory_limit=256M\n\
 max_file_uploads=30" > /usr/local/etc/php/conf.d/uploads-prod.ini
 

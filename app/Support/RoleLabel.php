@@ -13,6 +13,7 @@ final class RoleLabel
     public const LABELS = [
         // Internal — admin & pimpinan
         'super_admin' => 'Super Admin (akses penuh / pemilik)',
+        'customer_service' => 'Admin Customer Service (Live Chat pusat)',
         'admin_pesantren' => 'Admin Pesantren (administrator)',
         'kepala' => 'Kepala / Kyai (pimpinan)',
         'IT' => 'IT / Admin Teknis',

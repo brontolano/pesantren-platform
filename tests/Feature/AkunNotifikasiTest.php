@@ -82,6 +82,45 @@ class AkunNotifikasiTest extends TestCase
         $response->assertSee('guru-a@pesantren.test');
     }
 
+    public function test_user_tenant_lain_ditolak_membaca_akun_dan_mengubah_password(): void
+    {
+        $userA = $this->makeUser('Guru A', 'guru-akun-iso@pesantren.test');
+        $tenantB = $this->createRuntimeTenant('f4akunb', 'Pesantren F4 Akun B');
+        $hostB = "{$tenantB->id}.localhost";
+
+        tenancy()->end();
+
+        $profil = $this
+            ->actingAs($userA)
+            ->withHeaders(['X-Inertia' => 'true', 'X-Requested-With' => 'XMLHttpRequest'])
+            ->call('GET', "http://{$hostB}/akun", [], [], [], [
+                'HTTP_HOST' => $hostB,
+                'SERVER_NAME' => $hostB,
+            ]);
+
+        $profil->assertForbidden();
+
+        tenancy()->end();
+
+        $password = $this
+            ->actingAs($userA)
+            ->call('POST', "http://{$hostB}/akun/password", [
+                'current_password' => 'password-lama',
+                'password' => 'password-baru-lintas-tenant',
+                'password_confirmation' => 'password-baru-lintas-tenant',
+            ], [], [], [
+                'HTTP_HOST' => $hostB,
+                'SERVER_NAME' => $hostB,
+            ]);
+
+        $password->assertForbidden();
+
+        tenancy()->end();
+        tenancy()->initialize($this->tenant);
+
+        $this->assertTrue(Hash::check('password-lama', $userA->fresh()->password));
+    }
+
     public function test_update_password_gagal_jika_current_password_salah(): void
     {
         $user = $this->makeUser('Guru A', 'guru-a@pesantren.test');
@@ -178,5 +217,49 @@ class AkunNotifikasiTest extends TestCase
         $response->assertOk();
         $response->assertSee('guru-a@pesantren.test');
         $response->assertDontSee('kasir-b@pesantren.test');
+    }
+
+    public function test_notifikasi_tidak_menyeberang_ke_tenant_lain(): void
+    {
+        $userA = $this->makeUser('Guru A', 'guru-sama@pesantren.test');
+
+        LogNotifikasi::create([
+            'tenant_id' => $this->tenant->id,
+            'jenis' => 'info',
+            'channel' => 'database',
+            'target' => 'guru-sama@pesantren.test',
+            'status' => 'sent',
+            'payload' => ['pesan' => 'Pesan milik tenant A'],
+            'created_at' => now(),
+        ]);
+
+        $tenantB = $this->createRuntimeTenant('f4notifb', 'Pesantren F4 Notifikasi B');
+        tenancy()->initialize($tenantB);
+        $this->seedTenantRow($tenantB);
+
+        LogNotifikasi::create([
+            'tenant_id' => $tenantB->id,
+            'jenis' => 'info',
+            'channel' => 'database',
+            'target' => 'guru-sama@pesantren.test',
+            'status' => 'sent',
+            'payload' => ['pesan' => 'Pesan rahasia tenant B'],
+            'created_at' => now(),
+        ]);
+
+        tenancy()->end();
+        tenancy()->initialize($this->tenant);
+
+        $response = $this
+            ->actingAs($userA)
+            ->withHeaders(['X-Inertia' => 'true', 'X-Requested-With' => 'XMLHttpRequest'])
+            ->call('GET', "http://{$this->host}/notifikasi", [], [], [], [
+                'HTTP_HOST' => $this->host,
+                'SERVER_NAME' => $this->host,
+            ]);
+
+        $response->assertOk();
+        $response->assertSee('Pesan milik tenant A');
+        $response->assertDontSee('Pesan rahasia tenant B');
     }
 }

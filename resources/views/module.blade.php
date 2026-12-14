@@ -203,8 +203,9 @@
     </style>
 </head>
 <body class="site-home module-body module-{{ str_replace('_', '-', $slug) }}" data-module-page data-module-slug="{{ $slug }}">
+<a class="skip-link" href="#main">Lewati ke isi utama</a>
 @include('partials.public-header')
-<main class="module-page">
+<main id="main" class="module-page" tabindex="-1">
     <section class="module-copy" aria-labelledby="module-title">
         <p class="eyebrow"><i class="ti ti-{{ $moduleIcons[$slug] }}" aria-hidden="true"></i> {{ $module['eyebrow'] }}</p>
         <h1 id="module-title">{{ $module['title'] }}</h1>

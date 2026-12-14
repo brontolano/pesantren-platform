@@ -14,11 +14,27 @@ import UiButton from '@/Components/Ui/UiButton.vue'
 const props = defineProps({
     user: { type: Object, required: true },
     vapidPublicKey: { type: String, default: '' },
+    application: { type: Object, default: null },
 })
 
 const page = usePage()
 const flashSuccess = computed(() => page.props?.flash?.success || '')
 const backTo = computed(() => new URLSearchParams(window.location.search).get('from') || '/')
+const application = computed(() => props.application || null)
+const applicationFields = props.application?.fields || {}
+
+const applicationForm = useForm({
+    organization: applicationFields.organization || '',
+    institution_type: applicationFields.institution_type || '',
+    contact_name: applicationFields.contact_name || '',
+    whatsapp: applicationFields.whatsapp || '',
+    location: applicationFields.location || '',
+    latitude: applicationFields.latitude || '',
+    longitude: applicationFields.longitude || '',
+    unit_count: applicationFields.unit_count || '',
+    need: applicationFields.need || '',
+    idempotency_key: applicationFields.idempotency_key || '',
+})
 
 const initials = (name) => String(name || '?').charAt(0).toUpperCase()
 
@@ -32,6 +48,12 @@ function simpanPassword() {
     passwordForm.post('/akun/password', {
         preserveScroll: true,
         onSuccess: () => passwordForm.reset(),
+    })
+}
+
+function ajukanUlang() {
+    applicationForm.post('/akun/pengajuan-ulang', {
+        preserveScroll: true,
     })
 }
 
@@ -104,6 +126,107 @@ async function aktifkanPush() {
                         <p v-if="user.phone" class="mt-0.5 text-sm text-white/70">{{ user.phone }}</p>
                     </div>
                 </div>
+            </section>
+
+            <section v-if="application" class="rounded-[1.75rem] border border-black/5 bg-white px-4 py-5 shadow-[0_20px_45px_-40px_rgba(15,23,42,0.7)]">
+                <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Pengajuan lembaga</p>
+                <div class="mt-2 flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 class="font-jost text-lg text-slate-900">{{ application.organization }}</h3>
+                        <p class="mt-1 text-sm text-slate-500">Referensi {{ application.reference }}</p>
+                    </div>
+                    <span class="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">
+                        {{ application.status_label }}
+                    </span>
+                    <span v-if="application.is_resubmission" class="rounded-full bg-amber-50 px-3 py-1 text-sm font-semibold text-amber-800">
+                        Pengajuan ulang
+                    </span>
+                </div>
+
+                <p v-if="application.rejection_reason" class="mt-4 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                    Alasan perbaikan: {{ application.rejection_reason }}
+                </p>
+
+                <a
+                    v-if="application.demo_login_url"
+                    :href="application.demo_login_url"
+                    class="mt-4 inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white"
+                >
+                    Kembali ke ruang demo
+                </a>
+
+                <div v-if="application.history?.length" class="mt-5 border-t border-slate-100 pt-4">
+                    <p class="text-sm font-semibold text-slate-800">Riwayat pengajuan</p>
+                    <ol class="mt-3 space-y-3">
+                        <li v-for="item in application.history" :key="item.reference" class="rounded-xl bg-slate-50 px-3 py-2 text-sm">
+                            <div class="flex flex-wrap justify-between gap-2">
+                                <span class="flex flex-wrap items-center gap-2 font-medium text-slate-800">
+                                    {{ item.reference }}
+                                    <span v-if="item.is_resubmission" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">Pengajuan ulang</span>
+                                </span>
+                                <span class="text-slate-500">{{ item.status_label }} · {{ item.created_at }}</span>
+                            </div>
+                            <p v-if="item.rejection_reason" class="mt-1 text-rose-700">{{ item.rejection_reason }}</p>
+                            <details class="mt-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5">
+                                <summary class="cursor-pointer text-xs font-semibold text-slate-700">Buka versi ini</summary>
+                                <dl class="mt-2 grid gap-2 text-xs text-slate-600 sm:grid-cols-2">
+                                    <div v-for="field in item.fields" :key="field.field">
+                                        <dt class="font-medium text-slate-700">{{ field.label }}</dt>
+                                        <dd>{{ field.value || '—' }}</dd>
+                                    </div>
+                                </dl>
+                            </details>
+                            <div v-if="item.changes?.length" class="mt-2 border-t border-slate-200 pt-2">
+                                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Perubahan dari pengajuan sebelumnya</p>
+                                <ul class="mt-1 space-y-1 text-xs text-slate-600">
+                                    <li v-for="change in item.changes" :key="change.field">
+                                        <span class="font-medium text-slate-700">{{ change.label }}:</span>
+                                        {{ change.old || '—' }} → {{ change.new || '—' }}
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+
+                <form v-if="application.can_resubmit" class="mt-5 border-t border-slate-100 pt-4" @submit.prevent="ajukanUlang">
+                    <p class="text-sm font-semibold text-slate-800">Perbaiki dan ajukan ulang</p>
+                    <p class="mt-1 text-sm text-slate-500">Data sebelumnya sudah diisi. Ubah hanya bagian yang perlu diperbaiki.</p>
+                    <input v-model="applicationForm.idempotency_key" type="hidden">
+                    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <label class="text-sm font-medium text-slate-700">Nama lembaga
+                            <input v-model="applicationForm.organization" required maxlength="180" class="mt-1 w-full rounded-xl border-slate-200 text-sm">
+                        </label>
+                        <label class="text-sm font-medium text-slate-700">Jenis lembaga
+                            <input v-model="applicationForm.institution_type" required maxlength="80" class="mt-1 w-full rounded-xl border-slate-200 text-sm">
+                        </label>
+                        <label class="text-sm font-medium text-slate-700">Nama kontak
+                            <input v-model="applicationForm.contact_name" required maxlength="120" class="mt-1 w-full rounded-xl border-slate-200 text-sm">
+                        </label>
+                        <label class="text-sm font-medium text-slate-700">WhatsApp
+                            <input v-model="applicationForm.whatsapp" required maxlength="30" class="mt-1 w-full rounded-xl border-slate-200 text-sm">
+                        </label>
+                        <label class="text-sm font-medium text-slate-700">Lokasi
+                            <textarea v-model="applicationForm.location" required maxlength="500" rows="3" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></textarea>
+                        </label>
+                        <label class="text-sm font-medium text-slate-700">Lintang
+                            <input v-model="applicationForm.latitude" type="number" min="-90" max="90" step="0.0000001" class="mt-1 w-full rounded-xl border-slate-200 text-sm">
+                        </label>
+                        <label class="text-sm font-medium text-slate-700">Bujur
+                            <input v-model="applicationForm.longitude" type="number" min="-180" max="180" step="0.0000001" class="mt-1 w-full rounded-xl border-slate-200 text-sm">
+                        </label>
+                        <label class="text-sm font-medium text-slate-700">Jumlah unit
+                            <input v-model="applicationForm.unit_count" type="number" min="1" max="10000" class="mt-1 w-full rounded-xl border-slate-200 text-sm">
+                        </label>
+                    </div>
+                    <label class="mt-3 block text-sm font-medium text-slate-700">Kebutuhan utama
+                        <textarea v-model="applicationForm.need" required maxlength="2000" rows="4" class="mt-1 w-full rounded-xl border-slate-200 text-sm"></textarea>
+                    </label>
+                    <p v-if="applicationForm.errors.application" class="mt-3 text-sm text-rose-600">{{ applicationForm.errors.application }}</p>
+                    <button type="submit" class="mt-4 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60" :disabled="applicationForm.processing">
+                        {{ applicationForm.processing ? 'Menyimpan…' : 'Kirim pengajuan ulang' }}
+                    </button>
+                </form>
             </section>
 
             <section class="rounded-[1.75rem] border border-black/5 bg-white px-4 py-5 shadow-[0_20px_45px_-40px_rgba(15,23,42,0.7)]">

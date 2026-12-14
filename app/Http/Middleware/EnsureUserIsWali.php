@@ -17,7 +17,13 @@ class EnsureUserIsWali
             return redirect()->guest('/wali/login');
         }
 
-        abort_unless($user->hasRole('wali') && $user->can('view_own_children'), 403);
+        abort_unless(
+            tenancy()->initialized
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey()
+                && $user->hasRole('wali')
+                && $user->can('view_own_children'),
+            403,
+        );
 
         return $next($request);
     }

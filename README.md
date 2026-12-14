@@ -17,6 +17,19 @@ Platform ERP pesantren white-label berbasis Laravel multi-tenant. Repo ini memua
 
 Routing produksi: Traefik menangani HTTPS dan routing publik; FrankenPHP menjalankan HTTP internal aplikasi. Caddy tetap menjadi web server internal FrankenPHP, bukan reverse proxy publik.
 
+## Mulai dari sini untuk pengembangan
+
+Sebelum mengubah modul, baca [peta dokumentasi aktif](docs/README.md). Urutan konteks yang disarankan:
+
+1. [TEAM-CONTEXT](docs/development/TEAM-CONTEXT.md) — konteks ekosistem, pembagian tanggung jawab tim, batas tenancy, dan status implementasi.
+2. [PRD redesign](docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md) — arah produk utama situs pusat, dashboard, tenant, dan modul.
+3. [PRD Dashboard Platform](docs/product/PRD-DASHBOARD-PLATFORM.md) — kebutuhan `/platform`, Live Chat AI, Blog Pusat, notifikasi, dan monitoring.
+4. [Rencana modul dashboard](docs/development/PRD-DASHBOARD-MODULE-PLAN.md) — breakdown requirement ID, acceptance criteria, risiko, dan gate verifikasi.
+5. [Owner decisions](docs/development/OWNER-DECISIONS.md) — keputusan produk yang sudah disetujui dan tidak boleh diimprovisasi ulang.
+6. [Local testing](docs/operations/LOCAL-TESTING.md) — cara menjalankan pemeriksaan lokal terkecil yang relevan.
+
+`docs/product/PRD.md` tetap menjadi PRD operasional lama dan tidak boleh dicampur dengan PRD redesign tanpa keputusan pemilik produk.
+
 ## Menjalankan Lokal
 
 ### Langkah 1 — Hosts file (sekali saja)

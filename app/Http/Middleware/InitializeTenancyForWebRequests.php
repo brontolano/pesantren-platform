@@ -25,6 +25,13 @@ class InitializeTenancyForWebRequests
             return $next($request);
         }
 
+        // Blog Pusat hanya tersedia pada host pusat. Tolak lebih awal sebelum
+        // bootstrap tenancy agar tenant yang database-nya belum tersedia tidak
+        // menghasilkan 500 untuk route pusat yang memang harus 404.
+        if ($request->is('blog') || $request->is('blog/*')) {
+            abort(404);
+        }
+
         if (tenancy()->initialized) {
             return $next($request);
         }

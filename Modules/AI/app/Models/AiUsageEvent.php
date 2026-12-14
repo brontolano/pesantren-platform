@@ -31,6 +31,7 @@ class AiUsageEvent extends Model
         'token_keluar',
         'kredit',
         'degraded',
+        'runtime_scope',
         'idempotency_key',
         'created_at',
     ];
@@ -40,6 +41,7 @@ class AiUsageEvent extends Model
         'token_keluar' => 'integer',
         'kredit' => 'decimal:4',
         'degraded' => 'boolean',
+        'runtime_scope' => 'string',
         'created_at' => 'datetime',
     ];
 }

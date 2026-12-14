@@ -28,7 +28,13 @@ class DrafIkhtisarCetakController extends Controller
         $modulTampil = app(ModuleService::class)->isVisibleForTenant('ai', tenant());
         abort_unless($modulTampil, 404);
 
-        abort_unless($request->user()?->can('ai.generator.ikhtisar') ?? false, 403);
+        $user = $request->user();
+        abort_unless(
+            $user !== null
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey(),
+            403,
+        );
+        abort_unless($user->can('ai.generator.ikhtisar'), 403);
 
         /** @var AiDrafIkhtisar $paket */
         $paket = AiDrafIkhtisar::query()->findOrFail($draf);

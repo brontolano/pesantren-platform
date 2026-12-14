@@ -2,8 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\PlatformDomainHealth;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Stancl\Tenancy\Database\Models\Domain;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -83,6 +85,20 @@ class RedirectDomainKanonis
         $saatIni = Domain::query()->where('domain', $host)->first();
 
         if ($saatIni === null || $saatIni->is_canonical) {
+            return $next($request);
+        }
+
+        // Saat fallback otomatis aktif, subdomain sehat harus tetap menjadi
+        // tujuan akhir. Jangan biarkan aturan kanonisasi opt-in memantulkan
+        // request kembali ke custom domain yang sedang bermasalah.
+        if ($saatIni->type === 'subdomain'
+            && Schema::connection(config('tenancy.database.central_connection', config('database.default')))
+                ->hasTable('platform_domain_health_checks')
+            && PlatformDomainHealth::query()
+                ->where('tenant_id', (string) $saatIni->tenant_id)
+                ->where('fallback_domain', (string) $saatIni->domain)
+                ->where('fallback_active', true)
+                ->exists()) {
             return $next($request);
         }
 

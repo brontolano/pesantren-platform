@@ -20,4 +20,8 @@ return [
 
     // Tenant yang diizinkan memakai auto-login demo.
     'autologin_tenant' => env('DEMO_AUTOLOGIN_TENANT', 'demo'),
+
+    // Origin publik demo untuk handoff Chat lintas-origin. Handoff memakai
+    // token opaque sekali pakai pada URL fragment, bukan session token Chat.
+    'public_url' => env('DEMO_PUBLIC_URL', 'https://demo.pesantren.online'),
 ];

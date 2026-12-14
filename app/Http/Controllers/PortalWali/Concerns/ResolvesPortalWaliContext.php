@@ -16,6 +16,8 @@ trait ResolvesPortalWaliContext
 
         abort_unless(
             $user instanceof User
+            && tenancy()->initialized
+            && (string) $user->tenant_id === (string) tenant()->getTenantKey()
             && $user->hasRole('wali')
             && $user->can('view_own_children'),
             403,

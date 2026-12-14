@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Tenants\Pages;
 use App\Filament\Resources\Tenants\TenantResource;
 use App\Models\Tenant;
 use App\Services\AuditLogger;
+use App\Services\PlatformTenantLocationHistoryService;
 use App\Services\TenantProvisioner;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -85,6 +86,7 @@ class CreateTenant extends CreateRecord
             $tenant,
             ['after' => $this->auditSnapshot($tenant)],
         );
+        app(PlatformTenantLocationHistoryService::class)->record($tenant, auth()->user(), 'platform_create');
 
         return $tenant;
     }
@@ -100,6 +102,8 @@ class CreateTenant extends CreateRecord
             'contact_email' => $tenant->getAttribute('contact_email'),
             'contact_phone' => $tenant->getAttribute('contact_phone'),
             'contact_address' => $tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address'),
+            'location_latitude' => $tenant->getAttribute('location_latitude'),
+            'location_longitude' => $tenant->getAttribute('location_longitude'),
             'domains' => $tenant->domains()
                 ->get(['domain', 'type', 'is_primary', 'verified_at'])
                 ->map(fn ($domain): array => [

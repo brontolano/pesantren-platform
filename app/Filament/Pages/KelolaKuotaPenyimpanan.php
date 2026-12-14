@@ -47,7 +47,9 @@ class KelolaKuotaPenyimpanan extends Page implements HasForms
 
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canAccess();
+        // Pengaturan kuota diakses dari alur pengelolaan layanan; tidak menjadi
+        // menu legacy tersendiri di dashboard baru.
+        return false;
     }
 
     public function mount(): void

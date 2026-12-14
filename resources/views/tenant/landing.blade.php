@@ -17,6 +17,7 @@
     <meta property="og:title" content="{{ $namaPesantren }}">
     <meta property="og:description" content="{{ $tagline }} — tempat harapan Ayah Bunda dirawat dengan sabar dan penuh cinta.">
     <meta property="og:type" content="website">
+    @vite('resources/css/public-home.css')
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800&family=amiri:400,700" rel="stylesheet">
     <style>
@@ -167,6 +168,10 @@
         @endif
     </div>
 </section>
+
+@if (config('demo.autologin_enabled', false) && (string) $tenant->getTenantKey() === (string) config('demo.autologin_tenant', 'demo'))
+    @include('partials.central-chat')
+@endif
 
 <div class="stats">
     <div class="stat"><div class="stat-num">{{ $stats['santri'] }}+</div><div class="stat-label">Keluarga yang Mempercayakan Putra-Putrinya</div></div>

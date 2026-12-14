@@ -25,6 +25,16 @@ class TanyaUstadzController extends Controller
     {
         abort_unless(tenancy()->initialized, 404);
 
+        // Jangan memakai sesi tenant lain hanya karena auth middleware
+        // menemukan user. Semua data eskalasi harus dibuat pada tenant yang
+        // sama dengan domain aktif.
+        $user = $request->user();
+        abort_unless(
+            $user !== null
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey(),
+            403,
+        );
+
         // Gerbang modul (selaras gating halaman T-A011 / T-A012).
         abort_unless(
             app(ModuleService::class)->isVisibleForTenant('ai', tenant()),
@@ -36,7 +46,7 @@ class TanyaUstadzController extends Controller
         ]);
 
         $eskalasi = app(EscalationService::class)->buatManual(
-            $request->user(),
+            $user,
             $data['pertanyaan'],
         );
 

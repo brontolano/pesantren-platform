@@ -6,45 +6,63 @@ use App\Models\Tenant;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Services\PpdbDecisionNotificationService;
 use RuntimeException;
+use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
 class PpdbDecisionNotificationServiceTest extends TestCase
 {
+    use InteractsWithPpdbTestDatabase;
+
     private Tenant $tenantA;
 
     private Tenant $tenantB;
+
+    /** @var array<int, string> */
+    private array $createdTenantIds = [];
 
     protected function setUp(): void
     {
         parent::setUp();
 
         Config::set('database.default', 'pgsql');
-        Config::set('database.connections.pgsql.host', '127.0.0.1');
-        Config::set('database.connections.pgsql.port', '5432');
-        Config::set('database.connections.pgsql.database', 'pesantren_platform_test');
-        Config::set('database.connections.pgsql.username', 'postgres');
-        Config::set('database.connections.pgsql.password', 'secret');
+        Config::set('database.connections.pgsql.host', env('TEST_DB_HOST', env('DB_HOST', '127.0.0.1')));
+        Config::set('database.connections.pgsql.port', env('TEST_DB_PORT', env('DB_PORT', '5432')));
+        Config::set('database.connections.pgsql.database', env('TEST_DB_DATABASE', 'pesantren_platform_test'));
+        Config::set('database.connections.pgsql.username', env('TEST_DB_USERNAME', env('DB_USERNAME', 'postgres')));
+        Config::set('database.connections.pgsql.password', env('TEST_DB_PASSWORD', env('DB_PASSWORD', 'secret')));
 
         Artisan::call('migrate:fresh', ['--force' => true]);
 
+        $tenantAId = 'ppdb-notif-a-'.Str::lower(Str::random(8));
         $this->tenantA = Tenant::create([
-            'id' => 'ppdb-notif-a',
+            'id' => $tenantAId,
             'name' => 'Pesantren A',
             'is_active' => true,
         ]);
-        $this->tenantA->domains()->create(['domain' => 'ppdb-notif-a']);
+        $this->createdTenantIds[] = $tenantAId;
+        $this->tenantA->domains()->create(['domain' => $tenantAId]);
 
+        $tenantBId = 'ppdb-notif-b-'.Str::lower(Str::random(8));
         $this->tenantB = Tenant::create([
-            'id' => 'ppdb-notif-b',
+            'id' => $tenantBId,
             'name' => 'Pesantren B',
             'is_active' => true,
         ]);
-        $this->tenantB->domains()->create(['domain' => 'ppdb-notif-b']);
+        $this->createdTenantIds[] = $tenantBId;
+        $this->tenantB->domains()->create(['domain' => $tenantBId]);
+
+        foreach ([$this->tenantA, $this->tenantB] as $tenant) {
+            tenancy()->initialize($tenant);
+            $this->seedTenantRow($tenant);
+            tenancy()->end();
+        }
 
         Http::fake([
             '*' => Http::response(['status' => 'sent'], 200),
@@ -58,6 +76,10 @@ class PpdbDecisionNotificationServiceTest extends TestCase
     {
         if (tenancy()->initialized) {
             tenancy()->end();
+        }
+
+        foreach ($this->createdTenantIds as $tenantId) {
+            $this->cleanupProvisionedTenantDatabase($tenantId);
         }
 
         parent::tearDown();
@@ -181,5 +203,19 @@ class PpdbDecisionNotificationServiceTest extends TestCase
             'jenis_kelamin' => 'L',
             'status_pendaftaran' => 'baru',
         ], $attributes));
+    }
+
+    private function seedTenantRow(Tenant $tenant): void
+    {
+        DB::connection('tenant')->table('tenants')->updateOrInsert(
+            ['id' => $tenant->id],
+            [
+                'name' => $tenant->name,
+                'is_active' => true,
+                'data' => json_encode([]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        );
     }
 }

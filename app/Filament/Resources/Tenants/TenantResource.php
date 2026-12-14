@@ -2,14 +2,15 @@
 
 namespace App\Filament\Resources\Tenants;
 
-use App\Filament\Resources\Tenants\Pages\CreateTenant;
-use App\Filament\Resources\Tenants\Pages\EditTenant;
 use App\Filament\Resources\Tenants\Pages\ListTenants;
+use App\Filament\Resources\Tenants\Pages\ViewTenant;
 use App\Models\Tenant;
+use App\Models\TenantModule;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\DnsOtomasiService;
 use App\Services\DomainVerificationService;
+use App\Services\PlatformTenantLocationHistoryService;
 use App\Services\TenantHealthCheck;
 use App\Services\TenantRecoveryService;
 use Filament\Actions\Action;
@@ -21,8 +22,11 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -38,7 +42,7 @@ class TenantResource extends Resource
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-building-office-2';
 
-    protected static ?string $navigationLabel = 'Daftar Pesantren';
+    protected static ?string $navigationLabel = 'Mitra';
 
     protected static ?string $modelLabel = 'Tenant';
 
@@ -69,6 +73,11 @@ class TenantResource extends Resource
     }
 
     public static function canEdit(Model $record): bool
+    {
+        return static::userCanManageTenants();
+    }
+
+    public static function canView(Model $record): bool
     {
         return static::userCanManageTenants();
     }
@@ -166,10 +175,41 @@ class TenantResource extends Resource
                     ->maxLength(500)
                     ->helperText('Terpisah dari alamat yang tampil di website publik pesantren.')
                     ->columnSpanFull(),
+                TextInput::make('location_latitude')
+                    ->label('Latitude titik lokasi')
+                    ->numeric()
+                    ->minValue(-90)
+                    ->maxValue(90)
+                    ->nullable()
+                    ->rules(['nullable', 'numeric', 'between:-90,90', 'required_with:location_longitude']),
+                TextInput::make('location_longitude')
+                    ->label('Longitude titik lokasi')
+                    ->numeric()
+                    ->minValue(-180)
+                    ->maxValue(180)
+                    ->nullable()
+                    ->rules(['nullable', 'numeric', 'between:-180,180', 'required_with:location_latitude']),
+                Select::make('status')
+                    ->label('Status Mitra')
+                    ->options([
+                        'registered' => 'Terdaftar',
+                        'active' => 'Aktif',
+                        'suspended' => 'Ditangguhkan',
+                        'inactive' => 'Nonaktif',
+                    ])
+                    ->default('registered')
+                    ->required()
+                    ->live()
+                    ->afterStateUpdated(function (string $state, callable $set): void {
+                        $set('is_active', in_array($state, ['active', 'registered'], true));
+                    })
+                    ->helperText('Status bisnis dashboard dan lifecycle mitra.'),
                 Toggle::make('is_active')
-                    ->label('Aktif')
+                    ->label('Aktif pada layanan')
                     ->default(true)
-                    ->inline(false),
+                    ->inline(false)
+                    ->dehydrated()
+                    ->helperText('Otomatis mengikuti status, tetapi tetap dipakai oleh middleware lama.'),
             ]),
             Section::make('Domain Mapping')->schema([
                 TextInput::make('primary_domain')
@@ -244,7 +284,13 @@ class TenantResource extends Resource
                     ->color('danger')
                     ->action(function (Tenant $record): void {
                         abort_unless(static::userCanManageTenants(), 403);
-                        $record->update(['is_active' => false]);
+                        $record->update([
+                            'is_active' => false,
+                            'status' => 'suspended',
+                            'suspended_at' => now(),
+                            'suspended_by_user_id' => auth()->id(),
+                            'suspended_reason' => 'Ditangguhkan dari daftar mitra pusat.',
+                        ]);
                         app(AuditLogger::class)->log('tenant.status_changed', auth()->user(), $record, [
                             'before' => true,
                             'after' => false,
@@ -259,7 +305,13 @@ class TenantResource extends Resource
                     ->color('success')
                     ->action(function (Tenant $record): void {
                         abort_unless(static::userCanManageTenants(), 403);
-                        $record->update(['is_active' => true]);
+                        $record->update([
+                            'is_active' => true,
+                            'status' => 'active',
+                            'suspended_at' => null,
+                            'suspended_by_user_id' => null,
+                            'suspended_reason' => null,
+                        ]);
                         app(AuditLogger::class)->log('tenant.status_changed', auth()->user(), $record, [
                             'before' => false,
                             'after' => true,
@@ -607,18 +659,128 @@ class TenantResource extends Resource
         return parent::getEloquentQuery()->with('domains');
     }
 
+    public static function infolist(Schema $schema): Schema
+    {
+        return $schema->components([
+            Tabs::make('tenant-detail')->tabs([
+                Tab::make('Informasi')->schema([
+                    TextEntry::make('id')->label('Tenant ID'),
+                    TextEntry::make('name')->label('Nama Pesantren'),
+                    TextEntry::make('status')->label('Status Mitra')->badge(),
+                    TextEntry::make('active_modules')
+                        ->label('Modul aktif')
+                        ->state(fn (Tenant $record): array => TenantModule::query()
+                            ->where('tenant_id', $record->getKey())
+                            ->where('is_active', true)
+                            ->orderBy('module_name')
+                            ->get(['module_name', 'installed_at'])
+                            ->map(fn (TenantModule $module): string => $module->module_name
+                                .($module->installed_at
+                                    ? ' — aktif sejak '.$module->installed_at->timezone(config('app.timezone'))->format('d M Y')
+                                    : ' — tanggal aktivasi belum dicatat'))
+                            ->values()
+                            ->all())
+                        ->bulleted()
+                        ->listWithLineBreaks()
+                        ->placeholder('Belum ada modul aktif'),
+                    TextEntry::make('contact_person')->label('Penanggung jawab')->placeholder('Belum ada data'),
+                    TextEntry::make('contact_email')->label('Email internal')->placeholder('Belum ada data'),
+                    TextEntry::make('contact_phone')->label('Telepon / WhatsApp internal')->placeholder('Belum ada data'),
+                ])->columns(2),
+                Tab::make('Lokasi')->schema([
+                    TextEntry::make('contact_address')
+                        ->label('Alamat korespondensi internal')
+                        ->state(fn (Tenant $record): string => (string) ($record->getAttribute('contact_address') ?? $record->getAttribute('address') ?? 'Belum ada data'))
+                        ->columnSpanFull(),
+                    TextEntry::make('location_coordinates')
+                        ->label('Pin lokasi')
+                        ->state(fn (Tenant $record): string => static::locationCoordinates($record) ?? 'Belum ada data'),
+                    TextEntry::make('google_maps')
+                        ->label('Google Maps')
+                        ->state(fn (Tenant $record): string => static::googleMapsUrl($record) ? 'Buka pin di Google Maps ↗' : 'Belum ada data')
+                        ->url(fn (Tenant $record): ?string => static::googleMapsUrl($record), shouldOpenInNewTab: true),
+                    TextEntry::make('domains_summary')
+                        ->label('Pemetaan domain')
+                        ->state(fn (Tenant $record): array => $record->domains
+                            ->map(fn ($domain): string => $domain->domain.' ('.$domain->type.')')
+                            ->values()
+                            ->all())
+                        ->bulleted()
+                        ->listWithLineBreaks()
+                        ->placeholder('Belum ada domain')
+                        ->columnSpanFull(),
+                    TextEntry::make('location_history')
+                        ->label('Riwayat perubahan lokasi')
+                        ->state(fn (Tenant $record): array => app(PlatformTenantLocationHistoryService::class)->historyLines($record))
+                        ->bulleted()
+                        ->listWithLineBreaks()
+                        ->placeholder('Belum ada riwayat lokasi')
+                        ->columnSpanFull(),
+                ])->columns(2),
+                Tab::make('Kendala & Kunjungan')->schema([
+                    TextEntry::make('active_issues')
+                        ->label('Kendala aktif')
+                        ->state(fn (Tenant $record): array => $record->getActiveIssues()->map(fn (array $issue): string => $issue['label'])->values()->all())
+                        ->bulleted()
+                        ->listWithLineBreaks()
+                        ->placeholder('Tidak ada kendala aktif')
+                        ->columnSpanFull(),
+                    TextEntry::make('upcoming_visits')
+                        ->label('Kunjungan mendatang')
+                        ->state(fn (Tenant $record): array => $record->visitSchedules()
+                            ->whereNotIn('status', ['cancelled', 'completed'])
+                            ->whereNotNull('scheduled_at')
+                            ->orderBy('scheduled_at')
+                            ->limit(10)
+                            ->get()
+                            ->map(fn ($visit): string => $visit->scheduled_at->format('d M Y, H:i').' · '.$visit->type.' · '.$visit->status)
+                            ->values()
+                            ->all())
+                        ->bulleted()
+                        ->listWithLineBreaks()
+                        ->placeholder('Belum ada kunjungan terjadwal')
+                        ->columnSpanFull(),
+                ])->columns(2),
+            ])->persistTabInQueryString('tab'),
+        ]);
+    }
+
     public static function getPages(): array
     {
         return [
+            // Semua daftar/detail/create/edit user-facing memakai shell Theme 1.
+            // Resource ini hanya dipertahankan sebagai bridge domain untuk
+            // policy/helper lama; form Filament tidak lagi menerima route.
             'index' => ListTenants::route('/'),
-            'create' => CreateTenant::route('/create'),
-            'edit' => EditTenant::route('/{record}/edit'),
         ];
     }
 
     protected static function userCanManageTenants(): bool
     {
         return static::canRecovery(auth()->user());
+    }
+
+    public static function locationCoordinates(Tenant $record): ?string
+    {
+        $latitude = $record->getAttribute('location_latitude');
+        $longitude = $record->getAttribute('location_longitude');
+
+        if (! is_numeric($latitude) || ! is_numeric($longitude)
+            || (float) $latitude < -90 || (float) $latitude > 90
+            || (float) $longitude < -180 || (float) $longitude > 180) {
+            return null;
+        }
+
+        return number_format((float) $latitude, 7, '.', '').', '.number_format((float) $longitude, 7, '.', '');
+    }
+
+    public static function googleMapsUrl(Tenant $record): ?string
+    {
+        $coordinates = static::locationCoordinates($record);
+
+        return $coordinates === null
+            ? null
+            : 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($coordinates);
     }
 
     /**

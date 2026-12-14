@@ -1,4 +1,9 @@
-<div class="platform-login-page">
+<div class="platform-login-root">
+    @vite('resources/css/filament/pesantren/auth-login.css')
+
+    <div class="platform-login-page">
+    <a class="skip-link" href="#main">Lewati ke isi utama</a>
+
     <picture class="platform-login-backdrop">
         <source media="(max-width: 47.99rem)" srcset="{{ asset('assets/auth/login-campus-mobile.webp') }}">
         <img
@@ -11,7 +16,7 @@
         >
     </picture>
 
-    <main class="platform-login-panel">
+    <main id="main" class="platform-login-panel" tabindex="-1">
         <header class="platform-login-masthead">
             <img
                 class="platform-login-logo"
@@ -41,7 +46,7 @@
             @if ($isMfaChallenge)
                 {{ $this->content }}
             @else
-                <form method="post" wire:submit="authenticate" class="platform-login-form" novalidate>
+                <form method="post" wire:submit.prevent="authenticate" class="platform-login-form" novalidate>
                     @csrf
 
                     <div class="platform-login-field">
@@ -141,4 +146,5 @@
             <a href="/kebijakan-privasi" class="platform-login-link">Kebijakan privasi</a>
         </footer>
     </main>
+    </div>
 </div>

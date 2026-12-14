@@ -20,6 +20,7 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class PlatformAnnouncementResource extends Resource
@@ -66,6 +67,11 @@ class PlatformAnnouncementResource extends Resource
                     ->after('published_at')->nullable(),
             ]),
         ]);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->with('tenant');
     }
 
     public static function table(Table $table): Table

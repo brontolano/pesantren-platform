@@ -64,7 +64,7 @@ class WebPushTest extends TestCase
     {
         $this->boot();
 
-        $response = $this->actingAs($this->userA)->postJson('http://'.$this->host().'/push/subscribe', [
+        $response = $this->withTestingCsrfToken()->actingAs($this->userA)->postJson('http://'.$this->host().'/push/subscribe', [
             'endpoint' => 'https://fcm.googleapis.com/fcm/send/abc123',
             'keys' => [
                 'p256dh' => 'p256dh-key-value',
@@ -86,7 +86,7 @@ class WebPushTest extends TestCase
     {
         $this->boot();
 
-        $response = $this->actingAs($this->userA)
+        $response = $this->withTestingCsrfToken()->actingAs($this->userA)
             ->postJson('http://'.$this->host().'/push/subscribe', [
                 'endpoint' => '',
                 'keys' => ['p256dh' => '', 'auth' => ''],
@@ -111,7 +111,7 @@ class WebPushTest extends TestCase
         ]);
         tenancy()->end();
 
-        $response = $this->actingAs($this->userA)->deleteJson('http://'.$this->host().'/push/unsubscribe', [
+        $response = $this->withTestingCsrfToken()->actingAs($this->userA)->deleteJson('http://'.$this->host().'/push/unsubscribe', [
             'endpoint' => $endpoint,
         ]);
 
@@ -139,7 +139,7 @@ class WebPushTest extends TestCase
         tenancy()->end();
 
         // User B mencoba unsubscribe endpoint milik User A — tidak boleh terhapus.
-        $response = $this->actingAs($this->userB)->deleteJson('http://'.$this->host().'/push/unsubscribe', [
+        $response = $this->withTestingCsrfToken()->actingAs($this->userB)->deleteJson('http://'.$this->host().'/push/unsubscribe', [
             'endpoint' => $endpoint,
         ]);
 
@@ -195,6 +195,63 @@ class WebPushTest extends TestCase
         $service->send($this->userA, 'Judul', 'Isi pesan');
 
         $this->assertDatabaseCount('log_notifikasi', 0, 'tenant');
+        tenancy()->end();
+    }
+
+    public function test_push_service_fail_closed_tanpa_konteks_tenant(): void
+    {
+        $this->boot();
+        tenancy()->initialize($this->tenant);
+
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/no-tenant-context';
+        PushSubscription::create([
+            'tenant_id' => tenant('id'),
+            'user_id' => $this->userA->id,
+            'endpoint' => $endpoint,
+            'endpoint_hash' => PushSubscription::hashEndpoint($endpoint),
+            'p256dh' => 'p',
+            'auth' => 'a',
+        ]);
+        tenancy()->end();
+
+        $service = app(PushNotificationService::class);
+
+        $this->assertFalse($service->hasSubscription($this->userA));
+        $service->send($this->userA, 'Judul', 'Isi pesan');
+    }
+
+    public function test_push_service_menolak_user_dari_tenant_lain(): void
+    {
+        $this->boot();
+
+        $tenantB = $this->createRuntimeTenant('f6pushb', 'Pesantren F6 Push B');
+        tenancy()->initialize($tenantB);
+        $this->seedTenantRow($tenantB);
+        $userB = User::withoutGlobalScopes()->create([
+            'name' => 'User B Tenant B',
+            'email' => 'userb@'.$tenantB->id.'.localhost',
+            'password' => 'password',
+            'tenant_id' => $tenantB->id,
+        ]);
+        $endpoint = 'https://fcm.googleapis.com/fcm/send/tenant-b-only';
+        PushSubscription::create([
+            'tenant_id' => tenant('id'),
+            'user_id' => $userB->id,
+            'endpoint' => $endpoint,
+            'endpoint_hash' => PushSubscription::hashEndpoint($endpoint),
+            'p256dh' => 'p',
+            'auth' => 'a',
+        ]);
+
+        tenancy()->end();
+        tenancy()->initialize($this->tenant);
+
+        $service = app(PushNotificationService::class);
+
+        $this->assertFalse($service->hasSubscription($userB));
+        $service->send($userB, 'Judul', 'Isi pesan');
+        $this->assertDatabaseCount('log_notifikasi', 0, 'tenant');
+
         tenancy()->end();
     }
 }

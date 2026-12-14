@@ -12,6 +12,54 @@
 
 > PRD ini menjadi dokumen produk baru yang fokus pada Pesantren.online. Dokumen ini melengkapi, bukan menggantikan, [`docs/product/PRD.md`](PRD.md), yang membahas platform operasional Asy-Syifaa. PRD ini menjelaskan kebutuhan dan hasil yang diinginkan. Keputusan teknis rinci dibuat setelah alur prioritas tervalidasi.
 
+## 0. Konteks strategi produk dan arsitektur brand
+
+### 0.1 Arah produk
+
+Pesantren.online dibangun sebagai **ekosistem digital terintegrasi untuk lembaga pendidikan, keagamaan, dan sosial**. Pendekatan awalnya memakai brand Pesantren.online karena pesantren adalah konteks penggunaan pertama, paling dekat dengan kebutuhan pilot, dan menjadi sumber bahasa serta identitas produk awal. Arah ini tidak mengunci platform hanya untuk pesantren.
+
+Produk harus dapat berkembang untuk madrasah, sekolah, yayasan, masjid, majelis taklim, komunitas Islam, lembaga amil zakat, lembaga sosial, KBIHU, dan organisasi lain yang memiliki pola kerja serupa. Perluasan tersebut dilakukan melalui fondasi platform dan modul yang dapat diaktifkan bertahap, bukan dengan membuat aplikasi terpisah untuk setiap jenis lembaga.
+
+### 0.2 Arsitektur brand dan produk
+
+Gunakan pembagian berikut sebagai kontrak lintas tim:
+
+| Lapisan | Peran | Contoh bahasa dan permukaan |
+|---|---|---|
+| **Brand awal** | Pesantren.online menjadi wajah, kepercayaan, dan pintu masuk pertama ekosistem. | Situs pusat, maskot Khadim, konten edukasi, onboarding awal. |
+| **Platform bersama** | Fondasi lintas lembaga untuk identitas, tenant, pengguna, peran, modul, komunikasi, audit, AI, media, ekspor, dan pemulihan. | `/platform`, layanan pusat, registry tenant, knowledge resmi. |
+| **Ruang kerja lembaga** | Ruang terisolasi untuk menjalankan kebutuhan organisasi sesuai modul dan mandatnya. | Dashboard tenant, pengaturan lembaga, modul aktif, data dan situs publik tenant. |
+| **Modul vertikal** | Fitur yang diaktifkan sesuai jenis kebutuhan dan kesiapan lembaga. | Pendidikan, kegiatan keagamaan, sosial, keuangan, PPDB, CMS, AI, komunikasi. |
+
+Istilah **Pesantren.online** tetap dipakai pada pengalaman publik awal. Di dalam desain platform dan model data, gunakan istilah yang dapat diperluas seperti **lembaga**, **mitra**, **ruang kerja**, **program**, **layanan**, dan **modul**. Jangan memakai istilah yang membuat fitur generik hanya tampak berlaku untuk pesantren jika konteksnya sebenarnya lintas lembaga.
+
+### 0.3 Prinsip pengalaman produk
+
+Riset terhadap pola ekosistem SaaS Mekari dipakai sebagai referensi struktur produk, bukan sebagai target penyalinan visual atau identitas. Pola yang relevan adalah modul yang terhubung, satu sumber data, AI sebagai lapisan pendukung, insight operasional, dan pemisahan kebutuhan berdasarkan fungsi pengguna. Lihat [Mekari](https://mekari.com/) dan [daftar produk Mekari](https://mekari.com/produk/) sebagai referensi eksternal yang dapat berubah.
+
+Untuk Pesantren.online, prinsip tersebut diterjemahkan menjadi:
+
+1. **Dashboard berorientasi pekerjaan.** Beranda menjawab lembaga mana yang memerlukan perhatian, apa dampaknya, dan tindakan berikutnya; dashboard bukan sekadar kumpulan pintasan modul.
+2. **Navigasi berdasarkan area kerja.** Modul dikelompokkan ke area seperti Mitra & Pendaftaran, Operasional, Website & Konten, Komunikasi, AI Khadim Digital, dan Infrastruktur.
+3. **AI hadir sebagai pendamping.** Khadim Digital membantu memahami, menemukan, dan menjalankan pekerjaan, tetapi tidak menggantikan izin, persetujuan, audit, atau keputusan pemilik lembaga.
+4. **Satu konteks, satu sumber kebenaran.** Data identitas, mandat, status, komunikasi, knowledge, dan audit harus memiliki pemilik serta lingkup yang jelas. Integrasi tidak boleh menghapus isolasi tenant.
+5. **Kompleksitas bertahap.** Lembaga mulai dari kebutuhan yang paling nyata, lalu mengaktifkan modul berikutnya ketika kebutuhan, data, peran, dan kesiapan sudah jelas.
+6. **Brand hangat dengan disiplin enterprise.** Visual menggunakan karakter Pesantren.online—hijau, krem, emas, ilustrasi hangat, dan Khadim—dengan interaksi yang rapi, dapat diprediksi, responsif, dan dapat diaudit.
+7. **Kepercayaan terlihat dalam produk.** Status layanan, sumber data, waktu pemeriksaan, izin, riwayat perubahan, privasi, dan kondisi gagal harus dapat dipahami pengguna yang berwenang.
+
+### 0.4 Implikasi untuk tim pengembang
+
+- **Produk dan riset:** validasi alur berdasarkan pemilik proses, objek kerja, mandat, pengecualian, dan hasil yang dapat diperiksa; jangan menganggap semua katalog modul sudah menjadi scope MVP.
+- **Desain dan frontend:** bangun design system Theme 1 custom untuk shell `/platform`, dashboard, tabel, form, status, empty/error state, mobile, dan maskot; pertahankan identitas Pesantren.online tanpa meniru merek lain. Surface operasional pusat tidak lagi menjadikan Filament sebagai UI utama.
+- **Backend dan data:** pertahankan satu codebase dan registry tenant; setiap query, file, cache, antrean, notifikasi, knowledge, ekspor, dan audit wajib memiliki batas tenant atau pusat yang eksplisit.
+- **AI:** bedakan knowledge resmi platform, knowledge internal lembaga, dan knowledge publik; AI memberi bantuan dalam lingkup izin dan selalu menyediakan jalur eskalasi manusia.
+- **QA dan keamanan:** uji alur lintas peran, akses langsung ke URL/Livewire/file, data kosong/gagal, mobile, isolasi tenant, audit, ekspor, serta pemulihan; tampilan yang menyembunyikan tombol bukan kontrol keamanan.
+- **Operasi dan pilot:** ukur layanan dari sinyal teknis yang benar-benar tersedia, gunakan data sintetis/staging untuk acceptance, dan jangan mengganggu tenant Asy-Syifaa atau tenant lama yang aktif di VPS.
+
+Bagian ini berlaku sebagai konteks lintas tim. Requirement modul tetap harus mengikuti ID, keputusan owner, prioritas, dan status validasi masing-masing; konteks strategi ini tidak otomatis menyetujui semua fitur katalog untuk dibangun.
+
+Untuk handoff implementasi harian, gunakan [Konteks lintas tim Pesantren.online](../development/TEAM-CONTEXT.md). Dokumen tersebut menerjemahkan konteks produk ini ke tanggung jawab Produk, Desain/UX, Frontend/Theme 1, Backend/tenancy, AI, QA, dan Operasi/Release, serta mencatat status kode lokal dan gate yang belum boleh dianggap selesai. PRD ini tetap menjadi sumber arah produk; keputusan owner dan acceptance pada PRD modul tetap mengikat.
+
 ## 1. Ringkasan
 
 Pesantren.online perlu berfungsi sebagai **platform dan pendamping digital yang mudah dipahami oleh pesantren**, dengan kemungkinan penggunaan oleh madrasah, sekolah, majelis taklim, komunitas Islam, yayasan, lembaga amil zakat, infak, dan sedekah, lembaga penggalangan dana sosial, KBIHU, serta lembaga lain yang memiliki kebutuhan kerja serupa. Produk bukan sekadar kumpulan modul administrasi. Ada tiga permukaan yang harus terasa menyatu tetapi mempunyai tanggung jawab dan hak akses berbeda:
@@ -128,7 +176,7 @@ MVP mencakup situs pusat, login dan dashboard tim platform, registry tenant, kat
 
 ### Arsitektur MVP
 
-Laravel menjadi sumber kebenaran akun, tenant, domain, izin, aktivasi modul, CMS, dan PPDB/SPMB. Filament menjadi panel dashboard. Situs pusat dan situs tenant dirender oleh aplikasi yang sama dengan konteks host dan tenant yang eksplisit. Konten publik hanya berasal dari versi terbit. Modul lain berkomunikasi melalui kontrak aktivasi, rute, layanan, event, atau API internal yang memiliki tenant context.
+Laravel menjadi sumber kebenaran akun, tenant, domain, izin, aktivasi modul, CMS, dan PPDB/SPMB. `/platform` memakai shell Theme 1 custom berbasis Inertia/Vue dan controller Laravel sebagai surface operasional pusat. Filament dipertahankan hanya untuk auth/profile/password reset pusat yang belum dimigrasikan dan panel tenant yang masih terisolasi; resource/page/widget operasional pusat lama bukan kontrak UI. Situs pusat dan situs tenant dirender oleh aplikasi yang sama dengan konteks host dan tenant yang eksplisit. Konten publik hanya berasal dari versi terbit. Modul lain berkomunikasi melalui kontrak aktivasi, rute, layanan, event, atau API internal yang memiliki tenant context.
 
 Setiap resource tenant wajib memakai tenant context di query, policy, binding, file, cache, job, notifikasi, dan ekspor. tenant_id pada data konten menjadi batas server. UI boleh menyembunyikan menu, tetapi server tetap memeriksa izin pada setiap permintaan. Domain publik, domain login, dan domain integrasi dicatat sebagai tujuan terpisah dengan status verifikasi sendiri.
 
@@ -523,7 +571,7 @@ PRD v1.0 juga memilih jadwal–presensi sebagai alur layanan pertama, sementara 
 ## Lampiran A — Peta sumber lokal
 
 - Struktur domain dan route publik: [`routes/web.php`](../routes/web.php#L51-L64)
-- Resource panel platform: [`app/Providers/Filament/AdminPanelProvider.php`](../app/Providers/Filament/AdminPanelProvider.php#L55-L96)
+- Surface panel pusat Theme 1: [`PlatformDashboardController.php`](../../app/Http/Controllers/Platform/PlatformDashboardController.php), [`PlatformAppLayout.vue`](../../resources/js/Layouts/PlatformAppLayout.vue), [`resources/js/Pages/Platform`](../../resources/js/Pages/Platform), serta [`AdminPanelProvider.php`](../../app/Providers/Filament/AdminPanelProvider.php) untuk bridge auth/tenant
 - Model dan resource tenant: [`Tenant.php`](../app/Models/Tenant.php), [`TenantResource.php`](../app/Filament/Resources/Tenants/TenantResource.php)
 - Pengaturan modul platform: [`PusatModul.php`](../app/Filament/Pages/PusatModul.php), [`AktivasiModulTenant.php`](../app/Filament/Pages/AktivasiModulTenant.php), [`ModuleService.php`](../app/Services/ModuleService.php), [`tenant_modules.php`](../config/tenant_modules.php)
 - Website tenant: [`WebsiteBuilder.php`](../Modules/CMS/app/Filament/Pages/WebsiteBuilder.php), [`TenantLandingPageController.php`](../Modules/CMS/app/Http/Controllers/TenantLandingPageController.php), [`TenantWebsiteService.php`](../Modules/CMS/app/Services/TenantWebsiteService.php)

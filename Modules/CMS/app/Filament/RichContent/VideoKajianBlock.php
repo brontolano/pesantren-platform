@@ -4,6 +4,7 @@ namespace Modules\CMS\Filament\RichContent;
 
 use Filament\Actions\Action;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\TextInput;
 use Modules\CMS\Support\VideoEmbed;
 
@@ -43,6 +44,9 @@ class VideoKajianBlock extends RichContentCustomBlock
                     ->url()
                     ->required()
                     ->helperText('Contoh: https://youtu.be/dQw4w9WgXcQ atau https://vimeo.com/123456789'),
+                Toggle::make('show_as_link')
+                    ->label('Tampilkan sebagai tautan')
+                    ->helperText('Gunakan ini jika provider tidak mendukung embed atau pembaca perlu membuka sumber asli.'),
             ]);
     }
 
@@ -54,7 +58,7 @@ class VideoKajianBlock extends RichContentCustomBlock
      */
     public static function toHtml(array $config, array $data): string
     {
-        return VideoEmbed::toIframeHtml($config['url'] ?? null);
+        return static::render($config);
     }
 
     /**
@@ -64,7 +68,7 @@ class VideoKajianBlock extends RichContentCustomBlock
      */
     public static function toPreviewHtml(array $config): string
     {
-        return VideoEmbed::toIframeHtml($config['url'] ?? null);
+        return static::render($config);
     }
 
     /**
@@ -73,6 +77,10 @@ class VideoKajianBlock extends RichContentCustomBlock
     public static function getPreviewLabel(array $config): string
     {
         $url = trim((string) ($config['url'] ?? ''));
+
+        if (($config['show_as_link'] ?? false) === true) {
+            return 'Video Kajian (tautan)';
+        }
 
         if (VideoEmbed::toEmbedUrl($url) === null) {
             return 'Video Kajian (URL tidak didukung)';
@@ -87,5 +95,15 @@ class VideoKajianBlock extends RichContentCustomBlock
     public static function shouldApplyProseStylingToPreview(array $config): bool
     {
         return false;
+    }
+
+    /** @param array<string, mixed> $config */
+    private static function render(array $config): string
+    {
+        $url = is_string($config['url'] ?? null) ? $config['url'] : null;
+
+        return ($config['show_as_link'] ?? false) === true
+            ? VideoEmbed::toLinkHtml($url)
+            : VideoEmbed::toIframeHtml($url);
     }
 }

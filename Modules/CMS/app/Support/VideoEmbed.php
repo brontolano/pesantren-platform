@@ -125,12 +125,13 @@ final class VideoEmbed
     public static function toIframeHtml(?string $url): string
     {
         $embedUrl = self::toEmbedUrl($url);
+        $fallbackLink = self::safeExternalLinkHtml($url);
 
         if ($embedUrl === null) {
             return '<div class="video-kajian video-kajian--unsupported" style="padding:0.75rem 1rem;'
                 .'border:1px dashed #cbd5e1;border-radius:0.5rem;color:#64748b;font-size:0.875rem;">'
                 .e(self::UNSUPPORTED_MESSAGE)
-                .'</div>';
+                .'</div>'.$fallbackLink;
         }
 
         // src aman (dibangun dari template + id ter-sanitasi); tetap di-escape
@@ -144,6 +145,43 @@ final class VideoEmbed
             .'title="Video Kajian" loading="lazy" '
             .'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
             .'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'
-            .'</div>';
+            .'</div>'.$fallbackLink;
+    }
+
+    /**
+     * Render a safe external link when an editor does not want an iframe or
+     * when the provider cannot be embedded. Only absolute HTTP(S) URLs are
+     * exposed; arbitrary HTML and javascript/data schemes are rejected.
+     */
+    public static function toLinkHtml(?string $url): string
+    {
+        if (self::safeExternalLinkHtml($url) === '') {
+            return self::toIframeHtml($url);
+        }
+
+        return self::safeExternalLinkHtml($url, true);
+    }
+
+    /**
+     * Build an escaped HTTP(S) fallback link. The original URL is only shown
+     * as the label when the editor explicitly selected link mode; the default
+     * embed fallback uses a stable label instead.
+     */
+    private static function safeExternalLinkHtml(?string $url, bool $showUrl = false): string
+    {
+        $url = trim((string) $url);
+        $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+
+        if ($url === '' || ! filter_var($url, FILTER_VALIDATE_URL) || ! in_array($scheme, ['http', 'https'], true)) {
+            return '';
+        }
+
+        $href = e($url);
+        $label = $showUrl ? e($url) : 'Buka video di penyedia';
+
+        return '<p class="video-kajian video-kajian--link">'
+            .'<a href="'.$href.'" target="_blank" rel="noopener noreferrer">'
+            .$label
+            .'</a></p>';
     }
 }

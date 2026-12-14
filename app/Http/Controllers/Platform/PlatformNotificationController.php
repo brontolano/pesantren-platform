@@ -1,0 +1,441 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Platform;
+
+use App\Http\Controllers\Controller;
+use App\Models\PlatformBroadcast;
+use App\Models\PlatformMaintenanceWindow;
+use App\Models\Tenant;
+use App\Services\PlatformBroadcastService;
+use App\Services\PlatformMaintenanceDeliveryService;
+use App\Services\PlatformMaintenanceService;
+use App\Support\PlatformBroadcastAccess;
+use App\Support\PlatformNavigation;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class PlatformNotificationController extends Controller
+{
+    public function createBroadcast(Request $request): Response
+    {
+        return $this->editor($request, 'broadcasts');
+    }
+
+    public function editBroadcast(Request $request, PlatformBroadcast $broadcast): Response
+    {
+        $user = $this->broadcastGuard($request);
+        abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
+
+        return $this->editor($request, 'broadcasts', $broadcast, $user);
+    }
+
+    public function storeBroadcast(Request $request): RedirectResponse
+    {
+        $user = $this->broadcastGuard($request);
+        $data = $this->validateBroadcast($request);
+        $broadcast = PlatformBroadcast::query()->create([
+            ...$data,
+            'status' => PlatformBroadcast::STATUS_DRAFT,
+            'created_by_user_id' => $user->getKey(),
+            'updated_by_user_id' => $user->getKey(),
+        ]);
+
+        return redirect()->to(url('/platform/platform-broadcasts/'.$broadcast->getKey().'/edit'))
+            ->with('success', 'Draf broadcast tersimpan. Periksa kembali sebelum diterbitkan.');
+    }
+
+    public function updateBroadcast(Request $request, PlatformBroadcast $broadcast): RedirectResponse
+    {
+        $user = $this->broadcastGuard($request);
+        abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
+        $broadcast->forceFill([
+            ...$this->validateBroadcast($request),
+            'status' => PlatformBroadcast::STATUS_DRAFT,
+            'updated_by_user_id' => $user->getKey(),
+        ])->save();
+
+        return redirect()->to(url('/platform/platform-broadcasts/'.$broadcast->getKey().'/edit'))
+            ->with('success', 'Draf broadcast diperbarui.');
+    }
+
+    public function createMaintenance(Request $request): Response
+    {
+        return $this->editor($request, 'maintenance');
+    }
+
+    public function editMaintenance(Request $request, PlatformMaintenanceWindow $window): Response
+    {
+        $user = $this->maintenanceGuard($request);
+        abort_unless(in_array($window->status, [PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED], true), 403);
+
+        return $this->editor($request, 'maintenance', $window, $user);
+    }
+
+    public function storeMaintenance(Request $request): RedirectResponse
+    {
+        $user = $this->maintenanceGuard($request);
+        $window = app(PlatformMaintenanceService::class)->createDraft($this->validateMaintenance($request), $user);
+
+        return redirect()->to(url('/platform/platform-maintenance-windows/'.$window->getKey().'/edit'))
+            ->with('success', 'Draf jadwal pemeliharaan tersimpan.');
+    }
+
+    public function updateMaintenance(Request $request, PlatformMaintenanceWindow $window): RedirectResponse
+    {
+        $user = $this->maintenanceGuard($request);
+        abort_unless(in_array($window->status, [PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED], true), 403);
+        $service = app(PlatformMaintenanceService::class);
+        $attributes = $window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED
+            ? $service->prepareScheduledAttributes($this->validateMaintenance($request))
+            : $service->prepareDraftAttributes($this->validateMaintenance($request));
+        $changedFields = ['service_key', 'service_label', 'target_scope', 'tenant_id', 'title', 'description', 'change_note', 'starts_at', 'ends_at', 'channels'];
+        $window->forceFill([
+            ...$attributes,
+            'status' => $window->status,
+            'announced_at' => $window->announced_at,
+            'updated_by_user_id' => $user->getKey(),
+        ])->save();
+        if ($window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED && $window->wasChanged($changedFields)) {
+            $window->increment('delivery_revision');
+            $window->refresh();
+            app(PlatformMaintenanceDeliveryService::class)->queueEvent($window, PlatformMaintenanceDeliveryService::EVENT_CHANGED);
+        }
+
+        return redirect()->to(url('/platform/platform-maintenance-windows/'.$window->getKey().'/edit'))
+            ->with('success', 'Jadwal pemeliharaan diperbarui.');
+    }
+
+    public function broadcasts(Request $request): Response
+    {
+        $user = $this->broadcastGuard($request);
+        $status = $this->status($request, ['draft', 'published', 'withdrawn']);
+        $search = $this->search($request);
+        $base = PlatformBroadcast::query();
+        $broadcasts = (clone $base)
+            ->with('tenant')
+            ->withCount('deliveries')
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
+                $nested->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('body', 'like', '%'.$search.'%');
+            }))
+            ->latest('created_at')
+            ->paginate(12)
+            ->withQueryString();
+        $broadcasts->setCollection($broadcasts->getCollection()->map(fn (PlatformBroadcast $broadcast): array => $this->mapBroadcast($broadcast)));
+
+        return Inertia::render('Platform/Notifications', $this->shared($user, [
+            'activeTab' => 'broadcasts',
+            'filters' => ['status' => $status, 'q' => $search],
+            'summary' => $this->broadcastSummary($base),
+            'broadcasts' => $broadcasts,
+            'maintenance' => null,
+            'permissions' => ['broadcast' => PlatformBroadcastAccess::can($user), 'maintenance' => $user->isPlatformSuperAdmin()],
+            'actions' => $this->tabActions('broadcasts'),
+        ]));
+    }
+
+    public function maintenance(Request $request): Response
+    {
+        $user = $this->maintenanceGuard($request);
+        $status = $this->status($request, ['draft', 'scheduled', 'active', 'completed', 'cancelled']);
+        $search = $this->search($request);
+        $base = PlatformMaintenanceWindow::query();
+        $windows = (clone $base)
+            ->with('tenant')
+            ->withCount('deliveries')
+            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
+            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
+                $nested->where('title', 'like', '%'.$search.'%')
+                    ->orWhere('service_label', 'like', '%'.$search.'%');
+            }))
+            ->orderByRaw("CASE status WHEN 'active' THEN 0 WHEN 'scheduled' THEN 1 WHEN 'draft' THEN 2 WHEN 'completed' THEN 3 WHEN 'cancelled' THEN 4 ELSE 5 END")
+            ->orderBy('starts_at')
+            ->paginate(12)
+            ->withQueryString();
+        $windows->setCollection($windows->getCollection()->map(fn (PlatformMaintenanceWindow $window): array => $this->mapMaintenance($window)));
+
+        return Inertia::render('Platform/Notifications', $this->shared($user, [
+            'activeTab' => 'maintenance',
+            'filters' => ['status' => $status, 'q' => $search],
+            'summary' => $this->maintenanceSummary($base),
+            'broadcasts' => null,
+            'maintenance' => $windows,
+            'permissions' => ['broadcast' => PlatformBroadcastAccess::can($user), 'maintenance' => $user->isPlatformSuperAdmin()],
+            'actions' => $this->tabActions('maintenance'),
+        ]));
+    }
+
+    public function publish(Request $request, PlatformBroadcast $broadcast): RedirectResponse
+    {
+        $user = $this->broadcastGuard($request);
+        $data = $request->validate([
+            'manual_whatsapp' => ['nullable', 'string', 'max:24'],
+            'confirm_recipient' => ['accepted'],
+        ]);
+        app(PlatformBroadcastService::class)->publish($broadcast, $user, $data['manual_whatsapp'] ?? null, true, true);
+
+        return redirect()->to(url('/platform/platform-broadcasts'))->with('success', 'Broadcast diterbitkan dan masuk antrean pengiriman.');
+    }
+
+    public function withdraw(Request $request, PlatformBroadcast $broadcast): RedirectResponse
+    {
+        $user = $this->broadcastGuard($request);
+        app(PlatformBroadcastService::class)->withdraw($broadcast, $user);
+
+        return redirect()->to(url('/platform/platform-broadcasts'))->with('success', 'Broadcast ditarik dari kotak masuk.');
+    }
+
+    public function schedule(Request $request, PlatformMaintenanceWindow $window): RedirectResponse
+    {
+        $user = $this->maintenanceGuard($request);
+        $scheduled = app(PlatformMaintenanceService::class)->schedule($window, $user);
+        app(PlatformMaintenanceDeliveryService::class)->queueEvent($scheduled, PlatformMaintenanceDeliveryService::EVENT_ANNOUNCED);
+
+        return redirect()->to(url('/platform/platform-maintenance-windows'))->with('success', 'Jadwal pemeliharaan diumumkan dan masuk antrean notifikasi.');
+    }
+
+    public function start(Request $request, PlatformMaintenanceWindow $window): RedirectResponse
+    {
+        $user = $this->maintenanceGuard($request);
+        app(PlatformMaintenanceService::class)->start($window, $user);
+
+        return redirect()->to(url('/platform/platform-maintenance-windows'))->with('success', 'Pemeliharaan ditandai sedang berlangsung.');
+    }
+
+    public function recover(Request $request, PlatformMaintenanceWindow $window): RedirectResponse
+    {
+        $user = $this->maintenanceGuard($request);
+        $data = $request->validate(['recovery_note' => ['nullable', 'string', 'max:5000']]);
+        $completed = app(PlatformMaintenanceService::class)->recover($window, $user, (string) ($data['recovery_note'] ?? ''));
+        app(PlatformMaintenanceDeliveryService::class)->queueEvent($completed, PlatformMaintenanceDeliveryService::EVENT_RECOVERED);
+
+        return redirect()->to(url('/platform/platform-maintenance-windows'))->with('success', 'Layanan ditandai pulih dan notifikasi pemulihan masuk antrean.');
+    }
+
+    public function cancel(Request $request, PlatformMaintenanceWindow $window): RedirectResponse
+    {
+        $user = $this->maintenanceGuard($request);
+        $data = $request->validate(['cancellation_reason' => ['required', 'string', 'max:5000']]);
+        $cancelled = app(PlatformMaintenanceService::class)->cancel($window, $user, $data['cancellation_reason']);
+        app(PlatformMaintenanceDeliveryService::class)->queueEvent($cancelled, PlatformMaintenanceDeliveryService::EVENT_CANCELLED);
+
+        return redirect()->to(url('/platform/platform-maintenance-windows'))->with('success', 'Jadwal pemeliharaan dibatalkan dan notifikasi masuk antrean.');
+    }
+
+    /** @return array<string, mixed> */
+    private function shared(\App\Models\User $user, array $props): array
+    {
+        return [
+            'operator' => PlatformNavigation::operator($user),
+            'navigation' => PlatformNavigation::items('notifications'),
+            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
+            ...$props,
+        ];
+    }
+
+    /** @return array<string, string> */
+    private function tabActions(string $tab): array
+    {
+        return [
+            'broadcasts' => url('/platform/platform-broadcasts'),
+            'maintenance' => url('/platform/platform-maintenance-windows'),
+            'create_broadcast' => url('/platform/platform-broadcasts/create'),
+            'create_maintenance' => url('/platform/platform-maintenance-windows/create'),
+            'publish_base' => url('/platform/platform-broadcasts'),
+            'maintenance_base' => url('/platform/platform-maintenance-windows'),
+            'active_tab' => $tab,
+        ];
+    }
+
+    private function editor(Request $request, string $kind, PlatformBroadcast|PlatformMaintenanceWindow|null $record = null, ?\App\Models\User $user = null): Response
+    {
+        $user ??= $kind === 'broadcasts' ? $this->broadcastGuard($request) : $this->maintenanceGuard($request);
+
+        return Inertia::render('Platform/NotificationEditor', [
+            'operator' => PlatformNavigation::operator($user),
+            'navigation' => PlatformNavigation::items('notifications'),
+            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
+            'kind' => $kind,
+            'mode' => $record ? 'edit' : 'create',
+            'record' => $record ? $this->mapEditorRecord($record, $kind) : null,
+            'tenants' => Tenant::query()->orderBy('name')->get(['id', 'name'])->map(fn (Tenant $tenant): array => ['id' => $tenant->getKey(), 'name' => $tenant->name])->values(),
+            'actions' => $kind === 'broadcasts'
+                ? ['list' => url('/platform/platform-broadcasts'), 'save' => $record ? url('/platform/platform-broadcasts/'.$record->getKey()) : url('/platform/platform-broadcasts')]
+                : ['list' => url('/platform/platform-maintenance-windows'), 'save' => $record ? url('/platform/platform-maintenance-windows/'.$record->getKey()) : url('/platform/platform-maintenance-windows')],
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function validateBroadcast(Request $request): array
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:180'],
+            'body' => ['required', 'string', 'max:10000'],
+            'category' => ['required', 'in:informasi,teknis,pembaruan'],
+            'priority' => ['required', 'in:normal,penting,mendesak'],
+            'target_scope' => ['required', 'in:all,tenant'],
+            'tenant_id' => ['nullable', 'string', 'exists:tenants,id'],
+            'channels' => ['required', 'array', 'min:1'],
+            'channels.*' => ['string', 'in:inbox,whatsapp,push'],
+        ]);
+        if ($data['target_scope'] === PlatformBroadcast::TARGET_ALL) {
+            $data['tenant_id'] = null;
+        } elseif (! filled($data['tenant_id'] ?? null)) {
+            throw ValidationException::withMessages(['tenant_id' => 'Pesantren penerima wajib dipilih.']);
+        }
+
+        return $data;
+    }
+
+    /** @return array<string, mixed> */
+    private function validateMaintenance(Request $request): array
+    {
+        $data = $request->validate([
+            'service_key' => ['required', 'string', 'max:80'],
+            'service_label' => ['required', 'string', 'max:180'],
+            'title' => ['required', 'string', 'max:180'],
+            'description' => ['required', 'string', 'max:10000'],
+            'change_note' => ['nullable', 'string', 'max:5000'],
+            'target_scope' => ['required', 'in:all,tenant'],
+            'tenant_id' => ['nullable', 'string', 'exists:tenants,id'],
+            'starts_at' => ['nullable', 'date'],
+            'ends_at' => ['nullable', 'date'],
+            'channels' => ['required', 'array', 'min:1'],
+            'channels.*' => ['string', 'in:inbox,whatsapp,push'],
+        ]);
+        $data['channels'] = array_values(array_unique($data['channels']));
+
+        return $data;
+    }
+
+    /** @return array<string, mixed> */
+    private function mapEditorRecord(PlatformBroadcast|PlatformMaintenanceWindow $record, string $kind): array
+    {
+        if ($kind === 'broadcasts' && $record instanceof PlatformBroadcast) {
+            return [
+                'id' => $record->getKey(), 'title' => $record->title, 'body' => $record->body,
+                'category' => $record->category, 'priority' => $record->priority, 'target_scope' => $record->target_scope,
+                'tenant_id' => $record->tenant_id, 'channels' => $record->channels ?? [], 'status' => $record->status,
+            ];
+        }
+        if ($record instanceof PlatformMaintenanceWindow) {
+            return [
+                'id' => $record->getKey(), 'service_key' => $record->service_key, 'service_label' => $record->service_label,
+                'title' => $record->title, 'description' => $record->description, 'change_note' => $record->change_note,
+                'target_scope' => $record->target_scope, 'tenant_id' => $record->tenant_id, 'starts_at' => $record->starts_at?->format('Y-m-d\\TH:i'),
+                'ends_at' => $record->ends_at?->format('Y-m-d\\TH:i'), 'channels' => $record->channels ?? [], 'status' => $record->status,
+            ];
+        }
+
+        return [];
+    }
+
+    private function broadcastGuard(Request $request): \App\Models\User
+    {
+        $user = $request->user();
+        abort_unless($user instanceof \App\Models\User && PlatformBroadcastAccess::can($user), 403);
+
+        return $user;
+    }
+
+    private function maintenanceGuard(Request $request): \App\Models\User
+    {
+        $user = $request->user();
+        abort_unless($user instanceof \App\Models\User && $user->isPlatformSuperAdmin(), 403);
+
+        return $user;
+    }
+
+    private function status(Request $request, array $allowed): string
+    {
+        $status = $request->string('status')->toString();
+
+        return in_array($status, $allowed, true) ? $status : 'all';
+    }
+
+    private function search(Request $request): string
+    {
+        return mb_substr(trim($request->string('q')->toString()), 0, 120);
+    }
+
+    /** @return array<string, int> */
+    private function broadcastSummary($base): array
+    {
+        return [
+            'all' => (clone $base)->count(),
+            'draft' => (clone $base)->where('status', PlatformBroadcast::STATUS_DRAFT)->count(),
+            'published' => (clone $base)->where('status', PlatformBroadcast::STATUS_PUBLISHED)->count(),
+            'withdrawn' => (clone $base)->where('status', PlatformBroadcast::STATUS_WITHDRAWN)->count(),
+        ];
+    }
+
+    /** @return array<string, int> */
+    private function maintenanceSummary($base): array
+    {
+        return [
+            'all' => (clone $base)->count(),
+            'draft' => (clone $base)->where('status', PlatformMaintenanceWindow::STATUS_DRAFT)->count(),
+            'scheduled' => (clone $base)->where('status', PlatformMaintenanceWindow::STATUS_SCHEDULED)->count(),
+            'active' => (clone $base)->where('status', PlatformMaintenanceWindow::STATUS_ACTIVE)->count(),
+            'completed' => (clone $base)->where('status', PlatformMaintenanceWindow::STATUS_COMPLETED)->count(),
+            'cancelled' => (clone $base)->where('status', PlatformMaintenanceWindow::STATUS_CANCELLED)->count(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function mapBroadcast(PlatformBroadcast $broadcast): array
+    {
+        return [
+            'id' => $broadcast->getKey(),
+            'title' => $broadcast->title,
+            'body' => $broadcast->body,
+            'target' => $broadcast->target_scope === PlatformBroadcast::TARGET_ALL ? 'Semua pesantren aktif' : ($broadcast->tenant?->name ?? 'Pesantren terpilih'),
+            'channels' => collect($broadcast->channels ?? [])->map(fn (string $channel): string => match ($channel) {
+                'inbox' => 'Kotak masuk', 'whatsapp' => 'WhatsApp', 'push' => 'Push', default => $channel,
+            })->values()->all(),
+            'priority' => $broadcast->priority,
+            'priority_label' => match ($broadcast->priority) { 'mendesak' => 'Mendesak', 'penting' => 'Penting', default => 'Biasa' },
+            'status' => $broadcast->status,
+            'status_label' => match ($broadcast->status) { 'published' => 'Terbit', 'withdrawn' => 'Ditarik', default => 'Draf' },
+            'created_at' => $broadcast->created_at?->toIso8601String(),
+            'published_at' => $broadcast->published_at?->toIso8601String(),
+            'delivery_count' => (int) ($broadcast->deliveries_count ?? 0),
+            'edit_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/edit'),
+            'publish_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/publish'),
+            'withdraw_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/withdraw'),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function mapMaintenance(PlatformMaintenanceWindow $window): array
+    {
+        return [
+            'id' => $window->getKey(),
+            'title' => $window->title,
+            'service_label' => $window->service_label,
+            'description' => $window->description,
+            'target' => $window->target_scope === PlatformMaintenanceWindow::TARGET_ALL ? 'Semua pesantren' : ($window->tenant?->name ?? 'Pesantren terpilih'),
+            'channels' => collect($window->channels ?? [])->map(fn (string $channel): string => match ($channel) {
+                'inbox' => 'Kotak masuk', 'whatsapp' => 'WhatsApp', 'push' => 'Push', default => $channel,
+            })->values()->all(),
+            'status' => $window->status,
+            'status_label' => match ($window->status) {
+                'scheduled' => 'Terjadwal', 'active' => 'Berlangsung', 'completed' => 'Pulih', 'cancelled' => 'Dibatalkan', default => 'Draf',
+            },
+            'starts_at' => $window->starts_at?->toIso8601String(),
+            'ends_at' => $window->ends_at?->toIso8601String(),
+            'delivery_count' => (int) ($window->deliveries_count ?? 0),
+            'edit_url' => url('/platform/platform-maintenance-windows/'.$window->getKey().'/edit'),
+            'schedule_url' => url('/platform/platform-maintenance-windows/'.$window->getKey().'/schedule'),
+            'start_url' => url('/platform/platform-maintenance-windows/'.$window->getKey().'/start'),
+            'recover_url' => url('/platform/platform-maintenance-windows/'.$window->getKey().'/recover'),
+            'cancel_url' => url('/platform/platform-maintenance-windows/'.$window->getKey().'/cancel'),
+        ];
+    }
+}

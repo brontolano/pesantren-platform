@@ -27,15 +27,21 @@ class BroadcastWaJob implements ShouldQueue
 
     public function handle(BroadcastWaService $service): void
     {
-        if ($this->tenantId) {
+        $initDiSini = false;
+
+        if ($this->tenantId !== null && (! tenancy()->initialized
+            || (string) tenant()?->getTenantKey() !== $this->tenantId)) {
             tenancy()->initialize($this->tenantId);
+            $initDiSini = true;
         }
 
-        $broadcast = BroadcastWa::query()->with('template')->findOrFail($this->broadcastId);
-        $service->execute($broadcast);
-
-        if (tenancy()->initialized) {
-            tenancy()->end();
+        try {
+            $broadcast = BroadcastWa::query()->with('template')->findOrFail($this->broadcastId);
+            $service->execute($broadcast);
+        } finally {
+            if ($initDiSini && tenancy()->initialized) {
+                tenancy()->end();
+            }
         }
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Support\AppLauncher;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Modules\PPDB\Jobs\SendPesertaOtpJob;
@@ -57,7 +58,16 @@ class JemaahAuthFlowTest extends TestCase
     {
         $host = $prefix.'-'.Str::lower(Str::random(6)).'.localhost';
         $tenantId = explode('.', $host)[0];
-        $tenant = $this->createProvisionedTenant($tenantId, 'Pesantren Jemaah', $host);
+
+        // TemplateNotifikasiSeeder menulis ringkasan ke stdout. Tangkap output
+        // fixture agar test yang memanggil controller langsung tidak dianggap
+        // mencetak output tak terduga oleh PHPUnit.
+        ob_start();
+        try {
+            $tenant = $this->createProvisionedTenant($tenantId, 'Pesantren Jemaah', $host);
+        } finally {
+            ob_end_clean();
+        }
 
         return [$tenant, $host];
     }
@@ -74,7 +84,7 @@ class JemaahAuthFlowTest extends TestCase
 
         Queue::fake([SendPesertaOtpJob::class]);
 
-        $resp = $this->from("http://{$host}/jemaah/daftar")->post("http://{$host}/jemaah/daftar", [
+        $resp = $this->withTestingCsrfToken()->from("http://{$host}/jemaah/daftar")->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah Satu',
             'phone' => '081234500001',
         ], $this->hostHeaders($host));
@@ -108,12 +118,12 @@ class JemaahAuthFlowTest extends TestCase
 
         Queue::fake([SendPesertaOtpJob::class]);
 
-        $this->post("http://{$host}/jemaah/daftar", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah A',
             'phone' => '081234500002',
         ], $this->hostHeaders($host))->assertStatus(302);
 
-        $second = $this->from("http://{$host}/jemaah/daftar")->post("http://{$host}/jemaah/daftar", [
+        $second = $this->withTestingCsrfToken()->from("http://{$host}/jemaah/daftar")->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah B',
             'phone' => '081234500002',
         ], $this->hostHeaders($host));
@@ -145,7 +155,7 @@ class JemaahAuthFlowTest extends TestCase
         $staf->assignRole('bendahara');
         tenancy()->end();
 
-        $resp = $this->from("http://{$host}/jemaah/daftar")->post("http://{$host}/jemaah/daftar", [
+        $resp = $this->withTestingCsrfToken()->from("http://{$host}/jemaah/daftar")->post("http://{$host}/jemaah/daftar", [
             'name' => 'Penyusup',
             'phone' => '081234500099',
         ], $this->hostHeaders($host));
@@ -165,7 +175,11 @@ class JemaahAuthFlowTest extends TestCase
 
     public function test_launcher_jemaah_render_beranda_bukan_redirect_loop(): void
     {
-        [$tenant] = $this->bootTenant('loop');
+        [$tenant, $host] = $this->bootTenant('loop');
+        // Controller dipanggil langsung, bukan melalui HTTP kernel. Karena itu
+        // request container harus diganti eksplisit agar TenantLoginDomain
+        // melihat host tenant yang terdaftar.
+        $this->app->instance('request', Request::create("http://{$host}/", 'GET', [], [], [], $this->hostHeaders($host)));
 
         tenancy()->initialize($tenant);
         $jemaah = User::create([
@@ -196,14 +210,14 @@ class JemaahAuthFlowTest extends TestCase
 
         Queue::fake([SendPesertaOtpJob::class]);
 
-        $this->post("http://{$host}/jemaah/daftar", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah Aktif',
             'phone' => '081234500003',
         ], $this->hostHeaders($host))->assertStatus(302);
 
         $code = $this->captureCode($tenant, UserOtp::PURPOSE_JEMAAH_AKTIVASI);
 
-        $resp = $this->post("http://{$host}/jemaah/aktivasi", [
+        $resp = $this->withTestingCsrfToken()->post("http://{$host}/jemaah/aktivasi", [
             'identifier' => '081234500003',
             'kode' => $code,
             'password' => 'rahasiaJemaah1',
@@ -225,14 +239,14 @@ class JemaahAuthFlowTest extends TestCase
 
         Queue::fake([SendPesertaOtpJob::class]);
 
-        $this->post("http://{$host}/jemaah/daftar", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah Salah',
             'phone' => '081234500004',
         ], $this->hostHeaders($host))->assertStatus(302);
 
         $this->captureCode($tenant, UserOtp::PURPOSE_JEMAAH_AKTIVASI);
 
-        $resp = $this->from("http://{$host}/jemaah/aktivasi")->post("http://{$host}/jemaah/aktivasi", [
+        $resp = $this->withTestingCsrfToken()->from("http://{$host}/jemaah/aktivasi")->post("http://{$host}/jemaah/aktivasi", [
             'identifier' => '081234500004',
             'kode' => '000000',
             'password' => 'rahasiaJemaah1',
@@ -253,12 +267,12 @@ class JemaahAuthFlowTest extends TestCase
 
         Queue::fake([SendPesertaOtpJob::class]);
 
-        $this->post("http://{$host}/jemaah/daftar", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah Belum',
             'phone' => '081234500005',
         ], $this->hostHeaders($host))->assertStatus(302);
 
-        $resp = $this->from("http://{$host}/jemaah/login")->post("http://{$host}/jemaah/login", [
+        $resp = $this->withTestingCsrfToken()->from("http://{$host}/jemaah/login")->post("http://{$host}/jemaah/login", [
             'identifier' => '081234500005',
             'password' => 'apapunIni12',
         ], $this->hostHeaders($host));
@@ -273,14 +287,14 @@ class JemaahAuthFlowTest extends TestCase
 
         Queue::fake([SendPesertaOtpJob::class]);
 
-        $this->post("http://{$host}/jemaah/daftar", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah Login',
             'phone' => '081234500006',
         ], $this->hostHeaders($host))->assertStatus(302);
 
         $code = $this->captureCode($tenant, UserOtp::PURPOSE_JEMAAH_AKTIVASI);
 
-        $this->post("http://{$host}/jemaah/aktivasi", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/aktivasi", [
             'identifier' => '081234500006',
             'kode' => $code,
             'password' => 'rahasiaJemaah2',
@@ -288,9 +302,9 @@ class JemaahAuthFlowTest extends TestCase
         ], $this->hostHeaders($host))->assertStatus(302);
 
         // keluar dulu agar uji login bersih
-        $this->post("http://{$host}/jemaah/logout", [], $this->hostHeaders($host));
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/logout", [], $this->hostHeaders($host));
 
-        $resp = $this->from("http://{$host}/jemaah/login")->post("http://{$host}/jemaah/login", [
+        $resp = $this->withTestingCsrfToken()->from("http://{$host}/jemaah/login")->post("http://{$host}/jemaah/login", [
             'identifier' => '081234500006',
             'password' => 'rahasiaJemaah2',
         ], $this->hostHeaders($host));
@@ -307,38 +321,38 @@ class JemaahAuthFlowTest extends TestCase
         Queue::fake([SendPesertaOtpJob::class]);
 
         // daftar + aktivasi
-        $this->post("http://{$host}/jemaah/daftar", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/daftar", [
             'name' => 'Jemaah Reset',
             'phone' => '081234500007',
         ], $this->hostHeaders($host))->assertStatus(302);
         $aktivasiCode = $this->captureCode($tenant, UserOtp::PURPOSE_JEMAAH_AKTIVASI);
-        $this->post("http://{$host}/jemaah/aktivasi", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/aktivasi", [
             'identifier' => '081234500007',
             'kode' => $aktivasiCode,
             'password' => 'passwordLama12',
             'password_confirmation' => 'passwordLama12',
         ], $this->hostHeaders($host))->assertStatus(302);
-        $this->post("http://{$host}/jemaah/logout", [], $this->hostHeaders($host));
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/logout", [], $this->hostHeaders($host));
 
         // minta OTP reset
         Queue::fake([SendPesertaOtpJob::class]);
-        $this->from("http://{$host}/jemaah/lupa-password")->post("http://{$host}/jemaah/lupa-password", [
+        $this->withTestingCsrfToken()->from("http://{$host}/jemaah/lupa-password")->post("http://{$host}/jemaah/lupa-password", [
             'identifier' => '081234500007',
         ], $this->hostHeaders($host))->assertSessionHas('success');
 
         $resetCode = $this->captureCode($tenant, UserOtp::PURPOSE_JEMAAH_RESET);
 
-        $this->post("http://{$host}/jemaah/lupa-password/reset", [
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/lupa-password/reset", [
             'identifier' => '081234500007',
             'kode' => $resetCode,
             'password' => 'passwordBaru34',
             'password_confirmation' => 'passwordBaru34',
         ], $this->hostHeaders($host))->assertStatus(302);
 
-        $this->post("http://{$host}/jemaah/logout", [], $this->hostHeaders($host));
+        $this->withTestingCsrfToken()->post("http://{$host}/jemaah/logout", [], $this->hostHeaders($host));
 
         // login pakai password baru
-        $this->from("http://{$host}/jemaah/login")->post("http://{$host}/jemaah/login", [
+        $this->withTestingCsrfToken()->from("http://{$host}/jemaah/login")->post("http://{$host}/jemaah/login", [
             'identifier' => '081234500007',
             'password' => 'passwordBaru34',
         ], $this->hostHeaders($host))->assertSessionHasNoErrors();
@@ -363,6 +377,27 @@ class JemaahAuthFlowTest extends TestCase
 
         $this->actingAs($jemaah)
             ->get("http://{$host}/admin", $this->hostHeaders($host))
+            ->assertForbidden();
+    }
+
+    public function test_jemaah_session_dari_tenant_lain_ditolak(): void
+    {
+        [$tenantA] = $this->bootTenant('session-a');
+        [, $hostB] = $this->bootTenant('session-b');
+
+        tenancy()->initialize($tenantA);
+        $jemaahA = User::create([
+            'tenant_id' => $tenantA->id,
+            'name' => 'Jemaah Tenant A',
+            'phone' => '6281234500098',
+            'password' => 'rahasiaSession12',
+            'must_reset_password' => false,
+        ]);
+        $jemaahA->assignRole('jemaah');
+        tenancy()->end();
+
+        $this->actingAs($jemaahA)
+            ->withTestingCsrfToken()->post("http://{$hostB}/jemaah/logout", [], $this->hostHeaders($hostB))
             ->assertForbidden();
     }
 

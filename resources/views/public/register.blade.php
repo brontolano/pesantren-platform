@@ -39,6 +39,13 @@
                     atau
                     <a href="mailto:admin@brontolano.com?subject={{ rawurlencode('Tindak lanjut permohonan '.session('reference')) }}">email</a>.
                 </p>
+                @if (session('demo_login_url'))
+                    <p>
+                        Anda sudah dapat berlatih di ruang demo bersama. Status pengajuan dan riwayat keputusan
+                        tersedia di Profil setelah masuk.
+                    </p>
+                    <a class="btn" href="{{ session('demo_login_url') }}">Masuk ke ruang demo</a>
+                @endif
             </div>
         @else
             @if(isset($errors) && $errors->any())
@@ -64,13 +71,59 @@
                 <label>Nama kontak<input name="contact_name" value="{{ old('contact_name') }}" required maxlength="120"></label>
                 <label>Email<input type="email" name="email" value="{{ old('email') }}" required maxlength="180"></label>
                 <label>WhatsApp<input name="whatsapp" value="{{ old('whatsapp') }}" required maxlength="30"></label>
-                <label>Lokasi<input name="location" value="{{ old('location') }}" required maxlength="120"></label>
+                <label>Alamat lengkap<textarea name="location" required maxlength="500" rows="3">{{ old('location') }}</textarea></label>
+                <fieldset>
+                    <legend>Titik lokasi (opsional)</legend>
+                    <small>Anda dapat mengisi koordinat dari pin manual atau mengambil lokasi perangkat satu kali. Sistem tidak melakukan pelacakan terus-menerus.</small>
+                    <div class="location-grid">
+                        <label>Lintang<input id="registration-latitude" type="number" name="latitude" value="{{ old('latitude') }}" min="-90" max="90" step="0.0000001" inputmode="decimal"></label>
+                        <label>Bujur<input id="registration-longitude" type="number" name="longitude" value="{{ old('longitude') }}" min="-180" max="180" step="0.0000001" inputmode="decimal"></label>
+                    </div>
+                    <button id="use-device-location" class="btn secondary" type="button">Gunakan lokasi perangkat sekali</button>
+                    <span id="device-location-status" role="status" aria-live="polite"></span>
+                </fieldset>
                 <label>Jumlah unit<input type="number" name="unit_count" value="{{ old('unit_count') }}" min="1" max="10000"></label>
                 <label>Kebutuhan utama<textarea name="need" required maxlength="2000">{{ old('need') }}</textarea></label>
+                <label>Kata sandi ruang kerja<input type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password"><small>Minimal 12 karakter. Kata sandi ini dipakai setelah ruang kerja diaktifkan.</small></label>
+                <label>Ulangi kata sandi<input type="password" name="password_confirmation" required minlength="12" maxlength="72" autocomplete="new-password"></label>
                 <label class="check"><input type="checkbox" name="consent" value="1" required> Saya menyetujui data ini dipakai untuk meninjau permohonan.</label>
                 <button class="btn" type="submit">Kirim permohonan</button>
             </form>
         @endif
     </main>
+    @include('partials.central-chat')
+    <script>
+        (() => {
+            const button = document.getElementById('use-device-location');
+            const status = document.getElementById('device-location-status');
+            const latitude = document.getElementById('registration-latitude');
+            const longitude = document.getElementById('registration-longitude');
+
+            if (!button || !status || !latitude || !longitude) return;
+
+            button.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    status.textContent = 'Peramban ini tidak menyediakan lokasi perangkat. Isi koordinat secara manual.';
+                    return;
+                }
+
+                button.disabled = true;
+                status.textContent = 'Meminta lokasi satu kali…';
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        latitude.value = position.coords.latitude.toFixed(7);
+                        longitude.value = position.coords.longitude.toFixed(7);
+                        status.textContent = 'Lokasi terisi. Periksa kembali sebelum mengirim.';
+                        button.disabled = false;
+                    },
+                    () => {
+                        status.textContent = 'Lokasi tidak dapat diambil. Isi koordinat secara manual.';
+                        button.disabled = false;
+                    },
+                    { enableHighAccuracy: false, maximumAge: 0, timeout: 10000 },
+                );
+            });
+        })();
+    </script>
 </body>
 </html>

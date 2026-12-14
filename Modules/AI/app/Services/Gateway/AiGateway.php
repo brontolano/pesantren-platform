@@ -44,6 +44,7 @@ class AiGateway
         private readonly PiiRedactor $redactor,
         private readonly ContentSanitizer $sanitizer,
         private readonly PolicyEngine $policy,
+        private readonly AiRuntimeResolver $runtime,
     ) {}
 
     public function generate(AiGenerateRequest $request): AiGenerateResult
@@ -51,11 +52,22 @@ class AiGateway
         // T-A003: setiap panggilan generate menulis tepat 1 baris ai_audit_log
         // (sukses / degradasi / gagal) dengan breakdown latensi per langkah.
         $timer = new StepTimer;
+        $runtime = $this->runtime->resolve();
 
         // T-A002 pre-check anggaran: kill-switch aktif → balas santun "anggaran
         // habis" TANPA menyentuh provider (nol HTTP ke Ollama). Hanya berlaku
         // dalam konteks tenant — panggilan central (ai:health CLI) tak dimeter.
         $tenantId = tenancy()->initialized ? (string) tenant()?->getTenantKey() : null;
+
+        // Mode mandiri fail-closed: jangan diam-diam berpindah ke provider
+        // pusat karena itu mengubah batas data yang dipilih tenant.
+        if ($runtime->isIndependent() && ! $runtime->ready) {
+            $result = $this->runtimeUnavailableResult($runtime);
+            $meteran = $tenantId !== null ? $this->meterUsage($tenantId, $request, $result) : null;
+            $this->recordGenerateAudit($request, $timer, $result, meteran: $meteran);
+
+            return $result;
+        }
 
         $policyDecision = null;
 
@@ -65,12 +77,16 @@ class AiGateway
             if ($status->killSwitch) {
                 $result = new AiGenerateResult(
                     text: (string) config(
-                        'ai.metering.kill_switch_message',
+                        $runtime->isIndependent()
+                            ? 'ai.runtime.tenant_independent_unavailable_message'
+                            : 'ai.metering.kill_switch_message',
                         'Mohon maaf, anggaran AI bulan ini telah habis. Silakan hubungi admin untuk top-up kredit.',
                     ),
                     provider: 'null',
                     model: 'null',
                     degraded: true,
+                    runtimeScope: $runtime->scope,
+                    recommendCentral: $runtime->isIndependent(),
                 );
 
                 // Pagar #5: penolakan anggaran pun TETAP termeter (0 kredit).
@@ -97,6 +113,8 @@ class AiGateway
                     model: 'null',
                     degraded: false, // BUKAN degradasi — penolakan kebijakan.
                     ditolakPolicy: true,
+                    runtimeScope: $runtime->scope,
+                    recommendCentral: $runtime->isIndependent(),
                 );
 
                 $meteran = $this->meterUsage($tenantId, $request, $result);
@@ -124,6 +142,8 @@ class AiGateway
                 provider: 'null',
                 model: 'null',
                 degraded: true,
+                runtimeScope: $runtime->scope,
+                recommendCentral: $runtime->isIndependent(),
             );
 
             $meteran = $tenantId !== null ? $this->meterUsage($tenantId, $request, $result) : null;
@@ -149,14 +169,23 @@ class AiGateway
         try {
             $selection = $timer->measure(
                 'router',
-                fn (): ModelSelection => $this->router->resolve($request->agent, $request->tier),
+                fn (): ?ModelSelection => $runtime->selection($this->router, $request->agent, $request->tier),
             );
 
-            foreach ($this->chainFor($selection) as $name) {
+            if ($selection === null) {
+                $result = $this->runtimeUnavailableResult($runtime);
+                $meteran = $tenantId !== null ? $this->meterUsage($tenantId, $request, $result) : null;
+                $this->recordGenerateAudit($request, $timer, $result, meteran: $meteran, promptVersionId: $prompt->promptVersionId, pii: $piiMeta);
+
+                return $result;
+            }
+
+            foreach ($this->chainFor($selection, $runtime) as $name) {
                 $result = $timer->measure('provider', fn (): ?AiGenerateResult => $this->attempt(
                     $name,
                     fn (LlmProvider $provider, ModelSelection $sel): AiGenerateResult => $provider->generate($request, $sel),
                     $selection,
+                    $runtime,
                 ));
 
                 if ($result !== null) {
@@ -174,12 +203,13 @@ class AiGateway
                     $meteran = $tenantId !== null ? $this->meterUsage($tenantId, $request, $result) : null;
                     $this->recordGenerateAudit($request, $timer, $result, meteran: $meteran, promptVersionId: $prompt->promptVersionId, pii: $piiMeta);
 
-                    return $result;
+                    return $result->withRuntime($runtime->scope, $runtime->isIndependent());
                 }
             }
 
             // Semua provider nyata gagal/terbuka sirkuitnya → degradasi anggun.
-            $result = $this->makeProvider('null')->generate($request, $selection);
+            $result = $this->makeProvider('null')->generate($request, $selection)
+                ->withRuntime($runtime->scope, $runtime->isIndependent());
             $meteran = $tenantId !== null ? $this->meterUsage($tenantId, $request, $result) : null;
             $this->recordGenerateAudit($request, $timer, $result, meteran: $meteran, promptVersionId: $prompt->promptVersionId, pii: $piiMeta);
 
@@ -249,6 +279,33 @@ class AiGateway
             latencyMs: $result->latencyMs,
             raw: $result->raw,
             ditolakPolicy: $result->ditolakPolicy,
+            sitasi: $result->sitasi,
+            verdictSitasi: $result->verdictSitasi,
+            runtimeScope: $result->runtimeScope,
+            recommendCentral: $result->recommendCentral,
+        );
+    }
+
+    private function runtimeUnavailableResult(?AiRuntimeProfile $runtime = null): AiGenerateResult
+    {
+        $runtime ??= new AiRuntimeProfile(scope: AiRuntimeProfile::CENTRAL);
+        $message = $runtime->isIndependent()
+            ? (string) config(
+                'ai.runtime.tenant_independent_unavailable_message',
+                'AI mandiri pesantren sedang tidak tersedia. Silakan gunakan AI pusat atau hubungi admin pesantren.',
+            )
+            : (string) config(
+                'ai.gateway.degraded_message',
+                'Mohon maaf, asisten sedang sibuk. Silakan coba beberapa saat lagi.',
+            );
+
+        return new AiGenerateResult(
+            text: $message,
+            provider: 'null',
+            model: 'null',
+            degraded: true,
+            runtimeScope: $runtime->scope,
+            recommendCentral: $runtime->isIndependent(),
         );
     }
 
@@ -282,6 +339,7 @@ class AiGateway
             'token_keluar' => $result->completionTokens,
             'kredit' => $kredit,
             'degraded' => $result->degraded,
+            'runtime_scope' => $result->runtimeScope,
         ], $this->meteringKey($request, $result));
 
         // Pada duplikat, nilai tertagih = baris ledger lama (bukan hitungan
@@ -405,13 +463,19 @@ class AiGateway
             return []; // [K2] blokir kebijakan — NOL HTTP ke provider
         }
 
-        $selection = $this->router->resolveEmbedding($agent);
+        $runtime = $this->runtime->resolve();
+        $selection = $runtime->selection($this->router, $agent, 'embedding');
 
-        foreach ($this->chainFor($selection) as $name) {
+        if ($selection === null) {
+            return [];
+        }
+
+        foreach ($this->chainFor($selection, $runtime) as $name) {
             $result = $this->attempt(
                 $name,
                 fn (LlmProvider $provider, ModelSelection $sel): array => $provider->embed($inputs, $sel),
                 $selection,
+                $runtime,
             );
 
             if ($result !== null) {
@@ -428,9 +492,14 @@ class AiGateway
     public function circuitStates(): array
     {
         $states = [];
+        $runtime = $this->runtime->resolve();
 
-        foreach ($this->realProviderNames() as $name) {
-            $states[$name] = $this->breaker->state("provider:{$name}");
+        if ($runtime->isIndependent() && ! $runtime->ready) {
+            return [];
+        }
+
+        foreach ($this->providerNamesForRuntime() as $name) {
+            $states[$name] = $this->breaker->state($this->breakerKey($name, $runtime));
         }
 
         return $states;
@@ -440,8 +509,20 @@ class AiGateway
     public function providerHealth(): array
     {
         $report = [];
+        $runtime = $this->runtime->resolve();
 
-        foreach ($this->realProviderNames() as $name) {
+        if ($runtime->isIndependent() && ! $runtime->ready) {
+            return [
+                $runtime->provider ?? 'compatible' => [
+                    'ok' => false,
+                    'detail' => $runtime->detail,
+                    'models' => [],
+                    'latency_ms' => null,
+                ],
+            ];
+        }
+
+        foreach ($this->providerNamesForRuntime() as $name) {
             $report[$name] = $this->makeProvider($name)->health();
         }
 
@@ -462,9 +543,11 @@ class AiGateway
      * @param  callable(LlmProvider, ModelSelection): T  $call
      * @return T|null
      */
-    private function attempt(string $name, callable $call, ModelSelection $selection): mixed
+    private function attempt(string $name, callable $call, ModelSelection $selection, AiRuntimeProfile $runtime): mixed
     {
-        $breakerKey = "provider:{$name}";
+        // AI pusat berbagi breaker global; AI mandiri harus terisolasi per
+        // tenant agar kegagalan provider tenant A tidak memblokir tenant B.
+        $breakerKey = $this->breakerKey($name, $runtime);
 
         if (! $this->breaker->allowRequest($breakerKey)) {
             Log::info("AiGateway: sirkuit provider '{$name}' terbuka — dilewati, lanjut fallback.");
@@ -508,6 +591,15 @@ class AiGateway
 
             return null;
         }
+    }
+
+    private function breakerKey(string $name, AiRuntimeProfile $runtime): string
+    {
+        if ($runtime->isIndependent() && $runtime->tenantId !== null) {
+            return 'tenant:'.rawurlencode($runtime->tenantId).':provider:'.$name;
+        }
+
+        return "provider:{$name}";
     }
 
     private function isClientError(Throwable $e): bool
@@ -570,8 +662,15 @@ class AiGateway
      *
      * @return list<string>
      */
-    private function chainFor(ModelSelection $selection): array
+    private function chainFor(ModelSelection $selection, AiRuntimeProfile $runtime): array
     {
+        if ($runtime->isIndependent()) {
+            return array_values(array_filter(
+                [$selection->provider],
+                fn (string $name): bool => $name !== 'null' && $this->providerClass($name) !== null,
+            ));
+        }
+
         $chain = array_values(array_unique(array_merge(
             [$selection->provider],
             (array) config('ai.gateway.chain', []),
@@ -619,10 +718,30 @@ class AiGateway
     /** @return list<string> */
     private function realProviderNames(): array
     {
+        $active = array_merge(
+            (array) config('ai.gateway.chain', []),
+            array_map(
+                static fn (array $default): string => (string) ($default['provider'] ?? ''),
+                array_filter((array) config('ai.router.defaults', []), 'is_array'),
+            ),
+        );
+
         return array_values(array_filter(
-            array_keys((array) config('ai.gateway.providers', [])),
-            static fn (string $name): bool => $name !== 'null',
+            array_unique($active),
+            fn (string $name): bool => $name !== 'null' && $this->providerClass($name) !== null,
         ));
+    }
+
+    /** @return list<string> */
+    private function providerNamesForRuntime(): array
+    {
+        $runtime = $this->runtime->resolve();
+
+        if ($runtime->isIndependent()) {
+            return $runtime->provider !== null ? [$runtime->provider] : [];
+        }
+
+        return $this->realProviderNames();
     }
 
     private function providerClass(string $name): ?string

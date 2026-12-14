@@ -23,9 +23,9 @@ class RoleResource extends Resource
 
     protected static ?string $navigationLabel = 'Peran & Izin';
 
-    protected static ?string $modelLabel = 'Role';
+    protected static ?string $modelLabel = 'Peran';
 
-    protected static ?string $pluralModelLabel = 'Roles';
+    protected static ?string $pluralModelLabel = 'Peran & Izin';
 
     protected static ?int $navigationSort = 3;
 
@@ -63,7 +63,7 @@ class RoleResource extends Resource
                 ->unique(ignoreRecord: true)
                 ->maxLength(255),
             CheckboxList::make('permissions')
-                ->label('Permissions')
+                ->label('Izin')
                 ->relationship('permissions', 'name')
                 ->options(fn (): array => Permission::query()->orderBy('name')->pluck('name', 'id')->all())
                 ->columns(2)
@@ -78,11 +78,11 @@ class RoleResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('name')
-                    ->label('Role')
+                    ->label('Peran')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('permissions.name')
-                    ->label('Permissions')
+                    ->label('Izin')
                     ->badge()
                     ->limitList(4)
                     ->expandableLimitedList(),

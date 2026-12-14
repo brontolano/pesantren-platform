@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Platform;
+
+use App\Http\Controllers\Controller;
+use App\Models\PlatformDomainHealth;
+use App\Support\PlatformNavigation;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class PlatformDomainWebsiteController extends Controller
+{
+    public function __invoke(Request $request): Response
+    {
+        $user = $request->user();
+
+        abort_unless($user?->isPlatformSuperAdmin(), 403);
+
+        $status = $request->string('status')->toString();
+        $status = in_array($status, [
+            'normal', 'monitoring', 'slow', 'dns_mismatch', 'https_expired', 'unavailable',
+        ], true) ? $status : 'all';
+
+        $domainType = $request->string('domainType')->toString();
+        $domainType = in_array($domainType, ['website', 'subdomain'], true) ? $domainType : 'all';
+
+        $search = trim($request->string('search')->toString());
+        $search = mb_substr($search, 0, 120);
+
+        $query = PlatformDomainHealth::query()->with('tenant');
+
+        if ($status !== 'all') {
+            $query->where('status', $status);
+        }
+
+        if ($domainType !== 'all') {
+            $query->where('domain_type', $domainType);
+        }
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search): void {
+                $builder
+                    ->where('domain', 'like', '%'.$search.'%')
+                    ->orWhere('active_issue_key', 'like', '%'.$search.'%')
+                    ->orWhereHas('tenant', fn ($tenantQuery) => $tenantQuery->where('name', 'like', '%'.$search.'%'));
+            });
+        }
+
+        $statusOrder = "CASE status
+            WHEN 'dns_mismatch' THEN 1
+            WHEN 'https_expired' THEN 2
+            WHEN 'unavailable' THEN 3
+            WHEN 'slow' THEN 4
+            WHEN 'monitoring' THEN 5
+            WHEN 'normal' THEN 6
+            ELSE 7 END";
+
+        $rows = $query
+            ->orderByRaw($statusOrder)
+            ->orderBy('domain')
+            ->limit(500)
+            ->get()
+            ->map(fn (PlatformDomainHealth $health): array => [
+                'id' => $health->getKey(),
+                'tenant' => $health->tenant?->name ?: 'Platform',
+                'domain' => $health->domain,
+                'domain_type' => $health->domain_type,
+                'status' => $health->status,
+                'status_label' => self::statusLabel($health->status),
+                'response_ms' => $health->response_ms,
+                'http_status' => $health->http_status,
+                'https_expires_at' => optional($health->https_expires_at)?->toIso8601String(),
+                'last_checked_at' => optional($health->last_checked_at)?->toIso8601String(),
+                'active_issue' => $health->active_issue_key,
+                'fallback_active' => (bool) $health->fallback_active,
+                'fallback_domain' => $health->fallback_domain,
+            ])
+            ->values();
+
+        $summaryQuery = PlatformDomainHealth::query();
+
+        return Inertia::render('Platform/DomainWebsite', [
+            'operator' => PlatformNavigation::operator($user),
+            'navigation' => PlatformNavigation::items('domains'),
+            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
+            'domains' => $rows,
+            'summary' => [
+                'total' => (clone $summaryQuery)->count(),
+                'normal' => (clone $summaryQuery)->where('status', 'normal')->count(),
+                'attention' => (clone $summaryQuery)->problematic()->count(),
+                'last_checked_at' => (clone $summaryQuery)->max('last_checked_at'),
+            ],
+            'filters' => [
+                'status' => $status,
+                'domainType' => $domainType,
+                'search' => $search,
+            ],
+        ]);
+    }
+
+    private static function statusLabel(?string $status): string
+    {
+        return match ($status) {
+            'normal' => 'Normal',
+            'monitoring' => 'Dalam pemantauan',
+            'slow' => 'Lambat',
+            'dns_mismatch' => 'DNS salah arah',
+            'https_expired' => 'HTTPS bermasalah',
+            'unavailable' => 'Tidak dapat diakses',
+            default => 'Belum ada data',
+        };
+    }
+}

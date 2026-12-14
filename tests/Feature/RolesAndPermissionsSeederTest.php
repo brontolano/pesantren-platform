@@ -19,7 +19,7 @@ class RolesAndPermissionsSeederTest extends TestCase
         // (array_diff) agar penambahan role baru tak membuat test rapuh.
         $expectedRoles = [
             'admin_pesantren', 'asatidz', 'bendahara', 'bendahara_pusat', 'dewan_pembina',
-            'guru', 'guru_tahfidz', 'kasir', 'kepala', 'kepala_keuangan', 'keuangan',
+            'customer_service', 'guru', 'guru_tahfidz', 'kasir', 'kepala', 'kepala_keuangan', 'keuangan',
             'konselor', 'operator_divisi', 'pengelola_asrama', 'pengelola_uks', 'peserta',
             'super_admin', 'tu', 'wali',
         ];
@@ -38,5 +38,11 @@ class RolesAndPermissionsSeederTest extends TestCase
         // POS (POS-5): kasir & bendahara boleh operasikan POS.
         $this->assertTrue(Role::findByName('kasir')->hasPermissionTo('operate_pos'));
         $this->assertTrue(Role::findByName('bendahara')->hasPermissionTo('operate_pos'));
+        // Knowledge Chat pusat: hanya superadmin menerima bypass default; role
+        // tenant tidak ikut menerima permission pusat saat katalog disemai.
+        $this->assertTrue(Role::findByName('super_admin')->hasPermissionTo('central_chat.knowledge'));
+        $this->assertFalse(Role::findByName('admin_pesantren')->hasPermissionTo('central_chat.knowledge'));
+        $this->assertTrue(Role::findByName('customer_service')->hasPermissionTo('central_chat.operator'));
+        $this->assertFalse(Role::findByName('customer_service')->hasPermissionTo('central_chat.knowledge'));
     }
 }

@@ -5,12 +5,12 @@ namespace Tests\Feature;
 use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
 class TenantIsolationTest extends TestCase
 {
-    use RefreshDatabase;
+    use InteractsWithPpdbTestDatabase;
 
     private Tenant $tenantA;
 
@@ -24,11 +24,25 @@ class TenantIsolationTest extends TestCase
     {
         parent::setUp();
 
-        $this->tenantA = Tenant::create(['id' => 'tenant-a', 'name' => 'Tenant A', 'is_active' => true]);
-        $this->tenantA->domains()->create(['domain' => 'tenant-a.localhost']);
+        // Fokus suite ini adalah TenantScope dan batas query model. Pengujian
+        // route yang memakai database-per-tenant fisik dilakukan oleh fixture
+        // provisioned (mis. TenantAiChatIsolationTest). Menonaktifkan bootstrapper
+        // database di sini membuat fixture central tetap dapat dibungkus test
+        // tanpa mencoba CREATE DATABASE PostgreSQL di dalam transaksi.
+        config([
+            'tenancy.bootstrappers' => array_values(array_filter(
+                config('tenancy.bootstrappers', []),
+                static fn (string $bootstrapper): bool => $bootstrapper
+                    !== \Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+            )),
+        ]);
 
-        $this->tenantB = Tenant::create(['id' => 'tenant-b', 'name' => 'Tenant B', 'is_active' => true]);
-        $this->tenantB->domains()->create(['domain' => 'tenant-b.localhost']);
+        $this->ensurePpdbTestingSchemaReady(['tenants', 'domains', 'users', 'tenant_modules']);
+        $this->truncatePpdbTables(['tenant_modules', 'domains', 'tenants', 'users']);
+
+        $this->tenantA = $this->createTestTenant('tenant-a', 'Tenant A', 'tenant-a.localhost');
+
+        $this->tenantB = $this->createTestTenant('tenant-b', 'Tenant B', 'tenant-b.localhost');
 
         $this->userA = User::withoutGlobalScopes()->create([
             'name' => 'User A',

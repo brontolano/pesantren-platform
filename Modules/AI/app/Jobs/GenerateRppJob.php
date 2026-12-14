@@ -105,7 +105,12 @@ class GenerateRppJob implements ShouldBeUnique, ShouldQueue
     {
         $initDiSini = false;
 
-        if ($this->tenantId !== null && ! tenancy()->initialized) {
+        if ($this->tenantId !== null && (! tenancy()->initialized
+            || (string) tenant()?->getTenantKey() !== $this->tenantId)) {
+            if (tenancy()->initialized) {
+                tenancy()->end();
+            }
+
             try {
                 tenancy()->initialize($this->tenantId);
                 $initDiSini = true;

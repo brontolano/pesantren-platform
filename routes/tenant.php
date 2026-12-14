@@ -482,6 +482,7 @@ Route::middleware([
     Route::middleware('auth')->group(function () {
         Route::get('/akun', [AkunController::class, 'profil'])->name('tenant.akun.profil');
         Route::post('/akun/password', [AkunController::class, 'updatePassword'])->name('tenant.akun.password');
+        Route::post('/akun/pengajuan-ulang', [AkunController::class, 'resubmitApplication'])->name('tenant.akun.application.resubmit');
         Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('tenant.notifikasi.index');
     });
 

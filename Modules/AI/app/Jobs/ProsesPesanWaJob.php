@@ -55,74 +55,103 @@ class ProsesPesanWaJob implements ShouldQueue
     public function handle(WaBalasanService $balasan): void
     {
         // Pola IngestDocumentJob: pastikan konteks tenant yang BENAR.
+        $initDiSini = false;
+
         if (! tenancy()->initialized || (string) tenant()?->getTenantKey() !== $this->tenantId) {
             tenancy()->initialize($this->tenantId);
+            $initDiSini = true;
         }
 
-        $conversation = AiConversation::query()->find($this->conversationId);
-        if ($conversation === null) {
-            return; // sudah dibersihkan retensi — tidak ada yang diproses.
-        }
-
-        // Teks asli HANYA in-memory di sini.
-        $isi = Crypt::decryptString($this->isiTerenkripsi);
-        $kata = strtoupper(trim($isi));
-
-        // 1. Opt-out: hormati seketika, konfirmasi santun sekali (tanpa LLM).
-        if (in_array($kata, (array) config('ai.wa.kata_opt_out', ['STOP', 'BERHENTI']), true)) {
-            $conversation->update(['opt_out' => true]);
-            $balasan->balas($conversation, (string) config('ai.wa.balasan_opt_out'), ['jenis' => 'konfirmasi_opt_out']);
-
-            return;
-        }
-
-        // 2. Opt-in kembali.
-        if (in_array($kata, (array) config('ai.wa.kata_opt_in', ['MULAI']), true)) {
-            if ($conversation->opt_out) {
-                $conversation->update(['opt_out' => false]);
-                $balasan->balas($conversation, (string) config('ai.wa.balasan_opt_in'), ['jenis' => 'konfirmasi_opt_in']);
+        try {
+            $conversation = AiConversation::query()->find($this->conversationId);
+            if ($conversation === null) {
+                return; // sudah dibersihkan retensi — tidak ada yang diproses.
             }
 
-            return;
+            $masuk = AiMessage::query()->find($this->messageId);
+            if ($masuk === null || $this->sudahTerbalas($masuk)) {
+                return; // pesan sudah dibersihkan atau pernah dibalas.
+            }
+
+            // Teks asli HANYA in-memory di sini.
+            $isi = Crypt::decryptString($this->isiTerenkripsi);
+            $kata = strtoupper(trim($isi));
+
+            // 1. Opt-out: hormati seketika, konfirmasi santun sekali (tanpa LLM).
+            if (in_array($kata, (array) config('ai.wa.kata_opt_out', ['STOP', 'BERHENTI']), true)) {
+                $conversation->update(['opt_out' => true]);
+                $balasan->balas($conversation, (string) config('ai.wa.balasan_opt_out'), [
+                    'jenis' => 'konfirmasi_opt_out',
+                    'balasan_untuk' => $masuk->wa_message_id,
+                ]);
+
+                return;
+            }
+
+            // 2. Opt-in kembali.
+            if (in_array($kata, (array) config('ai.wa.kata_opt_in', ['MULAI']), true)) {
+                if ($conversation->opt_out) {
+                    $conversation->update(['opt_out' => false]);
+                    $balasan->balas($conversation, (string) config('ai.wa.balasan_opt_in'), [
+                        'jenis' => 'konfirmasi_opt_in',
+                        'balasan_untuk' => $masuk->wa_message_id,
+                    ]);
+                }
+
+                return;
+            }
+
+            // 3. Sudah opt-out → DIAM total.
+            if ($conversation->opt_out) {
+                return;
+            }
+
+            // 3b. T-A052 — status handoff: bot DIAM total (admin yang melayani
+            //     lewat Kotak Masuk WA). Pesan masuk SUDAH tersimpan oleh
+            //     webhook; di sini cukup beri tahu admin ada pesan menunggu.
+            //     STOP/MULAI tetap dihormati (sudah ditangani di atas).
+            if ($conversation->status === AiConversation::STATUS_HANDOFF) {
+                app(WaHandoffService::class)->notifikasiPesanMasuk($conversation);
+
+                return;
+            }
+
+            // 3c. Percakapan 'ditutup' hidup kembali saat wali menyapa lagi —
+            //     status Kotak Masuk tetap bermakna tanpa menghalangi layanan.
+            if ($conversation->status === AiConversation::STATUS_DITUTUP) {
+                $conversation->update(['status' => AiConversation::STATUS_AKTIF]);
+            }
+
+            // 4. T-A050 mode uji: balasan statis tanpa LLM.
+            if ($this->modeUjiAktif()) {
+                $balasan->balas($conversation, (string) config('ai.wa.balasan_mode_uji'), [
+                    'jenis' => 'mode_uji',
+                    'balasan_untuk' => $masuk->wa_message_id,
+                ]);
+
+                return;
+            }
+
+            // 5. T-A051 — pipeline chatbot wali: verifikasi → intent →
+            //    tool/template → free-form RAG (idempoten per wa_message_id).
+            app(WaChatService::class)->proses($conversation, $masuk, $isi);
+        } finally {
+            if ($initDiSini && tenancy()->initialized) {
+                tenancy()->end();
+            }
+        }
+    }
+
+    private function sudahTerbalas(AiMessage $masuk): bool
+    {
+        if ($masuk->wa_message_id === null) {
+            return false;
         }
 
-        // 3. Sudah opt-out → DIAM total.
-        if ($conversation->opt_out) {
-            return;
-        }
-
-        // 3b. T-A052 — status handoff: bot DIAM total (admin yang melayani
-        //     lewat Kotak Masuk WA). Pesan masuk SUDAH tersimpan oleh
-        //     webhook; di sini cukup beri tahu admin ada pesan menunggu.
-        //     STOP/MULAI tetap dihormati (sudah ditangani di atas).
-        if ($conversation->status === AiConversation::STATUS_HANDOFF) {
-            app(WaHandoffService::class)->notifikasiPesanMasuk($conversation);
-
-            return;
-        }
-
-        // 3c. Percakapan 'ditutup' hidup kembali saat wali menyapa lagi —
-        //     status Kotak Masuk tetap bermakna tanpa menghalangi layanan.
-        if ($conversation->status === AiConversation::STATUS_DITUTUP) {
-            $conversation->update(['status' => AiConversation::STATUS_AKTIF]);
-        }
-
-        // 4. T-A050 mode uji: balasan statis tanpa LLM.
-        if ($this->modeUjiAktif()) {
-            $balasan->balas($conversation, (string) config('ai.wa.balasan_mode_uji'), ['jenis' => 'mode_uji']);
-
-            return;
-        }
-
-        // 5. T-A051 — pipeline chatbot wali: verifikasi → intent →
-        //    tool/template → free-form RAG (idempoten per wa_message_id).
-        $masuk = AiMessage::query()->find($this->messageId);
-
-        if ($masuk === null) {
-            return; // pesan sudah dibersihkan retensi — tidak ada yang dibalas.
-        }
-
-        app(WaChatService::class)->proses($conversation, $masuk, $isi);
+        return AiMessage::query()
+            ->where('arah', AiMessage::ARAH_KELUAR)
+            ->where('meta->balasan_untuk', $masuk->wa_message_id)
+            ->exists();
     }
 
     /**

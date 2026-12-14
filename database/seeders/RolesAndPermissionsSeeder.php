@@ -134,6 +134,20 @@ class RolesAndPermissionsSeeder extends Seeder
             // 1-aplikasi (Fase 2c) — moderasi komentar publik (setujui/tolak
             // antrean). Hanya staf moderator (admin/TU/kepala).
             'moderasi_komentar',
+            // Blog Pusat — izin pusat tetap disemai di tenant agar katalog izin
+            // konsisten, tetapi gerbang aplikasi memerlukan tenant_id NULL.
+            'central_blog.write',
+            'central_blog.preview',
+            'central_blog.publish',
+            // Knowledge resmi Chat pusat — tidak diberikan ke role default
+            // selain super_admin; admin platform dapat mengaturnya pada role.
+            'central_chat.knowledge',
+            // Operator Live Chat pusat — gerbang aplikasi tetap mewajibkan
+            // tenant_id NULL agar role ini tidak memberi akses lintas tenant.
+            'central_chat.operator',
+            // Broadcast pusat — hanya pengguna pusat dengan izin ini yang dapat
+            // membuat dan mengirim pesan lintas-mitra.
+            'central_notifications.broadcast',
         ];
 
         foreach ($permissions as $permission) {
@@ -165,6 +179,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $rolePermissions = [
             'super_admin' => Permission::query()->pluck('name')->all(),
+            'customer_service' => [
+                'view_dashboard',
+                'central_chat.operator',
+            ],
             'admin_pesantren' => [
                 'view_dashboard',
                 'manage_users',

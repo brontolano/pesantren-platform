@@ -9,6 +9,11 @@ class PlatformSupportAttachmentController extends Controller
 {
     public function __invoke(PlatformSupportAttachment $attachment)
     {
+        // Attachment metadata is deliberately denormalized for tenant checks,
+        // so do not serve a row whose ticket belongs to another tenant. A
+        // malformed central row must be hidden even from platform operators.
+        abort_unless((string) $attachment->ticket?->tenant_id === (string) $attachment->tenant_id, 404);
+
         abort_unless(auth()->check(), 403);
 
         $user = auth()->user();

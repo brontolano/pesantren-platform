@@ -53,6 +53,15 @@ Pilih suite atau tes tertentu dengan meneruskan argumen PHPUnit/Laravel:
 .\scripts\test-local.ps1 tests/Feature/PlatformCommunicationPostgresTest.php
 ```
 
+Jika suite dijalankan dari service `app` Compose, gunakan database test terpisah dan environment testing secara eksplisit agar bootstrap tenancy tidak memakai loopback container atau mode `local`:
+
+```powershell
+docker compose exec -T postgres createdb -U postgres pesantren_test_asrama_solo
+docker compose exec -T -e APP_ENV=testing -e TEST_DB_HOST=postgres -e TEST_DB_PORT=5432 -e TEST_DB_USERNAME=postgres -e TEST_DB_PASSWORD=secret -e TEST_DB_DATABASE=pesantren_test_asrama_solo app php artisan test tests/Feature/PlatformOperationsConsoleTest.php --no-ansi
+```
+
+Perintah `createdb` hanya perlu dijalankan sekali dan akan gagal bila database sudah ada. Base `Tests\\TestCase` dan trait database menerima `TEST_DB_*` dengan fallback ke `DB_*`; gunakan hanya database disposable, jangan arahkan ke database produksi.
+
 Skrip memakai kredensial pengujian yang sama dengan `phpunit.xml` dan memastikan hanya database `pesantren_test_asrama_solo` yang dipilih. Tes dapat menjalankan migrasi dan menghapus data pada database itu; jangan arahkan konfigurasi ini ke database produksi.
 
 Di Windows sandbox, PostgreSQL portable mungkin tidak dapat memulai proses server karena pembatasan restricted token. Bila database sudah berjalan, skrip cukup memeriksa koneksi dan meneruskan tes. Jika perlu menyalakan server, jalankan skrip dari PowerShell lokal.

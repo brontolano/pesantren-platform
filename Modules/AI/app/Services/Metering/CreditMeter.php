@@ -61,7 +61,7 @@ class CreditMeter
      *
      * @param  array{agent_key: string, channel?: string, provider: string, model: string,
      *               tier: string, token_masuk?: ?int, token_keluar?: ?int,
-     *               kredit: float, degraded?: bool, referensi?: ?string}  $data
+     *               kredit: float, degraded?: bool, runtime_scope?: ?string, referensi?: ?string}  $data
      */
     public function catat(string $tenantId, array $data, string $idempotencyKey): AiCreditLedger
     {
@@ -236,6 +236,7 @@ class CreditMeter
                 'token_keluar' => $data['token_keluar'] ?? null,
                 'kredit' => $kredit,
                 'degraded' => (bool) ($data['degraded'] ?? false),
+                'runtime_scope' => $data['runtime_scope'] ?? null,
                 'idempotency_key' => $idempotencyKey,
                 'created_at' => now(),
             ]);

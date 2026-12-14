@@ -6,7 +6,7 @@
         kebijakan sensitif baru berlaku setelah disetujui Kyai/Mudir.
     </div>
 
-    {{-- gap-136: status infrastruktur AI (read-only) — Ollama, antrian, anggaran. --}}
+    {{-- gap-136: status infrastruktur AI (read-only) — provider, antrian, anggaran. --}}
     @php($infra = $this->statusInfra())
     <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
         <div class="flex items-center gap-2">
@@ -24,7 +24,7 @@
             <div class="rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40">
                 <dt class="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">
                     <span class="inline-block h-2.5 w-2.5 shrink-0 rounded-full {{ $providerOk ? 'bg-green-500' : 'bg-red-500' }}"></span>
-                    Mesin AI (Ollama)
+                    Provider AI
                 </dt>
                 <dd class="mt-1.5 space-y-1.5 text-xs text-gray-600 dark:text-gray-300">
                     @forelse ($infra['provider'] as $p)
@@ -66,6 +66,19 @@
                 </dd>
             </div>
         </dl>
+    </div>
+
+    @php($runtime = $infra['runtime'] ?? ['status' => 'unknown', 'detail' => 'Belum ada data'])
+    <div class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800">
+        <h2 class="text-base font-semibold text-gray-800 dark:text-gray-100">Sumber AI tenant</h2>
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+            {{ $runtime['detail'] ?? 'Belum ada data' }}
+        </p>
+        @if (($runtime['scope'] ?? null) === 'tenant_independent')
+            <p class="mt-2 text-xs text-amber-700 dark:text-amber-300">Jika provider mandiri gagal atau kuota habis, AI berhenti sementara dan sistem merekomendasikan AI pusat. Tidak ada fallback diam-diam.</p>
+        @else
+            <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Permintaan tenant tetap melewati AiGateway dengan provider AI pusat.</p>
+        @endif
     </div>
 
     {{-- T-A012: tautan ringkasan utk kyai — tampil selama ada pengajuan menunggu. --}}

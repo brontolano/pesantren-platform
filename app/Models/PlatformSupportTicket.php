@@ -44,6 +44,13 @@ class PlatformSupportTicket extends Model
         return $this->belongsTo(User::class, 'assigned_to_user_id');
     }
 
+    public function activeIncident(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(PlatformIncident::class, 'support_ticket_id')
+            ->whereIn('status', ['active', 'recovering'])
+            ->latestOfMany('started_at');
+    }
+
     public function getConnectionName(): ?string
     {
         return config('tenancy.database.central_connection', parent::getConnectionName());

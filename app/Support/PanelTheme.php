@@ -16,8 +16,8 @@ use App\Models\Setting;
  * - WARNA = preset palet (header sidebar, item aktif, warna primer Filament)
  *           untuk tema tanpa palet bawaan (berbasis var --tema-* di theme.css).
  *
- *   Tema 'bawaan' TANPA 'cssEntry' → build theme.css standar; tampilan
- *   Filament default tetap utuh (aman untuk AlbaKids/tenant tanpa pilihan).
+ *   Tema 'bawaan' TANPA 'cssEntry' → build theme.css Tema 01; key lama tetap
+ *   dipertahankan agar tenant yang belum memilih tema tidak kehilangan akses.
  *   Tema LAMA buatan sendiri (slate-pro/glass/corporate/midnight/warm/aurora/
  *   nature/neon) DIHAPUS BERSIH — Setting lama yang masih menyimpannya jatuh
  *   mulus ke 'bawaan' (lihat theme()).
@@ -45,15 +45,15 @@ class PanelTheme
      */
     public const THEMES = [
         'bawaan' => [
-            'label' => 'Standar (Ruang Kerja Modern)',
-            'desc' => 'Sidebar ringkas, permukaan terang yang bersih, dan status kerja yang mudah dibaca.',
+            'label' => 'Tema 01 — Ruang Kendali Pesantren.online',
+            'desc' => 'Ruang kerja operasional dengan hierarki jelas, antrean kerja yang mudah dipindai, dan identitas Pesantren.online.',
             'topNav' => false,
             'bodyClass' => null,
             'category' => 'sidebar',
             'icon' => 'heroicon-o-rectangle-group',
             'thumbnail' => '/images/theme-thumbnails/bawaan.svg',
             'recommended_roles' => ['admin_pesantren', 'tu', 'operator_divisi'],
-            'features' => ['Tampilan modern dan tenang', 'Navigasi mudah dipindai', 'Nyaman di layar kecil', 'Netral untuk semua peran'],
+            'features' => ['Hirarki kerja yang jelas', 'Navigasi mudah dipindai', 'Nyaman di layar kecil', 'Fondasi untuk tema berikutnya'],
             'efficiency' => 'normal',
             'typography' => 'Plus Jakarta Sans',
         ],

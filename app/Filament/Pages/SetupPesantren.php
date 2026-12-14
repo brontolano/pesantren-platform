@@ -4,10 +4,12 @@ namespace App\Filament\Pages;
 
 use App\Models\ModuleRegistry;
 use App\Models\Setting;
+use App\Models\Tenant;
 use App\Models\User;
 use App\Services\KebijakanService;
 use App\Services\MediaRegistrar;
 use App\Services\ModuleService;
+use App\Services\PlatformTenantLocationHistoryService;
 use App\Services\StorageQuotaService;
 use App\Services\TenantHealthCheck;
 use App\Support\KebijakanRegistry;
@@ -22,6 +24,7 @@ use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
@@ -115,6 +118,7 @@ class SetupPesantren extends Page implements HasForms
         $this->awam = UiMode::simple();
 
         $svc = app(KebijakanService::class);
+        $tenant = tenancy()->initialized ? tenant() : null;
         $lembaga = Lembaga::query()->first();
         $periode = PeriodeAkademik::query()->where('is_active', true)->first();
         $istilah = is_array($v = Setting::getTenantValue(IstilahRegistry::SETTING_KEY)) ? $v : [];
@@ -125,6 +129,9 @@ class SetupPesantren extends Page implements HasForms
             'penanggung_jawab_user_id' => $penanggungJawab?->getKey() ?? auth()->id(),
             'nama' => Setting::getTenantStringValue('branding_name'),
             'tagline' => Setting::getTenantStringValue('branding_tagline'),
+            'contact_address' => $tenant?->getAttribute('contact_address') ?? $tenant?->getAttribute('address'),
+            'location_latitude' => $tenant?->getAttribute('location_latitude'),
+            'location_longitude' => $tenant?->getAttribute('location_longitude'),
             'preset' => null, // jangan auto-terapkan ulang
             'labels' => [
                 'santri' => $istilah['santri'] ?? null,
@@ -210,6 +217,25 @@ class SetupPesantren extends Page implements HasForms
                         TextInput::make('tagline')
                             ->label('Tagline / slogan (opsional)')
                             ->maxLength(255),
+                        Textarea::make('contact_address')
+                            ->label('Alamat lengkap lembaga')
+                            ->rows(3)
+                            ->maxLength(500)
+                            ->helperText('Dapat diperbarui Admin Mitra kapan saja. Perubahan tercatat untuk tim pusat.'),
+                        TextInput::make('location_latitude')
+                            ->label('Latitude titik lokasi (opsional)')
+                            ->numeric()
+                            ->minValue(-90)
+                            ->maxValue(90)
+                            ->nullable()
+                            ->rules(['nullable', 'numeric', 'between:-90,90', 'required_with:data.location_longitude']),
+                        TextInput::make('location_longitude')
+                            ->label('Longitude titik lokasi (opsional)')
+                            ->numeric()
+                            ->minValue(-180)
+                            ->maxValue(180)
+                            ->nullable()
+                            ->rules(['nullable', 'numeric', 'between:-180,180', 'required_with:data.location_latitude']),
                         FileUpload::make('logo')
                             ->label('Logo (opsional)')
                             ->image()
@@ -411,6 +437,35 @@ class SetupPesantren extends Page implements HasForms
     {
         $selesai = [];
 
+        // TEN-02 / REG-01: alamat dan titik lokasi adalah profil operasional
+        // tenant, bukan setting website publik. Simpan di registry pusat dan
+        // catat snapshot agar Detail Mitra dapat menampilkan riwayatnya.
+        if (tenancy()->initialized && (array_key_exists('contact_address', $data)
+            || array_key_exists('location_latitude', $data)
+            || array_key_exists('location_longitude', $data))) {
+            $this->validateLocation($data);
+            /** @var Tenant $tenant */
+            $tenant = tenant();
+            $updates = [];
+            if (array_key_exists('contact_address', $data)) {
+                $updates['contact_address'] = filled($data['contact_address'] ?? null)
+                    ? trim((string) $data['contact_address'])
+                    : null;
+            }
+            if (array_key_exists('location_latitude', $data)) {
+                $updates['location_latitude'] = filled($data['location_latitude'] ?? null)
+                    ? number_format((float) $data['location_latitude'], 7, '.', '')
+                    : null;
+            }
+            if (array_key_exists('location_longitude', $data)) {
+                $updates['location_longitude'] = filled($data['location_longitude'] ?? null)
+                    ? number_format((float) $data['location_longitude'], 7, '.', '')
+                    : null;
+            }
+            $tenant->forceFill($updates)->save();
+            app(PlatformTenantLocationHistoryService::class)->record($tenant, auth()->user(), 'tenant_admin');
+        }
+
         // TEN-04: penanggung jawab disimpan di Setting tenant-scoped. Payload
         // lama tanpa field ini tetap kompatibel untuk pemanggil non-UI; wizard
         // selalu mengirim nilai karena field-nya required dan mount() mengisi
@@ -527,6 +582,31 @@ class SetupPesantren extends Page implements HasForms
         // Tandai fondasi selesai HANYA bila langkah wajib lengkap.
         if ($this->wajibLengkap()) {
             Setting::updateOrCreate(['key' => 'setup.selesai'], ['value' => ['at' => now()->toIso8601String()]]);
+        }
+    }
+
+    private function validateLocation(array $data): void
+    {
+        $latitude = $data['location_latitude'] ?? null;
+        $longitude = $data['location_longitude'] ?? null;
+        $hasLatitude = filled($latitude);
+        $hasLongitude = filled($longitude);
+
+        if ($hasLatitude && (! is_numeric($latitude) || (float) $latitude < -90 || (float) $latitude > 90)) {
+            throw ValidationException::withMessages([
+                'data.location_latitude' => 'Latitude harus berada di antara -90 dan 90.',
+            ]);
+        }
+        if ($hasLongitude && (! is_numeric($longitude) || (float) $longitude < -180 || (float) $longitude > 180)) {
+            throw ValidationException::withMessages([
+                'data.location_longitude' => 'Longitude harus berada di antara -180 dan 180.',
+            ]);
+        }
+        if ($hasLatitude xor $hasLongitude) {
+            throw ValidationException::withMessages([
+                'data.location_latitude' => 'Latitude dan longitude harus diisi berpasangan.',
+                'data.location_longitude' => 'Latitude dan longitude harus diisi berpasangan.',
+            ]);
         }
     }
 

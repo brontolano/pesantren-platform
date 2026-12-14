@@ -179,5 +179,6 @@
 </main>
 
 @include('partials.public-footer')
+@include('partials.central-chat')
 
 </body></html>

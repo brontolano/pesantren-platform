@@ -270,7 +270,18 @@ class AiIngestRagTest extends TestCase
             $job->handle($this->service());
             $this->fail('Job seharusnya melempar saat embedding gagal.');
         } catch (\RuntimeException $e) {
+            // Simulasikan worker long-running yang masih membawa konteks
+            // tenant lain ketika callback failed() dipanggil. Status gagal
+            // wajib ditulis ke DB tenant pada payload job, bukan DB yang
+            // kebetulan sedang aktif.
+            $tenantLain = $this->createRuntimeTenant('ragwrong', 'Pesantren ragwrong');
+            tenancy()->initialize($tenantLain);
+
             $job->failed($e); // simulasi percobaan terakhir habis
+        }
+
+        if (! tenancy()->initialized) {
+            tenancy()->initialize($tenant);
         }
 
         $source->refresh();

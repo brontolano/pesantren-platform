@@ -13,6 +13,7 @@ use Modules\AI\Console\AiFaqMiningCommand;
 use Modules\AI\Console\AiHealthCommand;
 use Modules\AI\Console\AiLaporanEskalasiCommand;
 use Modules\AI\Console\AiPromptCommand;
+use App\Console\Commands\PlatformAiTenantHealthCommand;
 use Modules\AI\Filament\Pages\EskalasiTanyaUstadz;
 use Modules\AI\Filament\Pages\GeneratorRpp;
 use Modules\AI\Filament\Pages\GeneratorSoal;
@@ -20,7 +21,6 @@ use Modules\AI\Filament\Pages\IkhtisarKitab;
 use Modules\AI\Filament\Pages\KotakMasukWa;
 use Modules\AI\Filament\Pages\PengaturanAi;
 use Modules\AI\Filament\Pages\PersetujuanAi;
-use Modules\AI\Filament\Pages\SuaraPasar;
 use Modules\AI\Filament\Pages\SumberPengetahuan;
 use Modules\AI\Filament\Pages\UsulanFaq;
 use Modules\AI\Services\Gateway\AiGateway;
@@ -78,6 +78,7 @@ class AIServiceProvider extends ServiceProvider
                 AiBersihkanPercakapanCommand::class,
                 AiEvalCommand::class,
                 AiFaqMiningCommand::class,
+                PlatformAiTenantHealthCommand::class,
             ]);
         }
     }
@@ -107,9 +108,8 @@ class AIServiceProvider extends ServiceProvider
     }
 
     /**
-     * T-A011 — daftarkan halaman Filament modul ke panel TENANT (dan sejak
-     * T-A013 juga ke panel PLATFORM 'admin') tanpa menyentuh PanelProvider
-     * aplikasi (Aturan Emas: file hanya Modules/AI).
+     * T-A011 — daftarkan halaman Filament modul ke panel TENANT tanpa
+     * menyentuh PanelProvider aplikasi (Aturan Emas: file hanya Modules/AI).
      *
      * Panel Filament v5 dibangun malas (lazy) saat PanelRegistry di-resolve
      * lewat callback `resolving` (lihat Filament\Facades\Filament::registerPanel).
@@ -132,11 +132,9 @@ class AIServiceProvider extends ServiceProvider
                 UsulanFaq::class,
             ]);
 
-            // T-A013 — dashboard internal "Suara Pasar" di panel PLATFORM
-            // (central, super_admin only — BUKAN panel tenant).
-            $registry->get('admin')?->pages([
-                SuaraPasar::class,
-            ]);
+            // Dashboard telemetry riset lama `SuaraPasar` tetap disimpan sebagai
+            // class bridge dan dapat diuji langsung, tetapi tidak lagi
+            // diregistrasikan sebagai surface user-facing panel pusat Theme 1.
         };
 
         if ($this->app->resolved(PanelRegistry::class)) {

@@ -33,13 +33,13 @@ trait InteractsWithPpdbTestDatabase
     protected function configurePpdbTestingDatabase(): void
     {
         Config::set('database.default', 'pgsql');
-        Config::set('database.connections.pgsql.host', '127.0.0.1');
-        Config::set('database.connections.pgsql.port', '5432');
-        // TEST_DB_DATABASE: override utk sesi/worktree paralel — dua sesi yang
-        // berbagi satu DB test saling TRUNCATE/DROP (FK violation acak masif).
+        Config::set('database.connections.pgsql.host', env('TEST_DB_HOST', env('DB_HOST', '127.0.0.1')));
+        Config::set('database.connections.pgsql.port', env('TEST_DB_PORT', env('DB_PORT', '5432')));
+        // TEST_DB_* dapat dioverride untuk container atau sesi/worktree paralel;
+        // dua sesi yang berbagi satu DB test saling TRUNCATE/DROP (FK violation acak masif).
         Config::set('database.connections.pgsql.database', env('TEST_DB_DATABASE', 'pesantren_platform_test'));
-        Config::set('database.connections.pgsql.username', env('DB_USERNAME', 'postgres'));
-        Config::set('database.connections.pgsql.password', env('DB_PASSWORD', 'secret'));
+        Config::set('database.connections.pgsql.username', env('TEST_DB_USERNAME', env('DB_USERNAME', 'postgres')));
+        Config::set('database.connections.pgsql.password', env('TEST_DB_PASSWORD', env('DB_PASSWORD', 'secret')));
         Config::set('database.connections.tenant', Config::get('database.connections.pgsql'));
     }
 
@@ -60,6 +60,11 @@ trait InteractsWithPpdbTestDatabase
 
         if (! Schema::connection('pgsql')->hasTable('migrations') || ! $this->allTablesExist($requiredTables)) {
             Artisan::call('migrate:fresh', ['--force' => true]);
+        } else {
+            // Schema test yang sudah dibuat sebelumnya tetap perlu menerima
+            // migration baru; hanya memeriksa keberadaan tabel tidak cukup
+            // ketika perubahan menambah kolom pada tabel lama.
+            Artisan::call('migrate', ['--force' => true]);
         }
 
         static::$ppdbTestingSchemaReady = true;
@@ -166,5 +171,33 @@ trait InteractsWithPpdbTestDatabase
         DB::setDefaultConnection('pgsql');
 
         return $tenant->fresh();
+    }
+
+    protected function cleanupProvisionedTenantDatabase(string $id): void
+    {
+        $this->configurePpdbTestingDatabase();
+
+        if (function_exists('tenancy') && tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        DB::disconnect('tenant');
+        DB::purge('tenant');
+
+        $tenant = Tenant::withoutGlobalScopes()->find($id);
+        if ($tenant === null) {
+            $tenant = new Tenant();
+            $tenant->id = $id;
+        }
+
+        $manager = $tenant->database()->manager();
+        if ($manager->databaseExists($tenant->database()->getName())) {
+            $manager->deleteDatabase($tenant);
+        }
+
+        // Central tenant rows are cleared by the test suite's TRUNCATE fixture.
+        // Do not delete them here: append-only audit/ledger triggers may reject
+        // the cascade even though the physical tenant database is disposable.
+        DB::purge('tenant');
     }
 }

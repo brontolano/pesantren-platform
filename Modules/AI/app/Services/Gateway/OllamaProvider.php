@@ -117,9 +117,15 @@ class OllamaProvider implements LlmProvider
             ->values()
             ->all();
 
+        $hasModel = $models !== [];
+
         return [
-            'ok' => true,
-            'detail' => 'Terhubung, '.count($models).' model tersedia',
+            // Endpoint yang hidup tanpa model belum dapat melayani generate;
+            // runtime gate harus fail-closed agar tidak menyatakan Chat siap.
+            'ok' => $hasModel,
+            'detail' => $hasModel
+                ? 'Terhubung, '.count($models).' model tersedia'
+                : 'Terhubung, tetapi tidak ada model tersedia',
             'models' => $models,
             'latency_ms' => (int) ((hrtime(true) - $start) / 1_000_000),
         ];

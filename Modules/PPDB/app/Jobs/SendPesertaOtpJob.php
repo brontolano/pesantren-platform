@@ -53,8 +53,12 @@ class SendPesertaOtpJob implements ShouldQueue
 
     public function handle(TemplateRenderer $renderer, WaGatewayService $gateway): void
     {
-        if ($this->tenantId) {
+        $initDiSini = false;
+
+        if ($this->tenantId !== null && (! tenancy()->initialized
+            || (string) tenant()?->getTenantKey() !== $this->tenantId)) {
             tenancy()->initialize($this->tenantId);
+            $initDiSini = true;
         }
 
         try {
@@ -84,7 +88,7 @@ class SendPesertaOtpJob implements ShouldQueue
 
             throw $e; // biarkan queue retry sesuai backoff
         } finally {
-            if (tenancy()->initialized) {
+            if ($initDiSini && tenancy()->initialized) {
                 tenancy()->end();
             }
         }

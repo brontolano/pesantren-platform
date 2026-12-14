@@ -24,15 +24,23 @@ class PushNotificationService
     /** True bila user punya minimal 1 subscription push aktif. */
     public function hasSubscription(User $user): bool
     {
+        if (! $this->belongsToCurrentTenant($user)) {
+            return false;
+        }
+
         return PushSubscription::query()->where('user_id', $user->id)->exists();
     }
 
-    public function send(User $user, string $title, string $body, ?string $url = null): void
+    public function send(User $user, string $title, string $body, ?string $url = null): bool
     {
+        if (! $this->belongsToCurrentTenant($user)) {
+            return false;
+        }
+
         $subscriptions = PushSubscription::query()->where('user_id', $user->id)->get();
 
         if ($subscriptions->isEmpty()) {
-            return;
+            return false;
         }
 
         $publicKey = (string) config('services.webpush.public_key');
@@ -41,7 +49,7 @@ class PushNotificationService
 
         if ($publicKey === '' || $privateKey === '') {
             // Belum dikonfigurasi di VPS: jangan gagal berisik, cukup lewati.
-            return;
+            return false;
         }
 
         $webPush = new WebPush([
@@ -69,11 +77,13 @@ class PushNotificationService
             );
         }
 
+        $sent = false;
         foreach ($webPush->flush() as $report) {
             $endpoint = $report->getRequest()->getUri()->__toString();
 
             try {
                 if ($report->isSuccess()) {
+                    $sent = true;
                     $this->logService->create([
                         'jenis' => 'direct',
                         'channel' => 'push',
@@ -106,5 +116,14 @@ class PushNotificationService
                 Log::warning('PushNotificationService: gagal proses laporan kirim', ['error' => $e->getMessage()]);
             }
         }
+
+        return $sent;
+    }
+
+    private function belongsToCurrentTenant(User $user): bool
+    {
+        return tenancy()->initialized
+            && $user->tenant_id !== null
+            && (string) $user->tenant_id === (string) tenant()->getTenantKey();
     }
 }

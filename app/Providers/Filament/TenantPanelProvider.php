@@ -11,6 +11,7 @@ use App\Filament\Pages\KesiapanEmis;
 use App\Filament\Pages\PlatformInbox;
 use App\Filament\Pages\TenantDashboard;
 use App\Filament\Pages\TenantSupport;
+use App\Filament\Pages\TenantVisits;
 use App\Filament\Resources\Approval\ApprovalRequestResource;
 use App\Filament\Resources\Approval\ApprovalRuleResource;
 use App\Filament\Resources\Audit\AuditLogResource;
@@ -203,8 +204,8 @@ class TenantPanelProvider extends PanelProvider
         // dobel dengan discoverPages karena getPages() = array_unique.
         // WP-07: SidangKenaikan didaftar eksplisit (pola layar kerja).
         $pages = $ringkas
-            ? [Dashboard::class, PlatformInbox::class, TenantSupport::class]
-            : [TenantDashboard::class, PlatformInbox::class, TenantSupport::class, PratinjauKhidmah::class, SidangKenaikan::class, GenerateThr::class, GridNilai::class, RekapJurnalKbm::class, KesiapanEmis::class, LogGerbangPanel::class, PengajuanJengukPanel::class, ModerasiPesanWali::class, KebijakanPesantren::class, ProfilMutuSantri::class, MutuKelas::class, MutuLembaga::class, KasirKantin::class, RekonKantin::class, PiketHariIni::class, CadanganPemulihan::class, CadanganWebsite::class];
+            ? [Dashboard::class, PlatformInbox::class, TenantVisits::class, TenantSupport::class]
+            : [TenantDashboard::class, PlatformInbox::class, TenantVisits::class, TenantSupport::class, PratinjauKhidmah::class, SidangKenaikan::class, GenerateThr::class, GridNilai::class, RekapJurnalKbm::class, KesiapanEmis::class, LogGerbangPanel::class, PengajuanJengukPanel::class, ModerasiPesanWali::class, KebijakanPesantren::class, ProfilMutuSantri::class, MutuKelas::class, MutuLembaga::class, KasirKantin::class, RekonKantin::class, PiketHariIni::class, CadanganPemulihan::class, CadanganWebsite::class];
         $widgets = $ringkas
             ? [
                 GreetingBanner::class,

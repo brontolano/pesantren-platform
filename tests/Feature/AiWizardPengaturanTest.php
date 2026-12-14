@@ -119,7 +119,8 @@ class AiWizardPengaturanTest extends TestCase
         $this->assertTrue(Route::has('filament.tenant.pages.persetujuan-ai'));
 
         // Halaman dapat dirender (Livewire mount + form build tanpa error).
-        Livewire::test(PengaturanAi::class)->assertOk();
+        $halaman = Livewire::test(PengaturanAi::class)->assertOk();
+        $this->assertSame('tenant_central', $halaman->instance()->statusInfra()['runtime']['scope']);
     }
 
     public function test_user_tanpa_permission_tidak_bisa_akses(): void
@@ -167,7 +168,7 @@ class AiWizardPengaturanTest extends TestCase
         $jumlahAwal = AiTenantSetting::query()->count(); // 1 (versi aktif provisioning)
 
         $halaman = Livewire::test(PengaturanAi::class)
-            ->fillForm(['level_fatwa' => 'informatif'])
+            ->set('data.level_fatwa', 'informatif')
             ->call('simpanLangkah')
             ->assertHasNoFormErrors();
 
@@ -180,7 +181,8 @@ class AiWizardPengaturanTest extends TestCase
 
         // Langkah berikutnya: draf yang SAMA di-update, bukan versi baru.
         $halaman
-            ->fillForm(['gaya' => 'hangat', 'blacklist_topik' => ['politik praktis']])
+            ->set('data.gaya', 'hangat')
+            ->set('data.blacklist_topik', ['politik praktis'])
             ->call('simpanLangkah')
             ->assertHasNoFormErrors();
 
@@ -203,7 +205,7 @@ class AiWizardPengaturanTest extends TestCase
         $this->admin();
 
         Livewire::test(PengaturanAi::class)
-            ->fillForm(['level_fatwa' => 'khilafiyah'])
+            ->set('data.level_fatwa', 'khilafiyah')
             ->call('simpanLangkah');
 
         // Sesi baru: mount membaca draf terakhir.
@@ -221,7 +223,7 @@ class AiWizardPengaturanTest extends TestCase
         $this->admin();
 
         Livewire::test(PengaturanAi::class)
-            ->fillForm(['level_fatwa' => 'informatif']) // SENSITIF
+            ->set('data.level_fatwa', 'informatif') // SENSITIF
             ->call('ajukan')
             ->assertHasNoFormErrors();
 

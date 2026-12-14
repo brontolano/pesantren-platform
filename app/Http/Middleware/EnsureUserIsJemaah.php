@@ -22,7 +22,13 @@ class EnsureUserIsJemaah
             return redirect()->guest('/jemaah/login');
         }
 
-        abort_unless($user->hasRole('jemaah') && $user->can('komentar'), 403);
+        abort_unless(
+            tenancy()->initialized
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey()
+                && $user->hasRole('jemaah')
+                && $user->can('komentar'),
+            403,
+        );
 
         return $next($request);
     }

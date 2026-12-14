@@ -6,6 +6,7 @@ use App\Models\Setting;
 use App\Models\Tenant;
 use App\Services\TenantHealthCheck;
 use App\Services\TenantProvisioner;
+use App\Support\PlatformTenantDomain;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Placeholder;
@@ -36,7 +37,7 @@ class InstalasiTenant extends Page implements HasForms
 {
     use InteractsWithForms;
 
-    public const SUBDOMAIN_SUFFIX = '.pesantren.online';
+    public const SUBDOMAIN_SUFFIX = PlatformTenantDomain::SUFFIX;
 
     /** Slug yang tak boleh dipakai tenant (bentrok infrastruktur). */
     private const RESERVED_SLUGS = ['www', 'platform', 'admin', 'api', 'mail', 'sistem', 'app', 'dokumentasi'];
@@ -69,7 +70,9 @@ class InstalasiTenant extends Page implements HasForms
 
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canAccess();
+        // Alur aktivasi dipanggil dari proses pendaftaran/detail mitra; bukan
+        // menu utama dashboard pusat pada PRD baru.
+        return false;
     }
 
     public function mount(): void
@@ -217,7 +220,7 @@ class InstalasiTenant extends Page implements HasForms
             ]);
 
             // Domain: subdomain FQDN selalu + kustom bila diisi (pola CreateTenant page).
-            $subdomain = $slug.self::SUBDOMAIN_SUFFIX;
+            $subdomain = PlatformTenantDomain::subdomain($slug);
             $website = strtolower(trim((string) ($data['website_domain'] ?? '')));
             $sistem = strtolower(trim((string) ($data['sistem_domain'] ?? '')));
 

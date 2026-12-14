@@ -5,6 +5,7 @@ use Modules\AI\Http\Controllers\DrafIkhtisarCetakController;
 use Modules\AI\Http\Controllers\DrafRppCetakController;
 use Modules\AI\Http\Controllers\DrafSoalCetakController;
 use Modules\AI\Http\Controllers\KhadimChatController;
+use Modules\AI\Http\Controllers\CentralChatController;
 use Modules\AI\Http\Controllers\RatingJawabanController;
 use Modules\AI\Http\Controllers\RingkasanKebijakanController;
 use Modules\AI\Http\Controllers\TanyaUstadzController;
@@ -46,6 +47,27 @@ Route::post('/ai/rating-jawaban', RatingJawabanController::class)
 Route::post('/ai/khadim-chat', KhadimChatController::class)
     ->middleware(['auth', 'throttle:30,1'])
     ->name('ai.khadim-chat');
+
+// CHAT-01 — guest chat platform. Default OFF until knowledge/retention/CS
+// policy is approved; controller also enforces central host server-side.
+Route::post('/chat/central/session', [CentralChatController::class, 'session'])
+    ->middleware('throttle:central-chat-session')
+    ->name('public.chat.central.session');
+Route::post('/chat/central/handoff/issue', [CentralChatController::class, 'issueHandoff'])
+    ->middleware('throttle:central-chat-handoff')
+    ->name('public.chat.central.handoff.issue');
+Route::post('/chat/central/handoff/accept', [CentralChatController::class, 'acceptHandoff'])
+    ->middleware('throttle:central-chat-handoff')
+    ->name('public.chat.central.handoff.accept');
+Route::post('/chat/central/status', [CentralChatController::class, 'status'])
+    ->middleware('throttle:central-chat-status')
+    ->name('public.chat.central.status');
+Route::post('/chat/central/message', [CentralChatController::class, 'message'])
+    ->middleware('throttle:central-chat-message')
+    ->name('public.chat.central.message');
+Route::post('/chat/central/handoff', [CentralChatController::class, 'handoff'])
+    ->middleware('throttle:central-chat-handoff')
+    ->name('public.chat.central.handoff');
 
 // T-A040 — lembar cetak paket draf soal Generator Soal (print-friendly,
 // dibuka tab baru dari halaman GeneratorSoal). WAJIB login; permission

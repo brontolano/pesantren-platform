@@ -31,6 +31,7 @@ use Modules\AI\Models\AiApproval;
 use Modules\AI\Models\AiTenantBudget;
 use Modules\AI\Models\AiTenantSetting;
 use Modules\AI\Services\Gateway\AiGateway;
+use Modules\AI\Services\Gateway\AiRuntimeResolver;
 use Modules\AI\Services\Metering\AiBudgetProvisioner;
 use Modules\AI\Services\Metering\BudgetGuard;
 use Modules\AI\Services\Settings\AiTenantSettingDefaults;
@@ -133,6 +134,20 @@ class PengaturanAi extends Page implements HasForms
         return $schema
             ->statePath('data')
             ->components([
+                Section::make('Sumber AI tenant')
+                    ->description('Pilih sumber pemrosesan AI untuk pesantren ini. Perubahan sumber termasuk kebijakan sensitif dan tetap menunggu persetujuan Kyai/Mudir saat diajukan.')
+                    ->schema([
+                        Select::make('sumber_ai')
+                            ->label('Sumber provider AI')
+                            ->options([
+                                'central' => 'AI pusat Pesantren.online',
+                                'mandiri' => 'AI mandiri pesantren',
+                            ])
+                            ->default('central')
+                            ->required()
+                            ->helperText('AI mandiri tidak otomatis beralih ke AI pusat jika gagal. Sistem akan berhenti sementara dan merekomendasikan AI pusat.'),
+                    ])
+                    ->columnSpanFull(),
                 Wizard::make([
                     $this->langkahIdentitasManhaj(),
                     $this->langkahBatasanSyariah(),
@@ -675,6 +690,7 @@ class PengaturanAi extends Page implements HasForms
      * blok lainnya maupun render halaman.
      *
      * @return array{
+     *     runtime: array<string, mixed>,
      *     provider: list<array{nama: string, ok: bool, detail: string, model: list<string>}>,
      *     antrian: array{label: string, ok: bool, detail: string},
      *     anggaran: array{tersedia: bool, ok: bool, killSwitch: bool, detail: string},
@@ -683,6 +699,7 @@ class PengaturanAi extends Page implements HasForms
     public function statusInfra(): array
     {
         return [
+            'runtime' => app(AiRuntimeResolver::class)->status(),
             'provider' => $this->statusProvider(),
             'antrian' => $this->statusAntrian(),
             'anggaran' => $this->statusAnggaran(),

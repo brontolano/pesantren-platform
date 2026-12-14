@@ -26,7 +26,13 @@ class DrafSoalCetakController extends Controller
         $modulTampil = app(ModuleService::class)->isVisibleForTenant('ai', tenant());
         abort_unless($modulTampil, 404);
 
-        abort_unless($request->user()?->can('ai.generator.soal') ?? false, 403);
+        $user = $request->user();
+        abort_unless(
+            $user !== null
+                && (string) $user->tenant_id === (string) tenant()->getTenantKey(),
+            403,
+        );
+        abort_unless($user->can('ai.generator.soal'), 403);
 
         /** @var AiDrafSoal $paket */
         $paket = AiDrafSoal::query()->findOrFail($draf);

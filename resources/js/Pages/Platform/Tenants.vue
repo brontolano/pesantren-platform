@@ -1,0 +1,84 @@
+<script setup>
+import '../../../css/platform-tenants.css';
+import { computed, ref } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
+import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+
+const props = defineProps({
+    operator: { type: Object, required: true },
+    navigation: { type: Array, required: true },
+    legacyPanelUrl: { type: String, required: true },
+    filters: { type: Object, required: true },
+    summary: { type: Object, required: true },
+    tenants: { type: Object, required: true },
+    actions: { type: Object, required: true },
+});
+
+const searchTerm = ref(props.filters.q || '');
+const isLoading = ref(false);
+const activeStatus = computed(() => props.filters.status || 'all');
+const activeIssue = computed(() => props.filters.issue || 'all');
+const rows = computed(() => props.tenants?.data || []);
+const hasFilter = computed(() => Boolean(props.filters.q) || activeStatus.value !== 'all' || activeIssue.value !== 'all');
+
+const tabs = [
+    { key: 'all', label: 'Semua', count: 'all' },
+    { key: 'active', label: 'Aktif', count: 'active' },
+    { key: 'registered', label: 'Terdaftar', count: 'registered' },
+    { key: 'suspended', label: 'Ditangguhkan', count: 'suspended' },
+    { key: 'inactive', label: 'Nonaktif', count: 'inactive' },
+];
+
+function go(status = activeStatus.value, issue = activeIssue.value, q = searchTerm.value) {
+    isLoading.value = true;
+    router.get('/platform/tenants', {
+        status: status === 'all' ? undefined : status,
+        issue: issue === 'all' ? undefined : issue,
+        q: q.trim() || undefined,
+    }, { preserveState: true, preserveScroll: true, replace: true, onFinish: () => { isLoading.value = false; } });
+}
+
+function clearFilters() { searchTerm.value = ''; go('all', 'all', ''); }
+function formatDate(value) {
+    if (!value) return 'Belum ada jadwal';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? 'Belum ada jadwal' : new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+}
+function statusClass(status) { return `is-${status || 'unknown'}`; }
+function impactLabel(impact) { return { critical: 'Kritis', high: 'Tinggi', medium: 'Sedang', low: 'Rendah', none: 'Tidak ada' }[impact] || 'Belum ada data'; }
+</script>
+
+<template>
+    <Head title="Mitra" />
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Ruang kerja" breadcrumb-page="Mitra">
+        <div class="platform-content platform-tenants-page">
+            <section class="platform-page-heading platform-tenants-heading">
+                <div><p class="platform-eyebrow">Ruang kerja / mitra</p><h1>Mitra</h1><p>Jaga konteks setiap lembaga: status, domain, kendala aktif, dan langkah pendampingan berikutnya.</p></div>
+                <div class="platform-tenants-heading-note"><span class="platform-live-dot"></span><span>Urutan berdasarkan dampak kendala</span></div>
+            </section>
+
+            <section class="platform-tenants-stats" aria-label="Ringkasan mitra">
+                <div class="platform-tenants-stat is-total"><span class="platform-tenants-stat-icon"><PlatformIcon name="users" /></span><div><small>Semua mitra</small><strong>{{ summary.all }}</strong></div></div>
+                <div class="platform-tenants-stat is-active"><span class="platform-tenants-stat-icon"><PlatformIcon name="check" /></span><div><small>Aktif</small><strong>{{ summary.active }}</strong></div></div>
+                <div class="platform-tenants-stat is-attention"><span class="platform-tenants-stat-icon"><PlatformIcon name="alert" /></span><div><small>Dengan kendala</small><strong>{{ summary.with_issues }}</strong></div></div>
+                <div class="platform-tenants-stat is-registered"><span class="platform-tenants-stat-icon"><PlatformIcon name="clipboard" /></span><div><small>Menunggu aktivasi</small><strong>{{ summary.registered }}</strong></div></div>
+            </section>
+
+            <section class="platform-panel platform-tenants-panel" aria-labelledby="tenants-list-title">
+                <div class="platform-panel-header platform-tenants-panel-header">
+                    <div><p class="platform-eyebrow">Registry pusat</p><h2 id="tenants-list-title">Daftar mitra</h2><p>Kendala selesai hanya muncul pada riwayat detail, bukan di antrean aktif.</p></div>
+                    <form class="platform-tenants-search" role="search" @submit.prevent="go()"><PlatformIcon name="search" /><label class="platform-sr-only" for="tenant-search">Cari mitra</label><input id="tenant-search" v-model="searchTerm" type="search" placeholder="Cari nama, ID, atau domain" autocomplete="off" /><button v-if="searchTerm" type="button" aria-label="Hapus pencarian" @click="clearFilters">×</button></form>
+                </div>
+                <div class="platform-tenants-toolbar">
+                    <div class="platform-tenants-tabs" role="tablist" aria-label="Filter status mitra"><button v-for="tab in tabs" :key="tab.key" type="button" role="tab" :aria-selected="activeStatus === tab.key" :class="{ 'is-active': activeStatus === tab.key }" @click="go(tab.key, activeIssue)">{{ tab.label }} <span>{{ summary[tab.count] }}</span></button></div>
+                    <div class="platform-tenants-issue-filter"><button type="button" :class="{ 'is-active': activeIssue === 'all' }" @click="go(activeStatus, 'all')">Semua kendala</button><button type="button" :class="{ 'is-active': activeIssue === 'active' }" @click="go(activeStatus, 'active')">Ada kendala</button><span v-if="isLoading" role="status">Memuat…</span></div>
+                </div>
+
+                <div v-if="rows.length" class="platform-tenants-table-wrap"><table class="platform-tenants-table"><thead><tr><th scope="col">Mitra</th><th scope="col">Status</th><th scope="col">Domain</th><th scope="col">Kendala aktif</th><th scope="col">Kunjungan terdekat</th><th scope="col"><span class="platform-sr-only">Aksi</span></th></tr></thead><tbody><tr v-for="tenant in rows" :key="tenant.id"><td><Link class="platform-tenant-primary" :href="`${actions.detail_base}/${tenant.id}`" prefetch="hover"><span class="platform-tenant-monogram">{{ tenant.name?.slice(0, 1) || 'M' }}</span><span><strong>{{ tenant.name }}</strong><small>{{ tenant.id }}</small></span></Link></td><td><span class="platform-tenant-status" :class="statusClass(tenant.status)"><i></i>{{ tenant.status_label }}</span></td><td><span class="platform-tenant-domain">{{ tenant.domain || 'Belum ada domain' }}</span><small v-if="tenant.domains?.length > 1" class="platform-tenant-domain-more">+{{ tenant.domains.length - 1 }} tujuan lain</small></td><td><span v-if="tenant.issue_count" class="platform-tenant-issue"><b :class="`is-${tenant.highest_impact}`">{{ impactLabel(tenant.highest_impact) }}</b><span>{{ tenant.issue_count }} kendala</span></span><span v-else class="platform-tenant-no-issue"><PlatformIcon name="check" /> Tidak ada kendala aktif</span></td><td><span v-if="tenant.next_visit" class="platform-tenant-visit"><strong>{{ formatDate(tenant.next_visit.scheduled_at) }}</strong><small>{{ tenant.next_visit.type || 'Pendampingan' }}</small></span><span v-else class="platform-tenant-muted">Belum ada jadwal</span></td><td><Link class="platform-tenant-detail-action" :href="`${actions.detail_base}/${tenant.id}`" prefetch="hover">Detail <PlatformIcon name="arrow" /></Link></td></tr></tbody></table></div>
+                <div v-else class="platform-tenants-empty"><span class="platform-tenants-empty-icon"><PlatformIcon name="users" /></span><h3>{{ hasFilter ? 'Mitra tidak ditemukan' : 'Belum ada mitra' }}</h3><p>{{ hasFilter ? 'Coba ubah pencarian atau filter status.' : 'Mitra yang sudah terdaftar akan tampil di sini.' }}</p><button v-if="hasFilter" type="button" class="platform-tenants-secondary-action" @click="clearFilters">Hapus filter</button></div>
+                <div v-if="tenants?.last_page > 1" class="platform-tenants-pagination"><span>Halaman {{ tenants.current_page }} dari {{ tenants.last_page }}</span><div><Link v-if="tenants.prev_page_url" :href="tenants.prev_page_url" prefetch="hover">Sebelumnya</Link><Link v-if="tenants.next_page_url" :href="tenants.next_page_url" prefetch="hover">Berikutnya</Link></div></div>
+            </section>
+        </div>
+    </PlatformAppLayout>
+</template>

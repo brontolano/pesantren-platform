@@ -3,16 +3,11 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\AktivasiModulTenant;
-use App\Filament\Widgets\PlatformOverview;
 use App\Models\ModuleRegistry;
 use App\Models\User;
 use Database\Seeders\ModuleRegistrySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
-use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Http\Request;
-use Livewire\Component;
-use Livewire\Livewire;
 use ReflectionMethod;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
@@ -26,15 +21,9 @@ use Tests\TestCase;
  * (isPlatformSuperAdmin()). Tidak menyentuh tenant apa pun (mis. albakids).
  *
  * Cakupan:
- *  - restrukturisasi navigationGroups (Pesantren / Langganan & Billing /
- *    AI Khadim Digital / Manajemen Proyek) — render AUTHED super_admin membangun
- *    sidebar penuh,
- *  - penulisan ulang halaman Aktivasi Modul (toggle per klasifikasi),
- *  - INSIDEN 2026-07-02: BillingOverviewWidget::canView() terdeklarasi GANDA
- *    (FatalError "cannot redeclare") → dashboard /platform 500. GET dashboard biasa
- *    TIDAK menginstansiasi widget ini karena $isLazy = true (dimuat via Livewire
- *    lazy) — maka test_widget_dashboard_platform_* MEMAKSA canView() + render
- *    Livewire tiap widget agar redeclare/fatal benar-benar tertangkap.
+ *  - render route pusat Theme 1 setelah migrasi dari UI Filament,
+ *  - memastikan panel pusat tidak mendaftarkan resource/page/widget legacy,
+ *  - penulisan ulang halaman Aktivasi Modul (toggle per klasifikasi).
  */
 class PlatformPanelAuthedSmokeTest extends TestCase
 {
@@ -72,13 +61,13 @@ class PlatformPanelAuthedSmokeTest extends TestCase
     {
         $super = $this->superAdminPlatform();
 
-        // Tiap rute membangun seluruh sidebar (navigationGroups baru) → menangkap
+        // Tiap rute membangun seluruh sidebar (navigationGroups PRD baru) → menangkap
         // regresi konfigurasi panel (mis. grup berikon bentrok item berikon di
         // Filament v5). Aktivasi Modul juga merender form yang ditulis ulang.
         $paths = [
             'platform',                        // dashboard
-            'platform/aktivasi-modul-tenant',  // halaman modul (form + header actions)
-            'platform/modules',                // Katalog Modul (Langganan & Billing)
+            'platform/central-articles',       // Blog Pusat
+            'platform/platform-broadcasts',    // Pusat Notifikasi
         ];
 
         foreach ($paths as $path) {
@@ -87,101 +76,79 @@ class PlatformPanelAuthedSmokeTest extends TestCase
         }
     }
 
-    /**
-     * Regresi insiden 2026-07-02 (redeclare canView di BillingOverviewWidget).
-     * Dashboard GET biasa TAK cukup: widget dashboard $isLazy=true tak diinstansiasi
-     * pada request awal. Test ini MEMAKSA setiap widget dashboard panel 'admin':
-     *  - panggil canView() (memicu FatalError bila method terdeklarasi ganda),
-     *  - render Livewire penuh bila diizinkan tampil (memuat kelas + jalankan render).
-     */
-    public function test_widget_dashboard_platform_dipaksa_instansiasi_tanpa_fatal(): void
+    public function test_panel_platform_tidak_mendaftarkan_widget_legacy(): void
     {
         $super = $this->superAdminPlatform();
         $this->actingAs($super);
 
         $panel = Filament::getPanel('admin');
-        $widgetDicek = 0;
-
-        foreach ($panel->getWidgets() as $widgetClass) {
-            $boleh = true;
-            if (method_exists($widgetClass, 'canView')) {
-                // Pemanggilan inilah yang memicu "Cannot redeclare ::canView()".
-                $boleh = $widgetClass::canView();
-            }
-
-            if ($boleh && is_subclass_of($widgetClass, Component::class)) {
-                Livewire::test($widgetClass)->assertOk();
-            }
-
-            $widgetDicek++;
-        }
-
-        $this->assertContains(PlatformOverview::class, $panel->getWidgets(), 'Widget operasi superadmin tidak terdaftar pada panel platform.');
-        $this->assertGreaterThanOrEqual(1, $widgetDicek, 'Panel platform tidak memiliki widget yang dapat dirender.');
+        $this->assertSame([], $panel->getWidgets(), 'Panel pusat tidak boleh mendaftarkan widget Filament lama.');
     }
 
-    /**
-     * Sweep DINAMIS: render halaman INDEX dari SEMUA resource + slug SEMUA Page
-     * yang terdaftar di panel 'admin' (central). Resource/Page baru otomatis ikut
-     * teruji. Assert < 500 (500 = panel platform rusak untuk super_admin login).
-     */
-    public function test_sweep_semua_resource_dan_page_platform_tidak_500(): void
+    public function test_panel_platform_tidak_mendaftarkan_resource_dan_page_legacy(): void
     {
         $super = $this->superAdminPlatform();
         $this->actingAs($super);
 
-        $host = 'pesantren.online';
-        $kernel = app(Kernel::class);
         $panel = Filament::getPanel('admin');
+        $this->assertSame([], $panel->getResources(), 'Panel pusat tidak boleh mendaftarkan resource Filament lama.');
 
-        $sudah = [];
-        $resourceDicek = 0;
-        foreach ($panel->getResources() as $resourceClass) {
-            try {
-                $url = $resourceClass::getUrl('index', panel: 'admin');
-            } catch (\Throwable) {
-                continue; // resource tanpa halaman index
-            }
-            $path = ltrim((string) parse_url($url, PHP_URL_PATH), '/');
-            if ($path === '' || in_array($path, $sudah, true)) {
-                continue;
-            }
-            $sudah[] = $path;
-
-            $rReq = Request::create("http://{$host}/{$path}", 'GET');
-            $rReq->headers->set('Host', $host);
-            $rStatus = $kernel->handle($rReq)->getStatusCode();
-            $this->assertLessThan(500, $rStatus, "Render /{$path} ({$resourceClass}) mengembalikan {$rStatus} (>=500). Panel platform rusak.");
-            $resourceDicek++;
+        foreach ([
+            \App\Filament\Platform\Pages\PlatformDashboard::class,
+            \App\Filament\Pages\PlatformDomainWebsite::class,
+            \App\Filament\Pages\LogGangguan::class,
+            \App\Filament\Pages\PlatformServer::class,
+            \App\Filament\Pages\PlatformAi::class,
+            \App\Filament\Pages\PlatformKnowledge::class,
+            \App\Filament\Pages\SupportDesk::class,
+        ] as $legacyPage) {
+            $this->assertNotContains($legacyPage, $panel->getPages(), "Page pusat legacy {$legacyPage} masih terdaftar.");
         }
-        $this->assertGreaterThanOrEqual(5, $resourceDicek, 'Sweep resource panel platform terlalu sedikit — panel admin mungkin tak ter-boot.');
-
-        foreach ($panel->getPages() as $pageClass) {
-            try {
-                $url = $pageClass::getUrl(panel: 'admin');
-            } catch (\Throwable) {
-                continue;
-            }
-            $path = ltrim((string) parse_url($url, PHP_URL_PATH), '/');
-            $pgReq = Request::create("http://{$host}/{$path}", 'GET');
-            $pgReq->headers->set('Host', $host);
-            $pgStatus = $kernel->handle($pgReq)->getStatusCode();
-            $this->assertLessThan(500, $pgStatus, "Render page /{$path} ({$pageClass}) mengembalikan {$pgStatus} (>=500). Panel platform rusak.");
-        }
+        $this->assertNotContains(\Modules\AI\Filament\Pages\SuaraPasar::class, $panel->getPages(), 'Telemetry Suara Pasar legacy tidak boleh menjadi UI pusat user-facing.');
     }
 
     public function test_sidebar_platform_grup_terdaftar_lengkap_tanpa_orphan(): void
     {
         $resp = $this->actingAs($this->superAdminPlatform())->get('/platform/aktivasi-modul-tenant');
 
-        $resp->assertSuccessful();
-        // Keempat grup TERDAFTAR tampil (termasuk 'AI Khadim Digital' dari modul AI)...
-        $resp->assertSee('Pesantren');
-        $resp->assertSee('Langganan & Billing'); // assertSee meng-escape → cocok dgn &amp; di HTML
-        $resp->assertSee('AI Khadim Digital');
-        $resp->assertSee('Manajemen Proyek');
-        // ...dan TIDAK ada grup yatim 'Billing SaaS' (regresi item yg lupa dimigrasi).
-        $resp->assertDontSee('Billing SaaS');
+        $resp->assertSuccessful()->assertInertia(fn ($page) => $page
+            ->component('Platform/ModuleActivation')
+            ->where('navigation', function ($navigation): bool {
+                $labels = collect($navigation)->pluck('label');
+                $required = ['Beranda', 'Mitra', 'Pendaftaran', 'Domain & Website', 'Tiket Sistem', 'Pendampingan', 'Server', 'AI', 'Knowledge Resmi', 'Log Gangguan', 'Customer Service', 'Pusat Notifikasi', 'Blog Pusat'];
+
+                return collect($required)->every(fn (string $label): bool => $labels->contains($label))
+                    && $labels->doesntContain('Langganan & Billing')
+                    && $labels->doesntContain('Manajemen Proyek')
+                    && $labels->doesntContain('Billing SaaS');
+            }));
+    }
+
+    public function test_sidebar_platform_memiliki_toggle_desktop_dan_persistensi(): void
+    {
+        $layout = (string) file_get_contents(resource_path('js/Layouts/PlatformAppLayout.vue'));
+        $styles = (string) file_get_contents(resource_path('css/platform.css'));
+
+        $this->assertStringContainsString('platform-sidebar-toggle', $layout);
+        $this->assertStringContainsString('pesantren.platform.sidebar-collapsed', $layout);
+        $this->assertStringContainsString('aria-expanded', $layout);
+        $this->assertStringContainsString('is-sidebar-collapsed', $styles);
+        $this->assertStringContainsString('platform-menu-button', $styles);
+    }
+
+    public function test_panel_platform_mengeluarkan_resource_legacy_dari_registrasi(): void
+    {
+        $this->superAdminPlatform();
+        $panel = Filament::getPanel('admin');
+        $resources = $panel->getResources();
+
+        $this->assertNotContains(\App\Filament\Resources\Billing\PlanResource::class, $resources);
+        $this->assertNotContains(\App\Filament\Resources\Billing\PlatformInvoiceResource::class, $resources);
+        $this->assertNotContains(\App\Filament\Resources\Billing\TenantSubscriptionResource::class, $resources);
+        $this->assertNotContains(\App\Filament\Resources\Modules\ModuleResource::class, $resources);
+        $this->assertNotContains(\App\Filament\Resources\PlatformAnnouncements\PlatformAnnouncementResource::class, $resources);
+        $this->assertNotContains(\App\Filament\Resources\DevProjects\DevProjectResource::class, $resources);
+        $this->assertNotContains(\App\Filament\Resources\DevTasks\DevTaskResource::class, $resources);
     }
 
     public function test_klasifikasi_modul_partisi_lengkap_tanpa_tumpang_tindih(): void

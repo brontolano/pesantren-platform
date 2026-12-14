@@ -154,7 +154,10 @@ class AiWaIntentWaliTest extends TestCase
         $fitur = AiTenantSettingDefaults::konservatif()['fitur_per_peran'];
         $fitur['wali']['chatbot'] = true;
 
-        $this->terapkanSetting(['fitur_per_peran' => $fitur] + $extra);
+        $this->terapkanSetting(array_replace([
+            'fitur_per_peran' => $fitur,
+            'mode_uji_wa' => false,
+        ], $extra));
     }
 
     /**
@@ -547,6 +550,12 @@ class AiWaIntentWaliTest extends TestCase
         $conv = AiConversation::query()->sole();
         $masuk = AiMessage::query()->where('wa_message_id', 'i-1')->sole();
         $jumlahKeluar = AiMessage::query()->where('arah', AiMessage::ARAH_KELUAR)->count();
+        $this->assertTrue(
+            AiMessage::query()->where('arah', AiMessage::ARAH_KELUAR)
+                ->where('meta->balasan_untuk', 'i-1')
+                ->exists(),
+            'Balasan awal harus menyimpan kunci idempotensi wa_message_id.',
+        );
         $jumlahHttp = count(Http::recorded());
         tenancy()->end();
 
@@ -559,6 +568,7 @@ class AiWaIntentWaliTest extends TestCase
         ))->handle(app(WaBalasanService::class));
 
         $this->assertCount($jumlahHttp, Http::recorded(), 'Retry tidak boleh mengirim balasan dobel');
+        $this->assertFalse(tenancy()->initialized, 'Job WA harus membersihkan konteks tenant setelah selesai');
 
         tenancy()->initialize($tenant);
         $this->assertSame(
@@ -566,6 +576,42 @@ class AiWaIntentWaliTest extends TestCase
             AiMessage::query()->where('arah', AiMessage::ARAH_KELUAR)->count(),
             'Retry tidak boleh mencatat pesan keluar dobel',
         );
+    }
+
+    public function test_job_wa_mengganti_konteks_worker_tenant_lama_sebelum_memproses_pesan(): void
+    {
+        $this->fakeWaha();
+        $tenantA = $this->siapkanTenant('wa-switch-job-a');
+
+        $conversation = AiConversation::create([
+            'kanal' => 'wa',
+            'nomor_wa_hash' => AiConversation::hashNomor(self::NOMOR_JID),
+            'nomor_wa_terenkripsi' => Crypt::encryptString(self::NOMOR_JID),
+            'status' => AiConversation::STATUS_AKTIF,
+            'opt_out' => false,
+            'verifikasi_status' => AiConversation::VERIFIKASI_BELUM,
+        ]);
+        $message = $conversation->messages()->create([
+            'arah' => AiMessage::ARAH_MASUK,
+            'isi_terredaksi' => 'STOP',
+            'wa_message_id' => 'switch-job-in-1',
+            'meta' => [],
+        ]);
+        tenancy()->end();
+
+        $tenantB = $this->siapkanTenant('wa-switch-job-b');
+        $this->assertSame((string) $tenantB->id, (string) tenant()?->getTenantKey());
+
+        (new ProsesPesanWaJob(
+            (string) $tenantA->id,
+            (int) $conversation->id,
+            (int) $message->id,
+            Crypt::encryptString('STOP'),
+        ))->handle(app(WaBalasanService::class));
+
+        $this->assertFalse(tenancy()->initialized);
+        tenancy()->initialize($tenantA);
+        $this->assertTrue(AiConversation::query()->sole()->opt_out);
     }
 
     // ------------------------------------------------------------------

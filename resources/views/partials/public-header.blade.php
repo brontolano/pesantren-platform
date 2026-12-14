@@ -13,3 +13,4 @@
         <a class="public-header-cta" href="{{ route('public.contact') }}">Ajukan konsultasi <span aria-hidden="true">↗</span></a>
     </div>
 </header>
+@include('partials.central-chat', ['renderCentralChat' => $renderCentralChat ?? true])

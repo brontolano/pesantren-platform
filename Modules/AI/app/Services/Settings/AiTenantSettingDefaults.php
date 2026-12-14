@@ -82,6 +82,10 @@ class AiTenantSettingDefaults
             'bahasa' => 'id',
             'gaya' => 'formal_santun',
 
+            // Sumber provider adalah keputusan batas data. AI mandiri hanya
+            // aktif jika konfigurasi provider pusat untuk tenant sudah lengkap.
+            'sumber_ai' => 'central',
+
             // gap-135 — mode uji chatbot WA: true = balas template statis
             // (tanpa LLM), false = pipeline intent/RAG aktif. Default true
             // = perilaku teraman & sama dengan env AI_WA_MODE_UJI bawaan.

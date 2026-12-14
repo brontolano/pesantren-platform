@@ -11,10 +11,13 @@ services:
     volumes:
       - .:/app
       - ./Caddyfile:/etc/caddy/Caddyfile
+      - clamav_data:/var/lib/clamav
     environment:
       - APP_ENV=local
       - APP_DEBUG=true
       - SERVER_NAME=:80
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
     depends_on:
       postgres:
         condition: service_healthy
@@ -28,9 +31,162 @@ services:
       - "traefik.http.routers.app.entrypoints=web"
       - "traefik.http.services.app.loadbalancer.server.port=80"
 
+  # Worker development tidak ikut hidup pada stack default. Aktifkan dengan
+  # `docker compose --profile workers up -d --build` saat acceptance scheduler,
+  # media scanner, notifikasi, atau AI memang diperlukan.
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    profiles:
+      - workers
+    command: php artisan schedule:work
+    healthcheck:
+      test: ["CMD-SHELL", "ps -p 1 -o args= | grep -Fq 'php artisan schedule:work'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - .:/app
+      - clamav_data:/var/lib/clamav
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pesantren
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    profiles:
+      - workers
+    command: php artisan queue:work redis --queue=notifikasi,default --sleep=3 --tries=3 --max-time=3600
+    healthcheck:
+      test: ["CMD-SHELL", "ps -p 1 -o args= | grep -Fq 'php artisan queue:work redis --queue=notifikasi,default'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - .:/app
+      - clamav_data:/var/lib/clamav
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pesantren
+
+  worker-broadcast:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    profiles:
+      - workers
+    command: php artisan queue:work redis --queue=broadcast --sleep=5 --tries=1 --timeout=7200
+    healthcheck:
+      test: ["CMD-SHELL", "ps -p 1 -o args= | grep -Fq 'php artisan queue:work redis --queue=broadcast'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - .:/app
+      - clamav_data:/var/lib/clamav
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pesantren
+
+  worker-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    profiles:
+      - workers
+    command: php artisan queue:work redis-ai --queue=ai --sleep=3 --tries=2 --timeout=600
+    healthcheck:
+      test: ["CMD-SHELL", "ps -p 1 -o args= | grep -Fq 'php artisan queue:work redis-ai --queue=ai'"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - .:/app
+      - clamav_data:/var/lib/clamav
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_HOST=postgres
+      - REDIS_HOST=redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - pesantren
+
+  # Database signature ClamAV lokal. Service ini hanya aktif bersama profile
+  # `workers` agar stack default tetap ringan; app dan seluruh worker memakai
+  # volume yang sama setelah database signature siap.
+  clamav-updater:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    profiles:
+      - workers
+    command:
+      - sh
+      - -lc
+      - |
+        sed -i '/^[[:space:]]*NotifyClamd[[:space:]]/d' /etc/clamav/freshclam.conf
+        exec freshclam --daemon --foreground --checks=12
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /var/lib/clamav/main.cvd && (test -s /var/lib/clamav/daily.cvd || test -s /var/lib/clamav/daily.cld)"]
+      interval: 10m
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+    volumes:
+      - clamav_data:/var/lib/clamav
+    networks:
+      - pesantren
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # Local migrations and the test suite need more than Docker's 64 MB default.
+    # This applies only to the developer stack; production compose is unchanged.
+    shm_size: 512m
     ports:
       - "5432:5432"
     environment:
@@ -129,6 +285,7 @@ volumes:
   uptime_kuma_data:
   n8n_data:
   waha_data:
+  clamav_data:
 
 networks:
   pesantren:

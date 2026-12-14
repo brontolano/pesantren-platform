@@ -410,6 +410,9 @@ class AiCreditMeteringTest extends TestCase
 
         $log = AiAuditLog::query()->where('idempotency_key', 'kunci-generate-sukses')->firstOrFail();
         $this->assertEqualsWithDelta(0.0065, (float) $log->biaya_kredit, 0.00001);
+
+        $event = AiUsageEvent::query()->where('idempotency_key', 'kunci-generate-sukses')->firstOrFail();
+        $this->assertSame('tenant_central', $event->runtime_scope);
     }
 
     // ── Regresi review adversarial #1: dedup per-outcome ─────────────────

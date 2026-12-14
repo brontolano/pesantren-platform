@@ -92,4 +92,30 @@ class PublicDirectoryApiTest extends TestCase
         $this->get_($tenant, '/api/public/staff')->assertOk()->assertJsonPath('ok', true);
         $this->get_($tenant, '/api/public/guardians')->assertOk()->assertJsonPath('ok', true);
     }
+
+    public function test_cache_direktori_santri_tetap_terpisah_antar_tenant(): void
+    {
+        $tenantA = $this->boot('pd-cache-a');
+        Santri::create([
+            'nama' => 'Santri Cache A', 'nis' => 'PDC-A', 'status' => 'aktif',
+            'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L',
+        ]);
+        tenancy()->end();
+
+        $tenantB = $this->boot('pd-cache-b');
+        Santri::create([
+            'nama' => 'Santri Cache B', 'nis' => 'PDC-B', 'status' => 'aktif',
+            'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'P',
+        ]);
+        tenancy()->end();
+
+        $responseA = $this->get_($tenantA, '/api/public/students');
+        tenancy()->end();
+        $responseB = $this->get_($tenantB, '/api/public/students');
+
+        $responseA->assertJsonFragment(['full_name' => 'Santri Cache A'])
+            ->assertJsonMissing(['full_name' => 'Santri Cache B']);
+        $responseB->assertJsonFragment(['full_name' => 'Santri Cache B'])
+            ->assertJsonMissing(['full_name' => 'Santri Cache A']);
+    }
 }

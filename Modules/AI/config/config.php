@@ -1,6 +1,7 @@
 <?php
 
 use Modules\AI\Services\Gateway\NullProvider;
+use Modules\AI\Services\Gateway\CompatibleProvider;
 use Modules\AI\Services\Gateway\OllamaProvider;
 
 /**
@@ -38,6 +39,25 @@ return [
         'tier' => env('AI_N8N_CHAT_TIER', 'ekonomis'),
     ],
 
+    /* Central public chat: session/handoff may be enabled before AI provider. */
+    'central_chat' => [
+        'enabled' => (bool) env('CENTRAL_CHAT_ENABLED', false),
+        'ai_enabled' => (bool) env('CENTRAL_CHAT_AI_ENABLED', false),
+        'official_knowledge_enabled' => (bool) env('CENTRAL_CHAT_OFFICIAL_KNOWLEDGE_ENABLED', true),
+        'official_knowledge_max_chars' => (int) env('CENTRAL_CHAT_OFFICIAL_KNOWLEDGE_MAX_CHARS', 24000),
+        'agent' => env('CENTRAL_CHAT_AGENT', 'platform_chat'),
+        'tier' => env('CENTRAL_CHAT_TIER', 'ekonomis'),
+        'handoff_timeout_minutes' => (int) env('CENTRAL_CHAT_HANDOFF_TIMEOUT_MINUTES', 60),
+        'greeting' => env('CENTRAL_CHAT_GREETING', "Assalamu'alaikum! Saya Khadim, pendamping Pesantren.online. Saya bisa membantu memahami platform, memilih modul, atau memulai pendaftaran."),
+        'disabled_message' => 'Terima kasih. Live Chat AI sedang disiapkan; Anda dapat meminta bantuan petugas.',
+        'knowledge_unavailable_message' => 'Pengetahuan resmi platform sedang disiapkan. Silakan hubungi petugas Customer Service untuk bantuan lebih lanjut.',
+    ],
+
+    /* Sumber runtime tenant. AI mandiri tidak pernah fallback diam-diam ke pusat. */
+    'runtime' => [
+        'tenant_independent_unavailable_message' => 'AI mandiri pesantren sedang tidak tersedia. Silakan gunakan AI pusat atau hubungi admin pesantren.',
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Provider Ollama (LLM lokal self-hosted, keputusan K3)
@@ -45,6 +65,19 @@ return [
     */
     'ollama' => [
         'base_url' => env('OLLAMA_BASE_URL', 'http://ollama:11434'),
+    ],
+
+    /* Provider AI pusat untuk Live Chat website resmi dan runtime tenant-central. */
+    'central_provider' => [
+        'provider' => env('AI_CENTRAL_PROVIDER', 'ollama'),
+        'endpoint' => env('AI_CENTRAL_PROVIDER_ENDPOINT'),
+        'api_key' => env('AI_CENTRAL_PROVIDER_API_KEY'),
+        'allowed_hosts' => array_values(array_filter(array_map(
+            static fn (string $host): string => strtolower(trim($host)),
+            explode(',', (string) env('AI_CENTRAL_PROVIDER_ALLOWED_HOSTS', '')),
+        ))),
+        'allow_http' => (bool) env('AI_CENTRAL_PROVIDER_ALLOW_HTTP', false),
+        'allow_private_hosts' => (bool) env('AI_CENTRAL_PROVIDER_ALLOW_PRIVATE_HOSTS', false),
     ],
 
     /*
@@ -60,6 +93,16 @@ return [
         'connect_timeout' => (int) env('AI_GATEWAY_CONNECT_TIMEOUT', 5),
         'retry_connection_max' => (int) env('AI_GATEWAY_RETRY_CONNECTION_MAX', 1),
 
+        // Endpoint provider mandiri wajib berada pada allowlist platform.
+        // Gunakan pola `*.example.com` hanya bila seluruh subdomain dipercaya.
+        'tenant_provider' => [
+            'allowed_hosts' => array_values(array_filter(array_map(
+                static fn (string $host): string => strtolower(trim($host)),
+                explode(',', (string) env('AI_TENANT_PROVIDER_ALLOWED_HOSTS', '')),
+            ))),
+            'allow_http' => (bool) env('AI_TENANT_PROVIDER_ALLOW_HTTP', false),
+        ],
+
         // Pesan degradasi anggun (NullProvider). Bahasa Indonesia santun.
         'degraded_message' => 'Mohon maaf, asisten sedang sibuk. Silakan coba beberapa saat lagi.',
 
@@ -67,6 +110,7 @@ return [
         // implementasi LlmProvider + satu baris di sini + baris ai_model_config.
         'providers' => [
             'ollama' => OllamaProvider::class,
+            'compatible' => CompatibleProvider::class,
             'null' => NullProvider::class,
         ],
 
@@ -98,20 +142,20 @@ return [
         'tiers' => ['ekonomis', 'standar', 'premium', 'embedding'],
         'defaults' => [
             'ekonomis' => [
-                'provider' => 'ollama',
-                'model' => 'qwen2.5:3b-instruct',
+                'provider' => env('AI_CENTRAL_PROVIDER', 'ollama'),
+                'model' => env('AI_CENTRAL_MODEL', 'qwen2.5:3b-instruct'),
                 'max_context_tokens' => 4096,
                 'options' => [],
             ],
             'standar' => [
-                'provider' => 'ollama',
-                'model' => 'qwen2.5:3b-instruct',
+                'provider' => env('AI_CENTRAL_PROVIDER', 'ollama'),
+                'model' => env('AI_CENTRAL_MODEL', 'qwen2.5:3b-instruct'),
                 'max_context_tokens' => 4096,
                 'options' => [],
             ],
             'premium' => [
-                'provider' => 'ollama',
-                'model' => 'qwen2.5:3b-instruct',
+                'provider' => env('AI_CENTRAL_PROVIDER', 'ollama'),
+                'model' => env('AI_CENTRAL_MODEL', 'qwen2.5:3b-instruct'),
                 'max_context_tokens' => 4096,
                 'options' => [],
             ],
@@ -284,6 +328,7 @@ return [
             'scope_data',
             'fitur_per_peran',
             'consent_ortu',
+            'sumber_ai',
         ],
 
         // T-A012: umur tautan bertanda tangan (signed URL) halaman ringkasan

@@ -42,5 +42,26 @@ final readonly class AiGenerateResult
         public bool $ditolakPolicy = false,
         public array $sitasi = [],
         public ?EnforcementVerdict $verdictSitasi = null,
+        public string $runtimeScope = 'central',
+        public bool $recommendCentral = false,
     ) {}
+
+    public function withRuntime(string $scope, bool $recommendCentral = false): self
+    {
+        return new self(
+            text: $this->text,
+            provider: $this->provider,
+            model: $this->model,
+            degraded: $this->degraded,
+            promptTokens: $this->promptTokens,
+            completionTokens: $this->completionTokens,
+            latencyMs: $this->latencyMs,
+            raw: $this->raw,
+            ditolakPolicy: $this->ditolakPolicy,
+            sitasi: $this->sitasi,
+            verdictSitasi: $this->verdictSitasi,
+            runtimeScope: $scope,
+            recommendCentral: $recommendCentral,
+        );
+    }
 }

@@ -1,0 +1,444 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Platform;
+
+use App\Http\Controllers\Controller;
+use App\Models\CentralArticle;
+use App\Models\CentralMediaFile;
+use App\Services\CentralArticleConcurrencyGuard;
+use App\Services\CentralArticleRevisionService;
+use App\Services\CentralMediaLibrary;
+use App\Support\CentralBlogAccess;
+use App\Support\PlatformNavigation;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+final class PlatformBlogController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+        abort_unless($this->canList($user), 403);
+
+        $status = $request->string('status')->toString();
+        $search = trim($request->string('q')->toString());
+
+        $baseQuery = CentralArticle::query();
+        $query = (clone $baseQuery)
+            ->with(['featuredMedia', 'draftFeaturedMedia'])
+            ->when(in_array($status, ['draft', 'scheduled', 'published'], true), fn ($query) => $query->where('status', $status))
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($nested) use ($search): void {
+                    $nested
+                        ->where('title', 'like', '%'.$search.'%')
+                        ->orWhere('slug', 'like', '%'.$search.'%')
+                        ->orWhere('excerpt', 'like', '%'.$search.'%');
+                });
+            })
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id');
+
+        $paginator = $query->paginate(12)->withQueryString();
+        $paginator->setCollection($paginator->getCollection()->map(fn (CentralArticle $article): array => $this->mapArticle($article)));
+
+        return Inertia::render('Platform/Blog', [
+            'operator' => PlatformNavigation::operator($user),
+            'navigation' => PlatformNavigation::items('blog'),
+            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
+            'filters' => [
+                'status' => in_array($status, ['draft', 'scheduled', 'published'], true) ? $status : 'all',
+                'q' => $search,
+            ],
+            'summary' => [
+                'all' => (clone $baseQuery)->count(),
+                'draft' => (clone $baseQuery)->where('status', 'draft')->count(),
+                'scheduled' => (clone $baseQuery)->where('status', 'scheduled')->count(),
+                'published' => (clone $baseQuery)->where('status', 'published')->count(),
+            ],
+            'articles' => $paginator,
+            'permissions' => [
+                'create' => CentralBlogAccess::can($user, CentralBlogAccess::WRITE),
+                'preview' => CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW),
+                'publish' => CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH),
+            ],
+            'actions' => [
+                'create' => url('/platform/central-articles/create'),
+                'media' => url('/platform/central-media-files'),
+            ],
+        ]);
+    }
+
+    public function createEditor(Request $request): Response
+    {
+        return $this->editorResponse($request, null);
+    }
+
+    public function editEditor(Request $request, CentralArticle $article): Response
+    {
+        return $this->editorResponse($request, $article);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $user = $this->guard($request, CentralBlogAccess::WRITE);
+        $data = $this->validatedEditorData($request);
+
+        $article = CentralArticle::query()->create([
+            ...$this->editorFields($data),
+            'status' => 'draft',
+            'published_at' => null,
+            'created_by_user_id' => $user->getKey(),
+            'updated_by_user_id' => $user->getKey(),
+        ]);
+
+        $library = app(CentralMediaLibrary::class);
+        $library->syncArticleReferences($article, 'draft', $article->content);
+        $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
+        app(CentralArticleRevisionService::class)->record($article, 'created');
+
+        return redirect()->to($this->editorUrl($article))->with('success', 'Draf baru dibuat.');
+    }
+
+    public function update(Request $request, CentralArticle $article): RedirectResponse
+    {
+        $user = $this->guard($request, CentralBlogAccess::WRITE);
+        app(CentralArticleConcurrencyGuard::class)->assertUnchanged($article, $request->string('editor_loaded_at')->toString());
+        $data = $this->validatedEditorData($request, $article);
+        $fields = $this->editorFields($data);
+
+        if ($article->status === 'published') {
+            $article->forceFill([
+                'draft_title' => $fields['title'],
+                'draft_slug' => $fields['slug'],
+                'draft_excerpt' => $fields['excerpt'],
+                'draft_content' => $fields['content'],
+                'draft_featured_image_url' => $fields['featured_image_url'],
+                'draft_featured_alt_text' => $fields['featured_alt_text'],
+                'draft_featured_media_id' => $fields['featured_media_id'],
+                'draft_featured_media_cleared' => $fields['featured_media_id'] === null,
+                'draft_meta_title' => $fields['meta_title'],
+                'draft_meta_description' => $fields['meta_description'],
+                'draft_updated_at' => now(),
+                'draft_updated_by_user_id' => $user->getKey(),
+                'updated_by_user_id' => $user->getKey(),
+            ])->save();
+
+            $library = app(CentralMediaLibrary::class);
+            $library->syncArticleReferences($article, 'draft', $article->draft_content);
+            $library->syncFeaturedReference($article, 'draft', $article->draft_featured_media_cleared ? null : $article->draft_featured_media_id);
+        } else {
+            $status = $data['status'] ?? $article->status;
+            if ($status !== 'draft') {
+                abort_unless(CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH), 403);
+            }
+            $this->assertPublicationData($data);
+            $article->forceFill([
+                ...$fields,
+                'status' => $status,
+                'published_at' => $status === 'scheduled' ? $data['published_at'] : ($status === 'published' ? ($data['published_at'] ?: now()) : null),
+                'published_by_user_id' => in_array($status, ['published', 'scheduled'], true) ? $user->getKey() : null,
+                'updated_by_user_id' => $user->getKey(),
+            ])->save();
+
+            $library = app(CentralMediaLibrary::class);
+            $version = in_array($article->status, ['published', 'scheduled'], true) ? 'published' : 'draft';
+            $library->assertPublishableContent($article->content, $article->featured_media_id);
+            $library->syncArticleReferences($article, $version, $article->content);
+            $library->syncFeaturedReference($article, $version, $article->featured_media_id);
+        }
+
+        app(CentralArticleRevisionService::class)->record($article, 'saved');
+
+        return redirect()->to($this->editorUrl($article))->with('success', $article->status === 'published' ? 'Perubahan draf tersimpan.' : 'Draf tersimpan.');
+    }
+
+    public function publish(Request $request, CentralArticle $article): RedirectResponse
+    {
+        $user = $this->guard($request, CentralBlogAccess::PUBLISH);
+        $payload = $article->status === 'published' ? $article->draftPayload() : [
+            'title' => $article->title,
+            'slug' => $article->slug,
+            'excerpt' => $article->excerpt,
+            'content' => $article->content,
+            'featured_image_url' => $article->featured_image_url,
+            'featured_alt_text' => $article->featured_alt_text,
+            'featured_media_id' => $article->featured_media_id,
+            'meta_title' => $article->meta_title,
+            'meta_description' => $article->meta_description,
+        ];
+        $this->assertPublicationData([...$payload, 'status' => 'published']);
+        app(CentralMediaLibrary::class)->assertPublishableContent($payload['content'] ?? null, isset($payload['featured_media_id']) ? (int) $payload['featured_media_id'] : null);
+
+        $article->forceFill([
+            'title' => $payload['title'],
+            'excerpt' => $payload['excerpt'],
+            'content' => $payload['content'],
+            'featured_image_url' => $payload['featured_image_url'],
+            'featured_alt_text' => $payload['featured_alt_text'],
+            'featured_media_id' => $payload['featured_media_id'],
+            'meta_title' => $payload['meta_title'],
+            'meta_description' => $payload['meta_description'],
+            'status' => 'published',
+            'published_at' => $article->published_at ?: now(),
+            'published_by_user_id' => $user->getKey(),
+            'updated_by_user_id' => $user->getKey(),
+            'draft_title' => null,
+            'draft_slug' => null,
+            'draft_excerpt' => null,
+            'draft_content' => null,
+            'draft_featured_image_url' => null,
+            'draft_featured_alt_text' => null,
+            'draft_featured_media_id' => null,
+            'draft_featured_media_cleared' => false,
+            'draft_meta_title' => null,
+            'draft_meta_description' => null,
+            'draft_updated_at' => null,
+            'draft_updated_by_user_id' => null,
+        ])->save();
+
+        $library = app(CentralMediaLibrary::class);
+        $library->syncArticleReferences($article, 'published', $article->content);
+        $library->syncArticleReferences($article, 'draft', null);
+        $library->syncFeaturedReference($article, 'published', $article->featured_media_id);
+        $library->syncFeaturedReference($article, 'draft', null);
+        app(CentralArticleRevisionService::class)->record($article, 'published');
+
+        return redirect()->to($this->editorUrl($article))->with('success', 'Artikel diterbitkan.');
+    }
+
+    public function cancelSchedule(Request $request, CentralArticle $article): RedirectResponse
+    {
+        $user = $this->guard($request, CentralBlogAccess::PUBLISH);
+        abort_unless($article->status === 'scheduled', 409, 'Artikel ini tidak sedang terjadwal.');
+
+        $article->forceFill([
+            'status' => 'draft',
+            'published_at' => null,
+            'updated_by_user_id' => $user->getKey(),
+        ])->save();
+
+        $library = app(CentralMediaLibrary::class);
+        $library->syncArticleReferences($article, 'published', null);
+        $library->syncFeaturedReference($article, 'published', null);
+        $library->syncArticleReferences($article, 'draft', $article->content);
+        $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
+        app(CentralArticleRevisionService::class)->record($article, 'schedule_cancelled');
+
+        return redirect()->to($this->editorUrl($article))->with('success', 'Jadwal artikel dibatalkan. Artikel kembali menjadi draf.');
+    }
+
+    public function withdraw(Request $request, CentralArticle $article): RedirectResponse
+    {
+        $user = $this->guard($request, CentralBlogAccess::PUBLISH);
+        abort_unless($article->status === 'published', 409, 'Artikel ini tidak sedang terbit.');
+
+        $article->forceFill([
+            'status' => 'draft',
+            'published_at' => null,
+            'updated_by_user_id' => $user->getKey(),
+        ])->save();
+
+        $library = app(CentralMediaLibrary::class);
+        $library->syncArticleReferences($article, 'published', null);
+        $library->syncFeaturedReference($article, 'published', null);
+        $library->syncArticleReferences($article, 'draft', $article->content);
+        $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
+        app(CentralArticleRevisionService::class)->record($article, 'withdrawn');
+
+        return redirect()->to($this->editorUrl($article))->with('success', 'Artikel ditarik dari publik dan kembali menjadi draf.');
+    }
+
+    public function uploadMedia(Request $request, CentralMediaLibrary $library): JsonResponse
+    {
+        $user = $this->guard($request, CentralBlogAccess::WRITE);
+        $request->validate(['file' => ['required', 'file', 'max:1048576']]);
+        $media = $library->storeUploadedFile($request->file('file'), $user->getKey());
+
+        return response()->json($this->mapMedia($media), 201);
+    }
+
+    /** @return array<string, mixed> */
+    private function mapArticle(CentralArticle $article): array
+    {
+        $isPublic = $article->isPubliclyAvailable();
+
+        return [
+            'id' => $article->getKey(),
+            'title' => $article->title ?: 'Tanpa judul',
+            'slug' => $article->slug ?: 'Belum ada slug',
+            'excerpt' => $article->excerpt,
+            'status' => $article->status,
+            'status_label' => match ($article->status) {
+                'published' => $isPublic ? 'Terbit' : 'Menunggu waktu terbit',
+                'scheduled' => 'Terjadwal',
+                default => 'Draf',
+            },
+            'is_public' => $isPublic,
+            'has_draft_changes' => $article->hasDraftChanges(),
+            'published_at' => $article->published_at?->toIso8601String(),
+            'updated_at' => $article->updated_at?->toIso8601String(),
+            'cover_url' => $isPublic ? $article->featuredImageUrl() : null,
+            'cover_alt' => $article->featuredImageAltText(),
+            'edit_url' => url('/platform/central-articles/'.$article->getKey().'/edit'),
+            'public_url' => $isPublic ? route('public.blog.show', $article->slug) : null,
+            'preview_url' => route('public.blog.preview', $article->getKey()),
+        ];
+    }
+
+    private function editorResponse(Request $request, ?CentralArticle $article): Response
+    {
+        $user = $this->guard($request, $article === null ? CentralBlogAccess::WRITE : CentralBlogAccess::PREVIEW);
+        if ($article !== null) {
+            abort_unless(CentralBlogAccess::can($user, CentralBlogAccess::WRITE) || CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW), 403);
+            $article->load(['featuredMedia', 'draftFeaturedMedia']);
+        }
+
+        $payload = $article === null ? [
+            'title' => '', 'slug' => '', 'excerpt' => '', 'content' => '<p></p>',
+            'featured_image_url' => null, 'featured_alt_text' => '', 'featured_media_id' => null,
+            'meta_title' => '', 'meta_description' => '',
+        ] : ($article->status === 'published' ? $article->draftPayload() : [
+            'title' => $article->title,
+            'slug' => $article->slug,
+            'excerpt' => $article->excerpt,
+            'content' => $article->content,
+            'featured_image_url' => $article->featured_image_url,
+            'featured_alt_text' => $article->featured_alt_text,
+            'featured_media_id' => $article->featured_media_id,
+            'meta_title' => $article->meta_title,
+            'meta_description' => $article->meta_description,
+        ]);
+
+        return Inertia::render('Platform/BlogEditor', [
+            'operator' => PlatformNavigation::operator($user),
+            'navigation' => PlatformNavigation::items('blog'),
+            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
+            'article' => $article === null ? null : [
+                'id' => $article->getKey(),
+                'status' => $article->status,
+                'status_label' => $article->status === 'published' ? 'Terbit' : ($article->status === 'scheduled' ? 'Terjadwal' : 'Draf'),
+                'has_draft_changes' => $article->hasDraftChanges(),
+                'editor_loaded_at' => app(CentralArticleConcurrencyGuard::class)->token($article),
+                'public_url' => $article->isPubliclyAvailable() ? route('public.blog.show', $article->slug) : null,
+                'preview_url' => route('public.blog.preview', $article->getKey()),
+                'edit_url' => $this->editorUrl($article),
+            ],
+            'form' => $payload,
+            'media' => CentralMediaFile::query()
+                ->whereIn('status', ['ready', 'scanning'])
+                ->latest('created_at')
+                ->limit(48)
+                ->get()
+                ->map(fn (CentralMediaFile $media): array => $this->mapMedia($media))
+                ->values()
+                ->all(),
+            'permissions' => [
+                'write' => CentralBlogAccess::can($user, CentralBlogAccess::WRITE),
+                'preview' => CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW),
+                'publish' => CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH),
+            ],
+            'actions' => [
+                'store' => url('/platform/central-articles'),
+                'list' => url('/platform/central-articles'),
+                'upload_media' => url('/platform/central-articles/media'),
+            ],
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function validatedEditorData(Request $request, ?CentralArticle $article = null): array
+    {
+        return $request->validate([
+            'title' => ['nullable', 'string', 'max:255'],
+            'slug' => [
+                'nullable', 'string', 'max:255',
+                \Illuminate\Validation\Rule::unique('central_articles', 'slug')->ignore($article?->getKey()),
+            ],
+            'excerpt' => ['nullable', 'string', 'max:500'],
+            'content' => ['nullable', 'string'],
+            'status' => ['nullable', 'in:draft,scheduled,published'],
+            'published_at' => ['nullable', 'date'],
+            'featured_image_url' => ['nullable', 'string', 'max:2048'],
+            'featured_alt_text' => ['nullable', 'string', 'max:500'],
+            'featured_media_id' => ['nullable', 'integer', 'exists:central_media_files,id'],
+            'meta_title' => ['nullable', 'string', 'max:70'],
+            'meta_description' => ['nullable', 'string', 'max:160'],
+            'editor_loaded_at' => ['nullable', 'string'],
+        ]);
+    }
+
+    /** @param array<string, mixed> $data @return array<string, mixed> */
+    private function editorFields(array $data): array
+    {
+        $title = trim((string) ($data['title'] ?? ''));
+        $slug = trim((string) ($data['slug'] ?? ''));
+
+        return [
+            'title' => $title !== '' ? $title : null,
+            'slug' => $slug !== '' ? Str::slug($slug) : null,
+            'excerpt' => filled($data['excerpt'] ?? null) ? trim((string) $data['excerpt']) : null,
+            'content' => filled($data['content'] ?? null) ? (string) $data['content'] : null,
+            'featured_image_url' => filled($data['featured_image_url'] ?? null) ? (string) $data['featured_image_url'] : null,
+            'featured_alt_text' => filled($data['featured_alt_text'] ?? null) ? trim((string) $data['featured_alt_text']) : null,
+            'featured_media_id' => filled($data['featured_media_id'] ?? null) ? (int) $data['featured_media_id'] : null,
+            'meta_title' => filled($data['meta_title'] ?? null) ? trim((string) $data['meta_title']) : null,
+            'meta_description' => filled($data['meta_description'] ?? null) ? trim((string) $data['meta_description']) : null,
+        ];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function assertPublicationData(array $data): void
+    {
+        $errors = [];
+        if (blank(trim((string) ($data['title'] ?? '')))) $errors['title'] = 'Judul wajib diisi sebelum artikel diterbitkan.';
+        if (blank(trim((string) ($data['slug'] ?? '')))) $errors['slug'] = 'Slug URL wajib diisi sebelum artikel diterbitkan.';
+        $content = preg_replace('/\s+/u', '', strip_tags((string) ($data['content'] ?? ''))) ?? '';
+        if ($content === '') $errors['content'] = 'Isi artikel wajib diisi sebelum artikel diterbitkan.';
+        if (($data['status'] ?? null) === 'scheduled' && (! filled($data['published_at'] ?? null) || ! Carbon::parse((string) $data['published_at'])->isFuture())) {
+            $errors['published_at'] = 'Waktu jadwal harus berada di masa depan.';
+        }
+        if ($errors !== []) throw ValidationException::withMessages($errors);
+    }
+
+    /** @return array<string, mixed> */
+    private function mapMedia(CentralMediaFile $media): array
+    {
+        return [
+            'id' => $media->getKey(),
+            'key' => $media->key,
+            'name' => $media->original_name,
+            'mime_type' => $media->mime_type,
+            'status' => $media->status,
+            'alt_text' => $media->alt_text,
+            'preview_url' => route('public.blog.media', ['key' => $media->key]),
+        ];
+    }
+
+    private function editorUrl(CentralArticle $article): string
+    {
+        return url('/platform/central-articles/'.$article->getKey().'/edit');
+    }
+
+    private function guard(Request $request, string $permission): \App\Models\User
+    {
+        $user = $request->user();
+        abort_unless(CentralBlogAccess::can($user, $permission), 403);
+
+        return $user;
+    }
+
+    private function canList(?\App\Models\User $user): bool
+    {
+        return CentralBlogAccess::can($user, CentralBlogAccess::WRITE)
+            || CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW)
+            || CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH);
+    }
+}

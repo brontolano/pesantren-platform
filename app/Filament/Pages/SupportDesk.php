@@ -9,21 +9,23 @@ use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Url;
 
 class SupportDesk extends Page
 {
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-chat-bubble-left-right';
 
-    protected static ?string $navigationLabel = 'Kasus Dukungan';
+    protected static ?string $navigationLabel = 'Tiket Sistem';
 
     protected static ?string $title = 'Dukungan Pesantren.online';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Komunikasi & Dukungan';
+    protected static string|\UnitEnum|null $navigationGroup = 'Operasional';
 
     protected static ?int $navigationSort = 2;
 
     protected string $view = 'filament.pages.support-desk';
 
+    #[Url(as: 'ticket')]
     public ?int $selectedTicketId = null;
 
     public string $replyBody = '';
@@ -53,8 +55,15 @@ class SupportDesk extends Page
             ? PlatformSupportTicket::query()->with(['tenant', 'assignedTo', 'attachments', 'replies' => fn ($query) => $query->orderBy('created_at')])->find($this->selectedTicketId)
             : $tickets->first();
 
-        if ($selected && ! $selected->relationLoaded('attachments')) {
-            $selected->load('attachments');
+        if ($selected) {
+            // The initial selection comes from the lightweight ticket list,
+            // while an explicit selection already comes from the detail query.
+            // Load both relations here so the first ticket does not trigger a
+            // lazy-loading violation when the platform page renders.
+            $selected->loadMissing([
+                'attachments',
+                'replies' => fn ($query) => $query->orderBy('created_at'),
+            ]);
         }
 
         if ($selected && $this->selectedTicketId === null) {

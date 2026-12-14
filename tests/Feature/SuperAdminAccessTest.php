@@ -20,7 +20,8 @@ use Tests\TestCase;
 
 /**
  * Super admin: Gate::before lolos semua permission (termasuk yang belum ada di
- * tabel) & default Mode Lengkap. Gerbang MODUL: HANYA pemilik PLATFORM
+ * tabel). Akun baru memakai Mode Sederhana sampai preferensi ui_mode diubah.
+ * Gerbang MODUL: HANYA pemilik PLATFORM
  * (tenant_id null) yang bypass; super_admin PESANTREN (tenant_id terisi) IKUT
  * gerbang modul tenantnya agar nav ramping. User biasa dievaluasi normal.
  */
@@ -106,7 +107,7 @@ class SuperAdminAccessTest extends TestCase
         Auth::login($super);
         $this->assertFalse($gate::uji('file_storage'), 'super_admin tenant ikut gerbang: modul development tersembunyi.');
         $this->assertTrue($gate::uji('kesantrian'), 'modul inti selalu terlihat.');
-        $this->assertSame('advanced', UiMode::current(), 'super_admin default Mode Lengkap.');
+        $this->assertSame('simple', UiMode::current(), 'akun baru default Mode Sederhana.');
 
         Auth::login($biasa);
         $this->assertSame('simple', UiMode::current(), 'user biasa default Mode Sederhana.');

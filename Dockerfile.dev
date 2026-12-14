@@ -1,5 +1,13 @@
 FROM dunglas/frankenphp:latest-php8.3
 
+# Media Blog Pusat: scanner dijalankan eksplisit oleh worker saat konfigurasi
+# `CENTRAL_MEDIA_SCANNER=clamav`, sedangkan ffprobe membaca durasi audio/video
+# saat `CENTRAL_MEDIA_METADATA_DRIVER=ffprobe`. Keduanya tetap dapat dimatikan
+# pada local melalui config agar upload biasa tidak menunggu worker.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends clamav ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install PHP extensions needed by Laravel + PostgreSQL + Redis
 RUN install-php-extensions \
     pdo_pgsql \
@@ -14,14 +22,16 @@ RUN install-php-extensions \
     gd
 
 # OPcache config for development
-# validate_timestamps=1 + revalidate_freq=0 = deteksi perubahan file otomatis
+# validate_timestamps=1 + revalidate_freq=1 = deteksi perubahan file otomatis
+# dengan satu pemeriksaan per detik; ini menghindari stat filesystem berulang
+# pada bind-mount Windows tanpa mengorbankan alur development.
 # max_accelerated_files cukup besar untuk 12 modul + vendor
 RUN echo "opcache.enable=1" > /usr/local/etc/php/conf.d/opcache-dev.ini && \
     echo "opcache.enable_cli=1" >> /usr/local/etc/php/conf.d/opcache-dev.ini && \
     echo "opcache.memory_consumption=256" >> /usr/local/etc/php/conf.d/opcache-dev.ini && \
     echo "opcache.max_accelerated_files=30000" >> /usr/local/etc/php/conf.d/opcache-dev.ini && \
     echo "opcache.validate_timestamps=1" >> /usr/local/etc/php/conf.d/opcache-dev.ini && \
-    echo "opcache.revalidate_freq=0" >> /usr/local/etc/php/conf.d/opcache-dev.ini && \
+    echo "opcache.revalidate_freq=1" >> /usr/local/etc/php/conf.d/opcache-dev.ini && \
     echo "opcache.interned_strings_buffer=32" >> /usr/local/etc/php/conf.d/opcache-dev.ini && \
     echo "opcache.fast_shutdown=1" >> /usr/local/etc/php/conf.d/opcache-dev.ini
 
@@ -29,8 +39,8 @@ RUN echo "opcache.enable=1" > /usr/local/etc/php/conf.d/opcache-dev.ini && \
 RUN echo "max_execution_time=120" > /usr/local/etc/php/conf.d/php-dev.ini && \
     echo "max_input_time=120" >> /usr/local/etc/php/conf.d/php-dev.ini && \
     echo "memory_limit=512M" >> /usr/local/etc/php/conf.d/php-dev.ini && \
-    echo "upload_max_filesize=32M" >> /usr/local/etc/php/conf.d/php-dev.ini && \
-    echo "post_max_size=32M" >> /usr/local/etc/php/conf.d/php-dev.ini && \
+    echo "upload_max_filesize=1024M" >> /usr/local/etc/php/conf.d/php-dev.ini && \
+    echo "post_max_size=1024M" >> /usr/local/etc/php/conf.d/php-dev.ini && \
     echo "realpath_cache_size=4096K" >> /usr/local/etc/php/conf.d/php-dev.ini && \
     echo "realpath_cache_ttl=600" >> /usr/local/etc/php/conf.d/php-dev.ini
 

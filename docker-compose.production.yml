@@ -49,6 +49,7 @@ services:
       - .env
     volumes:
       - app_storage:/app/storage
+      - clamav_data:/var/lib/clamav
       - ./.env:/app/.env:ro
     depends_on:
       postgres:
@@ -58,6 +59,31 @@ services:
     networks:
       internal: {}
       traefik-net: {}
+
+  # ── Database signature ClamAV ──
+  # Signature disimpan pada volume bersama agar tidak hilang saat app/worker
+  # direcreate. freshclam memperbarui database secara berkala; aplikasi tetap
+  # fail-closed bila `.env` mengaktifkan ClamAV sebelum database siap.
+  clamav-updater:
+    image: pesantren-platform-app:latest
+    container_name: pesantren-clamav-updater
+    restart: unless-stopped
+    command:
+      - sh
+      - -lc
+      - |
+        sed -i '/^[[:space:]]*NotifyClamd[[:space:]]/d' /etc/clamav/freshclam.conf
+        exec freshclam --daemon --foreground --checks=12
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /var/lib/clamav/main.cvd && (test -s /var/lib/clamav/daily.cvd || test -s /var/lib/clamav/daily.cld)"]
+      interval: 10m
+      timeout: 10s
+      retries: 3
+      start_period: 5m
+    volumes:
+      - clamav_data:/var/lib/clamav
+    networks:
+      - internal
 
   # ── Autoheal: restart otomatis container unhealthy ──
   # Docker/Compose TIDAK me-restart container yang unhealthy dengan sendirinya
@@ -91,6 +117,7 @@ services:
       - .env
     volumes:
       - app_storage:/app/storage
+      - clamav_data:/var/lib/clamav
       - ./.env:/app/.env:ro
     depends_on:
       postgres:
@@ -114,6 +141,7 @@ services:
       - .env
     volumes:
       - app_storage:/app/storage
+      - clamav_data:/var/lib/clamav
       - ./.env:/app/.env:ro
     depends_on:
       postgres:
@@ -139,6 +167,7 @@ services:
       - .env
     volumes:
       - app_storage:/app/storage
+      - clamav_data:/var/lib/clamav
       - ./.env:/app/.env:ro
     depends_on:
       postgres:
@@ -343,6 +372,7 @@ volumes:
   ollama_models:
   redis_data:
   app_storage:
+  clamav_data:
   n8n_data:
   waha_sessions:
   minio_data:

@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Models\TenantStorage;
 use App\Models\User;
+use App\Models\ModuleRegistry;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Schema;
@@ -107,10 +108,15 @@ class TenantHealthCheck
         }));
 
         // (8) Aktivasi modul (CENTRAL).
-        $modCount = TenantModule::query()
+        $optionalModCount = TenantModule::query()
             ->where('tenant_id', $tenant->getKey())->where('is_active', true)->count();
-        $checks[] = $modCount > 0
-            ? $this->ok('modules', 'Aktivasi modul', "{$modCount} modul aktif")
+        $coreModCount = ModuleRegistry::query()
+            ->where('is_core', true)
+            ->where('status', '!=', 'development')
+            ->count();
+        $activeModCount = $optionalModCount + $coreModCount;
+        $checks[] = $activeModCount > 0
+            ? $this->ok('modules', 'Aktivasi modul', "{$activeModCount} modul aktif ({$coreModCount} inti, {$optionalModCount} pilihan)")
             : $this->fail('modules', 'Aktivasi modul', 'Tidak ada modul aktif — menu tenant akan kosong');
 
         // (9) Kuota penyimpanan (CENTRAL).

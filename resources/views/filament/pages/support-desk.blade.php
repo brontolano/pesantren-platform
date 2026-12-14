@@ -13,7 +13,7 @@
                         <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs dark:bg-gray-800">{{ ucfirst($ticket->status) }}</span>
                     </div>
                     <span class="mt-2 block font-semibold text-gray-950 dark:text-white">{{ $ticket->subject }}</span>
-                    <span class="mt-1 block text-sm text-gray-600 dark:text-gray-300">{{ $ticket->tenant?->name ?? $ticket->tenant_id }}</span>
+                    <span class="mt-1 block text-sm text-gray-600 dark:text-gray-300">{{ $ticket->tenant?->name ?? ($ticket->tenant_id ?: 'Pusat / Live Chat Tamu') }}</span>
                     <span class="mt-1 block text-xs text-gray-500">Penanggung jawab: {{ $ticket->assignedTo?->name ?? 'Belum ditugaskan' }}</span>
                     <span class="mt-2 block text-xs text-gray-500">{{ $ticket->last_reply_at?->translatedFormat('d M Y, H:i') ?? $ticket->created_at?->translatedFormat('d M Y, H:i') }}</span>
                 </button>
@@ -26,7 +26,7 @@
             @if ($selected)
                 <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-4 dark:border-white/10">
                     <div>
-                        <p class="text-xs font-semibold text-gray-500">{{ $selected->ticket_number }} · {{ $selected->tenant?->name }}</p>
+                        <p class="text-xs font-semibold text-gray-500">{{ $selected->ticket_number }} · {{ $selected->tenant?->name ?? ($selected->tenant_id ?: 'Pusat / Live Chat Tamu') }}</p>
                         <h2 class="mt-1 text-lg font-bold text-gray-950 dark:text-white">{{ $selected->subject }}</h2>
                         <p class="mt-1 text-sm text-gray-500">Dampak: {{ str_replace('_', ' ', ucfirst($selected->impact)) }}</p>
                     </div>

@@ -6,6 +6,8 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Modules\AI\Database\Seeders\AiAgentSeeder;
+use Modules\AI\Database\Seeders\PlatformKnowledgeSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,6 +16,8 @@ class DatabaseSeeder extends Seeder
         $this->call(RolesAndPermissionsSeeder::class);
         $this->call(ModuleRegistrySeeder::class); // katalog modul CENTRAL (idempotent)
         $this->call(WilayahSeeder::class);
+        $this->call(AiAgentSeeder::class); // persona dan prompt AI pusat/tenant
+        $this->call(PlatformKnowledgeSeeder::class); // knowledge resmi Live Chat pusat
 
         $tenants = Tenant::all();
 
