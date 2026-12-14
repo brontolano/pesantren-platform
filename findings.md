@@ -1,5 +1,14 @@
 # Findings — Project MVP Pesantren.online
 
+## Release verification follow-up — 15 Desember 2026
+
+- Akar bug tombol tutup Live Chat sudah diperbaiki dengan menaikkan root widget di atas layer maskot; browser smoke sekarang lulus pada **66 pemeriksaan** lintas 33 route publik/modul dan dua viewport, tanpa console error.
+- Jalur backend/API tidak menunjukkan regresi pada batch terpisah: Live Chat **21/167**, alur/isolasi tenant **37/340**, dan panel **22/120** semuanya lulus. Hasil ini lebih dapat ditindaklanjuti daripada menjalankan seluruh suite besar sekaligus.
+- Semua container development yang diperlukan kembali `healthy`, termasuk worker default dan worker broadcast yang sebelumnya sempat tidak sehat saat suite penuh berjalan. Kondisi ini perlu dipantau lagi pada acceptance environment, bukan diasumsikan sama dengan production.
+- Build frontend lulus dengan 862 module transformed. Config development dan config production berhasil diparse; config production hanya diuji dengan placeholder proses karena secret runtime resmi tidak tersedia di lokal. Tidak ada secret yang ditulis ke repository.
+- Full PHPUnit masih terbuka sebagai gate karena proses suite besar sebelumnya mendapat signal 9 setelah test PanelTheme. Ini belum membuktikan kegagalan fungsional tertentu, tetapi juga belum boleh dianggap lulus.
+- Branch fitur bersih dan telah didorong ke remote fitur; `main`, production, VPS, dan tenant pilot Asy-Syifaa tidak disentuh. Sebelum merge/release diperlukan full-suite yang stabil atau strategi batch CI, secret/runtime resmi, provider/delivery nyata, acceptance staging/production, dan approval pemilik produk.
+
 ## Authenticated performance trace — 14 Desember 2026
 
 - Performa yang terasa lambat tidak boleh disimpulkan dari satu laptop. Trace 30 route pada browser context baru membuktikan perbedaan runtime: preview PHP lokal berada pada median **2.533 ms** dan p95 **4.379 ms**, sedangkan Docker development berada pada median **1.033 ms** dan p95 **1.841 ms** pada kondisi uji saat ini.

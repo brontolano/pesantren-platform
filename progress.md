@@ -1,5 +1,16 @@
 # Progress log — Project MVP Pesantren.online
 
+## Release verification follow-up — 15 Desember 2026
+
+- Perbaikan bug Live Chat sudah diverifikasi ulang pada **33 route publik/modul × 2 viewport = 66 pemeriksaan browser**. Widget dapat dibuka, ditutup melalui tombol dan `Escape`, tetap dapat ditutup saat maskot menutupi tombol, `/chat` tetap full-page, `/v3` tetap tanpa widget, dan tidak ditemukan console error.
+- Regresi Live Chat terfokus lulus **21 test / 167 assertion**, mencakup widget, RBAC operator, statistik, retensi, SLA/escalation, dan transcript.
+- Regresi alur API dan isolasi tenant lulus **37 test / 340 assertion**, mencakup session guest, consent, handoff lintas-origin, rate limit, knowledge resmi, takeover/timeout, host tenant, dan isolasi tenant A/B.
+- Regresi panel lulus **22 test / 120 assertion**, mencakup login/redirect, shell Theme 1, sidebar/toggle, resource legacy, Customer Service, Pendaftaran, dan guard tenant.
+- `npm run build` lulus (**862 module transformed**), `docker compose config --quiet`, `docker compose -f docker-compose.production.yml config --quiet` dengan placeholder proses untuk variable wajib, `git diff --check`, dan `py_compile` smoke runner lulus. Konfigurasi production masih memerlukan secret runtime resmi sebelum health check production.
+- Snapshot Docker terbaru menunjukkan seluruh service lokal sehat: app, PostgreSQL, Redis, scheduler, worker, worker AI, worker broadcast, dan ClamAV updater. Ini bukti runtime development lokal, bukan bukti production.
+- Branch `codex/release-ready-2026-12-14` bersih dan sudah **15 commit di depan `origin/main`**. Tidak ada perubahan pada `main`, deployment, VPS, atau tenant Asy-Syifaa.
+- Full PHPUnit suite belum dinyatakan lulus karena runner sebelumnya dihentikan signal 9 setelah test tema panel yang sangat lambat. Targeted regression di atas lulus; full-suite/resource gate, provider nyata, acceptance staging/production, pilot, dan approval pemilik produk masih terbuka.
+
 ## Authenticated performance trace — 14 Desember 2026
 
 - Network trace browser context baru dijalankan pada **30 route panel** dengan viewport desktop `1440×900`, tanpa page/console error. Trace kandidat sebelumnya mencatat median navigasi **2.897 ms**, p95 **4.698 ms**, rata-rata **13,6 resource** dan **459,6 ms** durasi resource.

@@ -1,5 +1,16 @@
 # Task plan — Project MVP Pesantren.online
 
+## Verifikasi release follow-up — 2026-12-15
+
+- [x] Verifikasi browser widget Live Chat lintas seluruh route publik/modul pada desktop dan mobile; 66 pemeriksaan lulus tanpa console error.
+- [x] Jalankan regresi terpisah Live Chat: 21 test / 167 assertion lulus.
+- [x] Jalankan regresi terpisah alur API dan isolasi tenant: 37 test / 340 assertion lulus.
+- [x] Jalankan regresi panel admin: 22 test / 120 assertion lulus.
+- [x] Pulihkan dan verifikasi snapshot health seluruh service Docker development, termasuk worker default dan worker broadcast.
+- [x] Jalankan build frontend, config check development/production, `git diff --check`, dan compile smoke runner.
+- [ ] Selesaikan full PHPUnit suite tanpa signal 9/OOM/timeout; bila perlu pecah menjadi batch CI yang terdokumentasi.
+- [ ] Jalankan acceptance dengan secret/runtime resmi pada staging dan production; jangan deploy sebelum gate ini terbukti.
+
 ## Release candidate — 2026-12-14
 
 - [x] Pisahkan fondasi CSS ringan panel dari `app.css` website agar `/platform` tidak memuat asset global yang tidak dipakai.
