@@ -69,6 +69,15 @@ COPY --from=frontend /app/public/build public/build
 # Override FrankenPHP default Caddyfile dengan konfigurasi on-demand TLS kita
 COPY Caddyfile /etc/caddy/Caddyfile
 
+# Live Chat AI dapat menunggu provider inference sampai batas gateway (120 detik).
+# php.ini-production membawa batas web 30 detik, sehingga request chat terputus
+# sebelum provider sempat mengembalikan jawaban. Nilai ini hanya berlaku untuk
+# image aplikasi dan tetap memberi batas atas yang jelas.
+RUN printf '%s\n' \
+    'max_execution_time=180' \
+    'default_socket_timeout=180' \
+    > /usr/local/etc/php/conf.d/zz-pesantren-runtime.ini
+
 # Pakai vendor/ dari stage cache (composer.lock sama) lalu cukup bangun autoloader
 # optimal + package:discover (post-autoload-dump). MENGHINDARI composer install
 # ulang dari nol setiap perubahan kode app — yang sebelumnya mengunduh seluruh
