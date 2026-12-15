@@ -130,8 +130,8 @@ class AiUiKomponenTest extends TestCase
         $this->assertStringContainsString('role="note"', $agama);
         $this->assertStringContainsString('aria-label="Jawaban AI — bukan fatwa/keputusan"', $agama);
         // Token kontras AA (slate-800 di atas slate-100).
-        $this->assertStringContainsString('#1e293b', $agama);
-        $this->assertStringContainsString('#f1f5f9', $agama);
+        $this->assertStringContainsString('text-slate-800', $agama);
+        $this->assertStringContainsString('bg-slate-100', $agama);
 
         $data = Blade::render('<x-ai::badge-ai varian="data" />');
         $this->assertStringContainsString('Jawaban AI — dihasilkan sistem', $data);
@@ -139,8 +139,8 @@ class AiUiKomponenTest extends TestCase
         $draf = Blade::render('<x-ai::badge-ai varian="draf" />');
         $this->assertStringContainsString('DRAF — perlu pengesahan', $draf);
         // Token kontras AA varian draf (amber-900 di atas amber-100).
-        $this->assertStringContainsString('#78350f', $draf);
-        $this->assertStringContainsString('#fef3c7', $draf);
+        $this->assertStringContainsString('text-amber-900', $draf);
+        $this->assertStringContainsString('bg-amber-100', $draf);
     }
 
     public function test_blok_sitasi_merender_daftar_dan_kosong_tidak_render(): void
@@ -181,7 +181,7 @@ class AiUiKomponenTest extends TestCase
         $this->assertStringContainsString('Draf surat…', $html, 'Slot konten editor harus dirender');
         // Target sentuh tombol ≥ 44px + warna brand Forest Green.
         $this->assertStringContainsString('min-h-11', $html);
-        $this->assertStringContainsString('#14532d', $html);
+        $this->assertStringContainsString('bg-green-900', $html);
 
         // Tanpa aksi → tanpa tombol bawaan (pemakai bawa tombol sendiri).
         $polos = Blade::render('<x-ai::editor-draf>isi</x-ai::editor-draf>');
@@ -194,14 +194,14 @@ class AiUiKomponenTest extends TestCase
         $this->assertStringContainsString('role="progressbar"', $normal);
         $this->assertStringContainsString('aria-valuenow="40"', $normal);
         $this->assertStringContainsString('Kredit AI terpakai 80 dari 200 (40%)', $normal);
-        $this->assertStringContainsString('#14532d', $normal, 'Di bawah ambang = hijau brand');
+        $this->assertStringContainsString('bg-green-900', $normal, 'Di bawah ambang = hijau brand');
 
         // ≥ 100%: bar terpotong di 100, teks santun anggaran habis, bar merah.
         $habis = Blade::render('<x-ai::indikator-kredit :terpakai="260" :anggaran="200" />');
         $this->assertStringContainsString('aria-valuenow="100"', $habis);
         $this->assertStringContainsString('width: 100%', $habis);
         $this->assertStringContainsString('anggaran bulan ini telah habis', $habis);
-        $this->assertStringContainsString('#b91c1c', $habis);
+        $this->assertStringContainsString('bg-red-700', $habis);
 
         // Tanpa anggaran (null) → "tanpa batas", tanpa progressbar.
         $bebas = Blade::render('<x-ai::indikator-kredit :terpakai="42" :anggaran="null" />');
@@ -295,7 +295,7 @@ class AiUiKomponenTest extends TestCase
 
         $pertanyaan = 'Mohon penjelasan adab menjenguk, hubungi saya di 081234567890.';
 
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => $pertanyaan])
             ->assertRedirect();
 
@@ -310,12 +310,12 @@ class AiUiKomponenTest extends TestCase
         $this->assertNotNull($eskalasi->idempotency_key);
 
         // Klik ganda / kirim ulang pertanyaan yang sama → TIDAK menggandakan.
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => $pertanyaan])
             ->assertRedirect();
 
         // Variasi spasi/kapital yang sama substansi → tetap satu antrean.
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), [
                 'pertanyaan' => '  MOHON   penjelasan adab menjenguk, hubungi saya di 081234567890.  ',
             ])
@@ -324,7 +324,7 @@ class AiUiKomponenTest extends TestCase
         $this->assertSame(1, AiEscalation::query()->count(), 'Idempoten per user+hash pertanyaan');
 
         // Pertanyaan berbeda = antrean baru.
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => 'Bagaimana tata cara izin pulang?'])
             ->assertRedirect();
 
@@ -332,7 +332,7 @@ class AiUiKomponenTest extends TestCase
 
         // Pengguna lain dengan pertanyaan sama = antrean tersendiri.
         $lain = $this->buatUser('wali-ui1b@test.local');
-        $this->actingAs($lain)
+        $this->withTestingCsrfToken()->actingAs($lain)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => $pertanyaan])
             ->assertRedirect();
 
@@ -350,14 +350,14 @@ class AiUiKomponenTest extends TestCase
         // Guest: ditolak middleware auth → redirect ke login (bootstrap app
         // me-render exception sebagai JSON hanya untuk path api/*), dan
         // TIDAK ada baris antrean yang lahir.
-        $this->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => 'Uji tanpa login'])
+        $this->withTestingCsrfToken()->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => 'Uji tanpa login'])
             ->assertRedirect();
         $this->assertSame(0, AiEscalation::query()->count(), 'Guest tidak boleh membuat eskalasi');
 
         // Login tapi pertanyaan kosong: ditolak validasi (redirect balik +
         // error 'pertanyaan'), tetap tanpa baris baru — bukan error 500.
         $pengguna = $this->buatUser('wali-ui2@test.local');
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => '   '])
             ->assertRedirect()
             ->assertSessionHasErrors('pertanyaan');
@@ -376,7 +376,7 @@ class AiUiKomponenTest extends TestCase
 
         $pengguna = $this->buatUser('wali-ui3@test.local');
 
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->postJson($this->urlTenant($tenant, '/ai/rating-jawaban'), [
                 'agent' => 'chatbot_wali',
                 'rating' => 4,
@@ -391,11 +391,11 @@ class AiUiKomponenTest extends TestCase
         $this->assertSame(['agent' => 'chatbot_wali', 'rating' => 4], $event->payload);
 
         // Eskalasi manual BARU ikut menambah event kategori 'manual'…
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => 'Bagaimana jadwal kunjungan wali?'])
             ->assertRedirect();
         // …dan kirim ulang idempoten TIDAK menggandakan event.
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/tanya-ustadz'), ['pertanyaan' => 'Bagaimana jadwal kunjungan wali?'])
             ->assertRedirect();
 
@@ -413,7 +413,7 @@ class AiUiKomponenTest extends TestCase
 
         // Guest ditolak middleware auth (redirect login — exception JSON
         // hanya untuk path api/*) — diuji SEBELUM actingAs.
-        $this->post($this->urlTenant($tenant, '/ai/rating-jawaban'), [
+        $this->withTestingCsrfToken()->post($this->urlTenant($tenant, '/ai/rating-jawaban'), [
             'agent' => 'chatbot_wali',
             'rating' => 3,
         ])->assertRedirect();
@@ -422,7 +422,7 @@ class AiUiKomponenTest extends TestCase
 
         // Default provisioning = opt-out: respons tetap santun (tidak
         // membocorkan status opt-in), tapi NOL baris telemetri.
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->postJson($this->urlTenant($tenant, '/ai/rating-jawaban'), [
                 'agent' => 'chatbot_wali',
                 'rating' => 5,
@@ -434,7 +434,7 @@ class AiUiKomponenTest extends TestCase
 
         // Rentang liar → ditolak VALIDASI (error 'rating', redirect balik) —
         // BUKAN 500 InvalidArgumentException dari service.
-        $this->actingAs($pengguna)
+        $this->withTestingCsrfToken()->actingAs($pengguna)
             ->post($this->urlTenant($tenant, '/ai/rating-jawaban'), [
                 'agent' => 'chatbot_wali',
                 'rating' => 9,

@@ -112,6 +112,7 @@ class CentralChatWidgetTest extends TestCase
         $this->assertStringContainsString('focusReturnTarget', $script);
         $this->assertStringContainsString('central-chat-motion-change', $script);
         $this->assertStringContainsString('event.metaKey', $script);
+        $this->assertStringContainsString('!fullPage && !panel.hidden', $script);
         $this->assertStringContainsString('nearBottom', $script);
         $this->assertStringContainsString('data-full-page=', $template);
         $this->assertStringContainsString('data-chat-motion-toggle', $template);

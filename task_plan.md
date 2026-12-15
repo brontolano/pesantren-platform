@@ -1,5 +1,16 @@
 # Task plan — Project MVP Pesantren.online
 
+## Verifikasi release follow-up — 2026-12-15 (terbaru)
+
+- [x] Perbaiki guard Escape full-page `/chat` dan rebuild asset produksi lokal agar source tidak tertinggal dari `public/build`.
+- [x] Jalankan browser smoke Live Chat **33 route × 2 viewport = 66 pass**, termasuk full-page `/chat`, tombol tutup, maskot, dan console error.
+- [x] Revalidasi batch backend/API Live Chat dan AI tenant: consent, handoff, timeout, knowledge, rate limit, inbound WA, intent wali, metering, runtime separation, retrieval, ingestion, tools, FAQ, wizard, dan telemetry.
+- [x] Revalidasi panel/website smoke **23 test / 344 assertion** dan CMS Blog/Media/Knowledge **42 test / 262 assertion**.
+- [x] Perbaiki telemetry `runtime_scope` sebelum metering/audit dan selaraskan gerbang `SuaraPasar` ke `isPlatformSuperAdmin()`.
+- [x] Rebuild Vite **862 module transformed**, `git diff --check`, Compose config, dan health service development.
+- [ ] Selesaikan full PHPUnit suite tanpa signal 9/OOM/timeout; bila perlu pecah menjadi batch CI yang terdokumentasi.
+- [ ] Jalankan acceptance dengan secret/runtime resmi pada staging dan production; jangan deploy sebelum gate ini terbukti.
+
 ## Verifikasi release follow-up — 2026-12-15
 
 - [x] Verifikasi browser widget Live Chat lintas seluruh route publik/modul pada desktop dan mobile; 66 pemeriksaan lulus tanpa console error.

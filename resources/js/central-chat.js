@@ -555,7 +555,9 @@ const initCentralChat = () => {
         updateMotionControl();
     }
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !panel.hidden) setOpen(false);
+        // Full-page chat is the only chat surface on /chat. Escape may close
+        // the popup, but it must never hide the full-page conversation.
+        if (event.key === "Escape" && !fullPage && !panel.hidden) setOpen(false);
     });
 
     let loading;

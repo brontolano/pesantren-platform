@@ -193,6 +193,11 @@ class AiGateway
                     // — metering & audit terjadi SETELAHNYA, tapi audit hanya
                     // menyimpan ringkasan terredaksi, bukan teks jawaban.
                     $result = $this->deredactResult($result, $petaPii);
+                    // Runtime scope is part of the usage/audit contract. Set
+                    // it before metering and audit, not only on the value
+                    // returned to the caller, otherwise tenant-central
+                    // traffic is incorrectly recorded as platform-central.
+                    $result = $result->withRuntime($runtime->scope, $runtime->isIndependent());
 
                     // T-A020: hook post-response (v1 pass-through; injeksi
                     // disclaimer & penegakan sitasi = T-A022).
@@ -203,7 +208,7 @@ class AiGateway
                     $meteran = $tenantId !== null ? $this->meterUsage($tenantId, $request, $result) : null;
                     $this->recordGenerateAudit($request, $timer, $result, meteran: $meteran, promptVersionId: $prompt->promptVersionId, pii: $piiMeta);
 
-                    return $result->withRuntime($runtime->scope, $runtime->isIndependent());
+                    return $result;
                 }
             }
 

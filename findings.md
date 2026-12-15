@@ -2225,3 +2225,10 @@ Pemeriksaan setelah resolusi: Broadcast **8 test**, renderer central embed **6 t
 - Solusi paling kecil dan aman adalah menaikkan root widget ke `z-index: 10002`; maskot tetap bebas melayang, tetapi panel, tombol, input, dan tombol tutup selalu menerima interaksi.
 - Regresi static/feature widget dan browser setelah rebuild lulus. Jalur backend/API tidak disentuh; coverage alur session/consent/message/status/handoff/timeout/isolasi tetap berasal dari test Live Chat yang sudah ada.
 - Full suite tidak dapat dijadikan gate release saat ini: runner dihentikan signal 9 setelah test tema panel yang sangat lambat. Selain itu worker default lokal restart dan worker broadcast unhealthy; perlu pemeriksaan resource/log service terpisah sebelum acceptance environment.
+# Temuan terbaru — 15 Desember 2026
+
+- Bug Live Chat `/chat` bukan berasal dari logika source terbaru, tetapi dari bundle `public/build` yang tertinggal. Setelah rebuild Vite, guard Escape bekerja dan smoke browser lulus 66/66 pemeriksaan pada 33 route dan 2 viewport.
+- Default konfigurasi lokal dapat membuat Live Chat tampil sebagai “sedang disiapkan” bila `CENTRAL_CHAT_AI_ENABLED` belum aktif atau knowledge resmi belum tersedia. Ini fail-closed yang disengaja; pengujian production harus memakai provider, knowledge, dan secret runtime resmi.
+- Fixture AI yang berjalan berulang pada database lokal dapat mewarisi pivot role lama ketika auto-increment id dipakai ulang. Fixture telemetry sekarang membersihkan role pivot sebelum assertion RBAC; ini memperbaiki determinisme test tanpa melonggarkan otorisasi production.
+- `AiGateway` sebelumnya mengembalikan runtime scope yang benar kepada pemanggil tetapi menulis scope default ke metering/audit. Scope sekarang dipasang sebelum post-policy, metering, dan audit.
+- Status release tetap lokal: Compose sehat, build lulus, browser/API regressions lulus, tetapi full suite stabil, staging/production health, provider/delivery eksternal, pilot, dan approval masih memerlukan bukti terpisah.

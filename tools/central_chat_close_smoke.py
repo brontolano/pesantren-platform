@@ -83,6 +83,8 @@ def main() -> int:
 
                 panel = page.locator("[data-chat-panel]")
                 if is_full_page:
+                    page.keyboard.press("Escape")
+                    page.wait_for_timeout(100)
                     full_page_ok = panel.get_attribute("hidden") is None and page.locator("[data-chat-toggle]").count() == 0
                     results.append({
                         "route": route,

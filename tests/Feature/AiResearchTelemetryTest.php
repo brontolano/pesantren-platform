@@ -91,6 +91,11 @@ class AiResearchTelemetryTest extends TestCase
             'password' => 'password',
         ]);
 
+        // The local test database is reused between focused runs. Clear any
+        // stale pivot row that could be left behind when an auto-increment id
+        // is recycled, so a user created without roles is truly unprivileged.
+        $user->syncRoles([]);
+
         foreach ($permissions as $permission) {
             $user->givePermissionTo($permission);
         }

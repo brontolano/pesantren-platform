@@ -1,5 +1,17 @@
 # Progress log — Project MVP Pesantren.online
 
+## Release verification follow-up — 15 Desember 2026 (terbaru)
+
+- Bug Live Chat pusat sudah diperbaiki sampai bundle runtime: guard `Escape` pada `/chat` tidak lagi menyembunyikan percakapan full-page. Penyebab smoke sebelumnya adalah `public/build` masih menyajikan bundle lama; setelah `npm run build`, browser smoke lulus **33 route publik/modul × 2 viewport = 66 pemeriksaan**, termasuk `/chat` desktop/mobile, tombol tutup, `Escape`, maskot menutupi tombol, `/v3` tanpa widget, dan `console_errors=[]`.
+- Regresi Live Chat pusat dan backend/API lulus **60 test / 574 assertion** pada batch gabungan widget, consent, handoff, rate limit, knowledge resmi, timeout, operator takeover, retensi, statistik, runtime check, dan komponen UI.
+- Regresi panel dan website smoke tambahan lulus **23 test / 344 assertion**, termasuk login panel, Theme 1, toggle sidebar, dashboard tenant, landing publik, dan landing tenant.
+- Regresi CMS Blog/Media/Knowledge lulus **42 test / 262 assertion**, mencakup editor blank, draf/revisi, pratinjau desktop/ponsel, jadwal/tarik publikasi, pustaka media, default persona/knowledge, RBAC, dan isolasi host tenant.
+- Regresi AI tenant/pusat yang sebelumnya sensitif terhadap konfigurasi lokal sudah direvalidasi per batch: inbound WA **13 test**, intent wali **25 test**, handoff inbox **10 test**, metering **25 test / 133 assertion**, runtime separation + model router **15 test / 61 assertion**, aktivasi/persetujuan **10 test**, pengaturan tenant **12 test**, wizard **12 test / 149 assertion**, FAQ mining **11 test**, ingestion RAG **10 test**, tools data **10 test / 158 assertion**, telemetry **8 test / 52 assertion**, dan batch gateway/policy/generator/citation/eval/injection seluruhnya lulus.
+- Bug produksi yang ditemukan pada gateway diperbaiki: `runtime_scope` kini dipasang pada hasil provider sebelum metering dan audit, sehingga penggunaan AI tenant-central tidak lagi tercatat sebagai `central` secara keliru. Akses halaman `Suara Pasar` juga mengikuti definisi kanonik `isPlatformSuperAdmin()`.
+- `npm run build` lulus (**862 module transformed**), `git diff --check` lulus, `docker compose config --quiet` lulus, dan seluruh service Compose development berstatus sehat. Ini bukti lokal; tidak mengubah VPS atau tenant Asy-Syifaa.
+- Branch saat ini `codex/release-ready-2026-12-14` berada **18 commit di depan `origin/main`**. Worktree sengaja masih berisi perubahan hardening terbaru untuk review; belum commit, push, merge ke `main`, atau deploy.
+- Gate yang masih terbuka: full PHPUnit stabil tanpa signal 9/OOM/timeout, acceptance staging/production dengan secret/runtime resmi, provider dan delivery eksternal, pilot Asy-Syifaa tanpa menyentuh tenant aktif, serta approval pemilik produk/aset visual. Karena itu status saat ini adalah **siap review dan testing lokal**, belum **siap klaim release production**.
+
 ## Release verification follow-up — 15 Desember 2026
 
 - Perbaikan bug Live Chat sudah diverifikasi ulang pada **33 route publik/modul × 2 viewport = 66 pemeriksaan browser**. Widget dapat dibuka, ditutup melalui tombol dan `Escape`, tetap dapat ditutup saat maskot menutupi tombol, `/chat` tetap full-page, `/v3` tetap tanpa widget, dan tidak ditemukan console error.

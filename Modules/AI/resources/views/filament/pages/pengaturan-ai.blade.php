@@ -19,7 +19,7 @@
         </p>
 
         <dl class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {{-- Provider (Ollama dst) --}}
+            {{-- Provider AI yang dikonfigurasi --}}
             @php($providerOk = collect($infra['provider'])->contains(fn ($p) => $p['ok']))
             <div class="rounded-lg border border-gray-100 bg-gray-50 p-3 dark:border-gray-700 dark:bg-gray-900/40">
                 <dt class="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200">

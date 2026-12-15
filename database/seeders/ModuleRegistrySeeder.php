@@ -68,7 +68,7 @@ class ModuleRegistrySeeder extends Seeder
         ['key' => 'file_storage', 'label' => 'File Storage',         'status' => 'development', 'is_core' => false, 'sort' => 20],
         // Modul AI "Khadim Digital" — DIRILIS 2026-06-25 (owner go-live, gap-83):
         // konten whitelist swa-layan + governance approval Kyai + unggah PDF +
-        // provider Ollama prod sehat + pagar anggaran/kill-switch semua siap.
+        // provider produksi sehat + pagar anggaran/kill-switch semua siap.
         // 'released' = TERSEDIA untuk diaktifkan per pesantren (opt-in via Pusat
         // Modul; tidak auto-aktif — MODULES_DEFAULT_ACTIVE_RELEASED default false).
         ['key' => 'ai',           'label' => 'AI Khadim Digital',    'status' => 'released',    'is_core' => false, 'sort' => 21],

@@ -6,7 +6,7 @@
     - anggaran : anggaran kredit bulanan; null/0 = "tanpa batas anggaran"
                  (AiTenantBudget.anggaran_kredit_bulanan nullable).
 
-    Warna bar mengikuti ambang: hijau brand (#14532d) normal, amber ≥ 80%
+    Warna bar mengikuti ambang: hijau brand (green-900) normal, amber ≥ 80%
     (ambang alert default), merah ≥ 100% (kill-switch anggaran).
 --}}
 @props([

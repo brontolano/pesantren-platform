@@ -667,7 +667,7 @@ class PengaturanAi extends Page implements HasForms
     // gap-136 — Status Infrastruktur AI (READ-ONLY swa-periksa di panel)
     //
     // Menampilkan ringkasan yang sebelumnya hanya tersedia lewat CLI
-    // `php artisan ai:health`: Ollama terjangkau + model, kedalaman antrian
+    // `php artisan ai:health`: provider terjangkau + model, kedalaman antrian
     // queue 'ai', dan sisa anggaran kredit tenant. SEMUA logika memanggil
     // service yang SUDAH ADA (AiGateway::providerHealth, BudgetGuard::cek,
     // AiTenantBudget) — halaman ini hanya merangkai & menampilkan, TIDAK
@@ -707,7 +707,7 @@ class PengaturanAi extends Page implements HasForms
     }
 
     /**
-     * Kesehatan provider nyata (Ollama dst) + daftar model — memanggil
+     * Kesehatan provider nyata + daftar model — memanggil
      * AiGateway::providerHealth() yang sama dengan ai:health.
      *
      * @return list<array{nama: string, ok: bool, detail: string, model: list<string>}>

@@ -155,7 +155,12 @@ class AiWaHandoffInboxTest extends TestCase
         $fitur = AiTenantSettingDefaults::konservatif()['fitur_per_peran'];
         $fitur['wali']['chatbot'] = true;
 
-        $this->terapkanSetting(['fitur_per_peran' => $fitur]);
+        // Handoff tests exercise the real verification/intent/RAG pipeline;
+        // the tenant setting defaults to safe static mode for production.
+        $this->terapkanSetting([
+            'fitur_per_peran' => $fitur,
+            'mode_uji_wa' => false,
+        ]);
     }
 
     /** @return array{0: User, 1: Santri} */
