@@ -2263,3 +2263,10 @@ Pemeriksaan setelah resolusi: Broadcast **8 test**, renderer central embed **6 t
 - Bukti terbaru: `ThemeApiTest` PASS **1/19**, `PanelSmokeTest` PASS **9/20**, `CentralChatWidgetTest` PASS **4/63**, serta `GET /api/wilayah/provinces` **HTTP 200**.
 - Middleware priority menempatkan resolver sebelum `AuthenticatesRequests`; konteks tenancy dan auth guard dibersihkan pada akhir request. Database disposable dan `/dev/shm` bersih setelah test.
 - Status release belum final karena full PHPUnit belum memiliki exit summary stabil dan environment eksternal/staging/production/provider/pilot belum diuji pada putaran ini.
+
+# 2026-12-15 — Bukti regresi batch dan runner lokal
+
+- Sumber kegagalan Unit sebelumnya adalah runtime PHP workspace tanpa `pdo_sqlite`, bukan kode platform. Runner sekarang memilih kandidat runtime yang memiliki extension tersebut dan memisahkan kredensial admin PostgreSQL dari role provisioner test.
+- Batch yang lulus: Unit **161/463**; CMS/Media/Blog **77/396**; Live Chat/Embed **57/521**; autentikasi **36/166**; domain/isolasi **45/133**; platform/operasional **138/917**.
+- Total batch lulus **514 test / 2.596 assertion**. Ini memperkuat kesiapan lokal, tetapi belum membuktikan seluruh Feature suite, provider nyata, staging, atau production.
+- Tidak ada perubahan production pada putaran ini; deploy baru boleh dilakukan setelah gate berikutnya dan verifikasi health production.

@@ -1893,3 +1893,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PanelSmokeTest` lulus **9 test / 20 assertion** dan `CentralChatWidgetTest` lulus **4 test / 63 assertion** setelah perubahan global API; seluruh service Docker lokal tetap healthy.
 - PHP lint, `git diff --check`, pemeriksaan prioritas middleware, dan `docker compose config --quiet` lulus. Tidak ada database/row disposable test yang tersisa dan PostgreSQL `/dev/shm` kembali 1%.
 - Estimasi menuju commit/push branch fitur: pemeriksaan final dan staging lokal sekitar **30–60 menit**. Full PHPUnit stabil, provider/delivery eksternal, staging/production, pilot Asy-Syifaa, dan approval aset visual tetap merupakan gate terpisah sehingga belum dapat diberi estimasi selesai tanpa bukti environment/keputusan terkait.
+
+# 2026-12-15 — Regresi lokal release setelah runner diperbaiki
+
+- `scripts/test-local.ps1` sekarang memilih runtime PHP yang memuat `pdo_sqlite` dan menerima `TEST_POSTGRES_ADMIN_PASSWORD`; ini memperbaiki kegagalan tooling sebelum PHPUnit dimulai.
+- Regresi lokal lulus: Unit **161/463**, CMS/Media/Blog **77/396**, Live Chat/Embed **57/521**, autentikasi **36/166**, domain/isolasi tenant **45/133**, dan platform/operasional **138/917**.
+- Total bukti batch saat ini: **514 test / 2.596 assertion** lulus. Batch ini bukan pengganti full Feature suite; AI dan modul tenant lain masih perlu dijalankan.
+- Seluruh service Docker development (`app`, PostgreSQL, Redis, scheduler, worker, worker AI, worker broadcast, ClamAV updater) tetap healthy. Branch fitur sudah dipush dan belum masuk `main`/production.

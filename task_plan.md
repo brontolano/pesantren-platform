@@ -607,3 +607,15 @@ Bukti matriks ISO-01 terbaru: gabungan `PlatformExportIsolationTest`, `TenantAiC
 - [x] Verifikasi middleware group/prioritas, lint PHP, `git diff --check`, dan `docker compose config --quiet`.
 - [ ] Jalankan full PHPUnit hingga memperoleh exit summary stabil tanpa signal 9/OOM/timeout.
 - [ ] Commit dan push branch fitur setelah pemeriksaan final lokal; merge `main`, staging/production, provider eksternal, pilot Asy-Syifaa, dan approval aset visual menunggu gate masing-masing.
+
+## 2026-12-15 — Regresi batch setelah runner test diperbaiki
+
+- [x] Perbaiki `scripts/test-local.ps1` agar memilih PHP dengan `pdo_sqlite` dan memakai password admin PostgreSQL lokal yang dapat dioverride.
+- [x] Jalankan Unit: **161/463**.
+- [x] Jalankan CMS/Media/Blog: **77/396**.
+- [x] Jalankan Live Chat/Embed: **57/521**.
+- [x] Jalankan autentikasi: **36/166**.
+- [x] Jalankan domain dan isolasi tenant: **45/133**.
+- [x] Jalankan platform/operasional: **138/917**.
+- [ ] Jalankan batch AI dan modul tenant lain, lalu audit sisa Feature suite.
+- [ ] Verifikasi production compose/health check dan deploy ke `main` setelah seluruh gate lokal yang relevan lulus.
