@@ -619,3 +619,11 @@ Bukti matriks ISO-01 terbaru: gabungan `PlatformExportIsolationTest`, `TenantAiC
 - [x] Jalankan platform/operasional: **138/917**.
 - [ ] Jalankan batch AI dan modul tenant lain, lalu audit sisa Feature suite.
 - [ ] Verifikasi production compose/health check dan deploy ke `main` setelah seluruh gate lokal yang relevan lulus.
+
+## 2026-12-15 — Deploy live terverifikasi melalui edge HTTP
+
+- [x] Push `f4d2b221` ke `origin/main` sebagai trigger deploy resmi.
+- [x] Verifikasi landing production **200**, `/up` **200**, `/platform/login` **200**, dan `/api/wilayah/provinces` **200**.
+- [x] Verifikasi behavioral probe central `GET /api/tenant/themes` **404 JSON** setelah rollout; 404 edge sementara saat restart pulih menjadi response aplikasi yang benar.
+- [ ] Verifikasi langsung `git rev-parse` dan `docker compose ps` di VPS setelah akses SSH tersedia.
+- [ ] Selesaikan batch AI tenant dan Feature suite yang belum mendapat exit summary; deploy live saat ini tidak menutup gate pengujian tersebut.

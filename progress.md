@@ -1900,3 +1900,11 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Regresi lokal lulus: Unit **161/463**, CMS/Media/Blog **77/396**, Live Chat/Embed **57/521**, autentikasi **36/166**, domain/isolasi tenant **45/133**, dan platform/operasional **138/917**.
 - Total bukti batch saat ini: **514 test / 2.596 assertion** lulus. Batch ini bukan pengganti full Feature suite; AI dan modul tenant lain masih perlu dijalankan.
 - Seluruh service Docker development (`app`, PostgreSQL, Redis, scheduler, worker, worker AI, worker broadcast, ClamAV updater) tetap healthy. Branch fitur sudah dipush dan belum masuk `main`/production.
+
+# 2026-12-15 — Deploy live dan verifikasi edge production
+
+- `f4d2b221` sudah dipush ke `origin/main`; cron pull-based VPS mengambil perubahan dan rollout sempat menampilkan 404 edge singkat saat restart.
+- Verifikasi stabil setelah rollout: `https://pesantren.online/` **HTTP 200**, `/up` **HTTP 200**, `/platform/login` **HTTP 200**, dan `/api/wilayah/provinces` **HTTP 200**.
+- Behavioral probe `GET /api/tenant/themes` pada host pusat berubah menjadi **HTTP 404 JSON**, sesuai middleware tenant API baru; sebelumnya masih 401 sebelum deploy.
+- Tidak ada akses SSH langsung dari laptop untuk membaca `git rev-parse`/status container VPS, sehingga identitas commit di server tidak diverifikasi lewat SSH. Bukti live berasal dari edge HTTP dan commit `origin/main`.
+- Batch AI tenant yang sedang berjalan dihentikan ketika pemilik produk memprioritaskan deploy; batch tersebut belum memiliki exit summary dan tidak boleh dianggap lulus. Tenant Asy-Syifaa tidak disentuh.

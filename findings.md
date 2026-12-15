@@ -2270,3 +2270,10 @@ Pemeriksaan setelah resolusi: Broadcast **8 test**, renderer central embed **6 t
 - Batch yang lulus: Unit **161/463**; CMS/Media/Blog **77/396**; Live Chat/Embed **57/521**; autentikasi **36/166**; domain/isolasi **45/133**; platform/operasional **138/917**.
 - Total batch lulus **514 test / 2.596 assertion**. Ini memperkuat kesiapan lokal, tetapi belum membuktikan seluruh Feature suite, provider nyata, staging, atau production.
 - Tidak ada perubahan production pada putaran ini; deploy baru boleh dilakukan setelah gate berikutnya dan verifikasi health production.
+
+# 2026-12-15 — Bukti live setelah push main
+
+- Push `f4d2b221` ke `main` memicu rollout pull-based. Selama restart edge sempat memberi `404 page not found`, lalu kembali normal.
+- Pemeriksaan stabil: landing, `/up`, `/platform/login`, dan endpoint wilayah publik semuanya **HTTP 200**; endpoint authenticated tenant pada central host **HTTP 404 JSON** seperti kontrak baru.
+- Ini membuktikan jalur HTTP production sudah mengikuti perilaku middleware baru, tetapi bukan bukti langsung container commit karena akses SSH VPS dari laptop tidak tersedia.
+- Batch AI tenant dihentikan atas permintaan pemilik untuk memprioritaskan deploy; hasilnya tetap open dan harus dijalankan ulang saat goal dilanjutkan.
