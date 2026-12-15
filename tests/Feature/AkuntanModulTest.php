@@ -144,7 +144,7 @@ class AkuntanModulTest extends TestCase
         $host = $this->tenant->id.'.localhost';
         tenancy()->end();
 
-        $response = $this->actingAs($user)->post("http://{$host}/akuntan/jurnal/{$jurnal->id}/balik", [
+        $response = $this->withTestingCsrfToken()->actingAs($user)->post("http://{$host}/akuntan/jurnal/{$jurnal->id}/balik", [
             'alasan' => 'Salah akun beban',
         ], $this->headers($host));
 

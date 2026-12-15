@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Setting;
+use App\Models\TenantModule;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Artisan;
@@ -30,6 +31,18 @@ class AkademikServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Suite ini menguji service dan resource pada schema central test;
+        // fixture memakai createTestTenant(), bukan tenant database fisik.
+        // Jangan menjalankan bootstrapper database saat tenancy diinisialisasi
+        // atau test akan mencari database tenant yang memang tidak dibuat.
+        config([
+            'tenancy.bootstrappers' => array_values(array_filter(
+                config('tenancy.bootstrappers', []),
+                static fn (string $bootstrapper): bool => $bootstrapper
+                    !== \Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+            )),
+        ]);
 
         $this->configurePpdbTestingDatabase();
 
@@ -333,6 +346,10 @@ class AkademikServiceTest extends TestCase
     public function test_route_admin_akademik_terdaftar_dan_resource_bisa_diakses(): void
     {
         $tenant = $this->createTestTenant('akad-route', 'Pesantren Route', 'akad-route');
+        TenantModule::updateOrCreate(
+            ['tenant_id' => $tenant->id, 'module_name' => 'akademik'],
+            ['is_active' => true, 'configured_at' => now()],
+        );
         tenancy()->initialize($tenant);
 
         $admin = User::create([
@@ -349,8 +366,10 @@ class AkademikServiceTest extends TestCase
         $this->assertTrue(NilaiResource::canAccess());
         $this->assertTrue(RaporResource::canAccess());
         $this->assertTrue(Route::has('tenant.akademik.export.rapor.print'));
-        $this->assertTrue(Route::has('filament.admin.resources.akademik.nilai.nilais.index'));
-        $this->assertTrue(Route::has('filament.admin.resources.akademik.rapor.rapors.index'));
+        // Panel tenant memakai id `tenant` meski URL-nya tetap `/admin`;
+        // panel pusat memakai id `admin` pada URL `/platform`.
+        $this->assertTrue(Route::has('filament.tenant.resources.nilai.nilais.index'));
+        $this->assertTrue(Route::has('filament.tenant.resources.rapor.rapors.index'));
     }
 
     private function createGuru(string $email): User

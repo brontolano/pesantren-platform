@@ -1863,3 +1863,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PanelSmokeTest` lulus dalam suite penuh. Suite PHPUnit penuh belum menjadi PASS: proses dihentikan signal 9 setelah `PanelThemeTest` lulus, sehingga hasil penuh harus dianggap belum selesai.
 - Snapshot Docker terakhir: `app`, PostgreSQL, Redis, scheduler, worker AI sehat; worker default sedang restart dan worker broadcast unhealthy. Ini blocker verifikasi backend/queue lokal, bukan akibat perubahan z-index yang hanya menyentuh widget.
 - `docker-compose.production.yml config --quiet` lulus dengan placeholder proses untuk variable wajib; secret runtime asli tidak tersedia di mesin lokal sehingga deployment/health production belum diverifikasi. Perubahan tetap berada di branch fitur; tidak ada push ke `main`, deploy, atau perubahan VPS/Asy-Syifaa.
+
+# 2026-12-15 — Revalidasi modul Akademik dan Akuntan
+
+- Fixture `AkademikServiceTest` disesuaikan dengan arsitektur panel aktual: tenant test central tidak lagi mencoba membuat database fisik, modul Akademik diaktifkan pada fixture, dan assertion memakai nama route panel tenant yang benar. Batch lulus **4 test / 16 assertion**.
+- Ditemukan `419 CSRF` pada test alur pembalikan jurnal Akuntan karena request test belum mengirim token seperti browser. Test diperbaiki memakai helper CSRF yang sudah tersedia; proteksi production tetap aktif. Batch `AkuntanModulTest` lulus **5 test / 33 assertion**.
+- Saat revalidasi terakhir, semua service Docker lokal (`app`, PostgreSQL, Redis, scheduler, worker, worker AI, worker broadcast, dan ClamAV updater) berstatus **healthy**.
+- Perubahan belum di-commit/push pada snapshot ini. Gate yang masih terbuka: full PHPUnit tanpa penghentian resource, acceptance eksternal/provider nyata, staging/production, pilot Asy-Syifaa, dan approval aset visual final.

@@ -568,3 +568,13 @@ Bukti matriks ISO-01 terbaru: gabungan `PlatformExportIsolationTest`, `TenantAiC
 - [ ] Pulihkan dan verifikasi worker default serta worker broadcast lokal.
 - [ ] Ulangi acceptance backend/API setelah resource Docker stabil.
 - [ ] Verifikasi production compose dengan secret runtime yang disediakan melalui environment resmi, lalu acceptance staging/production. Jangan deploy sebelum gate ini terbukti.
+
+## 2026-12-15 — Revalidasi lintas modul sebelum release
+
+- [x] Stabilkan fixture `AkademikServiceTest` agar tidak meminta database tenant fisik dan verifikasi route memakai panel tenant aktual; lulus **4/16**.
+- [x] Verifikasi alur pembalikan jurnal Akuntan dengan token CSRF seperti browser; lulus **5/33**.
+- [x] Verifikasi ulang seluruh service Docker lokal setelah batch; seluruh service development berstatus healthy.
+- [ ] Jalankan full PHPUnit tanpa signal 9/OOM/timeout dan catat suite yang benar-benar selesai.
+- [ ] Ulangi smoke website/panel serta acceptance backend/API setelah full suite dan build terakhir.
+- [ ] Commit dan push branch fitur setelah gate lokal lulus.
+- [ ] Minta/terima keputusan eksplisit sebelum merge ke `main` atau deployment; production/pilot Asy-Syifaa tidak disentuh pada tahap ini.

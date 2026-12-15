@@ -2232,3 +2232,11 @@ Pemeriksaan setelah resolusi: Broadcast **8 test**, renderer central embed **6 t
 - Fixture AI yang berjalan berulang pada database lokal dapat mewarisi pivot role lama ketika auto-increment id dipakai ulang. Fixture telemetry sekarang membersihkan role pivot sebelum assertion RBAC; ini memperbaiki determinisme test tanpa melonggarkan otorisasi production.
 - `AiGateway` sebelumnya mengembalikan runtime scope yang benar kepada pemanggil tetapi menulis scope default ke metering/audit. Scope sekarang dipasang sebelum post-policy, metering, dan audit.
 - Status release tetap lokal: Compose sehat, build lulus, browser/API regressions lulus, tetapi full suite stabil, staging/production health, provider/delivery eksternal, pilot, dan approval masih memerlukan bukti terpisah.
+
+# 2026-12-15 — Gate release setelah revalidasi modul
+
+- `AkademikServiceTest` lulus **4/16** setelah fixture central tidak lagi menginisialisasi database tenant fisik dan route assertion disamakan dengan panel tenant aktual.
+- `AkuntanModulTest` lulus **5/33** setelah request pembalikan jurnal pada fixture mengirim token CSRF melalui helper yang sama dengan alur HTTP test lain. Proteksi CSRF production tidak dilonggarkan.
+- Unit suite selesai **161/463**. Percobaan full feature suite terpisah tidak menghasilkan exit summary karena child runner terputus setelah proses panjang; hasilnya tidak dianggap PASS.
+- Build Vite lulus **862 module**. `docker compose config --quiet` dan production compose config dengan placeholder proses lulus. Endpoint publik lokal mengembalikan 200; latency localhost terukur sekitar 2,5–11 detik per request pada Docker Desktop Windows sehingga acceptance performa perlu diulang setelah optimasi/resource check.
+- Semua service Docker lokal saat recheck berstatus `healthy`. Smoke browser 33 route × 2 viewport yang sudah lulus tetap menjadi bukti terakhir yang valid; rerun terbaru dihentikan karena runner tertahan pada latency dan tidak menghasilkan ringkasan.
