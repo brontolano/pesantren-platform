@@ -8,7 +8,19 @@ $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $projectRoot = $repositoryRoot
 $workspaceRoot = Split-Path $repositoryRoot -Parent
 $runtimeRoot = Join-Path $workspaceRoot '.runtime'
-$php = Join-Path $runtimeRoot 'php-8.3.37/php.exe'
+$phpCandidates = @(
+    (Join-Path $projectRoot '.runtime/php-8.3.37/php.exe'),
+    (Join-Path $runtimeRoot 'php-8.3.37/php.exe')
+)
+$php = $null
+$phpCandidates | ForEach-Object {
+    if ($null -eq $php -and (Test-Path -LiteralPath $_)) {
+        & $_ -r "if (! extension_loaded('pdo_sqlite')) { exit(1); }" *> $null
+        if ($LASTEXITCODE -eq 0) {
+            $php = $_
+        }
+    }
+}
 $postgresRoot = Join-Path $runtimeRoot 'postgresql-16.16/pgsql'
 $dropdb = Join-Path $postgresRoot 'bin/dropdb.exe'
 $createdb = Join-Path $postgresRoot 'bin/createdb.exe'
@@ -19,14 +31,24 @@ $pgData = Join-Path $runtimeRoot 'postgresql-16.16/data'
 $pgLog = Join-Path $runtimeRoot 'postgresql-16.16/postgres-test.log'
 $databaseName = 'pesantren_test_asrama_solo'
 $databasePassword = 'ci-only-password'
+$postgresAdminPassword = if ([string]::IsNullOrWhiteSpace($env:TEST_POSTGRES_ADMIN_PASSWORD)) {
+    'secret'
+} else {
+    $env:TEST_POSTGRES_ADMIN_PASSWORD
+}
 $provisionerUsername = 'platform_v2_provisioner'
 
-if (-not (Test-Path -LiteralPath $php)) {
+if ($null -eq $php) {
     $phpCommand = Get-Command php -ErrorAction SilentlyContinue
     if ($null -eq $phpCommand) {
-        throw "PHP 8.3 belum tersedia. Letakkan runtime PHP pada $php atau tambahkan php ke PATH."
+        throw 'PHP 8.3 dengan extension pdo_sqlite belum tersedia. Letakkan runtime yang sesuai atau tambahkan php ke PATH.'
     }
     $php = $phpCommand.Source
+}
+
+& $php -r "if (! extension_loaded('pdo_sqlite')) { exit(1); }" *> $null
+if ($LASTEXITCODE -ne 0) {
+    throw 'PHP yang dipilih tidak memuat extension pdo_sqlite; suite unit dengan SQLite in-memory tidak dapat dijalankan.'
 }
 
 if (-not (Test-Path -LiteralPath $psql) -or -not (Test-Path -LiteralPath $dropdb) -or -not (Test-Path -LiteralPath $createdb) -or -not (Test-Path -LiteralPath $pgReady)) {
@@ -64,7 +86,9 @@ if (-not $serverReady -and (Test-Path -LiteralPath $pgCtl) -and (Test-Path -Lite
 
 $previousPassword = $env:PGPASSWORD
 try {
-    $env:PGPASSWORD = $databasePassword
+    # Admin PostgreSQL lokal mengikuti compose/start-local (default: secret).
+    # Role provisioner tetap memakai password terisolasi di bawah.
+    $env:PGPASSWORD = $postgresAdminPassword
     & $pgReady -h 127.0.0.1 -p 5432 -U postgres
     if ($LASTEXITCODE -ne 0) {
         throw 'PostgreSQL belum siap pada 127.0.0.1:5432.'
@@ -141,7 +165,7 @@ finally {
 
     $cleanupPreviousPassword = $env:PGPASSWORD
     try {
-        $env:PGPASSWORD = $databasePassword
+        $env:PGPASSWORD = $postgresAdminPassword
         $cleanupSucceeded = $true
         & $dropdb -h 127.0.0.1 -p 5432 -U postgres --if-exists --force $databaseName
         if ($LASTEXITCODE -ne 0) {
