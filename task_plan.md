@@ -578,3 +578,32 @@ Bukti matriks ISO-01 terbaru: gabungan `PlatformExportIsolationTest`, `TenantAiC
 - [ ] Ulangi smoke website/panel serta acceptance backend/API setelah full suite dan build terakhir.
 - [ ] Commit dan push branch fitur setelah gate lokal lulus.
 - [ ] Minta/terima keputusan eksplisit sebelum merge ke `main` atau deployment; production/pilot Asy-Syifaa tidak disentuh pada tahap ini.
+
+## 2026-12-15 — Hardening tenant API setelah verifikasi release
+
+- [x] Pastikan route API tema menginisialisasi tenant sebelum autentikasi Sanctum melalui middleware priority.
+- [x] Reset konteks tenancy dan auth guard pada akhir request agar worker long-lived tidak membawa tenant/token ke request berikutnya.
+- [x] Hapus middleware auth controller yang duplikat dan tambahkan `ThemeApiTest`; lulus **1/18 assertion**.
+- [x] Bersihkan database tenant disposable khusus test dan pulihkan PostgreSQL lokal dari kondisi `/dev/shm` penuh; service kembali healthy.
+- [ ] Ulangi smoke website/panel dan backend/API setelah perubahan terakhir.
+- [ ] Jalankan full PHPUnit sampai memperoleh exit summary tanpa signal 9/OOM/timeout.
+- [ ] Commit dan push branch fitur; merge `main`/deploy tetap menunggu persetujuan eksplisit dan seluruh gate eksternal.
+
+## 2026-12-15 — Regresi targeted setelah hardening API
+
+- [x] `ThemeApiTest` lulus **1/18 assertion** dengan cleanup database tenant disposable.
+- [x] `PanelSmokeTest` lulus **9/20 assertion**.
+- [x] `CentralChatWidgetTest` lulus **4/63 assertion**.
+- [x] PostgreSQL kembali bersih: tidak ada database `tenanttheme-api-*`, tidak ada row `theme-api-*`, `/dev/shm` 1%, dan seluruh service lokal healthy.
+- [ ] Ulangi smoke website/panel dan backend/API browser setelah perubahan terakhir.
+- [ ] Jalankan full PHPUnit sampai exit summary tanpa signal 9/OOM/timeout.
+- [ ] Commit dan push branch fitur setelah pemeriksaan final; deploy/merge tetap memerlukan keputusan eksplisit.
+
+## 2026-12-15 — Koreksi akhir API group dan status release
+
+- [x] Perluas `InitializeTenancyForApiRequests` ke middleware group `api`; resolver melewati endpoint publik dan hanya menginisialisasi tenant pada route dengan `auth:sanctum`.
+- [x] Pastikan endpoint publik `/api/wilayah/provinces` tetap **HTTP 200** setelah hardening global.
+- [x] Ulangi `ThemeApiTest`: **1/19**, `PanelSmokeTest`: **9/20**, dan `CentralChatWidgetTest`: **4/63**; service Docker lokal healthy.
+- [x] Verifikasi middleware group/prioritas, lint PHP, `git diff --check`, dan `docker compose config --quiet`.
+- [ ] Jalankan full PHPUnit hingga memperoleh exit summary stabil tanpa signal 9/OOM/timeout.
+- [ ] Commit dan push branch fitur setelah pemeriksaan final lokal; merge `main`, staging/production, provider eksternal, pilot Asy-Syifaa, dan approval aset visual menunggu gate masing-masing.

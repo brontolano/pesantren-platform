@@ -15,11 +15,6 @@ use Illuminate\Support\Facades\Auth;
  */
 class ThemeApiController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware('auth:sanctum');
-    }
-
     /**
      * GET /api/tenant/themes
      * Daftar semua tema dengan metadata lengkap + tema aktif saat ini.

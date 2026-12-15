@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureUserIsJemaah;
 use App\Http\Middleware\EnsureUserIsWali;
 use App\Http\Middleware\EnsureCentralPlatformHost;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\InitializeTenancyForApiRequests;
 use App\Http\Middleware\InitializeTenancyForWebRequests;
 use App\Http\Middleware\RedirectDomainKanonis;
 use App\Http\Middleware\RecordPlatformTraffic;
@@ -71,9 +72,17 @@ return Application::configure(basePath: dirname(__DIR__))
             ],
         );
         $middleware->api(append: [
+            InitializeTenancyForApiRequests::class,
             SecurityHeaders::class,
             RecordPlatformTraffic::class,
         ]);
+        // Tenant API harus memilih database dari host sebelum auth:sanctum
+        // berjalan. Laravel memprioritaskan middleware autentikasi di luar
+        // urutan deklarasi route; masukkan resolver ini tepat sebelumnya.
+        $middleware->prependToPriorityList(
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            InitializeTenancyForApiRequests::class,
+        );
         $middleware->alias([
             'module' => CheckModuleActive::class,
             'wali' => EnsureUserIsWali::class,

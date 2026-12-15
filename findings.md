@@ -2240,3 +2240,26 @@ Pemeriksaan setelah resolusi: Broadcast **8 test**, renderer central embed **6 t
 - Unit suite selesai **161/463**. Percobaan full feature suite terpisah tidak menghasilkan exit summary karena child runner terputus setelah proses panjang; hasilnya tidak dianggap PASS.
 - Build Vite lulus **862 module**. `docker compose config --quiet` dan production compose config dengan placeholder proses lulus. Endpoint publik lokal mengembalikan 200; latency localhost terukur sekitar 2,5–11 detik per request pada Docker Desktop Windows sehingga acceptance performa perlu diulang setelah optimasi/resource check.
 - Semua service Docker lokal saat recheck berstatus `healthy`. Smoke browser 33 route × 2 viewport yang sudah lulus tetap menjadi bukti terakhir yang valid; rerun terbaru dihentikan karena runner tertahan pada latency dan tidak menghasilkan ringkasan.
+
+# 2026-12-15 — Temuan API tenant: urutan middleware dan state worker
+
+- `/api/tenant/*` sebelumnya menjalankan `auth:sanctum` sebelum konteks tenant efektif pada API group. Gejalanya token dibaca dari koneksi pusat atau token tenant A dapat terbawa ke tenant B pada proses test yang sama.
+- Akar masalah terdiri dari dua lapis: middleware resolver belum masuk prioritas Laravel sebelum `AuthenticatesRequests`, dan guard Sanctum/AuthManager dapat menyimpan state antar-request pada worker long-lived. Middleware baru sekarang me-resolve host, membersihkan tenancy pada `finally`, dan memanggil `forgetGuards()` sebelum/sesudah request.
+- `ThemeApiController` tidak lagi menambahkan `auth:sanctum` dari constructor; route group menjadi satu-satunya gerbang autentikasi sebelum pemeriksaan permission controller.
+- Bukti: `ThemeApiTest` PASS **1 test / 18 assertion** meliputi tenant A, central host, tenant B, persistensi Setting, dan isolasi token.
+- Rangkaian percobaan membuat 37 database tenant disposable dan memenuhi `/dev/shm` PostgreSQL lokal. Semua database dengan pola khusus test dan row central terkait sudah dibersihkan; PostgreSQL healthy setelah restart. Ini masalah resource test lokal, bukan indikasi kerusakan data production.
+- Belum terbukti: full suite stabil, acceptance browser/API lengkap sesudah perubahan ini, staging/production, provider/delivery eksternal, dan pilot Asy-Syifaa.
+
+# 2026-12-15 — Bukti targeted terakhir
+
+- `ThemeApiTest` PASS **1/18**, `PanelSmokeTest` PASS **9/20**, dan `CentralChatWidgetTest` PASS **4/63** setelah middleware priority, cleanup tenancy/auth, dan cleanup fixture test diterapkan.
+- Semua service Docker development healthy. PostgreSQL tidak lagi menyimpan database `tenanttheme-api-*` atau row `theme-api-*` setelah teardown; `/dev/shm` hanya 1% terpakai.
+- Validasi sintaks PHP, `git diff --check`, dan `docker compose config --quiet` lulus. Build frontend 862 module dan smoke browser 33 route × 2 viewport tetap merujuk bukti lulus terakhir yang tidak terdampak perubahan PHP ini.
+- Release belum boleh dianggap final: full PHPUnit belum memperoleh exit summary stabil, external provider/delivery, staging/production, pilot Asy-Syifaa, dan approval aset visual belum diverifikasi.
+
+# 2026-12-15 — Koreksi bukti global API tenant
+
+- Resolver tenant sekarang dipasang pada seluruh middleware group `api` dan hanya aktif untuk route dengan `auth:sanctum`. Ini menutup celah urutan autentikasi pada seluruh modul API tenant, tanpa memblokir katalog publik.
+- Bukti terbaru: `ThemeApiTest` PASS **1/19**, `PanelSmokeTest` PASS **9/20**, `CentralChatWidgetTest` PASS **4/63**, serta `GET /api/wilayah/provinces` **HTTP 200**.
+- Middleware priority menempatkan resolver sebelum `AuthenticatesRequests`; konteks tenancy dan auth guard dibersihkan pada akhir request. Database disposable dan `/dev/shm` bersih setelah test.
+- Status release belum final karena full PHPUnit belum memiliki exit summary stabil dan environment eksternal/staging/production/provider/pilot belum diuji pada putaran ini.

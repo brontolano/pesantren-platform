@@ -1870,3 +1870,26 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Ditemukan `419 CSRF` pada test alur pembalikan jurnal Akuntan karena request test belum mengirim token seperti browser. Test diperbaiki memakai helper CSRF yang sudah tersedia; proteksi production tetap aktif. Batch `AkuntanModulTest` lulus **5 test / 33 assertion**.
 - Saat revalidasi terakhir, semua service Docker lokal (`app`, PostgreSQL, Redis, scheduler, worker, worker AI, worker broadcast, dan ClamAV updater) berstatus **healthy**.
 - Perubahan belum di-commit/push pada snapshot ini. Gate yang masih terbuka: full PHPUnit tanpa penghentian resource, acceptance eksternal/provider nyata, staging/production, pilot Asy-Syifaa, dan approval aset visual final.
+
+# 2026-12-15 — Hardening API tenant dan resource test lokal
+
+- Menambahkan `InitializeTenancyForApiRequests` untuk route `/api/tenant/*`: host tenant di-resolve sebelum `auth:sanctum`, konteks tenant dibersihkan pada `finally`, dan guard auth di-reset untuk mencegah konteks/user token terbawa antar-request pada worker long-lived.
+- Menambahkan middleware tersebut ke prioritas sebelum `AuthenticatesRequests`; menghapus middleware `auth:sanctum` duplikat dari `ThemeApiController` agar tidak mendahului resolver tenant.
+- `ThemeApiTest` lulus **1 test / 18 assertion**: tenant A berhasil membaca/menyimpan tema, host pusat ditolak 404, token A ditolak pada tenant B, dan koneksi database tenant tetap terisolasi.
+- PostgreSQL lokal sempat kehabisan `/dev/shm` akibat 37 database tenant disposable dari percobaan test; hanya database berpola `tenanttheme-api-*` dan row central `theme-api-*` yang dibuat oleh test ini dibersihkan. Setelah restart service, PostgreSQL kembali healthy dan `/dev/shm` terpakai 1%.
+- Gate lokal yang masih terbuka: full PHPUnit stabil, smoke ulang setelah perubahan API, commit/push branch fitur, serta staging/production/provider eksternal/pilot Asy-Syifaa dan approval aset visual.
+
+# 2026-12-15 — Regresi akhir setelah hardening API
+
+- `ThemeApiTest` tetap lulus **1 test / 18 assertion** setelah teardown test diperkuat untuk menghapus database dan row tenant disposable.
+- `PanelSmokeTest` lulus **9 test / 20 assertion**; `CentralChatWidgetTest` lulus **4 test / 63 assertion**.
+- PostgreSQL, app, Redis, scheduler, worker default, worker AI, worker broadcast, dan ClamAV updater seluruhnya healthy. Database disposable `tenanttheme-api-*`, row `theme-api-*`, dan penggunaan `/dev/shm` setelah test kembali bersih/1%.
+- Lint PHP, `git diff --check`, dan `docker compose config --quiet` lulus pada snapshot ini. Branch masih belum di-commit/push; gate eksternal dan full PHPUnit tetap terbuka.
+
+# 2026-12-15 — Koreksi akhir API tenant dan regresi publik
+
+- Resolver tenant API diperluas ke middleware group `api`, tetapi hanya membuka konteks tenant untuk route yang benar-benar memakai `auth:sanctum`. Endpoint publik tetap berjalan tanpa tenant; `/api/wilayah/provinces` merespons **HTTP 200**.
+- `ThemeApiTest` lulus **1 test / 19 assertion** setelah verifikasi tambahan bahwa middleware resolver masuk ke group `api` dan berada sebelum prioritas autentikasi.
+- `PanelSmokeTest` lulus **9 test / 20 assertion** dan `CentralChatWidgetTest` lulus **4 test / 63 assertion** setelah perubahan global API; seluruh service Docker lokal tetap healthy.
+- PHP lint, `git diff --check`, pemeriksaan prioritas middleware, dan `docker compose config --quiet` lulus. Tidak ada database/row disposable test yang tersisa dan PostgreSQL `/dev/shm` kembali 1%.
+- Estimasi menuju commit/push branch fitur: pemeriksaan final dan staging lokal sekitar **30–60 menit**. Full PHPUnit stabil, provider/delivery eksternal, staging/production, pilot Asy-Syifaa, dan approval aset visual tetap merupakan gate terpisah sehingga belum dapat diberi estimasi selesai tanpa bukti environment/keputusan terkait.
