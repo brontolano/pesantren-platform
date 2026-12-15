@@ -12,6 +12,7 @@
 - [x] Jalankan Unit suite terisolasi: **161 test / 463 assertion** lulus.
 - [x] Jalankan dua batch regresi permukaan platform: **63 test / 465 assertion** dan **104 test / 690 assertion** lulus, mencakup modul pusat, tenant registry, maintenance, media, metrics, support, visits, dan scheduler.
 - [x] Isolasi dan ulangi regresi auth/tenancy yang sebelumnya terkena CSRF atau lock provisioning: App Santri **3/11**, Peserta SPMB **6/32**, reset password tenant **2/2**, dan permission resource **1/2** lulus.
+- [x] Isolasi `DomainMappingTest` dari event provisioning database fisik dan ulangi kontrak domain/website: **6/6 test / 7 assertion** lulus; seluruh batch domain, host, landing, login boundary, dan URL safety tidak menyisakan kasus gagal.
 - [ ] Selesaikan full PHPUnit suite tanpa signal 9/OOM/timeout; bila perlu pecah menjadi batch CI yang terdokumentasi.
 - [ ] Jalankan acceptance dengan secret/runtime resmi pada staging dan production; jangan deploy sebelum gate ini terbukti.
 
