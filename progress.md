@@ -8,7 +8,7 @@
 - Regresi panel lulus **22 test / 120 assertion**, mencakup login/redirect, shell Theme 1, sidebar/toggle, resource legacy, Customer Service, Pendaftaran, dan guard tenant.
 - `npm run build` lulus (**862 module transformed**), `docker compose config --quiet`, `docker compose -f docker-compose.production.yml config --quiet` dengan placeholder proses untuk variable wajib, `git diff --check`, dan `py_compile` smoke runner lulus. Konfigurasi production masih memerlukan secret runtime resmi sebelum health check production.
 - Snapshot Docker terbaru menunjukkan seluruh service lokal sehat: app, PostgreSQL, Redis, scheduler, worker, worker AI, worker broadcast, dan ClamAV updater. Ini bukti runtime development lokal, bukan bukti production.
-- Branch `codex/release-ready-2026-12-14` bersih dan sudah **15 commit di depan `origin/main`**. Tidak ada perubahan pada `main`, deployment, VPS, atau tenant Asy-Syifaa.
+- Branch `codex/release-ready-2026-12-14` bersih dan sudah **17 commit di depan `origin/main`**. Tidak ada perubahan pada `main`, deployment, VPS, atau tenant Asy-Syifaa.
 - Full PHPUnit suite belum dinyatakan lulus karena runner sebelumnya dihentikan signal 9 setelah test tema panel yang sangat lambat. Targeted regression di atas lulus; full-suite/resource gate, provider nyata, acceptance staging/production, pilot, dan approval pemilik produk masih terbuka.
 
 ## Release verification follow-up — 15 Desember 2026 (batch tenant/platform)
