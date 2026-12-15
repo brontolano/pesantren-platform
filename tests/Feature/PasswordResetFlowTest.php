@@ -8,49 +8,56 @@ use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Filament\Auth\Pages\PasswordReset\ResetPassword;
 use Filament\Facades\Filament;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
+use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
 class PasswordResetFlowTest extends TestCase
 {
-    use DatabaseTransactions;
+    use InteractsWithPpdbTestDatabase;
 
     private Tenant $tenant;
 
     private User $user;
 
+    private string $tenantId;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        Filament::setCurrentPanel('admin');
+        $this->withoutVite();
+        $this->ensurePpdbTestingSchemaReady(['tenants', 'domains', 'tenant_storage']);
+        $this->truncatePpdbTables(['tenant_storage', 'domains', 'tenants']);
 
-        $this->tenant = Tenant::create([
-            'id' => 'tenant-reset',
-            'name' => 'Tenant Reset',
-            'is_active' => true,
-        ]);
+        $this->tenantId = 'tenant-reset-'.Str::lower(Str::random(6));
+        $host = $this->tenantId.'.localhost';
+        $this->tenant = $this->createProvisionedTenant($this->tenantId, 'Tenant Reset', $host);
 
-        $this->tenant->domains()->create([
-            'domain' => 'tenant-reset',
-        ]);
-
-        $this->user = User::withoutGlobalScopes()->create([
+        tenancy()->initialize($this->tenant);
+        $this->user = User::create([
             'name' => 'Reset User',
-            'email' => 'reset@tenant-reset.localhost',
+            'email' => 'reset@'.$host,
             'password' => 'password',
             'tenant_id' => $this->tenant->id,
         ]);
+        tenancy()->end();
+
+        // Pengguna yang diuji adalah staf tenant; reset password harus
+        // berjalan pada panel tenant (/admin), bukan panel pusat (/platform).
+        Filament::setCurrentPanel('tenant');
     }
 
     protected function tearDown(): void
     {
         tenancy()->end();
         Filament::setCurrentPanel(null);
+
+        $this->cleanupProvisionedTenantDatabase($this->tenantId);
 
         parent::tearDown();
     }

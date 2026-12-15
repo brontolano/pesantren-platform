@@ -62,7 +62,7 @@ class AppSantriLoginTest extends TestCase
         tenancy()->end();
         [$h, $server] = $this->host($tenant);
 
-        $res = $this->post("http://{$h}/app/login", [
+        $res = $this->withTestingCsrfToken()->post("http://{$h}/app/login", [
             'nis' => $santri->nis, 'password' => 'rahasia123',
         ], $server);
         $res->assertRedirect();
@@ -79,11 +79,11 @@ class AppSantriLoginTest extends TestCase
         tenancy()->end();
         [$h, $server] = $this->host($tenant);
 
-        $this->post("http://{$h}/app/login", ['nis' => $santri->nis, 'password' => 'salah'], $server)
+        $this->withTestingCsrfToken()->post("http://{$h}/app/login", ['nis' => $santri->nis, 'password' => 'salah'], $server)
             ->assertSessionHasErrors('nis');
         $this->assertGuest();
 
-        $this->post("http://{$h}/app/login", ['nis' => 'TIDAK-ADA', 'password' => 'rahasia123'], $server)
+        $this->withTestingCsrfToken()->post("http://{$h}/app/login", ['nis' => 'TIDAK-ADA', 'password' => 'rahasia123'], $server)
             ->assertSessionHasErrors('nis');
         $this->assertGuest();
     }

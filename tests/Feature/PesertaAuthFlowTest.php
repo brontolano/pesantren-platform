@@ -56,7 +56,7 @@ class PesertaAuthFlowTest extends TestCase
 
         Queue::fake([SendPesertaOtpJob::class]);
 
-        $submitResponse = $this->from("http://{$host}/ppdb")->post("http://{$host}/ppdb", [
+        $submitResponse = $this->withTestingCsrfToken()->from("http://{$host}/ppdb")->post("http://{$host}/ppdb", [
             'nama' => 'Calon Auth',
             'tanggalLahir' => '2012-07-07',
             'jenisKelamin' => 'L',
@@ -133,7 +133,7 @@ class PesertaAuthFlowTest extends TestCase
             return true;
         });
         $this->assertNotNull($activationCode);
-        $activationResponse = $this->post("http://{$host}/spmb/aktivasi", [
+        $activationResponse = $this->withTestingCsrfToken()->post("http://{$host}/spmb/aktivasi", [
             'pendaftaran' => 'PPDB-AKTIVASI-001',
             'kode' => $activationCode,
             'password' => 'passwordBaru123',
@@ -174,7 +174,7 @@ class PesertaAuthFlowTest extends TestCase
         $this->makeCandidate($tenant, $peserta, 'PPDB-RESET-001');
         tenancy()->end();
 
-        $forgotResponse = $this->from("http://{$host}/spmb/lupa-password")->post("http://{$host}/spmb/lupa-password", [
+        $forgotResponse = $this->withTestingCsrfToken()->from("http://{$host}/spmb/lupa-password")->post("http://{$host}/spmb/lupa-password", [
             'identifier' => 'peserta.reset@example.test',
         ], [
             'HTTP_HOST' => $host,
@@ -196,7 +196,7 @@ class PesertaAuthFlowTest extends TestCase
         });
         $this->assertNotNull($resetCode);
 
-        $resetResponse = $this->post("http://{$host}/spmb/lupa-password/reset", [
+        $resetResponse = $this->withTestingCsrfToken()->post("http://{$host}/spmb/lupa-password/reset", [
             'identifier' => '08123450000',
             'kode' => $resetCode,
             'password' => 'passwordReset456',
@@ -216,13 +216,13 @@ class PesertaAuthFlowTest extends TestCase
 
         $this->assertFalse($resetUser->must_reset_password);
 
-        $this->post("http://{$host}/spmb/logout", [], [
+        $this->withTestingCsrfToken()->post("http://{$host}/spmb/logout", [], [
             'HTTP_HOST' => $host,
             'SERVER_NAME' => $host,
         ])->assertRedirect("http://{$host}/spmb/login");
         tenancy()->end();
 
-        $finalLogin = $this->post("http://{$host}/spmb/login", [
+        $finalLogin = $this->withTestingCsrfToken()->post("http://{$host}/spmb/login", [
             'identifier' => '08123450000',
             'password' => 'passwordReset456',
         ], [
@@ -245,7 +245,7 @@ class PesertaAuthFlowTest extends TestCase
         $candidate = $this->makeCandidate($tenant, $peserta, 'PPDB-LOGIN-001');
         tenancy()->end();
 
-        $loginResponse = $this->from("http://{$host}/spmb/login")->post("http://{$host}/spmb/login", [
+        $loginResponse = $this->withTestingCsrfToken()->from("http://{$host}/spmb/login")->post("http://{$host}/spmb/login", [
             'identifier' => $candidate->nomor_pendaftaran,
             'password' => 'passwordLogin123',
         ], [
@@ -278,7 +278,7 @@ class PesertaAuthFlowTest extends TestCase
         $this->makePeserta('Peserta B', 'peserta-b@example.test', '628222222222', 'passwordB123');
         tenancy()->end();
 
-        $loginResponse = $this->from("http://{$tenantBHost}/spmb/login")->post("http://{$tenantBHost}/spmb/login", [
+        $loginResponse = $this->withTestingCsrfToken()->from("http://{$tenantBHost}/spmb/login")->post("http://{$tenantBHost}/spmb/login", [
             'identifier' => 'peserta-a@example.test',
             'password' => 'passwordA123',
         ], [
