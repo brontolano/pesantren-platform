@@ -8,6 +8,8 @@
 - [x] Revalidasi panel/website smoke **23 test / 344 assertion** dan CMS Blog/Media/Knowledge **42 test / 262 assertion**.
 - [x] Perbaiki telemetry `runtime_scope` sebelum metering/audit dan selaraskan gerbang `SuaraPasar` ke `isPlatformSuperAdmin()`.
 - [x] Rebuild Vite **862 module transformed**, `git diff --check`, Compose config, dan health service development.
+- [x] Persempit konfigurasi provider deterministik di `tests/TestCase.php` hanya untuk kelas test AI agar test feature non-AI tidak terkena mutasi config global; regresi silang lulus **54 test / 420 assertion**.
+- [x] Jalankan Unit suite terisolasi: **161 test / 463 assertion** lulus.
 - [ ] Selesaikan full PHPUnit suite tanpa signal 9/OOM/timeout; bila perlu pecah menjadi batch CI yang terdokumentasi.
 - [ ] Jalankan acceptance dengan secret/runtime resmi pada staging dan production; jangan deploy sebelum gate ini terbukti.
 

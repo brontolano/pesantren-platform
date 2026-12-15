@@ -21,27 +21,32 @@ abstract class TestCase extends BaseTestCase
         $this->configureTestingDatabaseEndpoint();
         parent::setUp();
 
+        $isAiFeatureTest = str_starts_with(class_basename(static::class), 'Ai');
+
         // AI feature tests use deterministic Ollama-shaped HTTP fakes. Keep
         // their provider independent from a developer's local .env (for
         // example a compatible provider configured for Live Chat); tests
         // that exercise another provider override the selection explicitly.
-        Config::set([
-            'ai.central_provider.provider' => 'ollama',
-            'ai.router.defaults.ekonomis.provider' => 'ollama',
-            'ai.router.defaults.ekonomis.model' => 'qwen2.5:3b-instruct',
-            'ai.router.defaults.standar.provider' => 'ollama',
-            'ai.router.defaults.standar.model' => 'qwen2.5:3b-instruct',
-            'ai.router.defaults.premium.provider' => 'ollama',
-            'ai.router.defaults.premium.model' => 'qwen2.5:3b-instruct',
-            'ai.router.defaults.embedding.provider' => 'ollama',
-            'ai.router.defaults.embedding.model' => 'bge-m3',
-        ]);
+        // Do not alter the configuration of unrelated feature tests.
+        if ($isAiFeatureTest) {
+            Config::set([
+                'ai.central_provider.provider' => 'ollama',
+                'ai.router.defaults.ekonomis.provider' => 'ollama',
+                'ai.router.defaults.ekonomis.model' => 'qwen2.5:3b-instruct',
+                'ai.router.defaults.standar.provider' => 'ollama',
+                'ai.router.defaults.standar.model' => 'qwen2.5:3b-instruct',
+                'ai.router.defaults.premium.provider' => 'ollama',
+                'ai.router.defaults.premium.model' => 'qwen2.5:3b-instruct',
+                'ai.router.defaults.embedding.provider' => 'ollama',
+                'ai.router.defaults.embedding.model' => 'bge-m3',
+            ]);
+        }
 
         // ModelRouter and circuit state deliberately use a cache repository
         // that is isolated from tenancy's tagged facade. Clear that shared
         // state between AI test cases so one case cannot leak a provider,
         // model, or breaker into the next case in the same PHPUnit process.
-        if (str_starts_with(class_basename(static::class), 'Ai')) {
+        if ($isAiFeatureTest) {
             CentralCache::repository()->flush();
         }
 
