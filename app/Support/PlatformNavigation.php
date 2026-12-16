@@ -15,6 +15,7 @@ final class PlatformNavigation
         $user = $user instanceof User ? $user : null;
         $items = [
             ['key' => 'home', 'label' => 'Beranda', 'icon' => 'home', 'href' => url('/platform'), 'group' => 'utama'],
+            ['key' => 'site-map', 'label' => 'Peta Situs', 'icon' => 'book', 'href' => url('/platform/peta-situs'), 'group' => 'utama'],
             ['key' => 'tenants', 'label' => 'Mitra', 'icon' => 'users', 'href' => url('/platform/tenants'), 'group' => 'operasional'],
             ['key' => 'module-catalog', 'label' => 'Katalog Modul', 'icon' => 'layers', 'href' => url('/platform/katalog-modul'), 'group' => 'operasional'],
             ['key' => 'leads', 'label' => 'Pendaftaran', 'icon' => 'clipboard', 'href' => url('/platform/platform-institution-leads'), 'group' => 'operasional'],
@@ -55,6 +56,7 @@ final class PlatformNavigation
             'users' => $user instanceof User && ($user->isPlatformSuperAdmin() || $user->can('manage_users')),
             'roles' => $user instanceof User && ($user->isPlatformSuperAdmin() || $user->can('manage_roles')),
         ];
+        $visible['site-map'] = in_array(true, $visible, true);
 
         return array_map(static function (array $item) use ($active): array {
             $item['active'] = $item['key'] === $active;

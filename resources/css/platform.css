@@ -262,3 +262,17 @@
 @media (prefers-reduced-motion: reduce) {
     .platform-app *, .platform-app *::before, .platform-app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.platform-site-map-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.platform-site-map-group { padding-bottom: 8px; }
+.platform-site-map-group .platform-panel-header { align-items: center; }
+.platform-site-map-group .platform-panel-header span { color: var(--platform-muted); font-size: 11px; }
+.platform-site-map-list { margin: 0; padding: 0 22px 14px; list-style: none; }
+.platform-site-map-list a { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px; border-radius: 9px; color: #53695c; font-size: 12px; font-weight: 650; text-decoration: none; }
+.platform-site-map-list a:hover, .platform-site-map-list a:focus-visible { background: #f0f6f1; color: var(--platform-green); }
+.platform-site-map-list a:focus-visible { outline: 2px solid var(--platform-green); outline-offset: 2px; }
+.platform-site-map-arrow { color: #80988a; font-size: 16px; }
+
+@media (max-width: 900px) {
+    .platform-site-map-grid { grid-template-columns: 1fr; }
+}
