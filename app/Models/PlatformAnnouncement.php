@@ -10,13 +10,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PlatformAnnouncement extends Model
 {
     protected $fillable = [
-        'target_scope', 'tenant_id', 'title', 'body', 'category', 'priority', 'status', 'published_at', 'ends_at',
+        'target_scope', 'tenant_id', 'title', 'body', 'impact_summary', 'action_required', 'support_note', 'category', 'priority', 'status', 'public_visible', 'published_at', 'ends_at',
         'created_by_user_id', 'updated_by_user_id', 'published_by_user_id',
     ];
 
     protected function casts(): array
     {
-        return ['published_at' => 'datetime', 'ends_at' => 'datetime'];
+        return ['published_at' => 'datetime', 'ends_at' => 'datetime', 'public_visible' => 'boolean'];
     }
 
     public function reads(): HasMany
@@ -40,6 +40,15 @@ class PlatformAnnouncement extends Model
                     ->where('target_scope', 'tenant')
                     ->where('tenant_id', $tenantId)))
             ->where(fn (Builder $expiry) => $expiry->whereNull('ends_at')->orWhere('ends_at', '>', now()));
+    }
+
+    public function scopePublicStatus(Builder $query): Builder
+    {
+        return $query->where('public_visible', true)
+            ->where('target_scope', 'all')
+            ->where('status', 'published')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 
     public function getConnectionName(): ?string

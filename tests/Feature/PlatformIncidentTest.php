@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\LogGangguan;
 use App\Models\PlatformIncident;
+use App\Models\PlatformAnnouncement;
 use App\Models\PlatformSupportTicket;
 use App\Models\User;
 use App\Services\PlatformIncidentService;
@@ -25,11 +26,11 @@ class PlatformIncidentTest extends TestCase
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles',
             'platform_support_tickets', 'platform_support_replies', 'platform_support_attachments',
-            'platform_incidents',
+            'platform_incidents', 'platform_announcements',
         ]);
         $this->truncatePpdbTables([
             'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets',
-            'platform_incidents', 'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
+            'platform_incidents', 'platform_announcements', 'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
         ]);
 
         Role::query()->firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
@@ -50,6 +51,12 @@ class PlatformIncidentTest extends TestCase
             'updated_at' => now(),
         ]);
 
+        $announcement = PlatformAnnouncement::query()->create([
+            'target_scope' => 'tenant', 'tenant_id' => 'ops-tenant', 'title' => 'HTTPS perlu diperpanjang',
+            'body' => 'Tindak lanjut teknis untuk tenant.', 'category' => 'teknis', 'priority' => 'penting',
+            'status' => 'published', 'published_at' => now(),
+        ]);
+
         $service = app(PlatformIncidentService::class);
 
         $incident = $service->recordFailure(
@@ -60,6 +67,7 @@ class PlatformIncidentTest extends TestCase
             'high',
             'monitoring',
             $actor->id,
+            $announcement->id,
         );
 
         $repeat = $service->recordFailure(
@@ -73,6 +81,7 @@ class PlatformIncidentTest extends TestCase
         );
 
         $this->assertSame($incident->id, $repeat->id);
+        $this->assertSame($announcement->id, $repeat->fresh()->platform_announcement_id);
         $this->assertDatabaseCount('platform_support_tickets', 1);
         $this->assertCount(2, $repeat->fresh()->evidence);
 

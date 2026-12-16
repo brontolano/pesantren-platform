@@ -227,6 +227,7 @@ const initCentralChat = () => {
     const handoffIssueUrl = root.dataset.handoffIssueUrl || "";
     const handoffAcceptUrl = root.dataset.handoffAcceptUrl || "";
     const demoUrl = root.dataset.demoUrl || "";
+    const demoHandoffEnabled = root.dataset.demoHandoffEnabled === "true";
     const consentKey = "pesantren.central_chat.consent";
     const motionKey = "pesantren.central_chat.reduced_motion";
     let consented = window.localStorage.getItem(consentKey) === "1";
@@ -454,7 +455,7 @@ const initCentralChat = () => {
     };
 
     document.addEventListener("click", async (event) => {
-        if (!sessionToken || !handoffIssueUrl || !demoUrl) return;
+        if (!demoUrl) return;
 
         const anchor = event.target?.closest?.("a[href]");
         if (!anchor) return;
@@ -468,9 +469,17 @@ const initCentralChat = () => {
             return;
         }
 
-        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
-            || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+        if (event.defaultPrevented) return;
         if (targetUrl.origin !== configuredDemo.origin || targetUrl.origin === window.location.origin) return;
+
+        if (!demoHandoffEnabled) {
+            event.preventDefault();
+            setError("Demo publik sedang ditunda. Silakan gunakan tombol Daftar lembaga untuk konsultasi.");
+            return;
+        }
+
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+            || anchor.target === "_blank" || anchor.hasAttribute("download") || !sessionToken || !handoffIssueUrl) return;
 
         event.preventDefault();
         anchor.setAttribute("aria-busy", "true");

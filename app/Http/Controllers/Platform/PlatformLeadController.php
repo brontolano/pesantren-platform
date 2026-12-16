@@ -175,11 +175,8 @@ final class PlatformLeadController extends Controller
         ];
 
         if ($detail) {
-            $data['unit_count'] = $lead->unit_count;
             $data['consent'] = (bool) $lead->consent;
             $data['source'] = $lead->source;
-            $data['latitude'] = $lead->latitude;
-            $data['longitude'] = $lead->longitude;
             $data['tenant_id'] = $lead->tenant_id;
             $data['previous_lead'] = $lead->previousLead ? ['reference' => $lead->previousLead->reference, 'status' => self::statusLabel($lead->previousLead->status)] : null;
             $data['activation'] = $lead->activationTokens->sortByDesc('created_at')->first() ? [

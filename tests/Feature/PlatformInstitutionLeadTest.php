@@ -89,7 +89,7 @@ class PlatformInstitutionLeadTest extends TestCase
         $this->assertSame('accepted', $lead->fresh()->status);
     }
 
-    public function test_public_registration_keeps_password_hashed_and_submit_is_idempotent(): void
+    public function test_public_registration_saves_consultation_without_password_and_submit_is_idempotent(): void
     {
         $host = (string) config('tenancy.central_domains.0');
         $payload = [
@@ -100,10 +100,7 @@ class PlatformInstitutionLeadTest extends TestCase
             'email' => 'daftar@uji.test',
             'whatsapp' => '081234567891',
             'location' => 'Bandung',
-            'unit_count' => 3,
             'need' => 'Website dan ruang kerja',
-            'password' => 'kata-sandi-uji-123',
-            'password_confirmation' => 'kata-sandi-uji-123',
             'consent' => '1',
             'idempotency_key' => 'registration-idempotent-001',
             'source' => 'website',
@@ -115,8 +112,7 @@ class PlatformInstitutionLeadTest extends TestCase
 
         $lead = PlatformInstitutionLead::query()->where('idempotency_key', $payload['idempotency_key'])->firstOrFail();
         $this->assertSame(1, PlatformInstitutionLead::query()->where('idempotency_key', $payload['idempotency_key'])->count());
-        $this->assertTrue(Hash::check($payload['password'], (string) $lead->password_hash));
-        $this->assertStringNotContainsString($payload['password'], (string) $lead->getRawOriginal('password_hash'));
+        $this->assertNull($lead->password_hash);
     }
 
     public function test_tenant_user_cannot_access_lead_resource(): void

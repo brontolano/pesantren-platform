@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\PlatformBroadcast;
+use App\Models\PlatformBroadcastDelivery;
+use App\Models\PlatformAnnouncement;
+use App\Models\PlatformAnnouncementRead;
 use App\Models\PlatformMaintenanceWindow;
 use App\Models\Tenant;
 use App\Models\User;
@@ -112,6 +115,61 @@ class PlatformNotificationsUiTest extends TestCase
         Queue::assertPushed(\App\Jobs\DeliverPlatformMaintenanceJob::class);
     }
 
+    public function test_daftar_broadcast_menampilkan_status_delivery_baca_dan_retry(): void
+    {
+        $admin = $this->admin('notifications-status');
+        $tenant = $this->createTestTenant('notifications-status-'.bin2hex(random_bytes(3)), 'Pesantren Status Notifikasi');
+        $announcement = PlatformAnnouncement::query()->create([
+            'target_scope' => PlatformBroadcast::TARGET_TENANT,
+            'tenant_id' => $tenant->id,
+            'title' => 'Pesan status delivery',
+            'body' => 'Isi pesan status.',
+            'category' => 'teknis',
+            'priority' => 'penting',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $broadcast = PlatformBroadcast::query()->create([
+            'target_scope' => PlatformBroadcast::TARGET_TENANT,
+            'tenant_id' => $tenant->id,
+            'platform_announcement_id' => $announcement->id,
+            'title' => 'Pesan status delivery',
+            'body' => 'Isi pesan status.',
+            'category' => 'teknis',
+            'priority' => 'penting',
+            'channels' => ['inbox', 'whatsapp'],
+            'status' => PlatformBroadcast::STATUS_PUBLISHED,
+            'created_by_user_id' => $admin->id,
+            'updated_by_user_id' => $admin->id,
+            'published_by_user_id' => $admin->id,
+            'published_at' => now(),
+        ]);
+        foreach ([
+            ['platform_broadcast_id' => $broadcast->id, 'platform_announcement_id' => $announcement->id, 'event_key' => 'published', 'channel' => 'inbox', 'recipient_key' => 'tenant:'.$tenant->id, 'tenant_id' => $tenant->id, 'status' => 'sent'],
+            ['platform_broadcast_id' => $broadcast->id, 'platform_announcement_id' => $announcement->id, 'event_key' => 'published', 'channel' => 'whatsapp', 'recipient_key' => 'tenant:'.$tenant->id.':user:11', 'tenant_id' => $tenant->id, 'status' => 'processing'],
+            ['platform_broadcast_id' => $broadcast->id, 'platform_announcement_id' => $announcement->id, 'event_key' => 'published', 'channel' => 'whatsapp', 'recipient_key' => 'tenant:'.$tenant->id.':user:12', 'tenant_id' => $tenant->id, 'status' => 'failed'],
+        ] as $delivery) {
+            PlatformBroadcastDelivery::query()->create($delivery);
+        }
+        PlatformAnnouncementRead::query()->create([
+            'platform_announcement_id' => $announcement->id,
+            'tenant_id' => $tenant->id,
+            'user_id' => $admin->id,
+            'read_at' => now(),
+        ]);
+
+        $this->actingAs($admin)->get('/platform/platform-broadcasts')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('broadcasts.data.0.delivery_count', 3)
+                ->where('broadcasts.data.0.delivery_queued_count', 1)
+                ->where('broadcasts.data.0.delivery_sent_count', 1)
+                ->where('broadcasts.data.0.delivery_failed_count', 1)
+                ->where('broadcasts.data.0.read_count', 1)
+                ->where('broadcasts.data.0.retryable_failed_count', 1)
+                ->where('broadcasts.data.0.retry_url', url('/platform/platform-broadcasts/'.$broadcast->id.'/retry')));
+    }
+
     public function test_editor_custom_broadcast_dan_pemeliharaan_menyimpan_draf_dan_menolak_tenant(): void
     {
         $admin = $this->admin('notifications-editor');
@@ -128,6 +186,19 @@ class PlatformNotificationsUiTest extends TestCase
         $this->assertSame(PlatformBroadcast::STATUS_DRAFT, $broadcast->status);
         $this->actingAs($admin)->get('/platform/platform-broadcasts/'.$broadcast->id.'/edit')
             ->assertOk()->assertInertia(fn ($page) => $page->component('Platform/NotificationEditor')->where('record.id', $broadcast->id));
+
+        $technicalPayload = [...$broadcastPayload, 'title' => 'Draf teknis', 'category' => 'teknis'];
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-broadcasts', $technicalPayload)
+            ->assertSessionHasErrors(['impact_summary', 'action_required']);
+        $technicalPayload['impact_summary'] = 'Website publik terdampak sementara.';
+        $technicalPayload['action_required'] = 'Tidak ada tindakan; tunggu pemberitahuan pulih.';
+        $technicalPayload['support_note'] = 'Balas tiket di Pusat Bantuan.';
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-broadcasts', $technicalPayload)->assertRedirect();
+        $this->assertDatabaseHas('platform_broadcasts', [
+            'title' => 'Draf teknis', 'impact_summary' => 'Website publik terdampak sementara.',
+            'action_required' => 'Tidak ada tindakan; tunggu pemberitahuan pulih.',
+            'support_note' => 'Balas tiket di Pusat Bantuan.',
+        ]);
 
         $startsAt = now()->addDays(2)->startOfHour();
         $endsAt = $startsAt->copy()->addHour();

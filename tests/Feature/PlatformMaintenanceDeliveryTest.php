@@ -53,6 +53,7 @@ class PlatformMaintenanceDeliveryTest extends TestCase
         $window = $this->scheduleWindow($tenant->id, ['inbox']);
         $now = CarbonImmutable::now((string) config('app.timezone', 'UTC'));
         $service = app(PlatformMaintenanceDeliveryService::class);
+        $window->forceFill(['change_note' => 'CATATAN INTERNAL PLATFORM'])->save();
 
         $first = $service->dispatch($window, PlatformMaintenanceDeliveryService::EVENT_ANNOUNCED, $now);
         $second = $service->dispatch($window, PlatformMaintenanceDeliveryService::EVENT_ANNOUNCED, $now->addMinute());
@@ -60,6 +61,7 @@ class PlatformMaintenanceDeliveryTest extends TestCase
         $this->assertSame(['created' => 1, 'sent' => 1, 'failed' => 0, 'skipped' => 0, 'not_configured' => 0], $first);
         $this->assertSame(['created' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0, 'not_configured' => 0], $second);
         $this->assertSame(1, PlatformAnnouncement::query()->count());
+        $this->assertStringNotContainsString('CATATAN INTERNAL PLATFORM', (string) PlatformAnnouncement::query()->value('body'));
         $this->assertDatabaseHas('platform_maintenance_deliveries', [
             'event_key' => PlatformMaintenanceDeliveryService::EVENT_ANNOUNCED,
             'channel' => 'inbox',

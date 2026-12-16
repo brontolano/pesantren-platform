@@ -14,6 +14,7 @@ use App\Http\Controllers\HapusAkunController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\PanelMasukController;
 use App\Http\Controllers\Platform\PlatformDashboardController;
+use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformDomainWebsiteController;
 use App\Http\Controllers\Platform\PlatformAiController;
 use App\Http\Controllers\Platform\PlatformBlogController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\Platform\PlatformVisitController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformTenantInstallationController;
 use App\Http\Controllers\Platform\PlatformTenantModuleActivationController;
+use App\Http\Controllers\Platform\PlatformModuleCatalogController;
 use App\Http\Controllers\Platform\PlatformLeadController;
 use App\Http\Controllers\Platform\PlatformAccessController;
 use App\Http\Controllers\PublicPlatformController;
@@ -142,6 +144,9 @@ Route::get('/platform/instalasi-tenant', [PlatformTenantInstallationController::
 Route::post('/platform/instalasi-tenant', [PlatformTenantInstallationController::class, 'store'])
     ->middleware('auth')
     ->name('platform.tenant-installation.store');
+Route::post('/platform/instalasi-tenant/draft', [PlatformTenantInstallationController::class, 'saveDraft'])
+    ->middleware('auth')
+    ->name('platform.tenant-installation.draft');
 
 // Pengguna dan peran pusat memakai surface Theme 1. Izin tetap diperiksa
 // controller-side agar role Blog dapat diatur Admin platform tanpa membuka
@@ -176,6 +181,11 @@ Route::get('/platform/tenants/{tenant}', [PlatformTenantController::class, 'show
     ->middleware('auth')
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->name('filament.admin.resources.tenants.view');
+Route::post('/platform/tenants/{tenant}/domains/{domain}/verify', [PlatformTenantController::class, 'verifyDomain'])
+    ->middleware('auth')
+    ->where('tenant', '[A-Za-z0-9_-]+')
+    ->whereNumber('domain')
+    ->name('platform.tenants.domains.verify');
 Route::post('/platform/tenants/{tenant}/status', [PlatformTenantController::class, 'updateStatus'])
     ->middleware('auth')
     ->where('tenant', '[A-Za-z0-9_-]+')
@@ -184,6 +194,13 @@ Route::post('/platform/tenants/{tenant}/status', [PlatformTenantController::clas
 // Aktivasi modul tenant memakai workspace Theme 1. Class Filament lama tetap
 // tersedia sebagai bridge test/katalog, tetapi route operator pusat dirender
 // oleh controller + Vue custom.
+Route::get('/platform/katalog-modul', [PlatformModuleCatalogController::class, 'index'])
+    ->middleware('auth')
+    ->name('platform.module-catalog');
+Route::patch('/platform/katalog-modul/{module}', [PlatformModuleCatalogController::class, 'update'])
+    ->middleware('auth')
+    ->whereNumber('module')
+    ->name('platform.module-catalog.update');
 Route::get('/platform/aktivasi-modul-tenant', [PlatformTenantModuleActivationController::class, 'index'])
     ->middleware('auth')
     ->name('filament.admin.pages.aktivasi-modul-tenant');
@@ -236,6 +253,10 @@ Route::post('/platform/platform-broadcasts/{broadcast}/publish', [PlatformNotifi
     ->middleware('auth')
     ->whereNumber('broadcast')
     ->name('platform.notifications.broadcasts.publish');
+Route::post('/platform/platform-broadcasts/{broadcast}/retry', [PlatformNotificationController::class, 'retry'])
+    ->middleware('auth')
+    ->whereNumber('broadcast')
+    ->name('platform.notifications.broadcasts.retry');
 Route::post('/platform/platform-broadcasts/{broadcast}/withdraw', [PlatformNotificationController::class, 'withdraw'])
     ->middleware('auth')
     ->whereNumber('broadcast')
@@ -305,6 +326,13 @@ Route::post('/platform/platform-visit-schedules/{visit}/cancel', [PlatformVisitC
 Route::get('/platform/log-gangguan', [PlatformIncidentController::class, 'index'])
     ->middleware('auth')
     ->name('filament.admin.pages.log-gangguan');
+Route::get('/platform/audit', [PlatformAuditController::class, 'index'])
+    ->middleware('auth')
+    ->name('platform.audit.index');
+Route::patch('/platform/log-gangguan/{incident}/announcement', [PlatformIncidentController::class, 'updateAnnouncement'])
+    ->middleware('auth')
+    ->whereNumber('incident')
+    ->name('platform.incidents.announcement');
 
 // Customer Service memakai workspace antrean dua panel Theme 1. Izin tetap
 // melewati CentralChatAccess dan seluruh perubahan percakapan melewati
@@ -461,7 +489,11 @@ Route::patch('/platform/central-media-settings', [PlatformMediaSettingsControlle
 
 // Halaman informasi publik memakai URL terpisah agar tidak menimpa route root
 // panel admin.
-Route::view('/jelajahi-platform', 'platform-explore')->name('public.platform.explore');
+Route::get('/jelajahi-platform', function () {
+    abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
+
+    return view('platform-explore');
+})->name('public.platform.explore');
 Route::get('/chat', function () {
     abort_unless(\App\Support\CentralChatPublicAccess::allows(request()), 404);
 
@@ -499,8 +531,14 @@ foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal
 }
 Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
 Route::get('/kontak', fn () => app(PublicPlatformController::class)->page('kontak'))->name('public.contact');
-Route::get('/privasi', fn () => app(PublicPlatformController::class)->page('privasi'))->name('public.privacy');
-Route::get('/ketentuan', fn () => app(PublicPlatformController::class)->page('ketentuan'))->name('public.terms');
+Route::get('/cara-kerja', fn () => app(PublicPlatformController::class)->page('cara-kerja'))->name('public.how-it-works');
+Route::get('/untuk-lembaga', fn () => app(PublicPlatformController::class)->page('untuk-lembaga'))->name('public.audience');
+Route::get('/layanan', fn () => app(PublicPlatformController::class)->page('layanan'))->name('public.services');
+Route::get('/status-layanan', fn () => app(PublicPlatformController::class)->page('status'))->name('public.status');
+Route::get('/bantuan', fn () => app(PublicPlatformController::class)->page('bantuan'))->name('public.help');
+Route::get('/keamanan-privasi', fn () => app(PublicPlatformController::class)->page('keamanan'))->name('public.security');
+Route::get('/privasi', fn () => redirect()->route('legal.privacy', [], 301))->name('public.privacy');
+Route::get('/ketentuan', fn () => redirect()->route('legal.terms', [], 301))->name('public.terms');
 Route::get('/aksesibilitas', fn () => app(PublicPlatformController::class)->page('aksesibilitas'))->name('public.accessibility');
 Route::get('/daftar', [PublicPlatformController::class, 'register'])->name('public.register');
 Route::post('/daftar', [PublicPlatformController::class, 'store'])
@@ -544,7 +582,8 @@ Route::get('/sitemap.xml', function () {
     $urls = ['/'];
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
         $urls = array_merge($urls, [
-            '/jelajahi-platform', '/tentang', '/kontak', '/privasi', '/ketentuan',
+            '/jelajahi-platform', '/tentang', '/kontak', '/cara-kerja', '/untuk-lembaga',
+            '/layanan', '/status-layanan', '/bantuan', '/keamanan-privasi',
             '/aksesibilitas', '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
             '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
             '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',

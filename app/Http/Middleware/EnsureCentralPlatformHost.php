@@ -7,18 +7,30 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The /platform panel is a central control surface, never a tenant surface.
- * Keep the boundary explicit even when the request has already initialized
- * tenancy from a tenant domain.
+ * The /platform panel and central information surfaces are never tenant
+ * surfaces. Keep the boundary explicit before tenant redirects or tenancy
+ * initialization can process the request.
  */
 class EnsureCentralPlatformHost
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Middleware ini juga dipasang di awal grup web, bukan hanya pada
-        // Filament. Batasi pemeriksaan ke path panel agar route publik tenant
-        // tetap diproses oleh tenancy seperti biasa.
-        if (! $request->is('platform') && ! $request->is('platform/*')) {
+        // Middleware ini dipasang di awal grup web, sebelum redirect domain dan
+        // inisialisasi tenancy. Hanya permukaan pusat yang disebutkan di sini
+        // yang dibatasi; route publik tenant lain tetap diproses normal.
+        $centralSurfaces = [
+            'platform', 'platform/*',
+            'jelajahi-platform',
+            'tentang', 'kontak', 'cara-kerja', 'untuk-lembaga', 'layanan',
+            'status-layanan', 'bantuan', 'keamanan-privasi',
+            'privasi', 'ketentuan', 'aksesibilitas',
+        ];
+
+        $isCentralSurface = collect($centralSurfaces)->contains(
+            fn (string $surface): bool => $request->is($surface),
+        );
+
+        if (! $isCentralSurface) {
             return $next($request);
         }
 

@@ -108,7 +108,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ $module['description'] }}">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:title" content="{{ $module['label'] }} · pesantren.online">
+    <meta property="og:description" content="{{ $module['description'] }}">
     <title>{{ $module['label'] }} · pesantren.online</title>
+    @include('partials.public-structured-data', ['name' => $module['label'].' · pesantren.online', 'description' => $module['description'], 'url' => url()->current()])
     @include('partials.favicon')
     @vite(['resources/css/public-home.css'])
     <style>
@@ -208,6 +216,7 @@
 <main id="main" class="module-page" tabindex="-1">
     <section class="module-copy" aria-labelledby="module-title">
         <p class="eyebrow"><i class="ti ti-{{ $moduleIcons[$slug] }}" aria-hidden="true"></i> {{ $module['eyebrow'] }}</p>
+        <p class="module-status">Roadmap — perlu validasi</p>
         <h1 id="module-title">{{ $module['title'] }}</h1>
         <p>{{ $module['description'] }}</p>
         <div class="module-actions" aria-label="Navigasi modul">
@@ -301,9 +310,9 @@
     <div>
         <p class="eyebrow">SIAP MENATA {{ strtoupper($module['label']) }}?</p>
         <h2 id="module-cta-title">Mulai dari pekerjaan yang paling <em>dekat.</em></h2>
-        <p>Aktifkan ruang kerja yang sesuai kebutuhan lembaga, lalu kembangkan saat tim sudah siap.</p>
+        <p>Bahas ruang kerja yang sesuai kebutuhan lembaga, lalu rencanakan langkah berikutnya saat tim sudah siap.</p>
     </div>
-    <a class="module-cta-button" href="{{ route('public.contact') }}">Bicarakan kebutuhan <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+    <a class="module-cta-button" href="{{ route('public.register') }}">Konsultasikan kebutuhan <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
 </section>
 @include('partials.public-footer')
 <script>

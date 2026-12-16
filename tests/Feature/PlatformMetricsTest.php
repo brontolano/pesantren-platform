@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\PlatformMetricSample;
+use App\Models\PlatformBroadcast;
+use App\Models\PlatformBroadcastDelivery;
 use App\Services\PlatformMetricSampleStore;
 use App\Services\PlatformMetricsAdapter;
 use App\Services\PlatformOperationsSnapshot;
@@ -25,8 +27,8 @@ class PlatformMetricsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->ensurePpdbTestingSchemaReady(['platform_metric_samples', 'sessions', 'tenants', 'domains', 'ai_tenant_provider_config']);
-        $this->truncatePpdbTables(['platform_metric_samples', 'sessions', 'ai_tenant_provider_config', 'domains', 'tenants']);
+        $this->ensurePpdbTestingSchemaReady(['platform_metric_samples', 'sessions', 'tenants', 'domains', 'ai_tenant_provider_config', 'platform_announcements', 'platform_broadcasts', 'platform_broadcast_deliveries']);
+        $this->truncatePpdbTables(['platform_metric_samples', 'sessions', 'ai_tenant_provider_config', 'platform_broadcast_deliveries', 'platform_broadcasts', 'platform_announcements', 'domains', 'tenants']);
     }
 
     public function test_adapter_tidak_mengarang_data_saat_telemetry_dimatikan(): void
@@ -68,6 +70,35 @@ class PlatformMetricsTest extends TestCase
         $this->assertSame(3, $health['queues']['broadcast']['pending']);
         $this->assertSame(4, $health['queues']['ai']['pending']);
         $this->assertSame('probe antrean default, broadcast, dan AI', $health['source']);
+    }
+
+    public function test_snapshot_menandai_delivery_notifikasi_gagal_dengan_sumber_waktu_dan_tindakan(): void
+    {
+        $broadcast = PlatformBroadcast::query()->create([
+            'target_scope' => PlatformBroadcast::TARGET_ALL,
+            'title' => 'Broadcast operasional',
+            'body' => 'Isi broadcast operasional.',
+            'category' => 'teknis',
+            'priority' => 'penting',
+            'channels' => ['inbox'],
+            'status' => PlatformBroadcast::STATUS_PUBLISHED,
+        ]);
+        PlatformBroadcastDelivery::query()->create([
+            'platform_broadcast_id' => $broadcast->id,
+            'event_key' => 'published',
+            'channel' => 'inbox',
+            'recipient_key' => 'tenant:monitoring',
+            'status' => PlatformBroadcastDelivery::STATUS_FAILED,
+        ]);
+
+        $snapshot = app(PlatformOperationsSnapshot::class)->capture();
+        $check = collect($snapshot['checks'])->firstWhere('label', 'Delivery notifikasi');
+
+        $this->assertSame('warning', $check['status']);
+        $this->assertStringContainsString('1 delivery gagal', $check['detail']);
+        $this->assertSame('platform_broadcast_deliveries', $check['source']);
+        $this->assertNotNull($check['measured_at']);
+        $this->assertSame('/platform/platform-broadcasts?status=published', $check['action_url']);
     }
 
     public function test_adapter_mengubah_delta_netio_docker_menjadi_rate_bandwidth(): void

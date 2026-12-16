@@ -6,21 +6,27 @@ namespace App\Http\Controllers\Platform;
 
 use App\Filament\Resources\Tenants\TenantResource;
 use App\Http\Controllers\Controller;
+use App\Models\PlatformAnnouncement;
 use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Services\AuditLogger;
+use App\Services\DomainVerificationService;
 use App\Services\PlatformTenantManagementService;
 use App\Services\PlatformTenantLocationHistoryService;
 use App\Support\PlatformNavigation;
+use App\Support\PlatformTenantDomain;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Stancl\Tenancy\Database\Models\Domain;
+use Carbon\CarbonImmutable;
 
 final class PlatformTenantController extends Controller
 {
@@ -164,6 +170,7 @@ final class PlatformTenantController extends Controller
             ->values();
 
         $row = $this->mapTenant($tenant, $modules);
+        $overview = $this->tenantOverview($tenant, $modules);
         $history = Schema::connection($this->centralConnection())->hasTable('platform_tenant_location_histories')
             ? app(PlatformTenantLocationHistoryService::class)->historyLines($tenant)
             : [];
@@ -187,8 +194,10 @@ final class PlatformTenantController extends Controller
                 ],
                 'modules' => $modules->all(),
                 'visits' => $this->mapVisits($tenant->visitSchedules ?? collect()),
+                'overview' => $overview,
             ],
             'credentials' => $request->session()->pull('tenant_credentials'),
+            'domainChallenge' => $request->session()->pull('domain_verification_challenge'),
             'permissions' => ['manage' => TenantResource::canRecovery($user)],
             'actions' => [
                 'list' => url('/platform/tenants'),
@@ -198,6 +207,61 @@ final class PlatformTenantController extends Controller
                 'legacy_edit' => url('/platform/tenants/'.$tenant->getKey().'/edit'),
             ],
         ]);
+    }
+
+    public function verifyDomain(Request $request, Tenant $tenant, int $domain): RedirectResponse
+    {
+        $user = $request->user();
+        $this->guard($user);
+
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['check', 'rotate'])],
+            'confirmation' => ['required_if:action,rotate', 'nullable', Rule::in(['PUTAR'])],
+        ]);
+        $domainRecord = $tenant->domains()->whereKey($domain)->firstOrFail();
+        abort_unless((string) $domainRecord->type !== 'subdomain', 422, 'Subdomain platform dikelola otomatis.');
+
+        $rotate = $data['action'] === 'rotate';
+        if (! $rotate && filled($domainRecord->verified_at)) {
+            return redirect()->to(url('/platform/tenants/'.$tenant->getKey()))
+                ->with('info', 'Domain ini sudah terverifikasi. Putar challenge hanya bila bukti kepemilikan perlu diulang.');
+        }
+
+        $wasVerified = filled($domainRecord->verified_at);
+        $hadChallenge = filled($domainRecord->verification_token);
+        $verification = app(DomainVerificationService::class);
+        $token = $rotate
+            ? $verification->rotateToken($domainRecord)
+            : $verification->issueToken($domainRecord);
+        $result = $verification->verifyTxt($domainRecord->fresh());
+        $freshDomain = $domainRecord->fresh();
+
+        app(AuditLogger::class)->log(
+            $rotate ? 'domain.verification_token_rotated' : 'domain.verification_checked',
+            $user,
+            $freshDomain,
+            [
+                'tenant_id' => $tenant->getKey(),
+                'domain' => $domainRecord->domain,
+                'domain_type' => (string) $domainRecord->type,
+                'challenge' => $rotate ? 'rotated' : ($hadChallenge ? 'reused' : 'issued'),
+                'verified_before' => $wasVerified,
+                'verified_after' => filled($freshDomain->verified_at),
+                'method' => $result['method'],
+            ],
+        );
+
+        $redirect = redirect()->to(url('/platform/tenants/'.$tenant->getKey()));
+        if ($result['verified']) {
+            return $redirect->with('success', 'Bukti TXT cocok. Domain berhasil diverifikasi.');
+        }
+
+        $request->session()->flash('domain_verification_challenge', [
+            'domain' => $domainRecord->domain,
+            'txt_value' => DomainVerificationService::TXT_PREFIX.$token,
+        ]);
+
+        return $redirect->with('warning', 'Bukti TXT belum ditemukan. Pasang nilai challenge berikut pada DNS domain, lalu periksa kembali.');
     }
 
     public function updateStatus(Request $request, Tenant $tenant): RedirectResponse
@@ -243,6 +307,7 @@ final class PlatformTenantController extends Controller
             'operator' => PlatformNavigation::operator($user),
             'navigation' => PlatformNavigation::items('tenants'),
             'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
+            'subdomainSuffix' => PlatformTenantDomain::SUFFIX,
             'statusOptions' => [
                 ['value' => 'registered', 'label' => 'Terdaftar'],
                 ['value' => 'active', 'label' => 'Aktif'],
@@ -258,6 +323,7 @@ final class PlatformTenantController extends Controller
         return [
             'id' => $tenant->getKey(),
             'name' => $tenant->name,
+            'public_name' => $tenant->getAttribute('public_name'),
             'contact_person' => $tenant->getAttribute('contact_person'),
             'contact_email' => $tenant->getAttribute('contact_email'),
             'contact_phone' => $tenant->getAttribute('contact_phone'),
@@ -274,6 +340,19 @@ final class PlatformTenantController extends Controller
     /** @return array<string, mixed> */
     private function validateForm(Request $request, ?Tenant $tenant = null): array
     {
+        if ($request->has('public_name')) {
+            $request->merge(['public_name' => trim((string) $request->input('public_name')) ?: null]);
+        }
+
+        foreach (['primary_domain', 'website_domain', 'sistem_domain'] as $field) {
+            if ($request->has($field)) {
+                $request->merge([$field => Str::lower(trim((string) $request->input($field))) ?: null]);
+            }
+        }
+        if ($request->filled('primary_domain') && ! str_contains((string) $request->input('primary_domain'), '.')) {
+            $request->merge(['primary_domain' => PlatformTenantDomain::subdomain((string) $request->input('primary_domain'))]);
+        }
+
         $domainRule = static function (string $attribute, mixed $value, \Closure $fail) use ($tenant): void {
             if (! filled($value)) {
                 return;
@@ -287,9 +366,33 @@ final class PlatformTenantController extends Controller
                 $fail('Domain tersebut sudah digunakan oleh mitra lain.');
             }
         };
+        $platformSubdomainRule = static function (string $attribute, mixed $value, \Closure $fail) use ($tenant): void {
+            $host = Str::lower(trim((string) $value));
+            if ($host === '') {
+                return;
+            }
+
+            $existing = $tenant?->domains()->where('type', 'subdomain')->value('domain');
+            if ($existing !== null && Str::lower((string) $existing) === $host) {
+                return;
+            }
+
+            $suffix = PlatformTenantDomain::SUFFIX;
+            if (! str_ends_with($host, $suffix)) {
+                $fail('Subdomain fallback harus memakai domain platform '.ltrim($suffix, '.').'.');
+
+                return;
+            }
+
+            $slug = substr($host, 0, -strlen($suffix));
+            if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+                $fail('Gunakan slug subdomain berisi huruf kecil, angka, dan tanda hubung.');
+            }
+        };
 
         $rules = [
             'name' => ['required', 'string', 'max:255'],
+            'public_name' => ['nullable', 'string', 'max:255'],
             'contact_person' => ['nullable', 'string', 'max:150'],
             'contact_email' => ['nullable', 'email', 'max:150'],
             'contact_phone' => ['nullable', 'string', 'max:40'],
@@ -297,15 +400,20 @@ final class PlatformTenantController extends Controller
             'location_latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:location_longitude'],
             'location_longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:location_latitude'],
             'status' => ['required', Rule::in(['registered', 'active', 'suspended', 'inactive'])],
-            'primary_domain' => ['required', 'string', 'max:255', $domainRule],
-            'website_domain' => ['nullable', 'string', 'max:255', $domainRule],
-            'sistem_domain' => ['nullable', 'string', 'max:255', $domainRule],
+            'primary_domain' => ['required', 'string', 'max:255', 'different:website_domain', 'different:sistem_domain', $platformSubdomainRule, $domainRule],
+            'website_domain' => ['nullable', 'string', 'max:255', 'different:primary_domain', 'different:sistem_domain', $domainRule],
+            'sistem_domain' => ['nullable', 'string', 'max:255', 'different:primary_domain', 'different:website_domain', $domainRule],
+            'confirm_changes' => ['sometimes', 'accepted'],
+            'confirm_domain_change' => ['sometimes', 'accepted'],
         ];
         if ($tenant === null) {
             $rules['id'] = ['required', 'alpha_dash', 'max:255', 'unique:tenants,id'];
         }
 
-        return $request->validate($rules);
+        $data = $request->validate($rules);
+        unset($data['confirm_changes'], $data['confirm_domain_change']);
+
+        return $data;
     }
 
     private function withOperationalRelations($query): void
@@ -377,13 +485,16 @@ final class PlatformTenantController extends Controller
         return [
             'id' => $tenant->getKey(),
             'name' => $tenant->name,
+            'public_name' => $tenant->getAttribute('public_name'),
             'status' => $tenant->status ?: ($tenant->is_active ? 'active' : 'inactive'),
             'status_label' => self::statusLabel($tenant->status ?: ($tenant->is_active ? 'active' : 'inactive')),
             'domain' => $domain?->domain,
             'domains' => $tenant->domains->map(fn ($item): array => [
+                'id' => $item->getKey(),
                 'domain' => $item->domain,
                 'type' => $item->type,
                 'verified' => filled($item->verified_at),
+                'has_challenge' => filled($item->verification_token),
             ])->values()->all(),
             'issue_count' => $issues->count(),
             'highest_impact' => $highest,
@@ -416,6 +527,265 @@ final class PlatformTenantController extends Controller
                 'location' => $visit->location,
                 'officer' => $visit->officer?->name,
             ])->values()->all();
+    }
+
+    /** @return array<string, mixed> */
+    private function tenantOverview(Tenant $tenant, Collection $modules): array
+    {
+        $dateTimestamp = static function (mixed $date): int {
+            if ($date instanceof \DateTimeInterface) {
+                return $date->getTimestamp();
+            }
+
+            if (is_string($date)) {
+                $timestamp = strtotime($date);
+
+                return $timestamp === false ? 0 : $timestamp;
+            }
+
+            return 0;
+        };
+        $toIso = static function (mixed $date) use ($dateTimestamp): ?string {
+            if ($date instanceof \DateTimeInterface) {
+                return $date->format(DATE_ATOM);
+            }
+
+            return $dateTimestamp($date) > 0 ? date(DATE_ATOM, $dateTimestamp($date)) : null;
+        };
+        $domains = $tenant->domains;
+        $healthChecks = $tenant->relationLoaded('domainHealthChecks') ? $tenant->domainHealthChecks : collect();
+        $tickets = $tenant->relationLoaded('supportTickets') ? $tenant->supportTickets : collect();
+        $healthByDomain = $healthChecks->keyBy('domain');
+        $auditHistory = $this->tenantAuditHistory($tenant);
+        $attentionStatuses = ['monitoring', 'slow', 'dns_mismatch', 'https_expired', 'unavailable'];
+        $healthLabel = static fn (?string $status): string => match ($status) {
+            'normal' => 'Normal',
+            'monitoring' => 'Dalam pemantauan',
+            'slow' => 'Lambat',
+            'dns_mismatch' => 'DNS salah arah',
+            'https_expired' => 'HTTPS bermasalah',
+            'unavailable' => 'Tidak dapat diakses',
+            default => 'Belum ada sample',
+        };
+
+        $announcementCount = 0;
+        $announcements = collect();
+        if (Schema::connection($this->centralConnection())->hasTable('platform_announcements')) {
+            $announcementQuery = PlatformAnnouncement::query()
+                ->visibleTo((string) $tenant->getKey())
+                ->whereIn('priority', ['penting', 'mendesak']);
+            $announcementCount = (clone $announcementQuery)->count();
+            $announcements = $announcementQuery
+                ->latest('published_at')
+                ->limit(5)
+                ->get(['id', 'title', 'category', 'priority', 'published_at']);
+        }
+
+        $latestTickets = $tickets
+            ->sortByDesc(fn ($ticket): int => optional($ticket->last_reply_at ?? $ticket->updated_at ?? $ticket->created_at)->timestamp ?? 0)
+            ->take(4)
+            ->map(fn ($ticket): array => [
+                'id' => $ticket->getKey(),
+                'ticket_number' => $ticket->ticket_number,
+                'subject' => $ticket->subject,
+                'status' => $ticket->status,
+                'priority' => $ticket->priority,
+                'last_activity_at' => optional($ticket->last_reply_at ?? $ticket->updated_at ?? $ticket->created_at)?->toIso8601String(),
+            ])
+            ->values()
+            ->all();
+
+        $lastCheckedAt = $healthChecks
+            ->pluck('last_checked_at')
+            ->filter()
+            ->sortByDesc($dateTimestamp)
+            ->first();
+        $lastActivityAt = collect([$tenant->updated_at, $tenant->last_health_check_at])
+            ->merge($modules->pluck('installed_at'))
+            ->merge($tickets->flatMap(fn ($ticket): array => [$ticket->last_reply_at, $ticket->updated_at, $ticket->created_at]))
+            ->merge($announcements->pluck('published_at'))
+            ->merge(collect($auditHistory)->pluck('created_at'))
+            ->filter(fn ($date): bool => $dateTimestamp($date) > 0)
+            ->sortByDesc($dateTimestamp)
+            ->first();
+
+        $pendingDomains = $domains->filter(fn ($domain): bool => (string) $domain->type !== 'subdomain' && blank($domain->verified_at))->count();
+        $attentionDomains = $healthChecks->whereIn('status', $attentionStatuses)->count();
+        $attentionDomain = $healthChecks->first(fn ($health): bool => in_array($health->status, $attentionStatuses, true))?->domain
+            ?? $domains->first()?->domain
+            ?? $tenant->name;
+        $openTickets = $tickets->whereIn('status', ['open', 'waiting'])->count();
+
+        $nextSteps = [];
+        if ($pendingDomains > 0) {
+            $nextSteps[] = [
+                'label' => 'Tinjau verifikasi domain',
+                'detail' => "{$pendingDomains} domain custom menunggu bukti kepemilikan.",
+                'href' => url('/platform/tenants/'.$tenant->getKey().'/edit'),
+            ];
+        }
+        if ($attentionDomains > 0) {
+            $nextSteps[] = [
+                'label' => 'Periksa kesehatan website',
+                'detail' => "{$attentionDomains} hasil pemeriksaan domain perlu ditinjau.",
+                'href' => url('/platform/domain-website?search='.rawurlencode((string) $attentionDomain)),
+            ];
+        }
+        if ($openTickets > 0) {
+            $latestTicketId = $latestTickets[0]['id'] ?? null;
+            $nextSteps[] = [
+                'label' => 'Tindak lanjuti support',
+                'detail' => "{$openTickets} kasus support belum selesai.",
+                'href' => url('/platform/support-desk'.($latestTicketId ? '?ticket='.$latestTicketId : '?q='.rawurlencode((string) $tenant->name))),
+            ];
+        }
+        if ($nextSteps === []) {
+            $nextSteps[] = [
+                'label' => 'Buka profil tenant',
+                'detail' => 'Tidak ada tindak lanjut berprioritas tinggi dari ringkasan ini.',
+                'href' => url('/platform/tenants/'.$tenant->getKey().'/edit'),
+            ];
+        }
+
+        return [
+            'activity' => [
+                'last_at' => $toIso($lastActivityAt),
+                'definition' => 'Perubahan profil, modul, support, pengumuman, atau pemeriksaan teknis terakhir yang tercatat di pusat.',
+            ],
+            'domains' => [
+                'total' => $domains->count(),
+                'verified' => $domains->filter(fn ($domain): bool => (string) $domain->type === 'subdomain' || filled($domain->verified_at))->count(),
+                'pending' => $pendingDomains,
+                'health_attention' => $attentionDomains,
+                'last_checked_at' => $toIso($lastCheckedAt),
+                'items' => $domains->map(function ($domain) use ($healthByDomain, $healthLabel, $tenant, $toIso): array {
+                    $isSubdomain = (string) $domain->type === 'subdomain';
+                    $verified = $isSubdomain || filled($domain->verified_at);
+                    $healthRecord = $healthByDomain->get($domain->domain);
+                    $health = $healthRecord?->status ?? 'no_sample';
+                    $probe = is_array($healthRecord?->evidence) ? ($healthRecord->evidence[0] ?? null) : null;
+                    $expectedDnsTargets = (array) data_get($probe, 'dns_expected_addresses', []);
+                    $dnsStatus = match (data_get($probe, 'dns_ok')) {
+                        true => $expectedDnsTargets === [] ? 'Ada record DNS' : 'Sesuai target',
+                        false => $expectedDnsTargets === [] ? 'Tidak ditemukan' : 'Tidak sesuai target',
+                        default => is_array($probe) ? 'Belum ada data' : 'Belum diperiksa',
+                    };
+                    $httpsStatus = match (data_get($probe, 'https_ok')) {
+                        true => 'Sertifikat valid',
+                        false => 'Sertifikat bermasalah',
+                        default => is_array($probe) ? 'Tidak diperiksa' : 'Belum diperiksa',
+                    };
+
+                    return [
+                        'id' => $domain->getKey(),
+                        'domain' => $domain->domain,
+                        'type' => (string) $domain->type,
+                        'verified' => $verified,
+                        'has_challenge' => filled($domain->verification_token),
+                        'verification_action' => url('/platform/tenants/'.$tenant->getKey().'/domains/'.$domain->getKey().'/verify'),
+                        'purpose' => match ((string) $domain->type) {
+                            'website' => 'Website publik',
+                            'sistem' => 'Sistem / login',
+                            default => 'Subdomain platform',
+                        },
+                        'verification' => $isSubdomain
+                            ? 'Dikelola platform'
+                            : ($verified ? 'Terverifikasi' : 'Menunggu bukti'),
+                        'health' => $health,
+                        'health_label' => $healthLabel($health),
+                        'health_source' => 'platform_domain_health_checks',
+                        'dns_status' => $dnsStatus,
+                        'https_status' => $httpsStatus,
+                        'https_expires_at' => $toIso($healthRecord?->https_expires_at),
+                        'owner' => $isSubdomain ? 'Platform' : 'PIC tenant / operator domain',
+                        'next_action' => $isSubdomain
+                            ? 'Dikelola platform; tidak perlu bukti manual.'
+                            : ($verified
+                                ? 'Pantau DNS, HTTPS, dan ketersediaan pada ledger Domain & Website.'
+                                : 'PIC tenant memasang record TXT; operator memeriksa ulang.'),
+                    ];
+                })->values()->all(),
+            ],
+            'modules' => [
+                'total' => $modules->count(),
+                'latest_installed_at' => $toIso($modules->pluck('installed_at')->filter()->sortByDesc($dateTimestamp)->first()),
+            ],
+            'support' => [
+                'total' => $tickets->count(),
+                'open' => $tickets->where('status', 'open')->count(),
+                'waiting' => $tickets->where('status', 'waiting')->count(),
+                'urgent' => $tickets->where('priority', 'urgent')->whereIn('status', ['open', 'waiting'])->count(),
+                'latest' => $latestTickets,
+            ],
+            'notifications' => [
+                'important' => $announcementCount,
+                'latest' => $announcements->map(fn ($announcement): array => [
+                    'id' => $announcement->getKey(),
+                    'title' => $announcement->title,
+                    'category' => $announcement->category,
+                    'priority' => $announcement->priority,
+                    'published_at' => $announcement->published_at?->toIso8601String(),
+                ])->values()->all(),
+            ],
+            'history' => $auditHistory,
+            'next_steps' => $nextSteps,
+        ];
+    }
+
+    /** @return list<array{id:int, action_label:string, subject_label:string, actor:string, created_at:string}> */
+    private function tenantAuditHistory(Tenant $tenant): array
+    {
+        $connection = $this->centralConnection();
+        if (! Schema::connection($connection)->hasTable('audit_logs')) {
+            return [];
+        }
+
+        $domainLabels = $tenant->domains->mapWithKeys(fn (Domain $domain): array => [
+            (string) $domain->getKey() => (string) $domain->domain,
+        ]);
+        $actions = [
+            'tenant.created' => 'Tenant dibuat',
+            'tenant.updated' => 'Profil tenant diperbarui',
+            'tenant.status_changed' => 'Status tenant diubah',
+            'tenant.modules_synced' => 'Aktivasi modul disinkronkan',
+            'domain.verification_checked' => 'Bukti domain diperiksa',
+            'domain.verification_token_rotated' => 'Challenge domain diputar',
+        ];
+
+        $rows = DB::connection($connection)->table('audit_logs as logs')
+            ->leftJoin('users as actors', 'actors.id', '=', 'logs.user_id')
+            ->whereNull('logs.tenant_id')
+            ->whereIn('logs.action', array_keys($actions))
+            ->where(function ($query) use ($tenant, $domainLabels): void {
+                $query->where(function ($tenantEvents) use ($tenant): void {
+                    $tenantEvents->where('logs.subject_type', Tenant::class)
+                        ->where('logs.subject_id', (string) $tenant->getKey());
+                });
+
+                if ($domainLabels->isNotEmpty()) {
+                    $query->orWhere(function ($domainEvents) use ($domainLabels): void {
+                        $domainEvents->where('logs.subject_type', Domain::class)
+                            ->whereIn('logs.subject_id', $domainLabels->keys()->all());
+                    });
+                }
+            })
+            ->orderByDesc('logs.created_at')
+            ->limit(8)
+            ->get(['logs.id', 'logs.action', 'logs.subject_type', 'logs.subject_id', 'actors.name as actor_name', 'logs.created_at']);
+
+        return $rows->map(function ($row) use ($actions, $domainLabels, $tenant): array {
+            $subjectLabel = $row->subject_type === Tenant::class
+                ? (string) ($tenant->public_name ?: $tenant->name)
+                : (string) ($domainLabels->get((string) $row->subject_id) ?? 'Domain tenant');
+
+            return [
+                'id' => (int) $row->id,
+                'action_label' => $actions[$row->action],
+                'subject_label' => $subjectLabel,
+                'actor' => filled($row->actor_name) ? (string) $row->actor_name : 'Sistem',
+                'created_at' => CarbonImmutable::parse((string) $row->created_at)->toIso8601String(),
+            ];
+        })->values()->all();
     }
 
     private function centralConnection(): string

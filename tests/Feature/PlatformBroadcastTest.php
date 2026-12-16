@@ -72,6 +72,11 @@ class PlatformBroadcastTest extends TestCase
         $this->assertSame(0, $second['created']);
         $this->assertSame(3, PlatformBroadcastDelivery::query()->count());
         $this->assertSame(1, PlatformAnnouncement::query()->count());
+        $this->assertDatabaseHas('platform_announcements', [
+            'impact_summary' => 'Dampak uji broadcast.',
+            'action_required' => 'Tindakan uji broadcast.',
+            'support_note' => 'Pusat Bantuan',
+        ]);
         $this->assertSame(1, Http::recorded()->count());
         $this->assertNotContains('628112223344', PlatformBroadcastDelivery::query()->pluck('recipient_key')->all());
         $this->assertSame('tenant:'.$tenant->id, PlatformBroadcastDelivery::query()->where('channel', 'inbox')->value('recipient_key'));
@@ -132,6 +137,51 @@ class PlatformBroadcastTest extends TestCase
         $this->assertSame(0, $summary['not_configured']);
         $this->assertSame(1, Http::recorded()->count());
         $this->assertSame(1, PlatformBroadcastDelivery::query()->where('status', 'failed')->count());
+    }
+
+    public function test_retry_failed_mengubah_delivery_gagal_ke_terkirim_dan_idempoten(): void
+    {
+        $tenant = $this->createTestTenant('broadcast-retry', 'Pesantren Retry');
+        $operator = $this->centralUser('broadcast-retry@platform.test', [PlatformBroadcastAccess::SEND]);
+        $announcement = PlatformAnnouncement::query()->create([
+            'target_scope' => PlatformBroadcast::TARGET_TENANT,
+            'tenant_id' => $tenant->id,
+            'title' => 'Pesan retry',
+            'body' => 'Isi pesan retry.',
+            'category' => 'teknis',
+            'priority' => 'penting',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        $broadcast = $this->draft($operator, $tenant->id, [PlatformBroadcast::CHANNEL_INBOX]);
+        $broadcast->forceFill([
+            'status' => PlatformBroadcast::STATUS_PUBLISHED,
+            'platform_announcement_id' => $announcement->id,
+            'published_at' => now(),
+        ])->save();
+        $delivery = PlatformBroadcastDelivery::query()->create([
+            'platform_broadcast_id' => $broadcast->id,
+            'platform_announcement_id' => $announcement->id,
+            'event_key' => 'published',
+            'channel' => PlatformBroadcast::CHANNEL_INBOX,
+            'recipient_key' => 'tenant:'.$tenant->id,
+            'tenant_id' => $tenant->id,
+            'status' => PlatformBroadcastDelivery::STATUS_FAILED,
+            'failure_reason' => 'Kegagalan sementara.',
+        ]);
+
+        $first = app(PlatformBroadcastService::class)->retryFailed($broadcast, $operator);
+        $second = app(PlatformBroadcastService::class)->retryFailed($broadcast->fresh(), $operator);
+
+        $this->assertSame(0, $first['created']);
+        $this->assertSame(1, $first['sent']);
+        $this->assertSame(0, $second['sent']);
+        $this->assertSame(1, PlatformBroadcastDelivery::query()->count());
+        $this->assertDatabaseHas('platform_broadcast_deliveries', [
+            'id' => $delivery->id,
+            'status' => PlatformBroadcastDelivery::STATUS_SENT,
+            'failure_reason' => null,
+        ]);
     }
 
     public function test_publish_queued_menggunakan_worker_broadcast(): void
@@ -242,6 +292,9 @@ class PlatformBroadcastTest extends TestCase
             'tenant_id' => $tenantId,
             'title' => 'Pesantren Broadcast',
             'body' => 'Isi broadcast untuk pengujian.',
+            'impact_summary' => 'Dampak uji broadcast.',
+            'action_required' => 'Tindakan uji broadcast.',
+            'support_note' => 'Pusat Bantuan',
             'category' => 'informasi',
             'priority' => 'normal',
             'channels' => $channels,

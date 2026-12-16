@@ -62,6 +62,8 @@ class PlatformDefaultKnowledgeTest extends TestCase
         $this->assertSame(PlatformKnowledgeSource::STATUS_APPROVED, $source->status);
         $this->assertStringContainsString('Pesantren.online adalah platform', $source->content);
         $this->assertStringContainsString('LIVE CHAT AI PUSAT', $source->content);
+        $this->assertStringContainsString('DEMO PUBLIK (DITUNDA)', $source->content);
+        $this->assertStringNotContainsString('Ruang demo dapat digunakan', $source->content);
 
         $retrieved = app(PlatformKnowledgeRetriever::class)->retrieve();
         $this->assertStringContainsString('AI KHADIM DIGITAL', (string) $retrieved['context']);

@@ -63,21 +63,38 @@ final class PlatformDomainWebsiteController extends Controller
             ->orderBy('domain')
             ->limit(500)
             ->get()
-            ->map(fn (PlatformDomainHealth $health): array => [
-                'id' => $health->getKey(),
-                'tenant' => $health->tenant?->name ?: 'Platform',
-                'domain' => $health->domain,
-                'domain_type' => $health->domain_type,
-                'status' => $health->status,
-                'status_label' => self::statusLabel($health->status),
-                'response_ms' => $health->response_ms,
-                'http_status' => $health->http_status,
-                'https_expires_at' => optional($health->https_expires_at)?->toIso8601String(),
-                'last_checked_at' => optional($health->last_checked_at)?->toIso8601String(),
-                'active_issue' => $health->active_issue_key,
-                'fallback_active' => (bool) $health->fallback_active,
-                'fallback_domain' => $health->fallback_domain,
-            ])
+            ->map(function (PlatformDomainHealth $health): array {
+                $probe = is_array($health->evidence) ? ($health->evidence[0] ?? null) : null;
+                $expectedDnsTargets = (array) data_get($probe, 'dns_expected_addresses', []);
+                $dnsStatus = match (data_get($probe, 'dns_ok')) {
+                    true => $expectedDnsTargets === [] ? 'Ada record DNS' : 'Sesuai target',
+                    false => $expectedDnsTargets === [] ? 'Tidak ditemukan' : 'Tidak sesuai target',
+                    default => is_array($probe) ? 'Belum ada data' : 'Belum diperiksa',
+                };
+                $httpsStatus = match (data_get($probe, 'https_ok')) {
+                    true => 'Sertifikat valid',
+                    false => 'Sertifikat bermasalah',
+                    default => is_array($probe) ? 'Tidak diperiksa' : 'Belum diperiksa',
+                };
+
+                return [
+                    'id' => $health->getKey(),
+                    'tenant' => $health->tenant?->name ?: 'Platform',
+                    'domain' => $health->domain,
+                    'domain_type' => $health->domain_type,
+                    'status' => $health->status,
+                    'status_label' => self::statusLabel($health->status),
+                    'dns_status' => $dnsStatus,
+                    'https_status' => $httpsStatus,
+                    'response_ms' => $health->response_ms,
+                    'http_status' => $health->http_status,
+                    'https_expires_at' => optional($health->https_expires_at)?->toIso8601String(),
+                    'last_checked_at' => optional($health->last_checked_at)?->toIso8601String(),
+                    'active_issue' => $health->active_issue_key,
+                    'fallback_active' => (bool) $health->fallback_active,
+                    'fallback_domain' => $health->fallback_domain,
+                ];
+            })
             ->values();
 
         $summaryQuery = PlatformDomainHealth::query();
@@ -113,4 +130,5 @@ final class PlatformDomainWebsiteController extends Controller
             default => 'Belum ada data',
         };
     }
+
 }

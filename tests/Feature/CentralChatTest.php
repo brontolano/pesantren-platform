@@ -88,6 +88,7 @@ class CentralChatTest extends TestCase
     {
         Config::set([
             'demo.autologin_enabled' => true,
+            'demo.public_chat_handoff_enabled' => true,
             'demo.public_url' => 'http://demo-chat.localhost',
         ]);
         $host = (string) config('tenancy.central_domains.0');
@@ -139,6 +140,12 @@ class CentralChatTest extends TestCase
 
         $this->postJson("http://{$host}/chat/central/handoff/issue", [
             'session_token' => $sessionToken,
+            'destination_url' => 'https://demo.pesantren.online/coba',
+        ])->assertStatus(422);
+
+        Config::set('demo.public_chat_handoff_enabled', true);
+        $this->postJson("http://{$host}/chat/central/handoff/issue", [
+            'session_token' => $sessionToken,
             'destination_url' => 'https://evil.example/chat',
         ])->assertStatus(422);
 
@@ -149,6 +156,7 @@ class CentralChatTest extends TestCase
     {
         Config::set([
             'demo.autologin_enabled' => true,
+            'demo.public_chat_handoff_enabled' => true,
             'demo.public_url' => 'http://demo-chat.localhost',
         ]);
         $centralHost = (string) config('tenancy.central_domains.0');
@@ -186,6 +194,7 @@ class CentralChatTest extends TestCase
     {
         Config::set([
             'demo.autologin_enabled' => true,
+            'demo.public_chat_handoff_enabled' => true,
             'demo.public_url' => 'http://demo-chat.localhost',
         ]);
         $centralHost = (string) config('tenancy.central_domains.0');

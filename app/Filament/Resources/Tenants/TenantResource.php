@@ -155,9 +155,13 @@ class TenantResource extends Resource
                     ->maxLength(255)
                     ->disabledOn('edit'),
                 TextInput::make('name')
-                    ->label('Nama Pesantren')
+                    ->label('Nama resmi lembaga')
                     ->required()
                     ->maxLength(255),
+                TextInput::make('public_name')
+                    ->label('Nama publik (opsional)')
+                    ->maxLength(255)
+                    ->helperText('Kosongkan bila sama dengan nama resmi.'),
                 TextInput::make('contact_person')
                     ->label('Kontak Penanggung Jawab (internal platform)')
                     ->maxLength(150),
@@ -216,6 +220,7 @@ class TenantResource extends Resource
                     ->label('Subdomain (fallback)')
                     ->helperText('Misal: asy-syifaa → asy-syifaa.pesantren-platform.com')
                     ->required()
+                    ->rules(['different:website_domain', 'different:sistem_domain'])
                     ->maxLength(255),
                 TextInput::make('website_domain')
                     ->label('Domain Website Publik (custom)')
@@ -223,12 +228,14 @@ class TenantResource extends Resource
                         .'Opsi MANUAL: arahkan A record ke '.config('dns.server_ip')
                         .' lalu pakai tombol "Cek DNS" di daftar tenant. Opsi OTOMATIS tersedia bila domain dikelola di Hostinger.')
                     ->nullable()
+                    ->rules(['different:primary_domain', 'different:sistem_domain'])
                     ->maxLength(255),
                 TextInput::make('sistem_domain')
                     ->label('Domain Sistem (panel admin)')
                     ->helperText(fn (): string => 'Otomatis: sistem.{website_domain}. Isi manual jika berbeda. '
                         .'A record juga harus mengarah ke '.config('dns.server_ip').'.')
                     ->nullable()
+                    ->rules(['different:primary_domain', 'different:website_domain'])
                     ->maxLength(255),
             ]),
         ]);
@@ -368,7 +375,7 @@ class TenantResource extends Resource
                         $token = $rotateToken
                             ? $service->rotateToken($domain)
                             : $service->issueToken($domain);
-                        $hasil = $service->verify($domain->fresh());
+                        $hasil = $service->verifyTxt($domain->fresh());
 
                         app(AuditLogger::class)->log(
                             'domain.verification_checked',
@@ -396,8 +403,8 @@ class TenantResource extends Resource
                         Notification::make()
                             ->title('Domain belum terverifikasi')
                             ->body(
-                                "Pasang TXT {$domain->domain} dengan nilai ".DomainVerificationService::TXT_PREFIX.$token
-                                ." atau unggah nilai token yang sama ke https://{$domain->domain}/.well-known/pesantren-verify.txt, lalu klik cek lagi."
+                                "Pasang record TXT pada {$domain->domain} dengan nilai ".DomainVerificationService::TXT_PREFIX.$token
+                                .' lalu klik cek lagi setelah DNS diperbarui.'
                             )
                             ->warning()
                             ->persistent()

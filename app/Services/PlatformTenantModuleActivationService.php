@@ -7,12 +7,13 @@ namespace App\Services;
 use App\Models\ModuleRegistry;
 use App\Models\Tenant;
 use App\Models\TenantModule;
+use App\Support\ModuleSetupMap;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class PlatformTenantModuleActivationService
 {
-    /** @return list<array{key:string,label:string,status:string,is_core:bool,active:bool,installed_at:?string,editable:bool}> */
+    /** @return list<array<string, mixed>> */
     public function catalog(Tenant $tenant): array
     {
         $active = TenantModule::query()
@@ -20,13 +21,16 @@ final class PlatformTenantModuleActivationService
             ->get(['module_name', 'is_active', 'installed_at'])
             ->keyBy('module_name');
 
-        return ModuleRegistry::query()
-            ->orderBy('sort')
-            ->get()
-            ->map(function (ModuleRegistry $module) use ($active): array {
+        $registry = ModuleRegistry::query()->orderBy('sort')->get();
+        $labels = $registry->keyBy('key')->mapWithKeys(fn (ModuleRegistry $module): array => [(string) $module->key => (string) $module->label]);
+
+        return $registry
+            ->map(function (ModuleRegistry $module) use ($active, $labels): array {
                 $row = $active->get($module->key);
                 $isCore = (bool) $module->is_core;
-                $isReleased = $module->status === 'released';
+                $isReleased = $module->status === ModuleService::CATALOG_RELEASED;
+                $dependencyKeys = ModuleSetupMap::deps((string) $module->key);
+                $requiredSteps = ModuleSetupMap::MAP[(string) $module->key]['wajib'] ?? [];
 
                 return [
                     'key' => (string) $module->key,
@@ -36,6 +40,16 @@ final class PlatformTenantModuleActivationService
                     'active' => $isCore || ($isReleased && (bool) ($row?->is_active)),
                     'installed_at' => $row?->installed_at?->toIso8601String(),
                     'editable' => ! $isCore && $isReleased,
+                    'prerequisites' => array_values(array_map(
+                        fn (string $key): string => $labels->get($key, $key),
+                        $dependencyKeys,
+                    )),
+                    'required_steps' => array_values($requiredSteps),
+                    'impact' => $isCore
+                        ? 'Modul inti selalu aktif untuk ruang kerja ini.'
+                        : ($isReleased
+                            ? 'Aktivasi menambah menu dan kemampuan kerja modul ini; data setup yang tersisa perlu dilengkapi setelahnya.'
+                            : 'Status katalog: '.app(PlatformModuleCatalogService::class)->statusLabel((string) $module->status).'. Modul tidak dapat diaktifkan dari panel tenant.'),
                 ];
             })
             ->values()
@@ -43,12 +57,12 @@ final class PlatformTenantModuleActivationService
     }
 
     /** @param array<string, mixed> $requested */
-    /** @return array{changed:int,enabled:int,disabled:int} */
+    /** @return array{changed:int,enabled:int,disabled:int,blocked:list<array{key:string,label:string,missing:list<string>}>} */
     public function sync(Tenant $tenant, array $requested, User $actor): array
     {
         $released = ModuleRegistry::query()
             ->where('is_core', false)
-            ->where('status', 'released')
+            ->where('status', ModuleService::CATALOG_RELEASED)
             ->orderBy('sort')
             ->get();
         $releasedKeys = $released->pluck('key')->all();
@@ -62,11 +76,35 @@ final class PlatformTenantModuleActivationService
         $changed = 0;
         $enabled = 0;
         $disabled = 0;
+        $blocked = [];
+        $requestedActive = collect($released->pluck('key')->all())
+            ->filter(fn (string $key): bool => filter_var($requested[$key] ?? false, FILTER_VALIDATE_BOOLEAN))
+            ->values()
+            ->all();
+        $releasedLabels = $released->mapWithKeys(fn (ModuleRegistry $module): array => [(string) $module->key => (string) $module->label]);
+        foreach ($requestedActive as $key) {
+            $missing = collect(ModuleSetupMap::deps($key))
+                ->reject(fn (string $dependency): bool => in_array($dependency, $requestedActive, true) || in_array($dependency, $before, true))
+                ->map(fn (string $dependency): string => $releasedLabels->get($dependency, $dependency))
+                ->values()
+                ->all();
+            if ($missing !== []) {
+                $blocked[] = [
+                    'key' => $key,
+                    'label' => $releasedLabels->get($key, $key),
+                    'missing' => $missing,
+                ];
+            }
+        }
+        $blockedKeys = collect($blocked)->pluck('key')->all();
 
-        DB::connection($this->centralConnection())->transaction(function () use ($released, $requested, $tenant, $now, &$changed, &$enabled, &$disabled): void {
+        DB::connection($this->centralConnection())->transaction(function () use ($released, $requested, $tenant, $now, $blockedKeys, &$changed, &$enabled, &$disabled): void {
             foreach ($released as $module) {
                 $key = (string) $module->key;
                 $isActive = filter_var($requested[$key] ?? false, FILTER_VALIDATE_BOOLEAN);
+                if ($isActive && in_array($key, $blockedKeys, true)) {
+                    continue;
+                }
                 $row = TenantModule::query()
                     ->where('tenant_id', $tenant->getKey())
                     ->where('module_name', $key)
@@ -120,7 +158,7 @@ final class PlatformTenantModuleActivationService
             'disabled' => $disabled,
         ]);
 
-        return compact('changed', 'enabled', 'disabled');
+        return compact('changed', 'enabled', 'disabled', 'blocked');
     }
 
     private function centralConnection(): string

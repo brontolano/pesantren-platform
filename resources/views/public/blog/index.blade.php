@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Blog Pesantren.online</title>
     <meta name="description" content="Catatan, pembaruan, dan wawasan dari Pesantren.online.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ route('public.blog.index') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ route('public.blog.index') }}">
+    <meta property="og:title" content="Blog Pesantren.online">
+    <meta property="og:description" content="Catatan, pembaruan, dan wawasan dari Pesantren.online.">
+    @include('partials.public-structured-data', ['name' => 'Blog Pesantren.online', 'description' => 'Catatan, pembaruan, dan wawasan dari Pesantren.online.', 'url' => route('public.blog.index')])
     @vite(['resources/css/public-home.css'])
     <style>
         .central-blog{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:4rem 0 5rem}
@@ -26,7 +33,9 @@
         <p class="eyebrow">Catatan Pesantren.online</p>
         <h1>Blog pusat</h1>
         <p>Gagasan, pembaruan layanan, dan catatan tentang penataan kerja digital lembaga.</p>
-        @if ($articles->isEmpty())
+        @if (! $articlesAvailable)
+            <p class="notice" role="status">Blog sedang tidak dapat dimuat. Silakan coba lagi nanti.</p>
+        @elseif ($articles->isEmpty())
             <p class="notice" role="status">Belum ada artikel yang diterbitkan.</p>
         @else
             <div class="central-blog-grid">

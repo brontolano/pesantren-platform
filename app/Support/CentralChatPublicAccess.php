@@ -34,6 +34,10 @@ final class CentralChatPublicAccess
 
     public static function isAllowedDemoDestination(string $url): bool
     {
+        if (! (bool) config('demo.public_chat_handoff_enabled', false)) {
+            return false;
+        }
+
         $configured = self::demoPublicUrl();
         $target = parse_url(trim($url));
 

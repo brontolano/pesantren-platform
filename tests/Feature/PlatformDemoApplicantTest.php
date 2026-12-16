@@ -100,8 +100,10 @@ class PlatformDemoApplicantTest extends TestCase
         );
     }
 
-    public function test_pendaftaran_publik_menyiapkan_akun_dan_tautan_ruang_demo(): void
+    public function test_pendaftaran_publik_tetap_menjadi_konsultasi_saat_flag_demo_lama_aktif(): void
     {
+        config(['demo.public_applicant_provisioning' => true]);
+
         $centralHost = (string) config('tenancy.central_domains.0');
         $email = 'pendaftar-end-to-end-'.str()->lower(str()->random(8)).'@example.test';
         $payload = [
@@ -111,12 +113,7 @@ class PlatformDemoApplicantTest extends TestCase
             'email' => $email,
             'whatsapp' => '081234567892',
             'location' => 'Bandung',
-            'latitude' => '-6.9175',
-            'longitude' => '107.6191',
-            'unit_count' => 3,
             'need' => 'Website dan ruang kerja.',
-            'password' => 'kata-sandi-end-to-end-123',
-            'password_confirmation' => 'kata-sandi-end-to-end-123',
             'consent' => '1',
             'idempotency_key' => 'registration-demo-'.str()->lower(str()->random(12)),
             'source' => 'website',
@@ -125,21 +122,47 @@ class PlatformDemoApplicantTest extends TestCase
         $response = $this->post("http://{$centralHost}/daftar", $payload);
 
         $response->assertRedirect(route('public.register'));
-        $response->assertSessionHas('demo_login_url', "http://{$this->host}/masuk");
+        $response->assertSessionHas('reference');
+        $response->assertSessionMissing('demo_login_url');
 
         $lead = PlatformInstitutionLead::on($this->central)
             ->where('email', $email)
             ->firstOrFail();
 
         $this->assertSame('new', $lead->status);
-        $this->assertSame('-6.9175000', (string) $lead->latitude);
-        $this->assertSame('107.6191000', (string) $lead->longitude);
-        $this->tenant->run(function () use ($email, $payload): void {
-            $user = User::withoutGlobalScopes()->where('email', $email)->firstOrFail();
+        $this->assertNull($lead->password_hash);
+        $this->tenant->run(function () use ($email): void {
+            $this->assertDatabaseMissing('users', ['email' => $email]);
+        });
+    }
 
-            $this->assertTrue(Hash::check($payload['password'], (string) $user->getRawOriginal('password')));
-            $this->assertSame((string) $this->tenant->getTenantKey(), (string) $user->tenant_id);
-            $this->assertTrue($user->hasRole('super_admin'));
+    public function test_pendaftaran_publik_tidak_menyiapkan_demo_saat_flag_lama_nonaktif(): void
+    {
+        config(['demo.public_applicant_provisioning' => false]);
+
+        $centralHost = (string) config('tenancy.central_domains.0');
+        $email = 'pendaftar-gated-'.str()->lower(str()->random(8)).'@example.test';
+        $payload = [
+            'organization' => 'Pesantren Demo Tergate',
+            'institution_type' => 'Pesantren',
+            'contact_name' => 'Pengelola Tergate',
+            'email' => $email,
+            'whatsapp' => '081234567893',
+            'location' => 'Bandung',
+            'need' => 'Konsultasi website.',
+            'consent' => '1',
+            'idempotency_key' => 'registration-gated-'.str()->lower(str()->random(12)),
+            'source' => 'website',
+        ];
+
+        $response = $this->post("http://{$centralHost}/daftar", $payload);
+
+        $response->assertRedirect(route('public.register'));
+        $response->assertSessionHas('reference');
+        $response->assertSessionMissing('demo_login_url');
+
+        $this->tenant->run(function () use ($email): void {
+            $this->assertDatabaseMissing('users', ['email' => $email]);
         });
     }
 

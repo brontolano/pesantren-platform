@@ -28,7 +28,7 @@
 .platform-domain-search .platform-svg-icon { position: absolute; left: 12px; bottom: 12px; width: 16px; height: 16px; color: #8da397; pointer-events: none; }
 .platform-domain-apply { background: var(--domain-green); border-color: var(--domain-green); color: #fff; }
 .platform-domain-apply:hover { background: #07543d; }
-.platform-domain-table { min-width: 1050px; }
+.platform-domain-table { min-width: 1220px; }
 .platform-domain-table th { white-space: nowrap; }
 .platform-domain-table td { vertical-align: middle; }
 .platform-domain-tenant { display: flex; align-items: center; gap: 9px; min-width: 170px; }

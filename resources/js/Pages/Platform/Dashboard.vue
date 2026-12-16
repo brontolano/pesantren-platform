@@ -87,6 +87,16 @@ function issueLabel(issue) {
                     </div>
                 </section>
 
+                <section class="platform-scope-banner" aria-labelledby="platform-scope-title">
+                    <span class="platform-scope-icon" aria-hidden="true"><PlatformIcon name="layers" /></span>
+                    <div class="platform-scope-copy">
+                        <p class="platform-eyebrow">Tahap aktif</p>
+                        <h2 id="platform-scope-title">Website pusat + Panel Admin Pusat</h2>
+                        <p>Demo publik ditunda. Katalog dan prasyarat modul disiapkan di pusat; aplikasi operasional tenant/mitra mengikuti keputusan modular berikutnya.</p>
+                    </div>
+                    <Link class="platform-scope-link" href="/platform/katalog-modul" prefetch="hover">Tinjau katalog modul <PlatformIcon name="arrow" /></Link>
+                </section>
+
                 <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
                     <span class="platform-alert-mark">!</span>
                     <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
@@ -143,7 +153,7 @@ function issueLabel(issue) {
                     <div class="platform-panel platform-panel--health">
                         <div class="platform-panel-header"><div><p class="platform-eyebrow">Kondisi layanan</p><h2>Semua sistem</h2></div><span class="platform-health-ring" :class="{ 'has-attention': attentionCount }">{{ attentionCount ? attentionCount : '✓' }}</span></div>
                         <div class="platform-health-list">
-                            <div v-for="check in checks.slice(0, 7)" :key="check.label" class="platform-health-row"><span class="platform-health-indicator" :class="statusClass(check.status)"></span><span><strong>{{ check.label }}</strong><small>{{ check.detail }}</small></span><em :class="statusClass(check.status)">{{ statusLabel(check.status) }}</em></div>
+                            <div v-for="check in checks.slice(0, 7)" :key="check.label" class="platform-health-row"><span class="platform-health-indicator" :class="statusClass(check.status)"></span><span><strong>{{ check.label }}</strong><small>{{ check.detail }}</small><small v-if="check.source">Sumber: {{ check.source }} · {{ formatDate(check.measured_at) }}</small><a v-if="check.action_url" :href="check.action_url">Tindak lanjut →</a></span><em :class="statusClass(check.status)">{{ statusLabel(check.status) }}</em></div>
                             <div v-if="!checks.length" class="platform-table-empty">Pemeriksaan belum tersedia.</div>
                         </div>
                         <Link href="/platform/server" class="platform-panel-link" prefetch="hover">Buka pusat server <span>→</span></Link>

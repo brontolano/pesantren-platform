@@ -93,11 +93,15 @@ class PusatModulTest extends TestCase
             'password' => 'x12345678',
         ]);
 
+        // Render dengan admin yang berhak agar Livewire memiliki snapshot sah,
+        // lalu turunkan konteks auth sebelum action dikirim. Ini menguji guard
+        // server pada action tanpa memanggil update Livewire dari halaman yang
+        // sejak awal sudah ditolak oleh canAccess().
+        $this->actingAs($this->admin());
+        $component = Livewire::test(PusatModul::class);
         $this->actingAs($biasa);
 
-        Livewire::test(PusatModul::class)
-            ->call('pasang', 'ppdb')
-            ->assertForbidden();
+        $component->call('pasang', 'ppdb')->assertForbidden();
 
         $this->assertFalse($this->aktif('ppdb'));
     }

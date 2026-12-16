@@ -4,8 +4,15 @@
     @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ajukan konsultasi — pesantren.online</title>
+    <title>Konsultasikan kebutuhan — pesantren.online</title>
     <meta name="description" content="Ceritakan kebutuhan lembaga Anda kepada tim pesantren.online.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ route('public.register') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ route('public.register') }}">
+    <meta property="og:title" content="Konsultasikan kebutuhan — pesantren.online">
+    <meta property="og:description" content="Ceritakan kebutuhan lembaga Anda kepada tim pesantren.online.">
+    @include('partials.public-structured-data', ['name' => 'Konsultasikan kebutuhan — pesantren.online', 'description' => 'Ceritakan kebutuhan lembaga Anda kepada tim pesantren.online.', 'url' => route('public.register')])
     @vite(['resources/css/public-home.css'])
     <style>
         .register-page{max-width:720px;margin:auto;padding:48px 20px 80px}
@@ -19,14 +26,17 @@
         .register-page .btn{margin-top:22px;background:var(--emerald);color:#fff;border:0;padding:13px 18px;font-weight:800;border-radius:10px}
         .register-page .notice{padding:14px;background:var(--cream);border-left:4px solid var(--emerald)}
         .register-page a{color:var(--emerald)}
+        .register-page > p:first-child a{display:inline-flex;min-height:24px;align-items:center}
+        .register-page .check{min-height:24px;align-items:center}
+        .register-page .check input{width:24px;min-width:24px;height:24px;min-height:24px}
     </style>
 </head>
-<body>
+<body class="public-register-page">
     <a class="skip-link" href="#konten">Lewati ke isi utama</a>
     <main id="konten" class="register-page" tabindex="-1">
         <p><a href="/">← pesantren.online</a></p>
-        <h1>Ajukan konsultasi</h1>
-        <p>Ceritakan kebutuhan lembaga Anda. Tim akan membantu memetakan langkah awal dan ruang kerja yang sesuai.</p>
+        <h1>Konsultasikan kebutuhan</h1>
+        <p>Ceritakan kebutuhan awal lembaga Anda. Tim akan meninjau permohonan dan menghubungi Anda untuk konsultasi.</p>
 
         @if(session('reference'))
             <div class="notice" role="status">
@@ -39,13 +49,6 @@
                     atau
                     <a href="mailto:admin@brontolano.com?subject={{ rawurlencode('Tindak lanjut permohonan '.session('reference')) }}">email</a>.
                 </p>
-                @if (session('demo_login_url'))
-                    <p>
-                        Anda sudah dapat berlatih di ruang demo bersama. Status pengajuan dan riwayat keputusan
-                        tersedia di Profil setelah masuk.
-                    </p>
-                    <a class="btn" href="{{ session('demo_login_url') }}">Masuk ke ruang demo</a>
-                @endif
             </div>
         @else
             @if(isset($errors) && $errors->any())
@@ -70,60 +73,14 @@
                 <label>Jenis lembaga<select name="institution_type" required><option value="">Pilih</option><option>Pesantren</option><option>Madrasah</option><option>Sekolah</option><option>Majelis taklim</option><option>Komunitas Islam</option><option>Yayasan</option><option>LAZIS</option><option>KBIHU</option><option>Lembaga sosial</option><option>Lainnya</option></select></label>
                 <label>Nama kontak<input name="contact_name" value="{{ old('contact_name') }}" required maxlength="120"></label>
                 <label>Email<input type="email" name="email" value="{{ old('email') }}" required maxlength="180"></label>
-                <label>WhatsApp<input name="whatsapp" value="{{ old('whatsapp') }}" required maxlength="30"></label>
-                <label>Alamat lengkap<textarea name="location" required maxlength="500" rows="3">{{ old('location') }}</textarea></label>
-                <fieldset>
-                    <legend>Titik lokasi (opsional)</legend>
-                    <small>Anda dapat mengisi koordinat dari pin manual atau mengambil lokasi perangkat satu kali. Sistem tidak melakukan pelacakan terus-menerus.</small>
-                    <div class="location-grid">
-                        <label>Lintang<input id="registration-latitude" type="number" name="latitude" value="{{ old('latitude') }}" min="-90" max="90" step="0.0000001" inputmode="decimal"></label>
-                        <label>Bujur<input id="registration-longitude" type="number" name="longitude" value="{{ old('longitude') }}" min="-180" max="180" step="0.0000001" inputmode="decimal"></label>
-                    </div>
-                    <button id="use-device-location" class="btn secondary" type="button">Gunakan lokasi perangkat sekali</button>
-                    <span id="device-location-status" role="status" aria-live="polite"></span>
-                </fieldset>
-                <label>Jumlah unit<input type="number" name="unit_count" value="{{ old('unit_count') }}" min="1" max="10000"></label>
+                <label>WhatsApp (opsional)<input type="tel" name="whatsapp" value="{{ old('whatsapp') }}" maxlength="30" autocomplete="tel"></label>
+                <label>Kabupaten/kota (opsional)<input name="location" value="{{ old('location') }}" maxlength="255" autocomplete="address-level2"></label>
                 <label>Kebutuhan utama<textarea name="need" required maxlength="2000">{{ old('need') }}</textarea></label>
-                <label>Kata sandi ruang kerja<input type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password"><small>Minimal 12 karakter. Kata sandi ini dipakai setelah ruang kerja diaktifkan.</small></label>
-                <label>Ulangi kata sandi<input type="password" name="password_confirmation" required minlength="12" maxlength="72" autocomplete="new-password"></label>
-                <label class="check"><input type="checkbox" name="consent" value="1" required> Saya menyetujui data ini dipakai untuk meninjau permohonan.</label>
+                <label class="check"><input type="checkbox" name="consent" value="1" required> Saya setuju tim pesantren.online menggunakan data pada formulir ini untuk meninjau permohonan dan menghubungi saya terkait konsultasi. Baca <a href="{{ route('legal.privacy') }}">Kebijakan Privasi</a>.</label>
                 <button class="btn" type="submit">Kirim permohonan</button>
             </form>
         @endif
     </main>
     @include('partials.central-chat')
-    <script>
-        (() => {
-            const button = document.getElementById('use-device-location');
-            const status = document.getElementById('device-location-status');
-            const latitude = document.getElementById('registration-latitude');
-            const longitude = document.getElementById('registration-longitude');
-
-            if (!button || !status || !latitude || !longitude) return;
-
-            button.addEventListener('click', () => {
-                if (!navigator.geolocation) {
-                    status.textContent = 'Peramban ini tidak menyediakan lokasi perangkat. Isi koordinat secara manual.';
-                    return;
-                }
-
-                button.disabled = true;
-                status.textContent = 'Meminta lokasi satu kali…';
-                navigator.geolocation.getCurrentPosition(
-                    (position) => {
-                        latitude.value = position.coords.latitude.toFixed(7);
-                        longitude.value = position.coords.longitude.toFixed(7);
-                        status.textContent = 'Lokasi terisi. Periksa kembali sebelum mengirim.';
-                        button.disabled = false;
-                    },
-                    () => {
-                        status.textContent = 'Lokasi tidak dapat diambil. Isi koordinat secara manual.';
-                        button.disabled = false;
-                    },
-                    { enableHighAccuracy: false, maximumAge: 0, timeout: 10000 },
-                );
-            });
-        })();
-    </script>
 </body>
 </html>

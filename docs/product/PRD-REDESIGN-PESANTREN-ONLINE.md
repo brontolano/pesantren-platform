@@ -3,9 +3,9 @@
 | Atribut | Nilai |
 |---|---|
 | Produk | pesantren.online — platform dan pendamping digital untuk pesantren serta lembaga Islam dan sosial |
-| Versi | 0.3 — penyelarasan dengan riset dan usulan PRD v1.0 |
-| Tanggal | 2026-11-29 |
-| Status | Draf untuk keputusan pemilik produk dan validasi pilot; PRD v1.0 sumber baru masih berstatus usulan, bukan persetujuan kebijakan atau bukti kesiapan rilis |
+| Versi | 0.4 — urutan website pusat, panel admin pusat, dan modular tenant |
+| Tanggal | 2026-12-16 |
+| Status | Draf aktif; website pusat dan panel admin pusat menjadi fokus tahap ini, demo ditunda, dan modul tenant/mitra dikembangkan kemudian bersama pemilik produk |
 | Pemilik produk | Hamdan / tim Pesantren.online |
 | Cakupan | Situs pusat, ruang kerja superadmin, modul platform, ruang kerja tenant dan situs publik tenant |
 | Baseline repo | Aplikasi lama: `main` pada `cf87b257dc99663ea34714e85d340b3795de7960`; platform Laravel v2: `apps/platform-v2` ditinjau 29 November 2026, belum dianggap tervalidasi produksi |
@@ -59,6 +59,12 @@ Untuk Pesantren.online, prinsip tersebut diterjemahkan menjadi:
 Bagian ini berlaku sebagai konteks lintas tim. Requirement modul tetap harus mengikuti ID, keputusan owner, prioritas, dan status validasi masing-masing; konteks strategi ini tidak otomatis menyetujui semua fitur katalog untuk dibangun.
 
 Untuk handoff implementasi harian, gunakan [Konteks lintas tim Pesantren.online](../development/TEAM-CONTEXT.md). Dokumen tersebut menerjemahkan konteks produk ini ke tanggung jawab Produk, Desain/UX, Frontend/Theme 1, Backend/tenancy, AI, QA, dan Operasi/Release, serta mencatat status kode lokal dan gate yang belum boleh dianggap selesai. PRD ini tetap menjadi sumber arah produk; keputusan owner dan acceptance pada PRD modul tetap mengikat.
+
+### 0.5 Urutan pembangunan saat ini — 16 Desember 2026
+
+Fokus tahap ini adalah **website pusat Pesantren.online** dan **Panel admin pusat** untuk `https://pesantren.online`. Panel mengelola pendaftaran mitra, konten, registry tenant, domain, katalog dan status modul, komunikasi, dukungan, audit, serta kondisi layanan. Peta kebutuhan PRD untuk irisan ini: `WEB-01`–`WEB-04`, `TEN-01`, `TEN-03`–`TEN-05`, `MOD-01`, `MOD-04`, `COM-01`, `COM-03`–`COM-04`, dan `SUP-02`–`SUP-04`; penyebutan ID menandai area kerja, bukan klaim bahwa seluruh acceptance telah dipenuhi.
+
+`WEB-05` serta pengembangan dan pembukaan `demo.pesantren.online` ditunda. Modul operasional tenant/mitra akan dirancang dan dikembangkan bersama pemilik produk pada tahap berikutnya. Katalog pusat boleh menampilkan status dan prasyarat sebagai fondasi, tanpa menganggap modul-modul tersebut telah disetujui untuk dikembangkan atau dirilis.
 
 ## 1. Ringkasan
 

@@ -6,6 +6,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $article->meta_title ?: $article->title }} — Pesantren.online</title>
     <meta name="description" content="{{ $article->meta_description ?: $article->excerpt }}">
+    @if ($isPreview ?? false)
+        <meta name="robots" content="noindex, nofollow">
+    @else
+        <meta name="robots" content="index, follow">
+        <link rel="canonical" href="{{ route('public.blog.show', $article->slug) }}">
+        <meta property="og:type" content="article">
+        <meta property="og:url" content="{{ route('public.blog.show', $article->slug) }}">
+        <meta property="og:title" content="{{ $article->meta_title ?: $article->title }} — Pesantren.online">
+        <meta property="og:description" content="{{ $article->meta_description ?: $article->excerpt }}">
+        @if ($article->featuredImageUrl())
+            <meta property="og:image" content="{{ $article->featuredImageUrl() }}">
+        @endif
+        @include('partials.public-structured-data', ['name' => ($article->meta_title ?: $article->title).' — Pesantren.online', 'description' => $article->meta_description ?: $article->excerpt, 'url' => route('public.blog.show', $article->slug)])
+    @endif
     @vite(['resources/css/public-home.css'])
     <style>
         .central-article{width:min(820px,calc(100% - 32px));margin:0 auto;padding:4rem 0 5rem}

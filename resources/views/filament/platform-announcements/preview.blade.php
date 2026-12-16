@@ -38,6 +38,20 @@
 
     <div class="whitespace-pre-line rounded-xl border border-gray-200 p-4 text-sm leading-6 text-gray-700 dark:border-white/10 dark:text-gray-200">{{ $announcement->body }}</div>
 
+    @if ($announcement->impact_summary || $announcement->action_required || $announcement->support_note)
+        <dl class="grid gap-3 rounded-xl bg-gray-50 p-4 text-sm dark:bg-white/5 sm:grid-cols-2">
+            @if ($announcement->impact_summary)
+                <div><dt class="font-semibold text-gray-900 dark:text-white">Dampak</dt><dd class="mt-1 whitespace-pre-line text-gray-600 dark:text-gray-300">{{ $announcement->impact_summary }}</dd></div>
+            @endif
+            @if ($announcement->action_required)
+                <div><dt class="font-semibold text-gray-900 dark:text-white">Tindakan tenant</dt><dd class="mt-1 whitespace-pre-line text-gray-600 dark:text-gray-300">{{ $announcement->action_required }}</dd></div>
+            @endif
+            @if ($announcement->support_note)
+                <div class="sm:col-span-2"><dt class="font-semibold text-gray-900 dark:text-white">Kanal bantuan</dt><dd class="mt-1 text-gray-600 dark:text-gray-300">{{ $announcement->support_note }}</dd></div>
+            @endif
+        </dl>
+    @endif
+
     @if ($announcement->status === 'draft')
         <p class="text-sm text-gray-500 dark:text-gray-400">Pengumuman ini masih draf. Terbitkan melalui aksi Terbitkan setelah isi dan penerimanya dipastikan benar.</p>
     @endif

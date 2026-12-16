@@ -40,12 +40,21 @@ final class PlatformTenantModuleActivationController extends Controller
             'modules.*' => ['boolean'],
         ]);
         $result = app(PlatformTenantModuleActivationService::class)->sync($tenant, $data['modules'] ?? [], $user);
+        $blockedMessage = collect($result['blocked'] ?? [])
+            ->map(fn (array $item): string => $item['label'].' (butuh: '.implode(', ', $item['missing']).')')
+            ->implode('; ');
 
-        return redirect()
+        $redirect = redirect()
             ->to(url('/platform/tenants/'.$tenant->getKey().'/modules'))
             ->with('success', $result['changed'] === 0
                 ? 'Tidak ada perubahan aktivasi modul.'
                 : "Aktivasi modul diperbarui: {$result['enabled']} diaktifkan, {$result['disabled']} dinonaktifkan.");
+
+        if ($blockedMessage !== '') {
+            $redirect->with('warning', 'Sebagian aktivasi ditahan karena prasyarat belum aktif: '.$blockedMessage.'.');
+        }
+
+        return $redirect;
     }
 
     private function render(\App\Models\User $user, ?Tenant $selected): Response

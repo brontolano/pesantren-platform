@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Satu sumber tulis untuk registry Mitra pusat.
@@ -47,23 +48,27 @@ final class PlatformTenantManagementService
      */
     public function update(Tenant $tenant, array $data, User $actor): Tenant
     {
-        $before = $this->auditSnapshot($tenant);
-        [$attributes, $domains] = $this->splitFormData($data);
-        unset($attributes['id']);
+        $connection = (string) config('tenancy.database.central_connection', config('database.default'));
 
-        $tenant->update($attributes);
-        $this->syncDomains($tenant, $domains, creating: false);
-        $tenant->refresh();
+        return DB::connection($connection)->transaction(function () use ($tenant, $data, $actor): Tenant {
+            $before = $this->auditSnapshot($tenant);
+            [$attributes, $domains] = $this->splitFormData($data);
+            unset($attributes['id']);
 
-        app(AuditLogger::class)->log(
-            'tenant.updated',
-            $actor,
-            $tenant,
-            ['before' => $before, 'after' => $this->auditSnapshot($tenant)],
-        );
-        app(PlatformTenantLocationHistoryService::class)->record($tenant, $actor, 'platform_edit');
+            $tenant->update($attributes);
+            $this->syncDomains($tenant, $domains, creating: false);
+            $tenant->refresh();
 
-        return $tenant;
+            app(AuditLogger::class)->log(
+                'tenant.updated',
+                $actor,
+                $tenant,
+                ['before' => $before, 'after' => $this->auditSnapshot($tenant)],
+            );
+            app(PlatformTenantLocationHistoryService::class)->record($tenant, $actor, 'platform_edit');
+
+            return $tenant;
+        });
     }
 
     /** @return array<string, mixed> */
@@ -72,6 +77,7 @@ final class PlatformTenantManagementService
         return [
             'id' => $tenant->getKey(),
             'name' => $tenant->name,
+            'public_name' => $tenant->getAttribute('public_name'),
             'is_active' => (bool) $tenant->is_active,
             'status' => $tenant->status,
             'contact_person' => $tenant->getAttribute('contact_person'),

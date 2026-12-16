@@ -60,6 +60,52 @@ class PlatformTenantInstallationUiTest extends TestCase
             ->assertSessionHasErrors(['slug', 'website_domain', 'sistem_domain']);
     }
 
+    public function test_draft_wizard_tersimpan_dan_dimunculkan_saat_kembali(): void
+    {
+        $admin = $this->makeUser('installation-ui-draft-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $payload = [
+            'step' => 2,
+            'name' => 'Lembaga Draft',
+            'slug' => 'lembaga-draft-'.str()->lower(str()->random(4)),
+            'admin_email' => 'admin-draft-'.bin2hex(random_bytes(3)).'@pesantren.test',
+            'website_domain' => 'draft.example.test',
+            'sistem_domain' => 'sistem-draft.example.test',
+            'primary_color' => '#14532d',
+            'secondary_color' => '#c2410c',
+            'latitude' => '-6.2',
+            'longitude' => '106.8',
+        ];
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/instalasi-tenant/draft', $payload)
+            ->assertRedirect('/platform/instalasi-tenant')
+            ->assertSessionHas('installation_draft_saved', true);
+
+        $this->actingAs($admin)->get('/platform/instalasi-tenant')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->where('draft.name', 'Lembaga Draft')
+                ->where('draft.slug', $payload['slug'])
+                ->where('draftStep', 2)
+                ->where('draftSaved', true));
+    }
+
+    public function test_domain_instalasi_dinormalisasi_sebelum_pengecekan_duplikasi(): void
+    {
+        $admin = $this->makeUser('installation-ui-domain-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $existing = $this->createTestTenant('installation-existing-'.bin2hex(random_bytes(3)), 'Tenant Domain Existing');
+        $existing->domains()->create(['domain' => 'existing.example.test', 'type' => 'website', 'is_primary' => true]);
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/instalasi-tenant', [
+                'name' => 'Tenant Domain Baru',
+                'slug' => 'tenant-domain-'.str()->lower(str()->random(4)),
+                'admin_email' => 'admin-domain-'.bin2hex(random_bytes(3)).'@pesantren.test',
+                'website_domain' => 'EXISTING.EXAMPLE.TEST',
+            ])
+            ->assertSessionHasErrors(['website_domain']);
+    }
+
     private function makeUser(string $email, string $role): User
     {
         $user = User::withoutGlobalScopes()->create([

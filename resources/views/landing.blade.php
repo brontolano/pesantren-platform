@@ -21,6 +21,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('assets/brand/pesantren-online-icon.png') }}">
     <title>pesantren.online · Pendamping digitalisasi pesantren</title>
+    @include('partials.public-structured-data', ['name' => 'pesantren.online · Pendamping digitalisasi pesantren', 'description' => 'Pendamping digital untuk pesantren dan lembaga Islam serta sosial yang terus bertumbuh.', 'url' => url('/')])
     @vite(['resources/css/app.css', 'resources/css/public-home.css', 'resources/js/public-home.js'])
 </head>
 <body class="site-home">
@@ -39,10 +40,10 @@
         <img class="full-map-art full-map-video full-map-image-map" src="{{ asset('images/landing/00-image-map.png') }}" alt="Ilustrasi ruang kerja digital pesantren.online">
         <div class="landing-hero-content">
             <p class="eyebrow">Platform pesantren.online</p>
-            <p class="hero-status"><i class="ti ti-clock-check" aria-hidden="true"></i> Siaga 24/7</p>
+            <p class="hero-status"><i class="ti ti-route" aria-hidden="true"></i> Bertumbuh sesuai kesiapan</p>
             <h2>Pesantren<br><em>lebih terfokus.</em></h2>
             <p>Pendamping digital untuk menata pekerjaan, mengelola layanan, dan bertumbuh sesuai kebutuhan lembaga.</p>
-            <a class="button button-dark module-transition-link" href="{{ route('public.platform.explore') }}">Jelajahi Platform <span aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span></a>
+            <a class="button button-dark module-transition-link" href="{{ route('public.register') }}">Konsultasikan kebutuhan <span aria-hidden="true"><i class="ti ti-arrow-up-right"></i></span></a>
         </div>
     </div>
 </section>
@@ -74,10 +75,15 @@
 </section>
 <section class="landing-story" id="tentang" aria-labelledby="story-title">
     <div class="landing-story-media">
-        <video controls preload="metadata" playsinline poster="{{ asset('images/landing/cover-video.jpg') }}">
+        <video controls preload="none" playsinline poster="{{ asset('images/landing/cover-video.jpg') }}" aria-describedby="landing-video-summary">
             <source src="{{ asset('images/landing/Introduction Pesantren Online.mp4') }}" type="video/mp4">
             Browser Anda tidak mendukung pemutaran video.
         </video>
+        <p id="landing-video-summary" class="sr-only">Video pengantar memperkenalkan pesantren.online sebagai pendamping digital untuk lembaga. Pesantren dapat mulai dengan memahami kebutuhan, menyiapkan situs publik dan ruang kerja pengelola, lalu menambahkan modul secara bertahap sesuai kesiapan.</p>
+        <details class="landing-video-alternative">
+            <summary>Baca ringkasan video</summary>
+            <p>Pesantren.online mendampingi lembaga memahami kebutuhan, menyiapkan situs publik dan ruang kerja pengelola, kemudian menambahkan kemampuan sesuai kesiapan lembaga. Video ini adalah pengantar produk; status modul dan kesiapan penggunaan perlu dibahas melalui konsultasi.</p>
+        </details>
     </div>
     <div class="landing-story-heading">
         <p class="eyebrow">PENDAMPING DIGITAL LEMBAGA</p>
@@ -88,9 +94,9 @@
 
 <section class="landing-module" id="modul" aria-labelledby="module-title">
     <div class="landing-module-heading">
-        <p class="eyebrow">MODUL</p>
-        <h2 id="module-title">Solusi untuk pekerjaan <em>lembaga.</em></h2>
-        <p>Modul operasional dirancang untuk membantu unit lembaga menyelesaikan pekerjaan tertentu. Modul dapat dipasang dan dikembangkan sesuai kebutuhan.</p>
+        <p class="eyebrow">UNTUK SIAPA</p>
+        <h2 id="module-title">Berangkat dari konteks <em>lembaga.</em></h2>
+        <p>Pesantren menjadi fokus utama. Lembaga lain dengan kebutuhan serupa dapat memetakan pekerjaan bersama tim sebelum menentukan ruang kerja yang sesuai.</p>
     </div>
     @php
         $landingGroups = [
@@ -139,6 +145,23 @@
             </div>
         </article>
     </div>
+
+    <section class="landing-module-preview" aria-labelledby="landing-module-preview-title">
+        <div class="landing-module-preview-heading">
+            <div><p class="eyebrow">ROADMAP MODUL</p><h3 id="landing-module-preview-title">Ruang kerja yang dapat direncanakan bertahap.</h3></div>
+            <p>Contoh di bawah adalah gambaran arah produk. Statusnya masih perlu divalidasi dan bukan janji siap produksi atau siap pilot.</p>
+        </div>
+        <div class="landing-module-preview-grid">
+            @foreach (array_slice($landingCatalog, 0, 6, true) as $slug => $module)
+                <a class="landing-module-preview-card" href="{{ url('/modul/'.$slug) }}">
+                    <span>{{ $module['label'] }}</span>
+                    <strong>Roadmap — perlu validasi</strong>
+                    <small>{{ $module['benefit'] }}</small>
+                </a>
+            @endforeach
+        </div>
+        <a class="landing-module-preview-link" href="{{ url('/jelajahi-platform#ruang') }}">Lihat katalog roadmap <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+    </section>
 </section>
 
 <section class="landing-cta" aria-labelledby="landing-cta-title">
@@ -149,7 +172,7 @@
     </div>
     <div class="landing-cta-action">
         <span class="landing-cta-action-label">Butuh teman memetakan kebutuhan?</span>
-        <a class="button button-dark" href="{{ route('public.contact') }}">Bicarakan kebutuhan <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+        <a class="button button-dark" href="{{ route('public.register') }}">Konsultasikan kebutuhan <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
     </div>
 </section>
 

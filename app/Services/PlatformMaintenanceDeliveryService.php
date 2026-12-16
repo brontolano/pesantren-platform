@@ -545,7 +545,6 @@ class PlatformMaintenanceDeliveryService
             $startsAt !== null ? 'Mulai: '.$startsAt->format('d M Y H:i').' WIB' : null,
             $endsAt !== null ? 'Selesai: '.$endsAt->format('d M Y H:i').' WIB' : null,
             $window->description,
-            $window->change_note !== null ? 'Catatan: '.$window->change_note : null,
             $window->cancellation_reason !== null ? 'Alasan: '.$window->cancellation_reason : null,
         ])));
     }

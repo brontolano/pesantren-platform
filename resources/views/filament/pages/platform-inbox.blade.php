@@ -34,6 +34,19 @@
                     </div>
                 </div>
                 <div class="mt-3 whitespace-pre-line text-sm leading-6 text-gray-700 dark:text-gray-300">{{ $announcement->body }}</div>
+                @if ($announcement->impact_summary || $announcement->action_required || $announcement->support_note)
+                    <dl class="mt-4 grid gap-3 rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-800/60 sm:grid-cols-2">
+                        @if ($announcement->impact_summary)
+                            <div><dt class="font-semibold text-gray-900 dark:text-white">Dampak</dt><dd class="mt-1 whitespace-pre-line text-gray-600 dark:text-gray-300">{{ $announcement->impact_summary }}</dd></div>
+                        @endif
+                        @if ($announcement->action_required)
+                            <div><dt class="font-semibold text-gray-900 dark:text-white">Yang perlu dilakukan</dt><dd class="mt-1 whitespace-pre-line text-gray-600 dark:text-gray-300">{{ $announcement->action_required }}</dd></div>
+                        @endif
+                        @if ($announcement->support_note)
+                            <div class="sm:col-span-2"><dt class="font-semibold text-gray-900 dark:text-white">Bantuan</dt><dd class="mt-1 text-gray-600 dark:text-gray-300">{{ $announcement->support_note }}</dd></div>
+                        @endif
+                    </dl>
+                @endif
             </article>
         @empty
             <div class="rounded-xl border border-dashed border-gray-300 px-5 py-12 text-center dark:border-gray-700">

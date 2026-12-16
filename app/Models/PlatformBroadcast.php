@@ -30,6 +30,9 @@ class PlatformBroadcast extends Model
         'platform_announcement_id',
         'title',
         'body',
+        'impact_summary',
+        'action_required',
+        'support_note',
         'category',
         'priority',
         'channels',
@@ -40,6 +43,7 @@ class PlatformBroadcast extends Model
         'confirmed_by_user_id',
         'confirmed_at',
         'published_at',
+        'ends_at',
     ];
 
     protected function casts(): array
@@ -48,6 +52,7 @@ class PlatformBroadcast extends Model
             'channels' => 'array',
             'confirmed_at' => 'datetime',
             'published_at' => 'datetime',
+            'ends_at' => 'datetime',
         ];
     }
 

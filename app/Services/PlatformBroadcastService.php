@@ -45,6 +45,12 @@ class PlatformBroadcastService
             throw new LogicException('Broadcast hanya dapat diterbitkan dari status draf.');
         }
 
+        if ($this->isExpired($broadcast)) {
+            throw ValidationException::withMessages([
+                'ends_at' => 'Masa berlaku broadcast sudah berakhir. Perbarui tanggal sebelum menerbitkan.',
+            ]);
+        }
+
         $manualWhatsapp = $this->normalizeManualWhatsapp($manualWhatsapp);
         $channels = $this->channels($broadcast);
 
@@ -76,10 +82,14 @@ class PlatformBroadcastService
                         : null,
                     'title' => $broadcast->title,
                     'body' => $broadcast->body,
+                    'impact_summary' => $broadcast->impact_summary,
+                    'action_required' => $broadcast->action_required,
+                    'support_note' => $broadcast->support_note,
                     'category' => $broadcast->category,
                     'priority' => $broadcast->priority,
                     'status' => 'published',
                     'published_at' => $now,
+                    'ends_at' => $broadcast->ends_at,
                     'created_by_user_id' => $broadcast->created_by_user_id,
                     'updated_by_user_id' => $operator->getAuthIdentifier(),
                     'published_by_user_id' => $operator->getAuthIdentifier(),
@@ -123,6 +133,62 @@ class PlatformBroadcastService
     }
 
     /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
+    public function retryFailed(PlatformBroadcast $broadcast, User $operator): array
+    {
+        $this->assertCanSend($operator);
+
+        if ($broadcast->status !== PlatformBroadcast::STATUS_PUBLISHED) {
+            throw new LogicException('Hanya broadcast terbit yang dapat dicoba ulang.');
+        }
+
+        if ($this->isExpired($broadcast)) {
+            return $this->emptySummary();
+        }
+
+        $summary = $this->emptySummary();
+        $failedDeliveries = PlatformBroadcastDelivery::query()
+            ->where('platform_broadcast_id', $broadcast->getKey())
+            ->where('status', PlatformBroadcastDelivery::STATUS_FAILED)
+            ->orderBy('id')
+            ->get();
+
+        foreach ($failedDeliveries as $failedDelivery) {
+            if ($this->isExpired($broadcast)) {
+                break;
+            }
+
+            $delivery = DB::transaction(function () use ($failedDelivery): ?PlatformBroadcastDelivery {
+                $locked = PlatformBroadcastDelivery::query()->lockForUpdate()->find($failedDelivery->getKey());
+                if ($locked === null || $locked->status !== PlatformBroadcastDelivery::STATUS_FAILED) {
+                    return null;
+                }
+
+                // Nomor manual bersifat sekali pakai dan sengaja tidak disimpan.
+                if ($locked->recipient_key === 'manual:one-time') {
+                    return null;
+                }
+
+                $locked->forceFill([
+                    'status' => PlatformBroadcastDelivery::STATUS_PROCESSING,
+                    'failure_reason' => null,
+                    'sent_at' => null,
+                ])->save();
+
+                return $locked;
+            });
+
+            if ($delivery === null) {
+                continue;
+            }
+
+            $result = $this->retryDelivery($broadcast->fresh(), $delivery);
+            $this->addSummary($summary, $result);
+        }
+
+        return $summary;
+    }
+
+    /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
     public function dispatch(
         PlatformBroadcast $broadcast,
         ?string $manualWhatsapp = null,
@@ -130,6 +196,10 @@ class PlatformBroadcastService
     ): array {
         if ($broadcast->status !== PlatformBroadcast::STATUS_PUBLISHED) {
             throw new LogicException('Broadcast harus berstatus terbit sebelum dikirim.');
+        }
+
+        if ($this->isExpired($broadcast)) {
+            return $this->emptySummary();
         }
 
         $this->assertValidAudience($broadcast);
@@ -142,7 +212,15 @@ class PlatformBroadcastService
         $announcementId = $broadcast->platform_announcement_id;
 
         foreach ($tenants as $tenant) {
+            if ($this->isExpired($broadcast)) {
+                return $summary;
+            }
+
             foreach ($this->channels($broadcast) as $channel) {
+                if ($this->isExpired($broadcast)) {
+                    return $summary;
+                }
+
                 $results = match ($channel) {
                     PlatformBroadcast::CHANNEL_INBOX => [
                         $this->deliverInbox($broadcast, $tenant, $eventKey, $announcementId, $now),
@@ -159,6 +237,10 @@ class PlatformBroadcastService
         }
 
         if ($manualWhatsapp !== null && in_array(PlatformBroadcast::CHANNEL_WHATSAPP, $this->channels($broadcast), true)) {
+            if ($this->isExpired($broadcast)) {
+                return $summary;
+            }
+
             $this->addSummary(
                 $summary,
                 $this->deliverManualWhatsapp($broadcast, $eventKey, $manualWhatsapp, $now),
@@ -171,6 +253,12 @@ class PlatformBroadcastService
     public function assertCanSend(User $operator): void
     {
         abort_unless(PlatformBroadcastAccess::can($operator), 403);
+    }
+
+    private function isExpired(PlatformBroadcast $broadcast, ?CarbonInterface $now = null): bool
+    {
+        return $broadcast->ends_at !== null
+            && $broadcast->ends_at->lessThanOrEqualTo($now ?? CarbonImmutable::now((string) config('app.timezone', 'UTC')));
     }
 
     private function assertValidAudience(PlatformBroadcast $broadcast): void
@@ -314,15 +402,16 @@ class PlatformBroadcastService
         ?string $tenantId,
         string $phone,
         CarbonInterface $now,
+        ?PlatformBroadcastDelivery $existingDelivery = null,
     ): array {
-        $delivery = $this->claim($broadcast, $eventKey, PlatformBroadcast::CHANNEL_WHATSAPP, $recipientKey, $tenantId);
+        $delivery = $existingDelivery ?? $this->claim($broadcast, $eventKey, PlatformBroadcast::CHANNEL_WHATSAPP, $recipientKey, $tenantId);
         if ($delivery === null) {
             return $this->emptySummary();
         }
 
         $webhook = trim((string) config('services.platform_notifications.whatsapp_webhook', ''));
         if ($webhook === '') {
-            return $this->finish($delivery, 'not_configured', 'Webhook WhatsApp platform belum dikonfigurasi.', null);
+            return $this->finish($delivery, 'not_configured', 'Webhook WhatsApp platform belum dikonfigurasi.', null, $existingDelivery === null);
         }
 
         try {
@@ -340,6 +429,7 @@ class PlatformBroadcastService
                 $response->successful() && $sent === true ? 'sent' : 'failed',
                 $response->successful() && $sent === true ? null : 'Gateway WhatsApp melaporkan kegagalan pengiriman.',
                 $response->successful() && $sent === true ? $now : null,
+                $existingDelivery === null,
             );
         } catch (Throwable $exception) {
             Log::warning('platform_broadcast.delivery_failed', [
@@ -347,7 +437,7 @@ class PlatformBroadcastService
                 'error' => $exception->getMessage(),
             ]);
 
-            return $this->finish($delivery, 'failed', 'Gateway WhatsApp tidak dapat dihubungi.', null);
+            return $this->finish($delivery, 'failed', 'Gateway WhatsApp tidak dapat dihubungi.', null, $existingDelivery === null);
         }
     }
 
@@ -492,6 +582,96 @@ class PlatformBroadcastService
         }
     }
 
+    /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
+    private function retryDelivery(PlatformBroadcast $broadcast, PlatformBroadcastDelivery $delivery): array
+    {
+        $now = CarbonImmutable::now((string) config('app.timezone', 'UTC'));
+
+        if ($delivery->channel === PlatformBroadcast::CHANNEL_INBOX) {
+            return $this->finish(
+                $delivery,
+                $broadcast->platform_announcement_id === null ? 'not_configured' : 'sent',
+                $broadcast->platform_announcement_id === null ? 'Pesan inbox tidak memiliki pengumuman sumber.' : null,
+                $broadcast->platform_announcement_id === null ? null : $now,
+                false,
+            );
+        }
+
+        if ($delivery->channel === PlatformBroadcast::CHANNEL_WHATSAPP) {
+            if (! (bool) config('services.platform_notifications.whatsapp_enabled', false)) {
+                return $this->finish($delivery, 'not_configured', 'Kanal WhatsApp belum mendapat consent operasional pada environment ini.', null, false);
+            }
+
+            if (! preg_match('/^tenant:(.+):user:(\d+)$/', (string) $delivery->recipient_key, $matches)) {
+                return $this->finish($delivery, 'failed', 'Delivery WhatsApp tidak memiliki penerima yang dapat dicoba ulang.', null, false);
+            }
+
+            $target = collect($this->tenantWhatsappTargets((string) $matches[1]))
+                ->first(fn (array $item): bool => (string) $item['id'] === (string) $matches[2]);
+            if ($target === null) {
+                return $this->finish($delivery, 'skipped', 'Kontak Superadmin Mitra tidak lagi tersedia.', null, false);
+            }
+
+            return $this->deliverWhatsappTarget(
+                $broadcast,
+                (string) $delivery->event_key,
+                (string) $delivery->recipient_key,
+                (string) $delivery->tenant_id,
+                (string) $target['phone'],
+                $now,
+                $delivery,
+            );
+        }
+
+        if ($delivery->channel === PlatformBroadcast::CHANNEL_PUSH) {
+            if (! (bool) config('services.platform_notifications.push_enabled', false)) {
+                return $this->finish($delivery, 'not_configured', 'Kanal push belum mendapat consent operasional pada environment ini.', null, false);
+            }
+
+            if (! preg_match('/^tenant:(.+):user:(\d+)$/', (string) $delivery->recipient_key, $matches)) {
+                return $this->finish($delivery, 'failed', 'Delivery push tidak memiliki penerima yang dapat dicoba ulang.', null, false);
+            }
+
+            $target = collect($this->tenantPushTargets((string) $matches[1]))
+                ->first(fn (array $item): bool => (string) $item['id'] === (string) $matches[2]);
+            if ($target === null) {
+                return $this->finish($delivery, 'skipped', 'Perangkat opt-in tidak lagi tersedia.', null, false);
+            }
+
+            if (trim((string) config('services.webpush.public_key', '')) === ''
+                || trim((string) config('services.webpush.private_key', '')) === '') {
+                return $this->finish($delivery, 'not_configured', 'VAPID push platform belum dikonfigurasi.', null, false);
+            }
+
+            try {
+                $sent = $target['tenant']->run(function () use ($target, $broadcast): bool {
+                    return app(PushNotificationService::class)->send(
+                        User::withoutGlobalScopes()->findOrFail($target['id']),
+                        $broadcast->title,
+                        $broadcast->body,
+                    );
+                });
+
+                return $this->finish(
+                    $delivery,
+                    $sent === true ? 'sent' : 'failed',
+                    $sent === true ? null : 'Push notification tidak mengonfirmasi pengiriman.',
+                    $sent === true ? $now : null,
+                    false,
+                );
+            } catch (Throwable $exception) {
+                Log::warning('platform_broadcast.push_retry_failed', [
+                    'delivery_id' => $delivery->getKey(),
+                    'error' => $exception->getMessage(),
+                ]);
+
+                return $this->finish($delivery, 'failed', 'Push notification gagal dikirim.', null, false);
+            }
+        }
+
+        return $this->finish($delivery, 'failed', 'Kanal delivery tidak didukung untuk retry.', null, false);
+    }
+
     private function claim(
         PlatformBroadcast $broadcast,
         string $eventKey,
@@ -544,7 +724,13 @@ class PlatformBroadcastService
     }
 
     /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
-    private function finish(PlatformBroadcastDelivery $delivery, string $status, ?string $reason, ?CarbonInterface $sentAt): array
+    private function finish(
+        PlatformBroadcastDelivery $delivery,
+        string $status,
+        ?string $reason,
+        ?CarbonInterface $sentAt,
+        bool $created = true,
+    ): array
     {
         $delivery->forceFill([
             'status' => $status,
@@ -552,7 +738,7 @@ class PlatformBroadcastService
             'sent_at' => $sentAt,
         ])->save();
 
-        return $this->statusSummary($status);
+        return $this->statusSummary($status, $created);
     }
 
     private function normalizeManualWhatsapp(?string $phone): ?string
@@ -585,10 +771,10 @@ class PlatformBroadcastService
     }
 
     /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
-    private function statusSummary(string $status): array
+    private function statusSummary(string $status, bool $created = true): array
     {
         return [
-            'created' => 1,
+            'created' => $created ? 1 : 0,
             'sent' => $status === 'sent' ? 1 : 0,
             'failed' => $status === 'failed' ? 1 : 0,
             'skipped' => $status === 'skipped' ? 1 : 0,

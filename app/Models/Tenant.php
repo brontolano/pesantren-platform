@@ -30,6 +30,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         'name',
         'is_active',
         'status',
+        'public_name',
         'last_health_check_at',
         'health_check_payload',
         'suspended_reason',

@@ -191,16 +191,16 @@ class PlatformInstitutionActivationService
     }
 
     /** @return array{status:string, tenant:?Tenant} */
-    public function activate(string $plainToken): array
+    public function activate(string $plainToken, ?string $passwordHash = null): array
     {
         $hash = hash('sha256', trim($plainToken));
 
-        $activate = function () use ($hash): array {
+        $activate = function () use ($hash, $passwordHash): array {
             // Lock hanya melindungi satu proses aktivasi per token. Provisioning
             // sengaja berada di luar transaksi pusat karena TenantProvisioner
             // membuat database PostgreSQL baru, dan CREATE DATABASE tidak boleh
             // dijalankan di dalam transaction block.
-            $context = DB::transaction(function () use ($hash): array {
+            $context = DB::transaction(function () use ($hash, $passwordHash): array {
                 /** @var PlatformInstitutionActivationToken|null $token */
                 $token = PlatformInstitutionActivationToken::query()
                     ->where('token_hash', $hash)
@@ -230,6 +230,11 @@ class PlatformInstitutionActivationService
                     return ['status' => self::STATUS_EMAIL_CONFLICT, 'tenant' => null];
                 }
 
+                $effectivePasswordHash = $passwordHash ?: $lead->password_hash;
+                if (! is_string($effectivePasswordHash) || $effectivePasswordHash === '') {
+                    return ['status' => self::STATUS_INVALID, 'tenant' => null];
+                }
+
                 return [
                     'status' => 'provision',
                     'token_id' => (int) $token->getKey(),
@@ -237,7 +242,7 @@ class PlatformInstitutionActivationService
                     'tenant_id' => $this->tenantIdFor($lead),
                     'organization' => (string) $lead->organization,
                     'email' => (string) $lead->email,
-                    'password_hash' => (string) $lead->password_hash,
+                    'password_hash' => $effectivePasswordHash,
                     'location' => $lead->location,
                     'latitude' => $lead->latitude,
                     'longitude' => $lead->longitude,
@@ -291,6 +296,7 @@ class PlatformInstitutionActivationService
                     $lead->forceFill([
                         'tenant_id' => $tenant->getKey(),
                         'activation_activated_at' => now(),
+                        'password_hash' => null,
                     ])->save();
                     $token->forceFill(['used_at' => now()])->save();
 

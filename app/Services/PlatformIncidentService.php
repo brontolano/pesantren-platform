@@ -15,6 +15,7 @@ class PlatformIncidentService
         string $impact = 'medium',
         string $source = 'monitoring',
         ?int $actorId = null,
+        ?int $announcementId = null,
     ): PlatformIncident {
         $active = PlatformIncident::query()
             ->where('tenant_id', $tenantId)
@@ -28,13 +29,17 @@ class PlatformIncidentService
             $existingEvidence = (array) ($active->evidence ?? []);
             $existingEvidence[] = array_merge($evidence, ['recorded_at' => now()->toIso8601String()]);
 
-            $active->forceFill([
+            $attributes = [
                 'status' => 'active',
                 'impact' => $impact,
                 'source' => $source,
                 'consecutive_normal_results' => 0,
                 'evidence' => $existingEvidence,
-            ])->save();
+            ];
+            if ($announcementId !== null && $active->platform_announcement_id === null) {
+                $attributes['platform_announcement_id'] = $announcementId;
+            }
+            $active->forceFill($attributes)->save();
 
             return $active;
         }
@@ -51,7 +56,7 @@ class PlatformIncidentService
             $existingEvidence = (array) ($recovered->evidence ?? []);
             $existingEvidence[] = array_merge($evidence, ['recorded_at' => now()->toIso8601String()]);
 
-            $recovered->forceFill([
+            $attributes = [
                 'status' => 'active',
                 'impact' => $impact,
                 'source' => $source,
@@ -61,7 +66,11 @@ class PlatformIncidentService
                 'consecutive_normal_results' => 0,
                 'reopen_count' => (int) $recovered->reopen_count + 1,
                 'evidence' => $existingEvidence,
-            ])->save();
+            ];
+            if ($announcementId !== null) {
+                $attributes['platform_announcement_id'] = $announcementId;
+            }
+            $recovered->forceFill($attributes)->save();
 
             if ($recovered->support_ticket_id) {
                 PlatformSupportTicket::query()->whereKey($recovered->support_ticket_id)->update([
@@ -94,6 +103,7 @@ class PlatformIncidentService
             'impact' => $impact,
             'source' => $source,
             'support_ticket_id' => $ticket?->getKey(),
+            'platform_announcement_id' => $announcementId,
             'started_at' => now(),
             'consecutive_normal_results' => 0,
             'reopen_count' => 0,

@@ -100,7 +100,7 @@ class PlatformDomainMonitoringService
             && ! $previousCertificateExpiry->equalTo($health->https_expires_at)) {
             $health->https_warning_stage = null;
         }
-        $this->sendHttpsExpiryReminder($tenant, $health, $now);
+        $announcementId = $this->sendHttpsExpiryReminder($tenant, $health, $now);
 
         $issue = $this->classify($health, $probe, $now);
         $health->status = $issue['status'];
@@ -133,6 +133,7 @@ class PlatformDomainMonitoringService
                     $issue['impact'],
                     'domain_monitoring',
                     $actorId,
+                    $announcementId,
                 );
             }
         } else {
@@ -273,11 +274,11 @@ class PlatformDomainMonitoringService
         };
     }
 
-    private function sendHttpsExpiryReminder(Tenant $tenant, PlatformDomainHealth $health, Carbon $now): void
+    private function sendHttpsExpiryReminder(Tenant $tenant, PlatformDomainHealth $health, Carbon $now): ?int
     {
         $expiresAt = $health->https_expires_at;
         if ($expiresAt === null || $expiresAt->lessThanOrEqualTo($now)) {
-            return;
+            return null;
         }
 
         $daysRemaining = $now->diffInDays($expiresAt);
@@ -287,16 +288,24 @@ class PlatformDomainMonitoringService
             $daysRemaining <= 30 => 30,
             default => null,
         };
-        if ($stage === null || ($health->https_warning_stage !== null && $stage >= $health->https_warning_stage)) {
-            return;
-        }
         if (! Schema::connection(config('tenancy.database.central_connection', config('database.default')))
             ->hasTable('platform_announcements')) {
-            return;
+            return null;
+        }
+        if ($stage === null) {
+            return null;
+        }
+        if ($health->https_warning_stage !== null && $stage >= $health->https_warning_stage) {
+            return PlatformAnnouncement::query()
+                ->where('target_scope', 'tenant')
+                ->where('tenant_id', (string) $tenant->getKey())
+                ->where('title', 'like', 'HTTPS '.$health->domain.' perlu diperpanjang%')
+                ->latest('id')
+                ->value('id');
         }
 
         try {
-            PlatformAnnouncement::query()->create([
+            $announcement = PlatformAnnouncement::query()->create([
                 'target_scope' => 'tenant',
                 'tenant_id' => (string) $tenant->getKey(),
                 'title' => "HTTPS {$health->domain} perlu diperpanjang (H-{$stage})",
@@ -307,6 +316,8 @@ class PlatformDomainMonitoringService
                 'published_at' => $now,
             ]);
             $health->https_warning_stage = $stage;
+
+            return (int) $announcement->getKey();
         } catch (\Throwable $exception) {
             Log::warning('platform_domain.https_expiry_reminder_failed', [
                 'tenant_id' => (string) $tenant->getKey(),
@@ -315,5 +326,7 @@ class PlatformDomainMonitoringService
                 'error' => $exception->getMessage(),
             ]);
         }
+
+        return null;
     }
 }

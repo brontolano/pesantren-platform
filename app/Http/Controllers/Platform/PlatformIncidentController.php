@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Models\PlatformAnnouncement;
 use App\Models\PlatformIncident;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -25,7 +27,7 @@ final class PlatformIncidentController extends Controller
         $component = in_array($component, $components, true) ? $component : 'all';
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
         $base = PlatformIncident::query();
-        $incidents = (clone $base)->with(['tenant', 'ticket', 'resolver'])
+        $incidents = (clone $base)->with(['tenant', 'ticket', 'resolver', 'announcement'])
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->when($component !== 'all', fn ($query) => $query->where('component', $component))
             ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
@@ -52,14 +54,65 @@ final class PlatformIncidentController extends Controller
             ],
             'incidents' => $incidents,
             'components' => array_map(fn (string $value): array => ['key' => $value, 'label' => ucfirst($value)], $components),
+            'announcementOptions' => PlatformAnnouncement::query()
+                ->with('tenant:id,name')
+                ->whereIn('status', ['draft', 'published'])
+                ->latest('created_at')
+                ->get()
+                ->map(fn (PlatformAnnouncement $announcement): array => [
+                    'id' => $announcement->getKey(),
+                    'title' => $announcement->title,
+                    'status' => $announcement->status,
+                    'target_scope' => $announcement->target_scope,
+                    'tenant_id' => $announcement->tenant_id,
+                    'tenant' => $announcement->tenant?->name,
+                ])
+                ->values()
+                ->all(),
         ]);
+    }
+
+    public function updateAnnouncement(Request $request, PlatformIncident $incident): \Illuminate\Http\RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
+
+        $data = $request->validate([
+            'announcement_id' => ['nullable', 'integer'],
+        ]);
+        $announcementId = $data['announcement_id'] ?? null;
+        $announcement = null;
+
+        if ($announcementId !== null) {
+            $announcement = PlatformAnnouncement::query()
+                ->whereKey((int) $announcementId)
+                ->whereIn('status', ['draft', 'published'])
+                ->where(fn ($query) => $query
+                    ->where('target_scope', 'all')
+                    ->orWhere(fn ($tenantQuery) => $tenantQuery
+                        ->where('target_scope', 'tenant')
+                        ->where('tenant_id', $incident->tenant_id)))
+                ->firstOrFail();
+        }
+
+        $before = $incident->platform_announcement_id;
+        $incident->forceFill(['platform_announcement_id' => $announcement?->getKey()])->save();
+        app(AuditLogger::class)->log('platform_incident.announcement_linked', $user, $incident, [
+            'before_announcement_id' => $before,
+            'announcement_id' => $announcement?->getKey(),
+            'tenant_id' => $incident->tenant_id,
+        ]);
+
+        return redirect()->to(url('/platform/log-gangguan'))->with('success', $announcement
+            ? 'Pengumuman berhasil ditautkan ke insiden.'
+            : 'Tautan pengumuman dari insiden dilepas.');
     }
 
     /** @return array<string, mixed> */
     private function mapIncident(PlatformIncident $incident): array
     {
         return [
-            'id' => $incident->getKey(), 'tenant' => $incident->tenant?->name ?? 'Platform pusat', 'component' => $incident->component,
+            'id' => $incident->getKey(), 'tenant_id' => $incident->tenant_id, 'tenant' => $incident->tenant?->name ?? 'Platform pusat', 'component' => $incident->component,
             'component_label' => match ($incident->component) { 'dns' => 'DNS', 'https' => 'HTTPS', 'website' => 'Situs', 'database' => 'Database', 'application' => 'Aplikasi', 'storage' => 'Storage', default => ucfirst((string) $incident->component) },
             'incident_key' => $incident->incident_key, 'status' => $incident->status,
             'status_label' => match ($incident->status) { 'active' => 'Aktif', 'recovering' => 'Pemulihan', 'recovered' => 'Pulih', default => $incident->status },
@@ -67,6 +120,14 @@ final class PlatformIncidentController extends Controller
             'source' => $incident->source, 'started_at' => $incident->started_at?->toIso8601String(), 'resolved_at' => $incident->resolved_at?->toIso8601String(),
             'normal_results' => (int) $incident->consecutive_normal_results, 'reopen_count' => (int) $incident->reopen_count,
             'ticket_number' => $incident->ticket?->ticket_number, 'ticket_status' => $incident->ticket?->status, 'resolver' => $incident->resolver?->name,
+            'announcement' => $incident->announcement ? [
+                'id' => $incident->announcement->getKey(),
+                'title' => $incident->announcement->title,
+                'status' => $incident->announcement->status,
+                'priority' => $incident->announcement->priority,
+                'published_at' => $incident->announcement->published_at?->toIso8601String(),
+            ] : null,
+            'announcement_url' => url('/platform/log-gangguan/'.$incident->getKey().'/announcement'),
             'evidence' => collect($incident->evidence ?? [])->filter(fn (mixed $item): bool => is_array($item))->take(3)->values()->all(),
         ];
     }

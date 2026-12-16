@@ -10,7 +10,7 @@
             <a href="{{ route('public.contact') }}">Kontak</a>
         </nav>
         <a class="public-header-login" href="{{ route('login') }}">Masuk</a>
-        <a class="public-header-cta" href="{{ route('public.contact') }}">Ajukan konsultasi <span aria-hidden="true">↗</span></a>
+        <a class="public-header-cta" href="{{ route('public.register') }}">Konsultasikan kebutuhan <span aria-hidden="true">↗</span></a>
     </div>
 </header>
 @include('partials.central-chat', ['renderCentralChat' => $renderCentralChat ?? true])

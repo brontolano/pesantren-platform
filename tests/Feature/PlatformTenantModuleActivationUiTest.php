@@ -44,7 +44,13 @@ class PlatformTenantModuleActivationUiTest extends TestCase
                 ->where('modules.0.active', true)
                 ->where('modules.0.editable', false)
                 ->where('modules.5.key', 'ppdb')
-                ->where('modules.5.editable', true));
+                ->where('modules.5.editable', true)
+                ->where('modules', function ($modules): bool {
+                    $pajak = collect($modules)->firstWhere('key', 'pajak');
+
+                    return in_array('Buku Besar (Akuntansi)', $pajak['prerequisites'] ?? [], true)
+                        && is_array($pajak['required_steps'] ?? null);
+                }));
 
         $this->assertSame(5, ModuleRegistry::query()->where('is_core', true)->count());
         $this->assertSame(1, ModuleRegistry::query()->where('status', 'development')->count());
@@ -93,6 +99,24 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/tenants/'.$tenant->getKey().'/modules', ['modules' => ['ppdb' => false]])->assertRedirect();
         $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'ppdb', 'is_active' => false]);
         $this->assertSame($installedAt, TenantModule::query()->where('tenant_id', $tenant->getKey())->where('module_name', 'ppdb')->firstOrFail()->installed_at?->toIso8601String());
+    }
+
+    public function test_aktivasi_modul_ditolak_bila_prasyarat_belum_aktif_dan_diterima_bila_dikirim_bersama(): void
+    {
+        $admin = $this->makeUser('modules-dependency-admin-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'super_admin');
+        $tenant = $this->makeTenant('modules-dependency-'.bin2hex(random_bytes(3)), 'Mitra Dependency Modul');
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->patch('/platform/tenants/'.$tenant->getKey().'/modules', ['modules' => ['pajak' => true]])
+            ->assertRedirect('/platform/tenants/'.$tenant->getKey().'/modules')
+            ->assertSessionHas('warning', fn (string $message): bool => str_contains($message, 'Pajak') && str_contains($message, 'Buku Besar (Akuntansi)'));
+        $this->assertDatabaseMissing('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'pajak', 'is_active' => true]);
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->patch('/platform/tenants/'.$tenant->getKey().'/modules', ['modules' => ['ledger' => true, 'pajak' => true]])
+            ->assertRedirect('/platform/tenants/'.$tenant->getKey().'/modules');
+        $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'ledger', 'is_active' => true]);
+        $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'pajak', 'is_active' => true]);
     }
 
     private function makeTenant(string $id, string $name): Tenant

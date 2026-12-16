@@ -10,12 +10,32 @@ class PublicLandingAccessibilityContractTest extends TestCase
     {
         $landing = (string) file_get_contents(base_path('resources/views/landing.blade.php'));
         $register = (string) file_get_contents(base_path('resources/views/public/register.blade.php'));
+        $platform = (string) file_get_contents(base_path('resources/views/public/platform.blade.php'));
+        $contact = (string) file_get_contents(base_path('resources/views/public/contact.blade.php'));
+        $about = (string) file_get_contents(base_path('resources/views/public/about.blade.php'));
+        $blogIndex = (string) file_get_contents(base_path('resources/views/public/blog/index.blade.php'));
+        $blogShow = (string) file_get_contents(base_path('resources/views/public/blog/show.blade.php'));
+        $explore = (string) file_get_contents(base_path('resources/views/platform-explore.blade.php'));
         $styles = (string) file_get_contents(base_path('resources/css/public-home.css'));
         $module = (string) file_get_contents(base_path('resources/views/module.blade.php'));
+        $header = (string) file_get_contents(base_path('resources/views/partials/public-header.blade.php'));
+        $structuredData = (string) file_get_contents(base_path('resources/views/partials/public-structured-data.blade.php'));
+        $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Platform/Dashboard.vue'));
 
         $this->assertStringContainsString('class="skip-link" href="#konten"', $landing);
         $this->assertStringContainsString('<main id="konten"', $landing);
         $this->assertStringContainsString('tabindex="-1"', $landing);
+        $this->assertStringContainsString('Bertumbuh sesuai kesiapan', $landing);
+        $this->assertStringContainsString('preload="none"', $landing);
+        $this->assertStringContainsString('aria-describedby="landing-video-summary"', $landing);
+        $this->assertStringContainsString('id="landing-video-summary"', $landing);
+        $this->assertStringContainsString('Baca ringkasan video', $landing);
+        $this->assertStringContainsString("route('public.register')", $landing);
+        $this->assertStringNotContainsString('Siaga 24/7', $landing);
+        $this->assertStringNotContainsString('uptime 99%', strtolower($landing));
+        $this->assertStringNotContainsString('24/7', $landing);
+        $this->assertStringNotContainsString('demo.pesantren.online', $landing);
+        $this->assertStringNotContainsString('Lihat Demo', $landing);
         $this->assertStringNotContainsString('class="landing-modules"', $landing);
         $this->assertStringNotContainsString('id="ruang-kerja"', $landing);
         $this->assertStringNotContainsString('landing-module-card', $landing);
@@ -29,10 +49,53 @@ class PublicLandingAccessibilityContractTest extends TestCase
         $this->assertStringContainsString('min-height: 24px;', $styles);
         $this->assertStringContainsString('.landing-footer-nav a,', $styles);
         $this->assertStringContainsString('.landing-footer-legal a {', $styles);
+        $this->assertStringContainsString('.site-footer.landing-footer .landing-footer-nav,', $styles);
+        $this->assertStringContainsString('max-width: 100%;', $styles);
 
         $this->assertStringContainsString('class="skip-link" href="#konten"', $register);
         $this->assertStringContainsString('<main id="konten"', $register);
         $this->assertStringContainsString('tabindex="-1"', $register);
+        $this->assertStringContainsString('rel="canonical"', $register);
+        $this->assertStringContainsString('property="og:type"', $register);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $register);
+        $this->assertStringContainsString('min-height:24px;align-items:center', $register);
+        $this->assertStringContainsString('width:24px;min-width:24px;height:24px;min-height:24px', $register);
+        $this->assertStringContainsString("route('public.register')", $header);
+        $this->assertStringContainsString("route('public.register')", $platform);
+        $this->assertStringContainsString("route('public.register')", $contact);
+        $this->assertStringContainsString('Roadmap — perlu validasi', $explore);
+        $this->assertStringContainsString('dalam katalog', $explore);
+        $this->assertStringContainsString('rel="canonical"', $explore);
+        $this->assertStringContainsString('property="og:type"', $explore);
+        $this->assertStringContainsString('Roadmap — perlu validasi', $module);
+        $this->assertStringContainsString('rencanakan langkah berikutnya', $module);
+        $this->assertStringContainsString("route('public.register')", $module);
+        $this->assertStringContainsString('rel="canonical"', $module);
+        $this->assertStringContainsString('property="og:type"', $module);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $landing);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $platform);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $explore);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $module);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $contact);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $about);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $blogIndex);
+        $this->assertStringContainsString("@include('partials.public-structured-data'", $blogShow);
+        $this->assertStringContainsString('content="article"', $blogShow);
+        $this->assertStringContainsString('noindex, nofollow', $blogShow);
+        foreach ([$landing, $header, $explore, $module, $platform, $contact, $register] as $surface) {
+            $this->assertStringContainsString('Konsultasikan kebutuhan', $surface);
+        }
+        $this->assertStringContainsString('type="application/ld+json"', $structuredData);
+        $this->assertStringContainsString("'@type' => 'Organization'", $structuredData);
+        $this->assertStringContainsString("'@type' => 'WebSite'", $structuredData);
+        $this->assertStringContainsString("'@type' => 'WebPage'", $structuredData);
+        $this->assertStringContainsString('Roadmap — perlu validasi', $platform);
+        $this->assertStringNotContainsString('Dalam pengembangan', $platform);
+        $this->assertStringContainsString('rel="canonical"', $platform);
+        $this->assertStringContainsString('property="og:type"', $platform);
+        $this->assertStringContainsString('Website pusat + Panel Admin Pusat', $dashboard);
+        $this->assertStringContainsString('Demo publik ditunda', $dashboard);
+        $this->assertStringContainsString('/platform/katalog-modul', $dashboard);
 
         $this->assertStringContainsString('class="skip-link" href="#main"', $module);
         $this->assertStringContainsString('<main id="main"', $module);

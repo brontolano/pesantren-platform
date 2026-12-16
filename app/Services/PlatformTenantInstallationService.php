@@ -36,9 +36,21 @@ final class PlatformTenantInstallationService
         $tenant = Tenant::create([
             'id' => $slug,
             'name' => trim((string) $data['name']),
+            'public_name' => filled($data['public_name'] ?? null) ? trim((string) $data['public_name']) : null,
             'is_active' => true,
             'status' => 'registered',
         ]);
+
+        foreach (['contact_person', 'contact_email', 'contact_phone'] as $field) {
+            if (filled($data[$field] ?? null)) {
+                $tenant->setAttribute($field, trim((string) $data[$field]));
+            }
+        }
+        if (filled($data['contact_person'] ?? null)
+            || filled($data['contact_email'] ?? null)
+            || filled($data['contact_phone'] ?? null)) {
+            $tenant->save();
+        }
 
         $this->syncDomains($tenant, $data);
 

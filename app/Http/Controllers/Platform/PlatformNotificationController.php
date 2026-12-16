@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlatformBroadcast;
+use App\Models\PlatformBroadcastDelivery;
 use App\Models\PlatformMaintenanceWindow;
 use App\Models\Tenant;
 use App\Services\PlatformBroadcastService;
@@ -118,7 +119,18 @@ final class PlatformNotificationController extends Controller
         $base = PlatformBroadcast::query();
         $broadcasts = (clone $base)
             ->with('tenant')
-            ->withCount('deliveries')
+            ->with(['announcement' => fn ($query) => $query->withCount('reads')])
+            ->withCount([
+                'deliveries',
+                'deliveries as delivery_queued_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_PROCESSING),
+                'deliveries as delivery_sent_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_SENT),
+                'deliveries as delivery_failed_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_FAILED),
+                'deliveries as delivery_skipped_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_SKIPPED),
+                'deliveries as delivery_not_configured_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_NOT_CONFIGURED),
+                'deliveries as retryable_failed_count' => fn ($query) => $query
+                    ->where('status', PlatformBroadcastDelivery::STATUS_FAILED)
+                    ->where('recipient_key', '!=', 'manual:one-time'),
+            ])
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
                 $nested->where('title', 'like', '%'.$search.'%')
@@ -189,6 +201,22 @@ final class PlatformNotificationController extends Controller
         app(PlatformBroadcastService::class)->withdraw($broadcast, $user);
 
         return redirect()->to(url('/platform/platform-broadcasts'))->with('success', 'Broadcast ditarik dari kotak masuk.');
+    }
+
+    public function retry(Request $request, PlatformBroadcast $broadcast): RedirectResponse
+    {
+        $user = $this->broadcastGuard($request);
+        $summary = app(PlatformBroadcastService::class)->retryFailed($broadcast, $user);
+
+        return redirect()->to(url('/platform/platform-broadcasts'))->with(
+            'success',
+            sprintf(
+                'Retry broadcast selesai: %d terkirim, %d gagal, %d dilewati.',
+                $summary['sent'],
+                $summary['failed'],
+                $summary['skipped'] + $summary['not_configured'],
+            ),
+        );
     }
 
     public function schedule(Request $request, PlatformMaintenanceWindow $window): RedirectResponse
@@ -277,10 +305,14 @@ final class PlatformNotificationController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:180'],
             'body' => ['required', 'string', 'max:10000'],
+            'impact_summary' => ['required_if:category,teknis', 'nullable', 'string', 'max:2000'],
+            'action_required' => ['required_if:category,teknis', 'nullable', 'string', 'max:2000'],
+            'support_note' => ['nullable', 'string', 'max:500'],
             'category' => ['required', 'in:informasi,teknis,pembaruan'],
             'priority' => ['required', 'in:normal,penting,mendesak'],
             'target_scope' => ['required', 'in:all,tenant'],
             'tenant_id' => ['nullable', 'string', 'exists:tenants,id'],
+            'ends_at' => ['nullable', 'date'],
             'channels' => ['required', 'array', 'min:1'],
             'channels.*' => ['string', 'in:inbox,whatsapp,push'],
         ]);
@@ -320,8 +352,11 @@ final class PlatformNotificationController extends Controller
         if ($kind === 'broadcasts' && $record instanceof PlatformBroadcast) {
             return [
                 'id' => $record->getKey(), 'title' => $record->title, 'body' => $record->body,
+                'impact_summary' => $record->impact_summary, 'action_required' => $record->action_required,
+                'support_note' => $record->support_note,
                 'category' => $record->category, 'priority' => $record->priority, 'target_scope' => $record->target_scope,
                 'tenant_id' => $record->tenant_id, 'channels' => $record->channels ?? [], 'status' => $record->status,
+                'ends_at' => $record->ends_at?->format('Y-m-d\\TH:i'),
             ];
         }
         if ($record instanceof PlatformMaintenanceWindow) {
@@ -395,7 +430,7 @@ final class PlatformNotificationController extends Controller
             'id' => $broadcast->getKey(),
             'title' => $broadcast->title,
             'body' => $broadcast->body,
-            'target' => $broadcast->target_scope === PlatformBroadcast::TARGET_ALL ? 'Semua pesantren aktif' : ($broadcast->tenant?->name ?? 'Pesantren terpilih'),
+            'target' => $broadcast->target_scope === PlatformBroadcast::TARGET_ALL ? 'Semua mitra aktif atau ditangguhkan' : ($broadcast->tenant?->name ?? 'Pesantren terpilih'),
             'channels' => collect($broadcast->channels ?? [])->map(fn (string $channel): string => match ($channel) {
                 'inbox' => 'Kotak masuk', 'whatsapp' => 'WhatsApp', 'push' => 'Push', default => $channel,
             })->values()->all(),
@@ -405,9 +440,20 @@ final class PlatformNotificationController extends Controller
             'status_label' => match ($broadcast->status) { 'published' => 'Terbit', 'withdrawn' => 'Ditarik', default => 'Draf' },
             'created_at' => $broadcast->created_at?->toIso8601String(),
             'published_at' => $broadcast->published_at?->toIso8601String(),
+            'ends_at' => $broadcast->ends_at?->toIso8601String(),
             'delivery_count' => (int) ($broadcast->deliveries_count ?? 0),
+            'delivery_queued_count' => (int) ($broadcast->delivery_queued_count ?? 0),
+            'delivery_sent_count' => (int) ($broadcast->delivery_sent_count ?? 0),
+            'delivery_failed_count' => (int) ($broadcast->delivery_failed_count ?? 0),
+            'delivery_skipped_count' => (int) ($broadcast->delivery_skipped_count ?? 0),
+            'delivery_not_configured_count' => (int) ($broadcast->delivery_not_configured_count ?? 0),
+            'read_count' => (int) ($broadcast->announcement?->reads_count ?? 0),
+            'retryable_failed_count' => $broadcast->ends_at !== null && $broadcast->ends_at->lessThanOrEqualTo(now())
+                ? 0
+                : (int) ($broadcast->retryable_failed_count ?? 0),
             'edit_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/edit'),
             'publish_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/publish'),
+            'retry_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/retry'),
             'withdraw_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/withdraw'),
         ];
     }

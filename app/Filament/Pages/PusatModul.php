@@ -8,6 +8,7 @@ use App\Models\Setting;
 use App\Models\TenantModule;
 use App\Services\ModuleService;
 use App\Support\ModuleRecommendationRegistry;
+use App\Support\ModuleCatalogMetadata;
 use App\Support\ModuleSetupMap;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -45,48 +46,6 @@ class PusatModul extends Page
     /** Alasan terakhir ketika pemasangan diblokir sebelum menyentuh central DB. */
     private ?string $installBlockReason = null;
 
-    /** Penjelasan awam tiap fitur (1 kalimat). */
-    private const DESKRIPSI = [
-        'ppdb' => 'Penerimaan santri baru: formulir pendaftaran online, seleksi, & pengumuman.',
-        'portal_wali' => 'Wali pantau tagihan, tabungan, & perkembangan anak lewat HP.',
-        'akademik' => 'Lembaga, kelas, mata pelajaran, jadwal, nilai, & rapor.',
-        'asrama' => 'Blok/kamar, penempatan santri, & presensi asrama.',
-        'tahfidz' => 'Halaqah, setoran hafalan, & munaqasyah.',
-        'kesehatan' => 'UKS: stok obat, rekam pemeriksaan, & konseling.',
-        'kegiatan' => 'Agenda kegiatan & perizinan santri.',
-        'mutu' => 'Sasaran & rapor mutu pesantren (SYAMIL).',
-        'ledger' => 'Buku besar akuntansi (double-entry) untuk laporan keuangan.',
-        'pajak' => 'Perhitungan & laporan pajak.',
-        'payroll' => 'Gaji/bisyaroh pegawai & guru.',
-        'pembiayaan' => 'Aset & inventaris pesantren.',
-        'pengadaan' => 'Pembelian, stok, & supplier.',
-        'crm' => 'Funnel/pipeline calon santri (PPDB) + penawaran (quotation).',
-        'koperasi' => 'Koperasi/POS: stok barang, lokasi gudang, batch & kedaluwarsa.',
-        'file_storage' => 'Penyimpanan dokumen dan media pesantren sesuai kapasitas layanan.',
-        'ai' => 'Asisten AI berbasis konten pengetahuan pesantren yang disetujui pengurus.',
-    ];
-
-    /** Pengguna utama agar katalog tidak hanya memakai nama teknis modul. */
-    private const PENGGUNA_UTAMA = [
-        'ppdb' => 'Panitia PPDB dan admin pesantren',
-        'portal_wali' => 'Admin pesantren dan wali santri',
-        'akademik' => 'Kepala madrasah, guru, dan admin akademik',
-        'asrama' => 'Pengasuh, musyrif, dan admin pesantren',
-        'tahfidz' => 'Ustadz tahfidz dan pengasuh',
-        'kesehatan' => 'Petugas UKS dan admin pesantren',
-        'kegiatan' => 'Panitia kegiatan dan pengasuh',
-        'mutu' => 'Tim penjaminan mutu dan pimpinan',
-        'ledger' => 'Bendahara dan akuntan pesantren',
-        'pajak' => 'Bendahara dan petugas pajak',
-        'payroll' => 'Bendahara dan admin kepegawaian',
-        'pembiayaan' => 'Pengurus sarana dan bendahara',
-        'pengadaan' => 'Petugas pengadaan dan gudang',
-        'crm' => 'Panitia PPDB dan tim penerimaan',
-        'koperasi' => 'Pengelola koperasi dan gudang',
-        'file_storage' => 'Admin pesantren dan pengelola dokumen',
-        'ai' => 'Admin konten pengetahuan dan pimpinan',
-    ];
-
     public static function canAccess(): bool
     {
         $user = auth()->user();
@@ -123,12 +82,13 @@ class PusatModul extends Page
             }
 
             $status = $svc->moduleStatus($m->key, $tenant);
+            $metadata = ModuleCatalogMetadata::for((string) $m->key);
 
             $kartu = [
                 'key' => $m->key,
                 'label' => $m->label,
-                'deskripsi' => self::DESKRIPSI[$m->key] ?? '',
-                'pengguna' => self::PENGGUNA_UTAMA[$m->key] ?? null,
+                'deskripsi' => $metadata['description'],
+                'pengguna' => $metadata['primary_users'],
                 'unit' => ModuleSetupMap::unit($m->key),
                 'setupUrl' => $this->setupUrl($m->key),
                 'progress' => $this->langkahProgress($m->key),

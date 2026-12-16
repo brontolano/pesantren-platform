@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\PlatformDomainHealth;
+use App\Models\PlatformAnnouncement;
 use App\Models\PlatformIncident;
 use App\Models\PlatformSupportTicket;
 use App\Models\Tenant;
@@ -67,6 +68,10 @@ class PlatformDomainMonitoringTest extends TestCase
         $this->assertDatabaseHas('platform_domain_health_checks', ['status' => 'unavailable', 'active_issue_key' => 'website-unavailable']);
         $this->assertDatabaseCount('platform_incidents', 1);
         $this->assertDatabaseCount('platform_support_tickets', 1);
+        $this->assertDatabaseHas('platform_incidents', [
+            'incident_key' => 'website-unavailable',
+            'platform_announcement_id' => PlatformAnnouncement::query()->value('id'),
+        ]);
     }
 
     public function test_respons_lambat_membuka_insiden_setelah_tiga_probe_dan_pulih_setelah_dua_normal(): void

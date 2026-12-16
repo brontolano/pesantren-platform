@@ -84,7 +84,10 @@ class CentralBlogPublicTest extends TestCase
         $response->assertDontSee('Artikel terjadwal');
 
         $show = $this->get("http://{$host}/blog/artikel-terbit");
-        $show->assertOk()->assertSee('Artikel terbit');
+        $show->assertOk()
+            ->assertSee('Artikel terbit')
+            ->assertSee('rel="canonical"', false)
+            ->assertSee('property="og:type" content="article"', false);
 
         $draft = $this->get("http://{$host}/blog/draf-internal");
         $draft->assertNotFound();
@@ -507,6 +510,8 @@ class CentralBlogPublicTest extends TestCase
             ->assertOk()
             ->assertSee('aria-label="Lebar pratinjau"', false)
             ->assertSee('aria-current="page"', false)
+            ->assertSee('<meta name="robots" content="noindex, nofollow">', false)
+            ->assertDontSee('application/ld+json', false)
             ->assertSee('<main id="main" class="central-article"', false);
 
         $this->get("http://{$host}/blog/preview/{$article->id}?viewport=mobile")

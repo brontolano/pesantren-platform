@@ -138,16 +138,17 @@ function clearFilters() {
                 <div v-if="domains.length" class="platform-table-wrap platform-domain-table-wrap">
                     <table class="platform-table platform-domain-table">
                         <thead>
-                            <tr><th scope="col">Mitra</th><th scope="col">Domain</th><th scope="col">Jenis</th><th scope="col">Status</th><th scope="col">Respons</th><th scope="col">HTTPS berlaku</th><th scope="col">Diperiksa</th><th scope="col">Kendala</th></tr>
+                            <tr><th scope="col">Mitra</th><th scope="col">Domain</th><th scope="col">Jenis</th><th scope="col">Kondisi layanan</th><th scope="col">DNS</th><th scope="col">Sertifikat HTTPS</th><th scope="col">Respons</th><th scope="col">Diperiksa</th><th scope="col">Kendala</th></tr>
                         </thead>
                         <tbody>
                             <tr v-for="domain in domains" :key="domain.id">
                                 <td data-label="Mitra"><div class="platform-domain-tenant"><span class="platform-avatar platform-avatar--tenant">{{ domain.tenant?.slice(0, 1) || 'P' }}</span><strong>{{ domain.tenant }}</strong></div></td>
                                 <td data-label="Domain"><span class="platform-domain-value">{{ domain.domain }}</span><small v-if="domain.fallback_active" class="platform-domain-fallback">Fallback: {{ domain.fallback_domain }}</small></td>
                                 <td data-label="Jenis"><span class="platform-domain-type">{{ typeLabel(domain.domain_type) }}</span></td>
-                                <td data-label="Status"><span class="platform-domain-status" :class="statusClass(domain.status)"><i></i>{{ domain.status_label }}</span></td>
+                                <td data-label="Kondisi layanan"><span class="platform-domain-status" :class="statusClass(domain.status)"><i></i>{{ domain.status_label }}</span></td>
+                                <td data-label="DNS">{{ domain.dns_status }}</td>
+                                <td data-label="Sertifikat HTTPS"><strong>{{ domain.https_status }}</strong><small class="platform-domain-subvalue">Berlaku sampai {{ formatDate(domain.https_expires_at) }}</small></td>
                                 <td data-label="Respons">{{ formatResponse(domain.response_ms) }}<small v-if="domain.http_status" class="platform-domain-subvalue">HTTP {{ domain.http_status }}</small></td>
-                                <td data-label="HTTPS berlaku">{{ formatDate(domain.https_expires_at) }}</td>
                                 <td data-label="Diperiksa">{{ formatDate(domain.last_checked_at) }}</td>
                                 <td data-label="Kendala"><span v-if="domain.active_issue" class="platform-domain-issue">{{ domain.active_issue }}</span><span v-else class="platform-muted">Tidak ada</span></td>
                             </tr>

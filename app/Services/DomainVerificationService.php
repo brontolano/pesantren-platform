@@ -55,18 +55,25 @@ class DomainVerificationService
         }
 
         if ($this->hasTxtProof($domain->domain, $token)) {
-            $domain->forceFill(['verified_at' => now()])->save();
-
-            return ['verified' => true, 'method' => 'dns-txt'];
+            return $this->markVerified($domain, 'dns-txt');
         }
 
         if ($this->hasWellKnownProof($domain->domain, $token)) {
-            $domain->forceFill(['verified_at' => now()])->save();
-
-            return ['verified' => true, 'method' => 'well-known'];
+            return $this->markVerified($domain, 'well-known');
         }
 
         return ['verified' => false, 'method' => null];
+    }
+
+    /** Verify custom-domain ownership through the TXT challenge only. */
+    public function verifyTxt(Domain $domain): array
+    {
+        $token = (string) $domain->verification_token;
+        if ($token === '' || ! $this->hasTxtProof($domain->domain, $token)) {
+            return ['verified' => false, 'method' => null];
+        }
+
+        return $this->markVerified($domain, 'dns-txt');
     }
 
     /** TXT record berisi "pesantren-verify=<token>"? */
@@ -110,5 +117,13 @@ class DomainVerificationService
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /** @return array{verified: true, method: string} */
+    private function markVerified(Domain $domain, string $method): array
+    {
+        $domain->forceFill(['verified_at' => now()])->save();
+
+        return ['verified' => true, 'method' => $method];
     }
 }

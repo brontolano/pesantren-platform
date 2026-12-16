@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Tenant;
 use App\Models\TenantModule;
+use App\Models\PlatformAnnouncement;
+use App\Models\PlatformSupportTicket;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -27,7 +29,7 @@ class PlatformTenantsTest extends TestCase
         $this->ensurePpdbTestingSchemaReady([
             'tenants', 'domains', 'users', 'roles', 'permissions', 'model_has_roles',
             'tenant_modules', 'platform_domain_health_checks', 'platform_support_tickets',
-            'platform_visit_schedules', 'platform_tenant_location_histories',
+            'platform_visit_schedules', 'platform_tenant_location_histories', 'platform_announcements',
         ]);
         $this->seed(RolesAndPermissionsSeeder::class);
     }
@@ -50,10 +52,53 @@ class PlatformTenantsTest extends TestCase
             ->where('tenants.data.1.name', 'Mitra Normal '.$this->runId));
     }
 
-    public function test_detail_mitra_menampilkan_tiga_tab_dan_status_dapat_diubah(): void
+    public function test_detail_mitra_menampilkan_ringkasan_dan_tiga_tab_lain_dan_status_dapat_diubah(): void
     {
         $admin = $this->makeUser('mitra-detail-'.$this->runId.'@pesantren.test', null, 'super_admin');
         $tenant = $this->makeTenant('mitra-detail-'.$this->runId, 'Pesantren Detail '.$this->runId, 'detail-'.$this->runId.'.pesantren.online', true);
+        $otherTenant = $this->makeTenant('mitra-other-'.$this->runId, 'Pesantren Lain '.$this->runId, 'other-'.$this->runId.'.pesantren.online', true);
+        PlatformSupportTicket::query()->create([
+            'ticket_number' => 'TKT-DETAIL-'.$this->runId,
+            'tenant_id' => $tenant->getKey(),
+            'created_by_user_id' => $admin->getKey(),
+            'category' => 'teknis',
+            'impact' => 'sebagian_terhambat',
+            'priority' => 'high',
+            'subject' => 'Tiket tenant detail',
+            'description' => 'Perlu tindak lanjut teknis.',
+            'status' => 'open',
+        ]);
+        PlatformSupportTicket::query()->create([
+            'ticket_number' => 'TKT-OTHER-'.$this->runId,
+            'tenant_id' => $otherTenant->getKey(),
+            'created_by_user_id' => $admin->getKey(),
+            'category' => 'teknis',
+            'impact' => 'sebagian_terhambat',
+            'priority' => 'urgent',
+            'subject' => 'Tiket tenant lain',
+            'description' => 'Tidak boleh muncul pada detail tenant pertama.',
+            'status' => 'open',
+        ]);
+        PlatformAnnouncement::query()->create([
+            'target_scope' => 'tenant',
+            'tenant_id' => $tenant->getKey(),
+            'title' => 'Pemberitahuan tenant detail',
+            'body' => 'Informasi teknis untuk tenant detail.',
+            'category' => 'teknis',
+            'priority' => 'penting',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+        PlatformAnnouncement::query()->create([
+            'target_scope' => 'tenant',
+            'tenant_id' => $otherTenant->getKey(),
+            'title' => 'Pemberitahuan tenant lain',
+            'body' => 'Tidak boleh muncul pada tenant detail.',
+            'category' => 'teknis',
+            'priority' => 'mendesak',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
         DB::table('tenants')->where('id', $tenant->id)->update(['data' => json_encode([
             'contact_person' => 'Ustaz Detail',
             'contact_email' => 'detail@pesantren.test',
@@ -61,6 +106,11 @@ class PlatformTenantsTest extends TestCase
             'contact_address' => 'Jl. Detail No. 1',
         ])]);
         TenantModule::query()->create(['tenant_id' => $tenant->id, 'module_name' => 'cms', 'is_active' => true, 'installed_at' => now()]);
+        $tenant->domains()->create([
+            'domain' => 'custom-'.$this->runId.'.example.test',
+            'type' => 'website',
+            'verification_token' => 'detail-secret-token-'.$this->runId,
+        ]);
 
         $this->actingAs($admin)
             ->get('/platform/tenants/'.$tenant->id.'?tab=location')
@@ -70,6 +120,25 @@ class PlatformTenantsTest extends TestCase
                 ->where('tenant.name', 'Pesantren Detail '.$this->runId)
                 ->where('tenant.contact.person', 'Ustaz Detail')
                 ->where('tenant.modules.0.name', 'cms')
+                ->where('tenant.overview.support.total', 1)
+                ->where('tenant.overview.support.latest.0.subject', 'Tiket tenant detail')
+                ->where('tenant.overview.notifications.important', 1)
+                ->where('tenant.overview.notifications.latest.0.title', 'Pemberitahuan tenant detail')
+                ->where('tenant.overview.domains.items', function ($items): bool {
+                    $rows = collect($items);
+                    $platformDomain = $rows->firstWhere('purpose', 'Subdomain platform');
+                    $customDomain = $rows->firstWhere('purpose', 'Website publik');
+
+                    return $platformDomain !== null
+                        && $platformDomain['verification'] === 'Dikelola platform'
+                        && $platformDomain['owner'] === 'Platform'
+                        && $platformDomain['health_label'] === 'Belum ada sample'
+                        && $customDomain !== null
+                        && $customDomain['verification'] === 'Menunggu bukti'
+                        && $customDomain['owner'] === 'PIC tenant / operator domain'
+                        && str_contains($customDomain['next_action'], 'TXT')
+                        && ! str_contains(json_encode($rows->all(), JSON_THROW_ON_ERROR), 'detail-secret-token-'.$this->runId);
+                })
                 ->has('tenant.location')
                 ->has('tenant.visits'));
 
@@ -176,6 +245,24 @@ class PlatformTenantsTest extends TestCase
                 ->component('Platform/TenantDetail')
                 ->where('credentials.email', 'admin-baru@create-'.$this->runId.'.localhost')
                 ->where('credentials.password', 'Sementara123'));
+    }
+
+    public function test_editor_mitra_menolak_domain_yang_sama_untuk_tujuan_berbeda(): void
+    {
+        $admin = $this->makeUser('mitra-domain-duplicate-'.$this->runId.'@pesantren.test', null, 'super_admin');
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/tenants', [
+                'id' => 'mitra-domain-duplicate-'.$this->runId,
+                'name' => 'Mitra Domain Ganda '.$this->runId,
+                'status' => 'registered',
+                'primary_domain' => 'Pondok-'.$this->runId.'.Pesantren.Online',
+                'website_domain' => 'pondok-'.$this->runId.'.pesantren.online',
+                'sistem_domain' => '',
+            ])
+            ->assertSessionHasErrors(['primary_domain', 'website_domain']);
+
+        $this->assertDatabaseMissing('tenants', ['id' => 'mitra-domain-duplicate-'.$this->runId]);
     }
 
     private function makeTenant(string $id, string $name, string $domain, bool $verified): Tenant

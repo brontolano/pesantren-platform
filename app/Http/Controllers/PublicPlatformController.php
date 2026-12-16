@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PlatformAnnouncement;
 use App\Models\PlatformInstitutionLead;
-use App\Services\PlatformDemoApplicantService;
 use App\Support\PublicTenantDomain;
 use App\Support\TenantCustomizationRegistry;
 use Illuminate\Http\RedirectResponse;
@@ -19,13 +19,39 @@ class PublicPlatformController extends Controller
 {
     public function page(string $page = 'home'): View
     {
-        abort_unless(in_array($page, ['home', 'platform', 'layanan', 'cara-kerja', 'untuk-lembaga', 'status', 'bantuan', 'tentang', 'kontak', 'privasi', 'ketentuan', 'aksesibilitas'], true), 404);
+        $this->ensureCentralHost(request());
+
+        abort_unless(in_array($page, ['home', 'platform', 'layanan', 'cara-kerja', 'untuk-lembaga', 'status', 'bantuan', 'keamanan', 'tentang', 'kontak', 'privasi', 'ketentuan', 'aksesibilitas'], true), 404);
 
         if (in_array($page, ['tentang', 'kontak'], true)) {
             return view('public.'.($page === 'tentang' ? 'about' : 'contact'), compact('page'));
         }
 
-        return view('public.platform', compact('page'));
+        $publicStatuses = collect();
+        $publicStatusesAvailable = true;
+
+        if ($page === 'status') {
+            try {
+                $publicQuery = PlatformAnnouncement::query()->publicStatus();
+                $currentStatuses = (clone $publicQuery)
+                    ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+                    ->latest('published_at')
+                    ->limit(30)
+                    ->get();
+                $archivedStatuses = (clone $publicQuery)
+                    ->whereNotNull('ends_at')
+                    ->where('ends_at', '<=', now())
+                    ->latest('ends_at')
+                    ->limit(30)
+                    ->get();
+                $publicStatuses = $currentStatuses->concat($archivedStatuses);
+            } catch (\Throwable $exception) {
+                report($exception);
+                $publicStatusesAvailable = false;
+            }
+        }
+
+        return view('public.platform', compact('page', 'publicStatuses', 'publicStatusesAvailable'));
     }
 
     public function register(Request $request): View|RedirectResponse
@@ -69,25 +95,21 @@ class PublicPlatformController extends Controller
             'institution_type' => ['required', 'string', 'max:80'],
             'contact_name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:180'],
-            'whatsapp' => ['required', 'string', 'max:30'],
-            'location' => ['required', 'string', 'max:500'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
-            'unit_count' => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'whatsapp' => ['nullable', 'string', 'max:30'],
+            'location' => ['nullable', 'string', 'max:255'],
             'need' => ['required', 'string', 'max:2000'],
             'consent' => ['accepted'],
-            'password' => ['required', 'confirmed', 'string', 'min:12', 'max:72'],
             'idempotency_key' => ['required', 'string', 'max:80'],
         ]);
 
-        $data['password_hash'] = Hash::make($data['password']);
-        unset($data['password']);
-        unset($data['password_confirmation']);
+        $data['whatsapp'] = filled($data['whatsapp'] ?? null) ? trim((string) $data['whatsapp']) : null;
+        $data['location'] = filled($data['location'] ?? null) ? trim((string) $data['location']) : null;
+        $data['source'] = 'website';
 
         try {
             $lead = PlatformInstitutionLead::firstOrCreate(
                 ['idempotency_key' => $data['idempotency_key']],
-                [...$data, 'reference' => 'PO-'.strtoupper(Str::random(10)), 'source' => $request->string('source')->toString() ?: 'website']
+                [...$data, 'reference' => 'PO-'.strtoupper(Str::random(10))]
             );
         } catch (QueryException $exception) {
             // Dua submit paralel dengan key yang sama boleh berlomba di antara
@@ -106,12 +128,8 @@ class PublicPlatformController extends Controller
             }
         }
 
-        $demo = app(PlatformDemoApplicantService::class);
-        $demo->provisionFor($lead);
-
         return redirect()->route('public.register')
-            ->with('reference', $lead->reference)
-            ->with('demo_login_url', $demo->demoLoginUrl());
+            ->with('reference', $lead->reference);
     }
 
     public function activation(Request $request): View
@@ -134,8 +152,14 @@ class PublicPlatformController extends Controller
     public function activate(Request $request): RedirectResponse
     {
         $this->ensureCentralHost($request);
-        $data = $request->validate(['token' => ['required', 'string', 'size:64', 'regex:/^[a-f0-9]+$/i']]);
-        $result = app(PlatformInstitutionActivationService::class)->activate($data['token']);
+        $data = $request->validate([
+            'token' => ['required', 'string', 'size:64', 'regex:/^[a-f0-9]+$/i'],
+            'password' => ['required', 'confirmed', 'string', 'min:12', 'max:72'],
+        ]);
+        $result = app(PlatformInstitutionActivationService::class)->activate(
+            $data['token'],
+            Hash::make($data['password']),
+        );
 
         return redirect()->route('public.activation', ['token' => $data['token']])
             ->with('activation_status', $result['status']);

@@ -11,26 +11,34 @@ const props = defineProps({
     navigation: { type: Array, required: true },
     legacyPanelUrl: { type: String, default: null },
     result: { type: Object, default: null },
+    draft: { type: Object, default: () => ({}) },
+    draftStep: { type: Number, default: 1 },
+    draftSaved: { type: Boolean, default: false },
     reservedSlugs: { type: Array, default: () => [] },
     subdomainSuffix: { type: String, default: '.pesantren.online' },
     actions: { type: Object, required: true },
 });
 
 const page = usePage();
-const step = ref(1);
+const step = ref(Math.min(4, Math.max(1, props.draftStep || 1)));
 const saving = ref(false);
+const draftSaving = ref(false);
 const copied = ref('');
 const errors = computed(() => page.props.errors || {});
 const form = reactive({
-    name: '',
-    slug: '',
-    admin_email: '',
-    website_domain: '',
-    sistem_domain: '',
-    primary_color: '',
-    secondary_color: '',
-    latitude: '',
-    longitude: '',
+    name: props.draft?.name || '',
+    public_name: props.draft?.public_name || '',
+    slug: props.draft?.slug || '',
+    admin_email: props.draft?.admin_email || '',
+    contact_person: props.draft?.contact_person || '',
+    contact_email: props.draft?.contact_email || '',
+    contact_phone: props.draft?.contact_phone || '',
+    website_domain: props.draft?.website_domain || '',
+    sistem_domain: props.draft?.sistem_domain || '',
+    primary_color: props.draft?.primary_color || '',
+    secondary_color: props.draft?.secondary_color || '',
+    latitude: props.draft?.latitude || '',
+    longitude: props.draft?.longitude || '',
 });
 
 const steps = [
@@ -44,9 +52,16 @@ const generatedSubdomain = computed(() => (form.slug.trim() || '{slug}') + props
 const errorFor = (key) => errors.value[key]?.[0] || '';
 const hasInstallationError = computed(() => Boolean(errorFor('installation')));
 
-function nextStep() {
+function saveAndNext() {
+    if (draftSaving.value || saving.value) return;
     if (step.value === 1 && (!form.name.trim() || !form.slug.trim() || !form.admin_email.trim())) return;
-    step.value = Math.min(4, step.value + 1);
+    draftSaving.value = true;
+    router.post(props.actions.draft, { ...form, step: step.value }, {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: () => { step.value = Math.min(4, step.value + 1); },
+        onFinish: () => { draftSaving.value = false; },
+    });
 }
 
 function previousStep() {
@@ -104,12 +119,15 @@ async function copyValue(key, value) {
             <div v-if="Object.keys(errors).length && !hasInstallationError" class="platform-tenant-installation-alert" role="alert">
                 <PlatformIcon name="alert" /><span>Periksa kembali kolom yang ditandai sebelum memulai instalasi.</span>
             </div>
+            <div v-if="draftSaved" class="platform-tenant-installation-saved" role="status">
+                <PlatformIcon name="check" /><span>Draft instalasi tersimpan. Anda dapat kembali melanjutkannya kapan saja.</span>
+            </div>
 
             <section v-if="result" class="platform-panel platform-tenant-installation-result" aria-labelledby="installation-result-title">
                 <div class="platform-tenant-installation-result-heading">
                     <div>
                         <p class="platform-eyebrow">Instalasi selesai</p>
-                        <h2 id="installation-result-title">{{ result.tenant_name }}</h2>
+                        <h2 id="installation-result-title">{{ result.tenant_public_name || result.tenant_name }}</h2>
                         <p>Ruang kerja sudah dibuat. Simpan kredensial admin sekarang karena password hanya ditampilkan satu kali.</p>
                     </div>
                     <span class="platform-installation-result-status" :class="result.all_ok ? 'is-ok' : 'is-warning'"><i></i>{{ result.all_ok ? 'Semua cek lulus' : 'Perlu ditinjau' }}</span>
@@ -134,10 +152,15 @@ async function copyValue(key, value) {
                     <div class="platform-installation-form-content">
                         <section v-if="step === 1" aria-labelledby="installation-step-1">
                             <p class="platform-eyebrow">Langkah 1</p><h2 id="installation-step-1">Identitas dan admin awal</h2><p class="platform-installation-help">Informasi ini menjadi identitas ruang kerja pusat dan akun superadmin pertama lembaga.</p>
+                            <p class="platform-installation-help">Penanggung jawab adalah kontak lembaga untuk tindak lanjut platform. Email ini berbeda dari akun admin awal.</p>
                             <div class="platform-installation-grid">
-                                <label class="platform-installation-field is-wide" for="installation-name"><span>Nama lembaga *</span><input id="installation-name" v-model="form.name" type="text" maxlength="255" autocomplete="organization" placeholder="Pesantren atau lembaga sosial" /><small v-if="errorFor('name')" class="platform-field-error">{{ errorFor('name') }}</small></label>
+                                <label class="platform-installation-field is-wide" for="installation-name"><span>Nama resmi lembaga *</span><input id="installation-name" v-model="form.name" type="text" maxlength="255" autocomplete="organization" placeholder="Nama resmi pesantren atau lembaga" /><small v-if="errorFor('name')" class="platform-field-error">{{ errorFor('name') }}</small></label>
+                                <label class="platform-installation-field is-wide" for="installation-public-name"><span>Nama publik <em>(opsional, jika berbeda)</em></span><input id="installation-public-name" v-model="form.public_name" type="text" maxlength="255" autocomplete="organization" placeholder="Nama yang dikenal masyarakat" /><small>Kosongkan bila sama dengan nama resmi.</small><small v-if="errorFor('public_name')" class="platform-field-error">{{ errorFor('public_name') }}</small></label>
                                 <label class="platform-installation-field" for="installation-slug"><span>ID tenant / slug *</span><input id="installation-slug" v-model="form.slug" type="text" maxlength="40" autocomplete="off" placeholder="pondok-al-hikmah" /><small>Huruf kecil, angka, dan tanda hubung.</small><small v-if="errorFor('slug')" class="platform-field-error">{{ errorFor('slug') }}</small></label>
                                 <label class="platform-installation-field" for="installation-admin-email"><span>Email admin awal *</span><input id="installation-admin-email" v-model="form.admin_email" type="email" maxlength="255" autocomplete="email" placeholder="admin@lembaga.sch.id" /><small>Password kuat dibuat otomatis dan hanya ditampilkan sekali.</small><small v-if="errorFor('admin_email')" class="platform-field-error">{{ errorFor('admin_email') }}</small></label>
+                                <label class="platform-installation-field" for="installation-contact-person"><span>Penanggung jawab / PIC <em>(opsional)</em></span><input id="installation-contact-person" v-model="form.contact_person" type="text" maxlength="150" autocomplete="name" placeholder="Nama penanggung jawab" /><small v-if="errorFor('contact_person')" class="platform-field-error">{{ errorFor('contact_person') }}</small></label>
+                                <label class="platform-installation-field" for="installation-contact-email"><span>Email PIC <em>(opsional)</em></span><input id="installation-contact-email" v-model="form.contact_email" type="email" maxlength="150" autocomplete="email" placeholder="pic@lembaga.sch.id" /><small v-if="errorFor('contact_email')" class="platform-field-error">{{ errorFor('contact_email') }}</small></label>
+                                <label class="platform-installation-field is-wide" for="installation-contact-phone"><span>Telepon / WhatsApp PIC <em>(opsional)</em></span><input id="installation-contact-phone" v-model="form.contact_phone" type="tel" maxlength="40" autocomplete="tel" placeholder="Nomor kontak penanggung jawab" /><small v-if="errorFor('contact_phone')" class="platform-field-error">{{ errorFor('contact_phone') }}</small></label>
                             </div>
                         </section>
 
@@ -162,12 +185,12 @@ async function copyValue(key, value) {
 
                         <section v-else aria-labelledby="installation-step-4">
                             <p class="platform-eyebrow">Langkah 4</p><h2 id="installation-step-4">Konfirmasi instalasi</h2><p class="platform-installation-help">Periksa data sebelum memulai provisioning. Proses membuat database, menjalankan migrasi, seed fondasi, membuat admin, lalu menjalankan health check.</p>
-                            <dl class="platform-installation-review"><div><dt>Nama lembaga</dt><dd>{{ form.name || 'Belum diisi' }}</dd></div><div><dt>ID tenant</dt><dd>{{ form.slug || 'Belum diisi' }}</dd></div><div><dt>Subdomain</dt><dd>{{ generatedSubdomain }}</dd></div><div><dt>Email admin</dt><dd>{{ form.admin_email || 'Belum diisi' }}</dd></div><div><dt>Website publik</dt><dd>{{ form.website_domain || 'Menggunakan subdomain' }}</dd></div><div><dt>Panel admin</dt><dd>{{ form.sistem_domain || generatedSubdomain }}</dd></div></dl>
+                            <dl class="platform-installation-review"><div><dt>Nama resmi</dt><dd>{{ form.name || 'Belum diisi' }}</dd></div><div><dt>Nama publik</dt><dd>{{ form.public_name || form.name || 'Belum diisi' }}</dd></div><div><dt>ID tenant</dt><dd>{{ form.slug || 'Belum diisi' }}</dd></div><div><dt>Subdomain</dt><dd>{{ generatedSubdomain }}</dd></div><div><dt>Email admin awal</dt><dd>{{ form.admin_email || 'Belum diisi' }}</dd></div><div><dt>Penanggung jawab</dt><dd>{{ form.contact_person || 'Belum diisi' }}</dd></div><div><dt>Email PIC</dt><dd>{{ form.contact_email || 'Belum diisi' }}</dd></div><div><dt>Telepon PIC</dt><dd>{{ form.contact_phone || 'Belum diisi' }}</dd></div><div><dt>Website publik</dt><dd>{{ form.website_domain || 'Menggunakan subdomain' }}</dd></div><div><dt>Panel admin</dt><dd>{{ form.sistem_domain || generatedSubdomain }}</dd></div></dl>
                             <div class="platform-installation-warning"><PlatformIcon name="alert" /><span>Jangan menutup halaman selama proses berjalan. Password admin hanya dapat dilihat pada hasil instalasi ini.</span></div>
                         </section>
                     </div>
 
-                    <footer class="platform-installation-form-footer"><button v-if="step > 1" type="button" class="platform-installation-secondary" @click="previousStep">Kembali</button><span v-else></span><button v-if="step < 4" type="button" class="platform-tenant-installation-primary" @click="nextStep">Lanjutkan <PlatformIcon name="arrow" /></button><button v-else type="button" class="platform-tenant-installation-primary" :disabled="saving" @click="submit"><PlatformIcon name="server" />{{ saving ? 'Menyiapkan ruang kerja…' : 'Instal sekarang' }}</button></footer>
+                    <footer class="platform-installation-form-footer"><button v-if="step > 1" type="button" class="platform-installation-secondary" @click="previousStep">Kembali</button><span v-else></span><button v-if="step < 4" type="button" class="platform-tenant-installation-primary" :disabled="draftSaving" @click="saveAndNext">{{ draftSaving ? 'Menyimpan…' : 'Simpan & lanjutkan' }} <PlatformIcon name="arrow" /></button><button v-else type="button" class="platform-tenant-installation-primary" :disabled="saving" @click="submit"><PlatformIcon name="server" />{{ saving ? 'Menyiapkan ruang kerja…' : 'Instal sekarang' }}</button></footer>
                 </main>
 
                 <aside class="platform-tenant-installation-side">

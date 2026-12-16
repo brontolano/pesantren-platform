@@ -12,6 +12,7 @@ const props = defineProps({
     legacyPanelUrl: String,
     mode: { type: String, default: 'create' },
     tenant: Object,
+    subdomainSuffix: { type: String, default: '.pesantren.online' },
     statusOptions: { type: Array, default: () => [] },
     actions: Object,
 });
@@ -27,6 +28,7 @@ const errors = computed(() => page.props.errors || {});
 const form = reactive({
     id: props.tenant?.id || '',
     name: props.tenant?.name || '',
+    public_name: props.tenant?.public_name || '',
     contact_person: props.tenant?.contact_person || '',
     contact_email: props.tenant?.contact_email || '',
     contact_phone: props.tenant?.contact_phone || '',
@@ -48,10 +50,71 @@ function errorFor(key) {
     return errors.value[key]?.[0] || '';
 }
 
+const editableFields = [
+    ['name', 'Nama resmi'],
+    ['public_name', 'Nama publik'],
+    ['contact_person', 'Nama PIC'],
+    ['contact_email', 'Email utama'],
+    ['contact_phone', 'Nomor WhatsApp/telepon'],
+    ['contact_address', 'Alamat korespondensi'],
+    ['status', 'Status mitra'],
+    ['location_latitude', 'Latitude'],
+    ['location_longitude', 'Longitude'],
+    ['primary_domain', 'Subdomain fallback'],
+    ['website_domain', 'Domain website publik'],
+    ['sistem_domain', 'Domain sistem/login'],
+];
+const domainFields = new Set(['primary_domain', 'website_domain', 'sistem_domain']);
+
+function normalizeValue(key, value) {
+    const normalized = String(value ?? '').trim();
+    return domainFields.has(key) ? normalized.toLowerCase() : normalized;
+}
+
+function changedFields() {
+    return editableFields
+        .filter(([key]) => normalizeValue(key, form[key]) !== normalizeValue(key, props.tenant?.[key]))
+        .map(([key, label]) => ({ key, label }));
+}
+
+function displayChangeValue(key, value) {
+    if (key === 'status') return props.statusOptions.find((item) => item.value === value)?.label || String(value || '—');
+    return String(value ?? '').trim() || '—';
+}
+
 function save() {
     if (saving.value) return;
+    const changes = isEdit.value ? changedFields() : [];
+    const domainChanged = changes.some(({ key }) => domainFields.has(key));
+
+    if (isEdit.value && changes.length === 0) {
+        window.alert('Tidak ada perubahan untuk disimpan.');
+        return;
+    }
+
+    if (isEdit.value) {
+        const summary = changes.map(({ key, label }) => `• ${label}: ${displayChangeValue(key, props.tenant?.[key])} → ${displayChangeValue(key, form[key])}`).join('\n');
+        const customDomainChanged = changes.some(({ key }) => ['website_domain', 'sistem_domain'].includes(key));
+        const impact = domainChanged
+            ? `\n\nDampak domain: pemetaan lama akan dilepas.${customDomainChanged ? ' Domain kustom baru belum melayani situs atau login sampai verifikasi TXT berhasil.' : ' Subdomain platform baru akan menjadi jalur fallback.'}`
+            : '';
+        if (!window.confirm(`Konfirmasi perubahan untuk ${props.tenant?.public_name || props.tenant?.name}:\n\n${summary}${impact}\n\nPerubahan akan dicatat pada audit pusat.`)) return;
+    } else {
+        const enteredSubdomain = normalizeValue('primary_domain', form.primary_domain);
+        const resolvedSubdomain = enteredSubdomain && !enteredSubdomain.includes('.')
+            ? `${enteredSubdomain}${props.subdomainSuffix}`
+            : enteredSubdomain || 'belum diisi';
+        const customDomains = [form.website_domain, form.sistem_domain].filter((value) => String(value || '').trim());
+        const domainSummary = [resolvedSubdomain, ...customDomains].join('\n• ');
+        if (!window.confirm(`Buat ruang kerja untuk ${form.public_name || form.name || 'mitra baru'}?\n\nID tenant: ${form.id || 'belum diisi'}\nDomain yang didaftarkan:\n• ${domainSummary}\n\nTindakan ini memprovision database tenant dan akun admin awal. Password awal hanya ditampilkan satu kali; domain kustom menunggu verifikasi TXT sebelum menerima trafik.`)) return;
+    }
+
     saving.value = true;
     const data = { ...form, _method: isEdit.value ? 'patch' : undefined };
+    if (isEdit.value) {
+        data.confirm_changes = true;
+        if (domainChanged) data.confirm_domain_change = true;
+    }
     router.post(props.actions.save, data, {
         preserveScroll: true,
         onFinish: () => { saving.value = false; },
@@ -80,7 +143,7 @@ function save() {
             </section>
 
             <div v-if="Object.keys(errors).length" class="platform-tenant-editor-alert" role="alert">
-                <PlatformIcon name="alert" /><span>Periksa kembali kolom yang ditandai sebelum menyimpan.</span>
+                <PlatformIcon name="alert" /><span>{{ errorFor('confirm_changes') || errorFor('confirm_domain_change') || 'Periksa kembali kolom yang ditandai sebelum menyimpan.' }}</span>
             </div>
 
             <div class="platform-tenant-editor-layout">
@@ -89,7 +152,8 @@ function save() {
                         <div class="platform-tenant-editor-section-heading"><div><p class="platform-eyebrow">Identitas lembaga</p><h2>Informasi dasar</h2></div><span>Langkah 1</span></div>
                         <div class="platform-tenant-editor-grid">
                             <label v-if="!isEdit" class="platform-editor-field" for="tenant-id"><span>ID tenant</span><input id="tenant-id" v-model="form.id" type="text" maxlength="255" autocomplete="off" placeholder="contoh: pondok-al-hikmah" /><small>Gunakan huruf, angka, tanda hubung, atau garis bawah. ID tidak dapat diubah setelah dibuat.</small><small v-if="errorFor('id')" class="platform-field-error">{{ errorFor('id') }}</small></label>
-                            <label class="platform-editor-field" :class="{ 'is-wide': isEdit }" for="tenant-name"><span>Nama lembaga</span><input id="tenant-name" v-model="form.name" type="text" maxlength="255" autocomplete="organization" placeholder="Nama pesantren atau lembaga" /><small v-if="errorFor('name')" class="platform-field-error">{{ errorFor('name') }}</small></label>
+                            <label class="platform-editor-field" for="tenant-name"><span>Nama resmi lembaga *</span><input id="tenant-name" v-model="form.name" type="text" maxlength="255" autocomplete="organization" placeholder="Nama resmi pesantren atau lembaga" /><small v-if="errorFor('name')" class="platform-field-error">{{ errorFor('name') }}</small></label>
+                            <label class="platform-editor-field" for="tenant-public-name"><span>Nama publik <em>(opsional, jika berbeda)</em></span><input id="tenant-public-name" v-model="form.public_name" type="text" maxlength="255" autocomplete="organization" placeholder="Nama yang dikenal masyarakat" /><small>Kosongkan bila sama dengan nama resmi.</small><small v-if="errorFor('public_name')" class="platform-field-error">{{ errorFor('public_name') }}</small></label>
                         </div>
                     </section>
 
@@ -108,7 +172,7 @@ function save() {
                         <div class="platform-tenant-editor-grid">
                             <label class="platform-editor-field" for="latitude"><span>Latitude <em>(opsional)</em></span><input id="latitude" v-model="form.location_latitude" type="number" min="-90" max="90" step="any" placeholder="-6.200000" /><small v-if="errorFor('location_latitude')" class="platform-field-error">{{ errorFor('location_latitude') }}</small></label>
                             <label class="platform-editor-field" for="longitude"><span>Longitude <em>(opsional)</em></span><input id="longitude" v-model="form.location_longitude" type="number" min="-180" max="180" step="any" placeholder="106.816666" /><small v-if="errorFor('location_longitude')" class="platform-field-error">{{ errorFor('location_longitude') }}</small></label>
-                            <label class="platform-editor-field is-wide" for="primary-domain"><span>Subdomain fallback</span><input id="primary-domain" v-model="form.primary_domain" type="text" maxlength="255" placeholder="contoh: al-hikmah" /><small>Subdomain platform untuk fallback layanan. Wajib diisi.</small><small v-if="errorFor('primary_domain')" class="platform-field-error">{{ errorFor('primary_domain') }}</small></label>
+                            <label class="platform-editor-field is-wide" for="primary-domain"><span>Subdomain fallback</span><input id="primary-domain" v-model="form.primary_domain" type="text" maxlength="255" placeholder="contoh: al-hikmah" /><small>Bila memasukkan slug saja, suffix {{ subdomainSuffix }} ditambahkan otomatis. Wajib diisi.</small><small v-if="errorFor('primary_domain')" class="platform-field-error">{{ errorFor('primary_domain') }}</small></label>
                             <label class="platform-editor-field" for="website-domain"><span>Domain website publik <em>(opsional)</em></span><input id="website-domain" v-model="form.website_domain" type="text" maxlength="255" placeholder="alhikmah.sch.id" /><small v-if="errorFor('website_domain')" class="platform-field-error">{{ errorFor('website_domain') }}</small></label>
                             <label class="platform-editor-field" for="system-domain"><span>Domain sistem <em>(opsional)</em></span><input id="system-domain" v-model="form.sistem_domain" type="text" maxlength="255" placeholder="sistem.alhikmah.sch.id" /><small v-if="errorFor('sistem_domain')" class="platform-field-error">{{ errorFor('sistem_domain') }}</small></label>
                         </div>

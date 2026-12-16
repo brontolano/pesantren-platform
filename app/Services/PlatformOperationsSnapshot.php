@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\PlatformInstitutionLead;
 use App\Models\PlatformIncident;
+use App\Models\PlatformBroadcastDelivery;
 use App\Models\PlatformMaintenanceWindow;
 use App\Models\PlatformRuntimeHeartbeat;
 use App\Models\PlatformSupportTicket;
@@ -32,6 +33,44 @@ class PlatformOperationsSnapshot
         $queueConfig = (string) config('queue.default');
         $queueDriver = (string) config("queue.connections.{$queueConfig}.driver", $queueConfig);
         $queue = $this->getQueueHealth();
+
+        $checkedAt = now();
+        $database += [
+            'source' => 'probe koneksi database pusat',
+            'measured_at' => $checkedAt,
+            'action_url' => '/platform/server',
+        ];
+        $queue += [
+            'source' => 'probe antrean aplikasi',
+            'measured_at' => $checkedAt,
+            'action_url' => '/platform/server',
+        ];
+
+        $notifications = [
+            'label' => 'Delivery notifikasi',
+            'status' => 'unknown',
+            'detail' => 'Status delivery notifikasi belum dapat dibaca.',
+            'source' => 'platform_broadcast_deliveries',
+            'measured_at' => $checkedAt,
+            'action_url' => '/platform/platform-broadcasts?status=published',
+        ];
+        try {
+            if (Schema::connection($central)->hasTable('platform_broadcast_deliveries')) {
+                $failedDeliveries = PlatformBroadcastDelivery::query()
+                    ->where('status', PlatformBroadcastDelivery::STATUS_FAILED)
+                    ->count();
+                $queuedDeliveries = PlatformBroadcastDelivery::query()
+                    ->where('status', PlatformBroadcastDelivery::STATUS_PROCESSING)
+                    ->count();
+                $notifications['status'] = $failedDeliveries > 0 ? 'warning' : 'ok';
+                $notifications['detail'] = $failedDeliveries > 0
+                    ? number_format($failedDeliveries, 0, ',', '.').' delivery gagal perlu ditinjau'
+                    : number_format($queuedDeliveries, 0, ',', '.').' delivery masih dalam antrean';
+            }
+        } catch (Throwable) {
+            $notifications['status'] = 'error';
+            $notifications['detail'] = 'Delivery notifikasi gagal dibaca dari database pusat.';
+        }
 
         $failedJobs = null;
         try {
@@ -115,6 +154,9 @@ class PlatformOperationsSnapshot
                         ? ($status === 'ok' ? ($heartbeat->detail ?: $service['detail']) : 'Heartbeat terakhir '.($ageSeconds === null ? 'tidak diketahui' : floor($ageSeconds / 60).' menit lalu'))
                         : 'Belum ada heartbeat; periksa scheduler, worker, dan migrasi runtime.',
                     'last_seen_at' => $heartbeat?->last_seen_at,
+                    'source' => 'platform_runtime_heartbeats',
+                    'measured_at' => $heartbeat?->last_seen_at ?? $checkedAt,
+                    'action_url' => '/platform/server',
                 ];
             } catch (Throwable) {
                 $runtime[] = [
@@ -122,6 +164,9 @@ class PlatformOperationsSnapshot
                     'status' => 'unknown',
                     'detail' => 'Tabel heartbeat belum tersedia; jalankan migrasi pusat.',
                     'last_seen_at' => null,
+                    'source' => 'platform_runtime_heartbeats',
+                    'measured_at' => $checkedAt,
+                    'action_url' => '/platform/server',
                 ];
             }
         }
@@ -528,7 +573,7 @@ class PlatformOperationsSnapshot
 
         return [
             'checked_at' => now(),
-            'checks' => [$database, $queue],
+            'checks' => [$database, $queue, $notifications],
             'runtime' => $runtime,
             'failed_jobs' => $failedJobs,
             'support' => $support,

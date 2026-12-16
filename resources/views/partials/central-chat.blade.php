@@ -8,6 +8,7 @@
         data-handoff-issue-url="{{ route('public.chat.central.handoff.issue') }}"
         data-handoff-accept-url="{{ route('public.chat.central.handoff.accept') }}"
         data-demo-url="{{ config('demo.public_url') }}"
+        data-demo-handoff-enabled="{{ config('demo.public_chat_handoff_enabled', false) ? 'true' : 'false' }}"
         data-status-url="{{ route('public.chat.central.status') }}"
         data-message-url="{{ route('public.chat.central.message') }}"
         data-handoff-url="{{ route('public.chat.central.handoff') }}"

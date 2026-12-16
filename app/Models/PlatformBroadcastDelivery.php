@@ -8,6 +8,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Satu outcome broadcast per event, kanal, dan penerima tanpa nomor manual. */
 class PlatformBroadcastDelivery extends Model
 {
+    public const STATUS_PROCESSING = 'processing';
+
+    public const STATUS_SENT = 'sent';
+
+    public const STATUS_FAILED = 'failed';
+
+    public const STATUS_NOT_CONFIGURED = 'not_configured';
+
+    public const STATUS_SKIPPED = 'skipped';
+
     protected $fillable = [
         'platform_broadcast_id',
         'platform_announcement_id',

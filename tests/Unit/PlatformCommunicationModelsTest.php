@@ -30,6 +30,7 @@ class PlatformCommunicationModelsTest extends TestCase
         DB::purge('platform_test');
 
         (require base_path('database/migrations/2026_11_27_000001_create_platform_announcements_table.php'))->up();
+        (require base_path('database/migrations/2026_12_16_000002_add_public_visibility_to_platform_announcements_table.php'))->up();
         (require base_path('database/migrations/2026_11_27_000002_create_platform_support_tickets_table.php'))->up();
         (require base_path('database/migrations/2026_12_07_000003_create_platform_support_attachments_table.php'))->up();
         (require base_path('database/migrations/2026_12_07_000004_add_assignment_to_platform_support_tickets_table.php'))->up();
@@ -112,6 +113,17 @@ class PlatformCommunicationModelsTest extends TestCase
         $this->assertSame(['Tindakan segera'], PlatformAnnouncement::query()->visibleTo('tenant-a')->pluck('title')->all());
         $this->assertSame([], PlatformAnnouncement::query()->visibleTo('tenant-b')->pluck('title')->all());
         $this->assertNull(PlatformAnnouncementRead::query()->where('platform_announcement_id', $urgent->getKey())->first());
+    }
+
+    public function test_status_publik_hanya_memilih_pengumuman_yang_disetujui_dan_berlaku(): void
+    {
+        $this->announcement(['title' => 'Status publik', 'public_visible' => true]);
+        $this->announcement(['title' => 'Masih internal', 'public_visible' => false]);
+        $this->announcement(['title' => 'Khusus tenant', 'public_visible' => true, 'target_scope' => 'tenant', 'tenant_id' => 'tenant-a']);
+        $this->announcement(['title' => 'Dijadwalkan', 'public_visible' => true, 'published_at' => now()->addHour()]);
+        $this->announcement(['title' => 'Draf publik', 'public_visible' => true, 'status' => 'draft']);
+
+        $this->assertSame(['Status publik'], PlatformAnnouncement::query()->publicStatus()->pluck('title')->all());
     }
 
     public function test_lampiran_kasus_menyimpan_tenant_dan_tiketnya(): void

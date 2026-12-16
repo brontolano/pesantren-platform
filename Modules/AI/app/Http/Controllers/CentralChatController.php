@@ -100,6 +100,8 @@ class CentralChatController extends Controller
     public function acceptHandoff(Request $request, CentralChatService $service, CentralChatHandoffService $handoffs): JsonResponse
     {
         $this->ensureEnabled();
+        abort_unless((bool) config('demo.public_chat_handoff_enabled', false), 404);
+
         $data = $request->validate([
             'handoff_token' => ['required', 'string', 'min:32', 'max:128'],
         ]);

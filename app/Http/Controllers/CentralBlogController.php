@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CentralArticle;
 use App\Support\CentralBlogAccess;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
 
 class CentralBlogController extends Controller
@@ -12,13 +13,21 @@ class CentralBlogController extends Controller
     {
         $this->ensureCentralHost();
 
-        return view('public.blog.index', [
-            'articles' => CentralArticle::query()
+        $articlesAvailable = true;
+
+        try {
+            $articles = CentralArticle::query()
                 ->published()
                 ->with('featuredMedia')
                 ->latest('published_at')
-                ->paginate(9),
-        ]);
+                ->paginate(9);
+        } catch (\Throwable $exception) {
+            report($exception);
+            $articlesAvailable = false;
+            $articles = new LengthAwarePaginator([], 0, 9);
+        }
+
+        return view('public.blog.index', compact('articles', 'articlesAvailable'));
     }
 
     public function show(string $slug): View

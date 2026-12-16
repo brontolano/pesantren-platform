@@ -36,6 +36,12 @@ class ModuleService
 
     public const STATUS_READY = 'ready';      // dipasang & siap → muncul di nav
 
+    /** Status katalog pusat yang membuat modul bisa dipilih tenant. */
+    public const CATALOG_RELEASED = 'released';
+
+    /** Status non-release yang hanya boleh terlihat pada sandbox pengembangan. */
+    private const CATALOG_SANDBOX = ['development', 'pilot'];
+
     protected ?Collection $cache = null;
 
     protected function centralConnection(): string
@@ -155,8 +161,8 @@ class ModuleService
 
         $mod = $this->registry()->get($moduleKey);
 
-        // development utk tenant non-dev → terkunci (belum dirilis untuk tenant nyata).
-        if ($mod !== null && $mod->status === 'development' && ! $this->isDevTenant($tenant)) {
+        // Status non-release tidak boleh membuka menu/aktivasi pada tenant nyata.
+        if ($mod !== null && ! $this->catalogStatusAvailableForTenant((string) $mod->status, $tenant)) {
             return self::STATUS_LOCKED;
         }
 
@@ -216,8 +222,8 @@ class ModuleService
 
         $isDev = $this->isDevTenant($tenant);
 
-        if ($mod->status === 'development') {
-            return $isDev; // hanya tenant developer
+        if ($mod->status !== self::CATALOG_RELEASED) {
+            return $isDev && in_array((string) $mod->status, self::CATALOG_SANDBOX, true);
         }
 
         // released
@@ -226,5 +232,14 @@ class ModuleService
         }
 
         return $tenant !== null && $this->isEnabledForTenant($moduleKey, $tenant->getKey());
+    }
+
+    private function catalogStatusAvailableForTenant(string $status, ?Tenant $tenant): bool
+    {
+        if ($status === self::CATALOG_RELEASED) {
+            return true;
+        }
+
+        return $this->isDevTenant($tenant) && in_array($status, self::CATALOG_SANDBOX, true);
     }
 }
