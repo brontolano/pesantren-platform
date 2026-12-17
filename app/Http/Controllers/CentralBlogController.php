@@ -14,21 +14,59 @@ class CentralBlogController extends Controller
     {
         $this->ensureCentralHost();
 
+        $search = request()->query('q');
+        $search = is_string($search) ? mb_substr(trim($search), 0, 120) : '';
+        $category = request()->query('category');
+        $category = is_string($category) ? mb_substr(trim($category), 0, 100) : '';
+
         $articlesAvailable = true;
+        $categories = collect();
 
         try {
-            $articles = CentralArticle::query()
+            $categories = CentralArticle::query()
                 ->published()
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->distinct()
+                ->orderBy('category')
+                ->pluck('category');
+
+            $articlesQuery = CentralArticle::query()
+                ->published()
+                ->when($search !== '', function ($query) use ($search): void {
+                    $term = '%'.mb_strtolower($search).'%';
+                    $query->where(function ($nested) use ($term): void {
+                        $nested
+                            ->whereRaw('LOWER(title) LIKE ?', [$term])
+                            ->orWhereRaw('LOWER(excerpt) LIKE ?', [$term]);
+                    });
+                })
+                ->when($category !== '', fn ($query) => $query->where('category', $category))
                 ->with('featuredMedia')
-                ->latest('published_at')
-                ->paginate(9);
+                ->latest('published_at');
+
+            $paginationFilters = [];
+            if ($search !== '') {
+                $paginationFilters['q'] = $search;
+            }
+            if ($category !== '') {
+                $paginationFilters['category'] = $category;
+            }
+
+            $articles = $articlesQuery->paginate(9)->appends($paginationFilters);
         } catch (\Throwable $exception) {
             report($exception);
             $articlesAvailable = false;
             $articles = new LengthAwarePaginator([], 0, 9);
         }
 
-        return view('public.blog.index', compact('articles', 'articlesAvailable'));
+        return view('public.blog.index', compact(
+            'articles',
+            'articlesAvailable',
+            'categories',
+            'search',
+            'category',
+        ));
     }
 
     public function show(string $slug): View
