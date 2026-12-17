@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PlatformAnnouncement;
 use App\Models\PlatformInstitutionLead;
 use App\Support\PublicTenantDomain;
 use App\Support\TenantCustomizationRegistry;
@@ -21,37 +20,13 @@ class PublicPlatformController extends Controller
     {
         $this->ensureCentralHost(request());
 
-        abort_unless(in_array($page, ['home', 'platform', 'layanan', 'cara-kerja', 'untuk-lembaga', 'status', 'bantuan', 'keamanan', 'tentang', 'kontak', 'privasi', 'ketentuan', 'aksesibilitas'], true), 404);
+        abort_unless(in_array($page, ['home', 'platform', 'keamanan', 'tentang', 'kontak', 'privasi', 'ketentuan'], true), 404);
 
         if (in_array($page, ['tentang', 'kontak'], true)) {
             return view('public.'.($page === 'tentang' ? 'about' : 'contact'), compact('page'));
         }
 
-        $publicStatuses = collect();
-        $publicStatusesAvailable = true;
-
-        if ($page === 'status') {
-            try {
-                $publicQuery = PlatformAnnouncement::query()->publicStatus();
-                $currentStatuses = (clone $publicQuery)
-                    ->where(fn ($query) => $query->whereNull('ends_at')->orWhere('ends_at', '>', now()))
-                    ->latest('published_at')
-                    ->limit(30)
-                    ->get();
-                $archivedStatuses = (clone $publicQuery)
-                    ->whereNotNull('ends_at')
-                    ->where('ends_at', '<=', now())
-                    ->latest('ends_at')
-                    ->limit(30)
-                    ->get();
-                $publicStatuses = $currentStatuses->concat($archivedStatuses);
-            } catch (\Throwable $exception) {
-                report($exception);
-                $publicStatusesAvailable = false;
-            }
-        }
-
-        return view('public.platform', compact('page', 'publicStatuses', 'publicStatusesAvailable'));
+        return view('public.platform', compact('page'));
     }
 
     public function register(Request $request): View|RedirectResponse

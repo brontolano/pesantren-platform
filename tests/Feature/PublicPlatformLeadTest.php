@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\PlatformAnnouncement;
 use App\Models\PlatformInstitutionLead;
 use Illuminate\Support\Str;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -16,8 +15,8 @@ class PublicPlatformLeadTest extends TestCase
     {
         parent::setUp();
 
-        $this->ensurePpdbTestingSchemaReady(['platform_institution_leads', 'platform_announcements', 'tenants', 'domains']);
-        $this->truncatePpdbTables(['platform_institution_leads', 'platform_announcements', 'domains', 'tenants']);
+        $this->ensurePpdbTestingSchemaReady(['platform_institution_leads', 'tenants', 'domains']);
+        $this->truncatePpdbTables(['platform_institution_leads', 'domains', 'tenants']);
     }
 
     protected function tearDown(): void
@@ -92,13 +91,7 @@ class PublicPlatformLeadTest extends TestCase
     public function test_central_information_surfaces_are_routable(): void
     {
         $surfaces = [
-            '/cara-kerja' => 'Cara kerja',
-            '/untuk-lembaga' => 'Untuk lembaga',
-            '/layanan' => 'Layanan',
-            '/status-layanan' => 'Status layanan',
-            '/bantuan' => 'Pertanyaan umum',
             '/keamanan-privasi' => 'Keamanan dan privasi',
-            '/aksesibilitas' => 'Aksesibilitas',
         ];
 
         foreach ($surfaces as $path => $content) {
@@ -110,59 +103,11 @@ class PublicPlatformLeadTest extends TestCase
         }
     }
 
-    public function test_status_layanan_hanya_menampilkan_status_publik_yang_disetujui_dan_mengarsipkan_yang_selesai(): void
+    public function test_removed_central_pages_are_unavailable(): void
     {
-        PlatformAnnouncement::query()->create([
-            'target_scope' => 'all',
-            'title' => 'Pemeliharaan terjadwal',
-            'body' => 'Layanan kembali normal setelah pemeliharaan.',
-            'category' => 'teknis',
-            'priority' => 'normal',
-            'status' => 'published',
-            'public_visible' => true,
-            'published_at' => now()->subHour(),
-        ]);
-        PlatformAnnouncement::query()->create([
-            'target_scope' => 'all',
-            'title' => 'Gangguan selesai',
-            'body' => 'Gangguan telah selesai.',
-            'category' => 'teknis',
-            'priority' => 'penting',
-            'status' => 'published',
-            'public_visible' => true,
-            'published_at' => now()->subDays(2),
-            'ends_at' => now()->subDay(),
-        ]);
-        PlatformAnnouncement::query()->create([
-            'target_scope' => 'all',
-            'title' => 'Catatan internal',
-            'body' => 'Hanya untuk pengelola.',
-            'category' => 'informasi',
-            'priority' => 'normal',
-            'status' => 'published',
-            'public_visible' => false,
-            'published_at' => now()->subHour(),
-        ]);
-        PlatformAnnouncement::query()->create([
-            'target_scope' => 'tenant',
-            'tenant_id' => 'tenant-internal',
-            'title' => 'Pesan tenant',
-            'body' => 'Tidak untuk umum.',
-            'category' => 'informasi',
-            'priority' => 'normal',
-            'status' => 'published',
-            'public_visible' => true,
-            'published_at' => now()->subHour(),
-        ]);
-
-        $response = $this->get('/status-layanan');
-
-        $response->assertOk();
-        $response->assertSee('Pemeliharaan terjadwal', false);
-        $response->assertSee('Gangguan selesai', false);
-        $response->assertSee('Arsip status', false);
-        $response->assertDontSee('Catatan internal', false);
-        $response->assertDontSee('Pesan tenant', false);
+        foreach (['/cara-kerja', '/untuk-lembaga', '/layanan', '/status-layanan', '/bantuan', '/aksesibilitas'] as $path) {
+            $this->get($path)->assertNotFound();
+        }
     }
 
     public function test_tenant_get_daftar_never_renders_the_platform_lead_form(): void
@@ -185,8 +130,9 @@ class PublicPlatformLeadTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
-        foreach (['/cara-kerja', '/untuk-lembaga', '/layanan', '/status-layanan', '/bantuan', '/keamanan-privasi'] as $path) {
-            $response->assertSee($path, false);
+        $response->assertSee('/keamanan-privasi', false);
+        foreach (['/cara-kerja', '/untuk-lembaga', '/layanan', '/status-layanan', '/bantuan', '/aksesibilitas'] as $path) {
+            $response->assertDontSee($path, false);
         }
     }
 

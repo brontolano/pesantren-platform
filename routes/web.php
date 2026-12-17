@@ -542,15 +542,9 @@ foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal
 }
 Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
 Route::get('/kontak', fn () => app(PublicPlatformController::class)->page('kontak'))->name('public.contact');
-Route::get('/cara-kerja', fn () => app(PublicPlatformController::class)->page('cara-kerja'))->name('public.how-it-works');
-Route::get('/untuk-lembaga', fn () => app(PublicPlatformController::class)->page('untuk-lembaga'))->name('public.audience');
-Route::get('/layanan', fn () => app(PublicPlatformController::class)->page('layanan'))->name('public.services');
-Route::get('/status-layanan', fn () => app(PublicPlatformController::class)->page('status'))->name('public.status');
-Route::get('/bantuan', fn () => app(PublicPlatformController::class)->page('bantuan'))->name('public.help');
 Route::get('/keamanan-privasi', fn () => app(PublicPlatformController::class)->page('keamanan'))->name('public.security');
 Route::get('/privasi', fn () => redirect()->route('legal.privacy', [], 301))->name('public.privacy');
 Route::get('/ketentuan', fn () => redirect()->route('legal.terms', [], 301))->name('public.terms');
-Route::get('/aksesibilitas', fn () => app(PublicPlatformController::class)->page('aksesibilitas'))->name('public.accessibility');
 Route::get('/daftar', [PublicPlatformController::class, 'register'])->name('public.register');
 Route::post('/daftar', [PublicPlatformController::class, 'store'])
     ->middleware(['throttle:10,1', 'throttle:ppdb-submit'])
@@ -594,9 +588,8 @@ Route::get('/sitemap.xml', function () {
     if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
         $urls = array_merge($urls, [
             '/peta-situs',
-            '/jelajahi-platform', '/tentang', '/kontak', '/cara-kerja', '/untuk-lembaga',
-            '/layanan', '/status-layanan', '/bantuan', '/keamanan-privasi',
-            '/aksesibilitas', '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
+            '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
+            '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
             '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
             '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
             '/crm', '/koperasi', '/file_storage', '/ai', '/chat',

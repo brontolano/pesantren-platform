@@ -20,7 +20,6 @@ PUBLIC_ROUTES = [
     "/kontak",
     "/privasi",
     "/ketentuan",
-    "/aksesibilitas",
     "/daftar",
     "/v3",
     *[f"/modul/{module}" for module in MODULES],

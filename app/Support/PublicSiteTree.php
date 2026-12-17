@@ -39,18 +39,8 @@ final class PublicSiteTree
                 'label' => 'Mulai',
                 'items' => [
                     ['label' => 'Beranda', 'href' => route('home')],
-                    ['label' => 'Cara kerja', 'href' => route('public.how-it-works')],
-                    ['label' => 'Untuk lembaga', 'href' => route('public.audience')],
                     ['label' => 'Jelajahi platform', 'href' => route('public.platform.explore')],
                     ['label' => 'Konsultasi', 'href' => route('public.register')],
-                ],
-            ],
-            [
-                'label' => 'Platform & layanan',
-                'items' => [
-                    ['label' => 'Layanan', 'href' => route('public.services')],
-                    ['label' => 'Status layanan', 'href' => route('public.status')],
-                    ['label' => 'Bantuan', 'href' => route('public.help')],
                     ['label' => 'Kontak', 'href' => route('public.contact')],
                 ],
             ],
@@ -71,7 +61,6 @@ final class PublicSiteTree
                 'items' => [
                     ['label' => 'Tentang pesantren.online', 'href' => route('public.about')],
                     ['label' => 'Keamanan & privasi', 'href' => route('public.security')],
-                    ['label' => 'Aksesibilitas', 'href' => route('public.accessibility')],
                     ['label' => 'Ketentuan penggunaan', 'href' => route('legal.terms')],
                     ['label' => 'Kebijakan privasi', 'href' => route('legal.privacy')],
                     ['label' => 'Kebijakan cookie', 'href' => route('legal.cookies')],

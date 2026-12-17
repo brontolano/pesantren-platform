@@ -57,7 +57,6 @@ PAGES = {
     "blog": "/blog",
     "privacy": "/privasi",
     "terms": "/ketentuan",
-    "accessibility": "/aksesibilitas",
     "chat": "/chat",
     "core": "/core",
     "cms": "/cms",

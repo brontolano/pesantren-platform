@@ -23,10 +23,9 @@ Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `t
 - `/keuangan`
 - `/pusat-kendali`
 
-## Legal dan aksesibilitas
+## Legal
 
 - `/privasi`
 - `/ketentuan`
-- `/aksesibilitas`
 
 Tenant menggunakan sitemap dinamisnya sendiri pada host tenant melalui route tenant `/sitemap.xml`.

@@ -7,7 +7,6 @@
             <a href="{{ route('public.about') }}">Tentang</a>
             <a href="{{ route('public.platform.explore') }}">Platform</a>
             <a href="{{ route('public.site-map') }}">Peta situs</a>
-            <a href="{{ route('public.how-it-works') }}">Cara kerja</a>
             <a href="{{ route('public.security') }}">Keamanan</a>
             <a href="{{ route('public.blog.index') }}">Blog</a>
             <a href="{{ route('public.contact') }}">Hubungi kami</a>

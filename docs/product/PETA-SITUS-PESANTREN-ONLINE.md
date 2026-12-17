@@ -1,8 +1,6 @@
 # Peta Situs Pesantren.online
 
-Mockup ini memvisualisasikan peta situs website resmi dan Panel Admin Pusat. Ini adalah pratinjau desain, bukan tangkapan layar aplikasi.
-
-![Mockup peta situs website resmi dan Panel Admin Pusat](assets/peta-situs-pesantren-online.png)
+Dokumen ini mencatat struktur halaman publik dan Panel Admin Pusat yang berlaku.
 
 ## Website resmi
 
@@ -12,14 +10,8 @@ Rute halaman: `/peta-situs` — hanya tersedia pada domain pusat.
 .
 ├── Beranda (/)
 ├── Mulai
-│   ├── Cara kerja (/cara-kerja)
-│   ├── Untuk lembaga (/untuk-lembaga)
 │   ├── Jelajahi platform (/jelajahi-platform)
-│   └── Konsultasi (/daftar)
-├── Platform & layanan
-│   ├── Layanan (/layanan)
-│   ├── Status layanan (/status-layanan)
-│   ├── Bantuan (/bantuan)
+│   ├── Konsultasi (/daftar)
 │   └── Kontak (/kontak)
 ├── Katalog modul · roadmap
 │   ├── Inti Sistem (/modul/core)
@@ -47,7 +39,6 @@ Rute halaman: `/peta-situs` — hanya tersedia pada domain pusat.
 ├── Tentang & kebijakan
 │   ├── Tentang pesantren.online (/tentang)
 │   ├── Keamanan & privasi (/keamanan-privasi)
-│   ├── Aksesibilitas (/aksesibilitas)
 │   ├── Ketentuan penggunaan (/syarat-layanan)
 │   ├── Kebijakan privasi (/kebijakan-privasi)
 │   ├── Kebijakan cookie (/cookie-policy)
