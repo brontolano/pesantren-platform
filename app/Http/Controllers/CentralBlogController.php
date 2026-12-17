@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CentralArticle;
 use App\Support\CentralBlogAccess;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class CentralBlogController extends Controller
@@ -35,8 +36,9 @@ class CentralBlogController extends Controller
         $this->ensureCentralHost();
 
         $article = CentralArticle::query()->published()->where('slug', $slug)->firstOrFail();
+        $relatedArticles = $this->relatedArticles($article);
 
-        return view('public.blog.show', compact('article'));
+        return view('public.blog.show', compact('article', 'relatedArticles'));
     }
 
     public function preview(int $id): View
@@ -57,12 +59,60 @@ class CentralBlogController extends Controller
         $previewViewport = in_array(request()->query('viewport'), ['desktop', 'mobile'], true)
             ? request()->query('viewport')
             : 'desktop';
+        $relatedArticles = $this->relatedArticles($preview);
 
         return view('public.blog.show', [
             'article' => $preview,
+            'relatedArticles' => $relatedArticles,
             'isPreview' => true,
             'previewViewport' => $previewViewport,
         ]);
+    }
+
+    private function relatedArticles(CentralArticle $article): Collection
+    {
+        $tags = collect($article->tags ?? [])
+            ->filter(fn ($tag): bool => is_string($tag) && trim($tag) !== '')
+            ->unique()
+            ->values();
+        $related = collect();
+
+        if (filled($article->category) || $tags->isNotEmpty()) {
+            $related = CentralArticle::query()
+                ->published()
+                ->where('id', '!=', $article->getKey())
+                ->where(function ($query) use ($article, $tags): void {
+                    if (filled($article->category)) {
+                        $query->orWhere('category', $article->category);
+                    }
+
+                    foreach ($tags as $tag) {
+                        $query->orWhereJsonContains('tags', $tag);
+                    }
+                })
+                ->with('featuredMedia')
+                ->latest('published_at')
+                ->limit(3)
+                ->get();
+        }
+
+        $remaining = 3 - $related->count();
+
+        if ($remaining <= 0) {
+            return $related;
+        }
+
+        $relatedIds = $related->pluck('id')->all();
+        $recent = CentralArticle::query()
+            ->published()
+            ->where('id', '!=', $article->getKey())
+            ->when($relatedIds !== [], fn ($query) => $query->whereNotIn('id', $relatedIds))
+            ->with('featuredMedia')
+            ->latest('published_at')
+            ->limit($remaining)
+            ->get();
+
+        return $related->concat($recent)->values();
     }
 
     private function ensureCentralHost(): void

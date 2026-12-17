@@ -20,11 +20,11 @@ class CentralArticle extends Model implements HasRichContent
 
     protected $fillable = [
         'title', 'slug', 'excerpt', 'content', 'featured_image_url', 'featured_alt_text', 'featured_media_id', 'status', 'editor_revision',
-        'published_at', 'meta_title', 'meta_description',
+        'published_at', 'meta_title', 'meta_description', 'category', 'tags',
         'created_by_user_id', 'updated_by_user_id', 'published_by_user_id',
         'draft_title', 'draft_slug', 'draft_excerpt', 'draft_content',
         'draft_featured_image_url', 'draft_featured_alt_text', 'draft_featured_media_id', 'draft_featured_media_cleared', 'draft_meta_title', 'draft_meta_description',
-        'draft_updated_at', 'draft_updated_by_user_id',
+        'draft_category', 'draft_category_cleared', 'draft_tags', 'draft_updated_at', 'draft_updated_by_user_id',
     ];
 
     protected function casts(): array
@@ -33,6 +33,9 @@ class CentralArticle extends Model implements HasRichContent
             'published_at' => 'datetime',
             'draft_updated_at' => 'datetime',
             'draft_featured_media_cleared' => 'boolean',
+            'draft_category_cleared' => 'boolean',
+            'tags' => 'array',
+            'draft_tags' => 'array',
         ];
     }
 
@@ -74,7 +77,10 @@ class CentralArticle extends Model implements HasRichContent
             || $this->draft_content !== null
             || $this->draft_featured_alt_text !== null
             || $this->draft_featured_media_id !== null
-            || (bool) $this->draft_featured_media_cleared;
+            || (bool) $this->draft_featured_media_cleared
+            || $this->draft_category !== null
+            || (bool) $this->draft_category_cleared
+            || $this->draft_tags !== null;
     }
 
     public function mediaReferences(): HasMany
@@ -142,6 +148,8 @@ class CentralArticle extends Model implements HasRichContent
                 : ($this->draft_featured_media_id ?? $this->featured_media_id),
             'meta_title' => $this->draft_meta_title ?? $this->meta_title,
             'meta_description' => $this->draft_meta_description ?? $this->meta_description,
+            'category' => $this->draft_category_cleared ? null : ($this->draft_category ?? $this->category),
+            'tags' => $this->draft_tags ?? $this->tags ?? [],
         ];
     }
 

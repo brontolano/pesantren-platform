@@ -21,6 +21,8 @@ class CentralArticleRevisionService
             'featured_media_id' => $article->featured_media_id,
             'meta_title' => $article->meta_title,
             'meta_description' => $article->meta_description,
+            'category' => $article->category,
+            'tags' => $article->tags ?? [],
         ];
 
         $payload['status'] = $article->status;

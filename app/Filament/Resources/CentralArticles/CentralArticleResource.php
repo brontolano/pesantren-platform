@@ -235,6 +235,8 @@ class CentralArticleResource extends Resource
                             'featured_media_id' => $payload['featured_media_id'],
                             'meta_title' => $payload['meta_title'],
                             'meta_description' => $payload['meta_description'],
+                            'category' => $payload['category'] ?? null,
+                            'tags' => $payload['tags'] ?? [],
                             'published_at' => $record->published_at ?? now(),
                             'published_by_user_id' => auth()->id(),
                             'updated_by_user_id' => auth()->id(),
@@ -248,6 +250,9 @@ class CentralArticleResource extends Resource
                             'draft_featured_media_cleared' => false,
                             'draft_meta_title' => null,
                             'draft_meta_description' => null,
+                            'draft_category' => null,
+                            'draft_category_cleared' => false,
+                            'draft_tags' => null,
                             'draft_updated_at' => null,
                             'draft_updated_by_user_id' => null,
                         ])->save();

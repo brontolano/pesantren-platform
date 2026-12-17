@@ -31,6 +31,17 @@
         .central-article-excerpt{color:#52665e;font-size:1.2rem}.central-article-content{margin-top:2.5rem;white-space:pre-line;line-height:1.85}
         .central-article-cover{margin:2rem 0 0}.central-article-cover img{display:block;width:100%;max-height:480px;object-fit:cover;border-radius:20px}
         .central-article-content .central-media{margin:2rem 0}.central-article-content .central-media img,.central-article-content .central-media video{display:block;width:100%;height:auto;border-radius:16px}.central-article-content .central-media audio{width:100%}.central-article-content .central-media figcaption{margin-top:.5rem;color:#52665e;font-size:.9rem}.central-article-content iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:2rem 0}
+        .central-article-taxonomy{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:2rem;padding-top:1.25rem;border-top:1px solid #d8e4dc}
+        .central-article-taxonomy-group{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}.central-article-taxonomy-label{color:#52665e;font-size:.85rem;font-weight:700}
+        .central-article-chip{display:inline-flex;align-items:center;border:1px solid #d8e4dc;border-radius:999px;background:#f4faf6;padding:.35rem .7rem;color:#087653;font-size:.85rem;font-weight:650}
+        .central-article-related{margin-top:3rem;padding-top:2rem;border-top:1px solid #d8e4dc}.central-article-related h2{margin:0;font-size:clamp(1.5rem,3vw,2rem)}
+        .central-article-related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem;margin-top:1.25rem}
+        .central-article-related-card{overflow:hidden;border:1px solid #d8e4dc;border-radius:16px;background:#fff;color:inherit}
+        .central-article-related-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eef5ef}
+        .central-article-related-body{padding:1rem}.central-article-related-date{margin:0;color:#087653;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+        .central-article-related-card h3{margin:.5rem 0;font-size:1.08rem;line-height:1.35}.central-article-related-card a{color:inherit;text-decoration:none}
+        .central-article-related-card a:hover,.central-article-related-card a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+        .central-article-related-card p:last-child{margin-bottom:0;color:#52665e}
         .central-article-back{display:inline-block;margin-top:2rem;color:#087653;font-weight:700}
     </style>
 </head>
@@ -55,6 +66,37 @@
             </figure>
         @endif
         <div class="central-article-content">{!! \App\Services\CentralArticleContentRenderer::render($article, $article->content) !!}</div>
+        @if (filled($article->category) || ! empty($article->tags))
+            <section class="central-article-taxonomy" aria-label="Kategori dan tag artikel">
+                @if (filled($article->category))
+                    <div class="central-article-taxonomy-group"><span class="central-article-taxonomy-label">Kategori</span><span class="central-article-chip">{{ $article->category }}</span></div>
+                @endif
+                @if (! empty($article->tags))
+                    <div class="central-article-taxonomy-group"><span class="central-article-taxonomy-label">Tag</span>@foreach ($article->tags as $tag)<span class="central-article-chip">{{ $tag }}</span>@endforeach</div>
+                @endif
+            </section>
+        @endif
+        @if (($relatedArticles ?? collect())->isNotEmpty())
+            <section class="central-article-related" aria-labelledby="central-related-heading">
+                <h2 id="central-related-heading">Artikel terkait</h2>
+                <div class="central-article-related-grid">
+                    @foreach ($relatedArticles as $relatedArticle)
+                        <article class="central-article-related-card">
+                            @if ($relatedArticle->featuredImageUrl())
+                                <a href="{{ route('public.blog.show', $relatedArticle->slug) }}" aria-label="Baca {{ $relatedArticle->title }}">
+                                    <img src="{{ $relatedArticle->featuredImageUrl() }}" alt="{{ $relatedArticle->featuredImageAltText() }}" loading="lazy">
+                                </a>
+                            @endif
+                            <div class="central-article-related-body">
+                                <p class="central-article-related-date">{{ $relatedArticle->published_at?->translatedFormat('d F Y') }}</p>
+                                <h3><a href="{{ route('public.blog.show', $relatedArticle->slug) }}">{{ $relatedArticle->title }}</a></h3>
+                                @if ($relatedArticle->excerpt)<p>{{ $relatedArticle->excerpt }}</p>@endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
         <a class="central-article-back" href="{{ route('public.blog.index') }}">← Kembali ke blog</a>
     </main>
     @include('partials.public-footer')

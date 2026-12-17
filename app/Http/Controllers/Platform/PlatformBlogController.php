@@ -126,6 +126,9 @@ final class PlatformBlogController extends Controller
                 'draft_featured_media_cleared' => $fields['featured_media_id'] === null,
                 'draft_meta_title' => $fields['meta_title'],
                 'draft_meta_description' => $fields['meta_description'],
+                'draft_category' => $fields['category'],
+                'draft_category_cleared' => $fields['category'] === null,
+                'draft_tags' => $fields['tags'],
                 'draft_updated_at' => now(),
                 'draft_updated_by_user_id' => $user->getKey(),
                 'updated_by_user_id' => $user->getKey(),
@@ -173,6 +176,8 @@ final class PlatformBlogController extends Controller
             'featured_media_id' => $article->featured_media_id,
             'meta_title' => $article->meta_title,
             'meta_description' => $article->meta_description,
+            'category' => $article->category,
+            'tags' => $article->tags ?? [],
         ];
         $this->assertPublicationData([...$payload, 'status' => 'published']);
         app(CentralMediaLibrary::class)->assertPublishableContent($payload['content'] ?? null, isset($payload['featured_media_id']) ? (int) $payload['featured_media_id'] : null);
@@ -186,6 +191,8 @@ final class PlatformBlogController extends Controller
             'featured_media_id' => $payload['featured_media_id'],
             'meta_title' => $payload['meta_title'],
             'meta_description' => $payload['meta_description'],
+            'category' => $payload['category'] ?? null,
+            'tags' => $payload['tags'] ?? [],
             'status' => 'published',
             'published_at' => $article->published_at ?: now(),
             'published_by_user_id' => $user->getKey(),
@@ -200,6 +207,9 @@ final class PlatformBlogController extends Controller
             'draft_featured_media_cleared' => false,
             'draft_meta_title' => null,
             'draft_meta_description' => null,
+            'draft_category' => null,
+            'draft_category_cleared' => false,
+            'draft_tags' => null,
             'draft_updated_at' => null,
             'draft_updated_by_user_id' => null,
         ])->save();
@@ -304,7 +314,7 @@ final class PlatformBlogController extends Controller
         $payload = $article === null ? [
             'title' => '', 'slug' => '', 'excerpt' => '', 'content' => '<p></p>',
             'featured_image_url' => null, 'featured_alt_text' => '', 'featured_media_id' => null,
-            'meta_title' => '', 'meta_description' => '',
+            'meta_title' => '', 'meta_description' => '', 'category' => '', 'tags' => [],
         ] : ($article->status === 'published' ? $article->draftPayload() : [
             'title' => $article->title,
             'slug' => $article->slug,
@@ -315,6 +325,8 @@ final class PlatformBlogController extends Controller
             'featured_media_id' => $article->featured_media_id,
             'meta_title' => $article->meta_title,
             'meta_description' => $article->meta_description,
+            'category' => $article->category,
+            'tags' => $article->tags ?? [],
         ]);
 
         return Inertia::render('Platform/BlogEditor', [
@@ -371,6 +383,9 @@ final class PlatformBlogController extends Controller
             'featured_media_id' => ['nullable', 'integer', 'exists:central_media_files,id'],
             'meta_title' => ['nullable', 'string', 'max:70'],
             'meta_description' => ['nullable', 'string', 'max:160'],
+            'category' => ['nullable', 'string', 'max:100'],
+            'tags' => ['nullable', 'array', 'max:10'],
+            'tags.*' => ['string', 'max:48'],
             'editor_loaded_at' => ['nullable', 'string'],
         ]);
     }
@@ -391,6 +406,14 @@ final class PlatformBlogController extends Controller
             'featured_media_id' => filled($data['featured_media_id'] ?? null) ? (int) $data['featured_media_id'] : null,
             'meta_title' => filled($data['meta_title'] ?? null) ? trim((string) $data['meta_title']) : null,
             'meta_description' => filled($data['meta_description'] ?? null) ? trim((string) $data['meta_description']) : null,
+            'category' => filled($data['category'] ?? null) ? Str::squish((string) $data['category']) : null,
+            'tags' => collect($data['tags'] ?? [])
+                ->map(fn ($tag): string => Str::lower(Str::squish((string) $tag)))
+                ->filter()
+                ->unique()
+                ->take(10)
+                ->values()
+                ->all(),
         ];
     }
 
