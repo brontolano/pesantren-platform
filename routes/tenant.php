@@ -87,7 +87,6 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Modules\CMS\Http\Controllers\ArticleDetailController;
 use Modules\CMS\Http\Controllers\CommentController;
-use Modules\CMS\Http\Controllers\SitemapController;
 use Modules\Keuangan\Models\Donasi;
 use Modules\Payroll\Models\Employee;
 use Modules\Payroll\Models\KontrakKerja;
@@ -454,8 +453,6 @@ Route::middleware([
     })->middleware('auth')->name('tenant.sarpras.area-piket.cetak-qr');
 
     Route::get('/artikel/{slug}', ArticleDetailController::class)->name('tenant.cms.articles.show');
-    Route::get('/sitemap.xml', SitemapController::class)->name('tenant.cms.sitemap');
-
     // 1-aplikasi (Fase 4 fondasi) — PWA scope ROOT "/": manifest + ikon untuk
     // SELURUH aplikasi (Beranda publik/Jemaah) agar installable & jadi dasar TWA
     // root per tenant. Publik, pasif (JSON/SVG). Service worker root menyusul

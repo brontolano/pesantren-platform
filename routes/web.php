@@ -50,6 +50,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\QueryException;
 use Modules\CMS\Http\Controllers\AppShellController;
 use Modules\CMS\Http\Controllers\EmbedWidgetController;
+use Modules\CMS\Http\Controllers\SitemapController;
 use Modules\CMS\Http\Controllers\TenantLandingPageController;
 use Modules\PPDB\Http\Controllers\PpdbFileController;
 use Modules\PPDB\Http\Middleware\FrameAncestorsPpdb;
@@ -582,23 +583,24 @@ Route::get('/robots.txt', function () {
 })->name('seo.robots');
 
 Route::get('/sitemap.xml', function () {
+    if (! in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
+        return app(SitemapController::class)();
+    }
+
     $host = request()->getSchemeAndHttpHost();
     $now = now()->toAtomString();
-    $urls = ['/'];
-    if (in_array(request()->getHost(), config('tenancy.central_domains', []), true)) {
-        $urls = array_merge($urls, [
-            '/peta-situs',
-            '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
-            '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
-            '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
-            '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
-            '/crm', '/koperasi', '/file_storage', '/ai', '/chat',
-            '/blog',
-        ]);
-        $centralConnection = config('tenancy.database.central_connection', config('database.default'));
-        if (Schema::connection($centralConnection)->hasTable('central_articles')) {
-            $urls = array_merge($urls, CentralArticle::query()->published()->pluck('slug')->map(fn (string $slug): string => '/blog/'.rawurlencode($slug))->all());
-        }
+    $urls = [
+        '/', '/peta-situs',
+        '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
+        '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
+        '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
+        '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
+        '/crm', '/koperasi', '/file_storage', '/ai', '/chat',
+        '/blog',
+    ];
+    $centralConnection = config('tenancy.database.central_connection', config('database.default'));
+    if (Schema::connection($centralConnection)->hasTable('central_articles')) {
+        $urls = array_merge($urls, CentralArticle::query()->published()->pluck('slug')->map(fn (string $slug): string => '/blog/'.rawurlencode($slug))->all());
     }
     $entries = collect($urls)->unique()->map(fn (string $path) => "<url><loc>{$host}{$path}</loc><lastmod>{$now}</lastmod><changefreq>weekly</changefreq><priority>".($path === '/' ? '1.0' : '0.7').'</priority></url>')->implode('');
     $xml = '<?xml version="1.0" encoding="UTF-8"?>'
