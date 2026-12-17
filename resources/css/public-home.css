@@ -2185,20 +2185,6 @@ summary span {
 .landing-module-bento-wide > div:first-child > p:last-child { max-width: 470px; margin: 0; color: #f7f1e7b8; line-height: 1.55; }
 .landing-module-bento-mascot { display: flex; align-items: end; justify-content: end; min-height: 250px; }
 .landing-module-bento-mascot img { display: block; width: min(100%, 420px); height: auto; max-height: 390px; object-fit: contain; object-position: bottom right; }
-.landing-module-preview { max-width: 1120px; margin: 54px auto 0; padding: 30px; border: 1px solid #ffffff20; border-radius: 20px; background: #292f2d; }
-.landing-module-preview-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
-.landing-module-preview-heading .eyebrow { margin: 0 0 8px; color: #8ed7bd; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
-.landing-module-preview-heading h3 { max-width: 540px; margin: 0; color: #f7f4ed; font: 700 clamp(23px, 3vw, 34px)/1.08 var(--display); letter-spacing: -.04em; }
-.landing-module-preview-heading > p { max-width: 390px; margin: 0; color: #c8d0ca; font-size: 13px; line-height: 1.55; }
-.landing-module-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.landing-module-preview-card { display: grid; align-content: start; gap: 8px; min-height: 132px; padding: 17px; border: 1px solid #ffffff20; border-radius: 13px; color: inherit; text-decoration: none; transition: border-color .18s ease, background .18s ease; }
-.landing-module-preview-card:hover, .landing-module-preview-card:focus-visible { border-color: #8ed7bd; background: #ffffff08; }
-.landing-module-preview-card span { color: #f7f4ed; font-size: 15px; font-weight: 800; }
-.landing-module-preview-card strong { width: fit-content; padding: 5px 8px; border-radius: 99px; background: #ffffff12; color: #b9e9d6; font-size: 10px; }
-.landing-module-preview-card small { color: #c8d0ca; font-size: 11px; line-height: 1.45; }
-.landing-module-preview-link { display: inline-flex; min-height: 36px; align-items: center; gap: 6px; margin-top: 18px; color: #a9e3cc; font-size: 12px; font-weight: 800; text-decoration: none; }
-.landing-module-preview-link:hover, .landing-module-preview-link:focus-visible { color: #fff; }
-
 /* Module showcase: one dark stage with an app-gallery rhythm. */
 .landing-module { background: #202423; color: #f7f4ed; }
 .landing-module-heading { display: block; max-width: 760px; margin-inline: auto; text-align: center; }
@@ -2233,8 +2219,6 @@ summary span {
 .landing-module-bento-mascot img { width: min(100%, 360px); max-height: 390px; filter: drop-shadow(0 18px 22px #07100c44); }
 @media (max-width: 900px) {
     .landing-module-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 18px; }
-    .landing-module-preview-heading { display: grid; }
-    .landing-module-preview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
     .landing-module-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 12px; }
@@ -2242,9 +2226,6 @@ summary span {
     .landing-module-bento-wide { min-height: 0; padding: 30px 22px 0; overflow: hidden; }
     .landing-module-bento-mascot { position: relative; inset: auto; width: 100%; min-height: 250px; margin-top: 10px; }
     .landing-module-bento-mascot img { width: min(100%, 360px); max-height: 340px; }
-    .landing-module-preview { margin-top: 36px; padding: 20px 16px; }
-    .landing-module-preview-grid { grid-template-columns: 1fr; }
-    .landing-module-preview-card { min-height: auto; }
 }
 @media (max-width: 900px) {
     .landing-module-heading {

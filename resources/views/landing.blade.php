@@ -113,9 +113,6 @@
             ['label' => 'Koperasi & Usaha', 'slug' => 'koperasi-usaha', 'icon' => 'koperasi-usaha.png'],
             ['label' => 'Perpustakaan & Literasi', 'slug' => 'perpustakaan-literasi', 'icon' => 'perpustakaan-literasi.png'],
         ];
-        $landingCatalog = [
-            'core' => ['label' => 'Inti Sistem', 'benefit' => 'Fondasi akses, pengaturan, dan kerja lintas unit.'], 'kesantrian' => ['label' => 'Kesantrian', 'benefit' => 'Data dan layanan santri dalam satu ruang.'], 'keuangan' => ['label' => 'Keuangan', 'benefit' => 'Pencatatan amanah yang mudah ditinjau.'], 'notifikasi' => ['label' => 'Notifikasi WA', 'benefit' => 'Informasi penting sampai pada waktunya.'], 'cms' => ['label' => 'Website & CMS', 'benefit' => 'Wajah publik lembaga yang mudah dikelola.'], 'ppdb' => ['label' => 'PPDB', 'benefit' => 'Penerimaan peserta didik yang lebih tertata.'], 'portal_wali' => ['label' => 'Portal Wali', 'benefit' => 'Jembatan informasi lembaga dan keluarga.'], 'crm' => ['label' => 'CRM & Penawaran', 'benefit' => 'Relasi donatur, jemaah, dan mitra terawat.'], 'akademik' => ['label' => 'Akademik', 'benefit' => 'Ruang belajar yang memiliki arah.'], 'tahfidz' => ['label' => 'Tahfidz', 'benefit' => 'Setoran dan murojaah lebih terpantau.'], 'mutu' => ['label' => 'Mutu / SYAMIL', 'benefit' => 'Kebiasaan mutu tumbuh dari data yang rapi.'], 'asrama' => ['label' => 'Asrama', 'benefit' => 'Kehidupan asrama dan perizinan lebih terarah.'], 'kesehatan' => ['label' => 'Kesehatan & Konseling', 'benefit' => 'Layanan kesehatan hadir dengan konteks.'], 'kegiatan' => ['label' => 'Kegiatan & Perizinan', 'benefit' => 'Agenda dan izin bergerak dalam satu alur.'], 'ledger' => ['label' => 'Buku Besar', 'benefit' => 'Akuntansi yang dapat ditelusuri.'], 'pajak' => ['label' => 'Pajak', 'benefit' => 'Kepatuhan administratif lebih siap.'], 'payroll' => ['label' => 'Payroll', 'benefit' => 'Penggajian tim tercatat dengan tertib.'], 'pembiayaan' => ['label' => 'Pembiayaan', 'benefit' => 'Rencana cicilan dan pembiayaan lebih jelas.'], 'pengadaan' => ['label' => 'Pengadaan', 'benefit' => 'Kebutuhan barang mengikuti prioritas.'], 'koperasi' => ['label' => 'Koperasi / POS', 'benefit' => 'Unit usaha bertumbuh dengan catatan yang rapi.'], 'file_storage' => ['label' => 'File Storage', 'benefit' => 'Arsip lembaga tersusun dan mudah dicari.'], 'ai' => ['label' => 'AI Khadim Digital', 'benefit' => 'Bantuan digital dengan tata kelola yang jelas.'],
-        ];
     @endphp
     <div class="landing-module-bento">
         @foreach ($landingGroups as $groupIndex => $group)
@@ -146,22 +143,6 @@
         </article>
     </div>
 
-    <section class="landing-module-preview" aria-labelledby="landing-module-preview-title">
-        <div class="landing-module-preview-heading">
-            <div><p class="eyebrow">ROADMAP MODUL</p><h3 id="landing-module-preview-title">Ruang kerja yang dapat direncanakan bertahap.</h3></div>
-            <p>Contoh di bawah adalah gambaran arah produk. Statusnya masih perlu divalidasi dan bukan janji siap produksi atau siap pilot.</p>
-        </div>
-        <div class="landing-module-preview-grid">
-            @foreach (array_slice($landingCatalog, 0, 6, true) as $slug => $module)
-                <a class="landing-module-preview-card" href="{{ url('/modul/'.$slug) }}">
-                    <span>{{ $module['label'] }}</span>
-                    <strong>Roadmap — perlu validasi</strong>
-                    <small>{{ $module['benefit'] }}</small>
-                </a>
-            @endforeach
-        </div>
-        <a class="landing-module-preview-link" href="{{ url('/jelajahi-platform#ruang') }}">Lihat katalog roadmap <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
-    </section>
 </section>
 
 <section class="landing-cta" aria-labelledby="landing-cta-title">
