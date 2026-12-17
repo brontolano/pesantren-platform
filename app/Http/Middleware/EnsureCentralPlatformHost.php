@@ -21,7 +21,6 @@ class EnsureCentralPlatformHost
         $centralSurfaces = [
             'platform', 'platform/*',
             'jelajahi-platform',
-            'peta-situs',
             'tentang', 'kontak', 'cara-kerja', 'untuk-lembaga', 'layanan',
             'status-layanan', 'bantuan', 'keamanan-privasi',
             'privasi', 'ketentuan', 'aksesibilitas',

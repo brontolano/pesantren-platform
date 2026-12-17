@@ -1,10 +1,10 @@
-# Peta Situs Pesantren.online
+# Inventaris Halaman Pesantren.online
 
-Dokumen ini mencatat struktur halaman publik dan Panel Admin Pusat yang berlaku.
+Dokumen ini menyimpan inventaris internal halaman publik dan Panel Admin Pusat; dokumen ini bukan halaman atau menu aplikasi.
+
+Halaman HTML `/peta-situs` dan `/platform/peta-situs` sudah dihapus. Endpoint teknis `/sitemap.xml` dikelola terpisah.
 
 ## Website resmi
-
-Rute halaman: `/peta-situs` — hanya tersedia pada domain pusat.
 
 ```text
 .
@@ -43,22 +43,18 @@ Rute halaman: `/peta-situs` — hanya tersedia pada domain pusat.
 │   ├── Kebijakan privasi (/kebijakan-privasi)
 │   ├── Kebijakan cookie (/cookie-policy)
 │   └── Panduan brand (/brand)
-├── Artikel
+└── Artikel
 │   ├── Blog (/blog)
 │   └── Artikel terbit (/blog/{slug})
-└── Peta situs (/peta-situs)
 ```
 
 Semua entri katalog modul diberi keterangan **“Roadmap · perlu validasi”** agar tidak dianggap sebagai klaim kesiapan produksi.
 
 ## Panel Admin Pusat
 
-Rute halaman: `/platform/peta-situs` — memerlukan autentikasi dan domain pusat.
-
 ```text
 /platform
 ├── Beranda (/platform)
-├── Peta Situs (/platform/peta-situs)
 ├── Operasional
 │   ├── Mitra (/platform/tenants)
 │   ├── Katalog Modul (/platform/katalog-modul)
@@ -81,10 +77,8 @@ Rute halaman: `/platform/peta-situs` — memerlukan autentikasi dan domain pusat
     └── Peran & Izin (/platform/roles)
 ```
 
-Peta panel mengikuti filter izin akun. Setiap pengguna hanya melihat tautan yang tersedia untuk perannya.
+Navigasi panel tetap mengikuti filter izin akun. Setiap pengguna hanya melihat tautan yang tersedia untuk perannya.
 
-## Catatan mockup
+## Catatan inventaris
 
-Alamat panel yang tampak di bilah browser mockup hanya ilustrasi. Rute implementasi panel yang benar adalah `/platform/peta-situs`.
-
-Irisan ini mendukung penemuan halaman pada `WEB-01` serta akses keyboard dan tata letak responsif pada `WEB-04` dalam `PRD-REDESIGN-PESANTREN-ONLINE.md`.
+Daftar ini adalah referensi struktur, bukan halaman hidup atau menu. Cocokkan setiap rute dengan implementasi sebelum menggunakannya sebagai daftar penerimaan.

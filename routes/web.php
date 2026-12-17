@@ -36,13 +36,11 @@ use App\Http\Controllers\Platform\PlatformTenantModuleActivationController;
 use App\Http\Controllers\Platform\PlatformModuleCatalogController;
 use App\Http\Controllers\Platform\PlatformLeadController;
 use App\Http\Controllers\Platform\PlatformAccessController;
-use App\Http\Controllers\Platform\PlatformSiteMapController;
 use App\Http\Controllers\PublicPlatformController;
 use App\Http\Controllers\PlatformSupportAttachmentController;
 use App\Models\CentralArticle;
 use App\Http\Controllers\TenantWebsiteController;
 use App\Support\KebijakanPrivasiSistem;
-use App\Support\PublicSiteTree;
 use App\Support\TenantBranding;
 use App\Support\TenantLoginDomain;
 use Illuminate\Support\Facades\Route;
@@ -117,10 +115,6 @@ Route::get('/platform', PlatformDashboardController::class)
     // Nama ini dipertahankan sebagai jembatan untuk resource Filament yang
     // masih memanggil PlatformDashboard::getUrl() saat navigasi dibangun.
     ->name('filament.admin.pages.platform-dashboard');
-Route::get('/platform/peta-situs', PlatformSiteMapController::class)
-    ->middleware('auth')
-    ->name('platform.site-map');
-
 // Registry Mitra dan form create/edit memakai shell Tema 1. Data, status, dan
 // audit tetap melalui model pusat serta gerbang superadmin; helper/resource
 // Filament lama hanya dipertahankan sebagai bridge kompatibilitas domain.
@@ -493,14 +487,6 @@ Route::patch('/platform/central-media-settings', [PlatformMediaSettingsControlle
     ->middleware('auth')
     ->name('platform.media-settings.update');
 
-// Halaman informasi publik memakai URL terpisah agar tidak menimpa route root
-// panel admin.
-Route::get('/peta-situs', function () {
-    abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
-
-    return view('public.site-map', ['groups' => PublicSiteTree::groups()]);
-})->name('public.site-map');
-
 Route::get('/jelajahi-platform', function () {
     abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
@@ -590,7 +576,7 @@ Route::get('/sitemap.xml', function () {
     $host = request()->getSchemeAndHttpHost();
     $now = now()->toAtomString();
     $urls = [
-        '/', '/peta-situs',
+        '/',
         '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
         '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
         '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
