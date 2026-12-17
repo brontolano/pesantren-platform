@@ -1,6 +1,6 @@
-# Paket Editorial: 9 Draf Artikel Blog Pusat Pesantren.online
+# Paket Editorial: 9 Artikel Blog Pusat Pesantren.online
 
-**Status:** draf editorial untuk ditinjau dan diisi ke CMS oleh tim. Alt sampul di bawah bersifat sementara.
+**Status:** paket sumber editorial untuk CMS pusat. Isi HTML dan metadata terbit tersedia di `database/content/blog-pusat-9.json`; sembilan sampul final berada di `public/assets/blog/covers/`.
 
 **Batas editorial internal — jangan tayangkan sebagai artikel:** Paket ini memakai arah edukasi praktis tentang tata kelola digital lembaga. Pesantren.online disebut hanya dalam konteks panduan umum, bukan sebagai klaim bahwa fitur tertentu sudah tersedia. PRD baru menempatkan website pusat dan panel admin pusat sebagai fokus tahap ini; demo ditunda dan pengembangan modul tenant belum disetujui. Hindari menambahkan harga, statistik, SLA, kepatuhan, testimoni, pengalaman pelanggan, aturan hukum, atau status fitur tanpa sumber dan persetujuan yang dapat diperiksa. Artikel tidak meminta atau memuat data santri.
 
