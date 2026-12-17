@@ -266,3 +266,53 @@
 @media (prefers-reduced-motion: reduce) {
     .platform-app *, .platform-app *::before, .platform-app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Keep the central dashboard readable when partner names and health details grow. */
+.platform-dashboard-tenant-panel .platform-panel-header { align-items: center; }
+.platform-dashboard-tenant-panel .platform-segmented { flex: 0 0 auto; }
+.platform-dashboard-tenant-panel .platform-segmented button { min-height: 40px; padding: 8px 13px; }
+.platform-dashboard-tenant-panel .platform-segmented button:focus-visible { outline: 2px solid var(--platform-green); outline-offset: 2px; }
+.platform-dashboard-tenant-table { min-width: 820px; table-layout: fixed; }
+.platform-dashboard-tenant-col-name { width: 26%; }
+.platform-dashboard-tenant-col-status { width: 11%; }
+.platform-dashboard-tenant-col-domain { width: 20%; }
+.platform-dashboard-tenant-col-issues { width: 16%; }
+.platform-dashboard-tenant-col-visit { width: 19%; }
+.platform-dashboard-tenant-col-action { width: 8%; }
+.platform-dashboard-tenant-table th,
+.platform-dashboard-tenant-table td { padding-right: 14px; padding-left: 14px; vertical-align: middle; line-height: 1.4; }
+.platform-dashboard-tenant-table th { white-space: normal; }
+.platform-dashboard-tenant-table .platform-tenant-name { min-width: 0; gap: 8px; }
+.platform-dashboard-tenant-table .platform-tenant-name strong { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.platform-dashboard-tenant-table .platform-domain { max-width: none; }
+.platform-issue-summary { display: grid; gap: 3px; line-height: 1.3; }
+.platform-issue-summary strong { color: #a75c29; font-size: 11px; }
+.platform-issue-summary small { color: #b67832; font-size: 10px; overflow-wrap: anywhere; }
+.platform-dashboard-tenant-panel .platform-row-action { width: 38px; height: 38px; flex: 0 0 auto; }
+.platform-dashboard-tenant-panel .platform-row-action .platform-svg-icon { width: 16px; height: 16px; }
+
+.platform-panel--health .platform-health-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 68px; padding: 10px 0; }
+.platform-health-copy { min-width: 0; }
+.platform-health-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; margin-bottom: 3px; }
+.platform-health-heading strong { min-width: 0; flex: 1; }
+.platform-health-heading em { flex: 0 0 auto; font-size: 10px; font-style: normal; font-weight: 800; white-space: nowrap; }
+.platform-health-copy .platform-health-detail,
+.platform-health-copy .platform-health-source { display: block; overflow: hidden; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.platform-health-copy .platform-health-detail { color: #62766c; font-size: 10px; }
+.platform-health-copy .platform-health-source { color: #94a49b; font-size: 9px; }
+.platform-health-action { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 9px; border: 1px solid #dcebe0; border-radius: 9px; background: #f6faf7; color: var(--platform-green); font-size: 9px; font-weight: 800; line-height: 1; text-decoration: none; white-space: nowrap; }
+.platform-health-action:hover { border-color: #bdd9c6; background: #edf6f0; color: var(--platform-green-deep); }
+.platform-health-action:focus-visible { outline: 2px solid var(--platform-green); outline-offset: 2px; }
+.platform-health-action .platform-svg-icon { width: 13px; height: 13px; }
+
+@media (max-width: 600px) {
+    .platform-dashboard-tenant-panel .platform-panel-header { align-items: stretch; flex-direction: column; gap: 12px; }
+    .platform-dashboard-tenant-panel .platform-segmented { display: flex; width: 100%; overflow-x: auto; }
+    .platform-dashboard-tenant-panel .platform-segmented button { min-width: 0; flex: 1 1 0; }
+    .platform-dashboard-tenant-table { min-width: 0; table-layout: auto; }
+    .platform-dashboard-tenant-panel .platform-dashboard-tenant-table td { padding: 8px 0; }
+    .platform-dashboard-tenant-panel .platform-row-action { width: 44px; height: 44px; }
+    .platform-dashboard-tenant-panel .platform-row-action .platform-svg-icon { width: 18px; height: 18px; }
+    .platform-panel--health .platform-health-row { grid-template-columns: 8px minmax(0, 1fr); align-items: start; gap: 8px 10px; padding: 12px 0; }
+    .platform-health-action { grid-column: 2; justify-self: start; min-height: 40px; margin-top: 2px; padding: 0 11px; font-size: 10px; }
+}

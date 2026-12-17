@@ -123,25 +123,33 @@ function issueLabel(issue) {
                 </section>
 
                 <section class="platform-content-grid">
-                    <div class="platform-panel platform-panel--wide">
+                    <div class="platform-panel platform-panel--wide platform-dashboard-tenant-panel">
                         <div class="platform-panel-header">
                             <div><p class="platform-eyebrow">Peta mitra</p><h2>Yang perlu perhatian</h2></div>
                             <div class="platform-segmented" role="tablist" aria-label="Filter mitra">
-                                <button type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'semua'" :class="{ 'is-active': activeSection === 'semua' }" @click="activeSection = 'semua'">Semua mitra</button>
-                                <button type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'attention'" :class="{ 'is-active': activeSection === 'attention' }" @click="activeSection = 'attention'">Perlu perhatian</button>
+                                <button id="platform-tenants-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'semua'" :class="{ 'is-active': activeSection === 'semua' }" @click="activeSection = 'semua'">Semua mitra</button>
+                                <button id="platform-attention-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'attention'" :class="{ 'is-active': activeSection === 'attention' }" @click="activeSection = 'attention'">Perlu perhatian</button>
                             </div>
                         </div>
-                        <div id="platform-tenant-list" class="platform-table-wrap platform-dashboard-tenant-table-wrap" role="tabpanel">
+                        <div id="platform-tenant-list" class="platform-table-wrap platform-dashboard-tenant-table-wrap" role="tabpanel" :aria-labelledby="activeSection === 'semua' ? 'platform-tenants-tab' : 'platform-attention-tab'">
                             <table class="platform-table platform-dashboard-tenant-table">
+                                <colgroup>
+                                    <col class="platform-dashboard-tenant-col-name" />
+                                    <col class="platform-dashboard-tenant-col-status" />
+                                    <col class="platform-dashboard-tenant-col-domain" />
+                                    <col class="platform-dashboard-tenant-col-issues" />
+                                    <col class="platform-dashboard-tenant-col-visit" />
+                                    <col class="platform-dashboard-tenant-col-action" />
+                                </colgroup>
                                 <thead><tr><th scope="col">Mitra</th><th scope="col">Status</th><th scope="col">Domain</th><th scope="col">Kendala aktif</th><th scope="col">Kunjungan berikutnya</th><th scope="col"><span class="platform-sr-only">Aksi</span></th></tr></thead>
                                 <tbody>
                                     <tr v-for="tenant in displayedTenants.slice(0, 8)" :key="tenant.id">
                                         <td data-label="Mitra"><div class="platform-tenant-name"><span class="platform-avatar platform-avatar--tenant">{{ tenant.name?.slice(0, 1) }}</span><strong>{{ tenant.name }}</strong></div></td>
                                         <td data-label="Status"><span class="platform-status" :class="tenant.status === 'active' ? 'is-ok' : 'is-neutral'"><i></i>{{ tenant.status_label }}</span></td>
                                         <td data-label="Domain"><span class="platform-domain">{{ tenant.primary_domain || 'Belum ada domain' }}</span></td>
-                                        <td data-label="Kendala"><span v-if="tenant.issues?.length" class="platform-issue-count">{{ tenant.issues.length }} kendala · {{ issueLabel(tenant.issues[0]) }}</span><span v-else class="platform-muted">Tidak ada</span></td>
+                                        <td data-label="Kendala"><span v-if="tenant.issues?.length" class="platform-issue-summary"><strong>{{ tenant.issues.length }} kendala</strong><small>{{ issueLabel(tenant.issues[0]) }}</small></span><span v-else class="platform-muted">Tidak ada</span></td>
                                         <td data-label="Kunjungan"><span v-if="tenant.next_visit">{{ formatDate(tenant.next_visit.scheduled_at) }}</span><span v-else class="platform-muted">Belum dijadwalkan</span></td>
-                                        <td data-label="Aksi"><Link :href="`/platform/tenants/${tenant.id}`" class="platform-row-action" :aria-label="`Buka ${tenant.name}`" prefetch="hover">→</Link></td>
+                                        <td data-label="Aksi"><Link :href="`/platform/tenants/${tenant.id}`" class="platform-row-action" :aria-label="`Buka ${tenant.name}`" prefetch="hover"><PlatformIcon name="arrow" /></Link></td>
                                     </tr>
                                     <tr v-if="!displayedTenants.length"><td colspan="6" class="platform-table-empty">Belum ada data mitra untuk ditampilkan.</td></tr>
                                 </tbody>
@@ -153,7 +161,15 @@ function issueLabel(issue) {
                     <div class="platform-panel platform-panel--health">
                         <div class="platform-panel-header"><div><p class="platform-eyebrow">Kondisi layanan</p><h2>Semua sistem</h2></div><span class="platform-health-ring" :class="{ 'has-attention': attentionCount }">{{ attentionCount ? attentionCount : '✓' }}</span></div>
                         <div class="platform-health-list">
-                            <div v-for="check in checks.slice(0, 7)" :key="check.label" class="platform-health-row"><span class="platform-health-indicator" :class="statusClass(check.status)"></span><span><strong>{{ check.label }}</strong><small>{{ check.detail }}</small><small v-if="check.source">Sumber: {{ check.source }} · {{ formatDate(check.measured_at) }}</small><a v-if="check.action_url" :href="check.action_url">Tindak lanjut →</a></span><em :class="statusClass(check.status)">{{ statusLabel(check.status) }}</em></div>
+                            <div v-for="check in checks.slice(0, 7)" :key="check.label" class="platform-health-row">
+                                <span class="platform-health-indicator" :class="statusClass(check.status)" aria-hidden="true"></span>
+                                <div class="platform-health-copy">
+                                    <div class="platform-health-heading"><strong>{{ check.label }}</strong><em :class="statusClass(check.status)">{{ statusLabel(check.status) }}</em></div>
+                                    <small class="platform-health-detail">{{ check.detail }}</small>
+                                    <small v-if="check.source" class="platform-health-source">Sumber: {{ check.source }} · {{ formatDate(check.measured_at) }}</small>
+                                </div>
+                                <a v-if="check.action_url" class="platform-health-action" :href="check.action_url" :aria-label="`Tindak lanjut: ${check.label}`">Tindak lanjut <PlatformIcon name="arrow" /></a>
+                            </div>
                             <div v-if="!checks.length" class="platform-table-empty">Pemeriksaan belum tersedia.</div>
                         </div>
                         <Link href="/platform/server" class="platform-panel-link" prefetch="hover">Buka pusat server <span>→</span></Link>
