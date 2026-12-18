@@ -41,7 +41,9 @@ final class PlatformTenantModuleActivationController extends Controller
         ]);
         $result = app(PlatformTenantModuleActivationService::class)->sync($tenant, $data['modules'] ?? [], $user);
         $blockedMessage = collect($result['blocked'] ?? [])
-            ->map(fn (array $item): string => $item['label'].' (butuh: '.implode(', ', $item['missing']).')')
+            ->map(fn (array $item): string => ($item['action'] ?? 'enable') === 'disable'
+                ? 'Penonaktifan '.$item['label'].' ditahan; masih dibutuhkan oleh '.implode(', ', $item['dependents'] ?? [])
+                : 'Aktivasi '.$item['label'].' ditahan; prasyarat belum dipilih: '.implode(', ', $item['missing'] ?? []))
             ->implode('; ');
 
         $redirect = redirect()
@@ -51,7 +53,7 @@ final class PlatformTenantModuleActivationController extends Controller
                 : "Aktivasi modul diperbarui: {$result['enabled']} diaktifkan, {$result['disabled']} dinonaktifkan.");
 
         if ($blockedMessage !== '') {
-            $redirect->with('warning', 'Sebagian aktivasi ditahan karena prasyarat belum aktif: '.$blockedMessage.'.');
+            $redirect->with('warning', 'Sebagian perubahan aktivasi ditahan: '.$blockedMessage.'.');
         }
 
         return $redirect;

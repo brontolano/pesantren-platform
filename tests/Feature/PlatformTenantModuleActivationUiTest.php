@@ -119,6 +119,41 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'pajak', 'is_active' => true]);
     }
 
+    public function test_prasyarat_tidak_dapat_dimatikan_selama_modul_turunannya_tetap_aktif(): void
+    {
+        $admin = $this->makeUser('modules-dependency-disable-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'super_admin');
+        $tenant = $this->makeTenant('modules-dependency-disable-'.bin2hex(random_bytes(3)), 'Mitra Prasyarat Modul');
+
+        foreach (['ledger', 'pajak'] as $key) {
+            TenantModule::query()->create([
+                'tenant_id' => $tenant->getKey(),
+                'module_name' => $key,
+                'is_active' => true,
+                'installed_at' => now(),
+                'configured_at' => now(),
+            ]);
+        }
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->patch('/platform/tenants/'.$tenant->getKey().'/modules', [
+                'modules' => ['ledger' => false, 'pajak' => true],
+            ])
+            ->assertRedirect('/platform/tenants/'.$tenant->getKey().'/modules')
+            ->assertSessionHas('warning', fn (string $message): bool => str_contains($message, 'Buku Besar (Akuntansi)') && str_contains($message, 'Pajak'));
+
+        $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'ledger', 'is_active' => true]);
+        $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'pajak', 'is_active' => true]);
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->patch('/platform/tenants/'.$tenant->getKey().'/modules', [
+                'modules' => ['ledger' => false, 'pajak' => false],
+            ])
+            ->assertRedirect('/platform/tenants/'.$tenant->getKey().'/modules');
+
+        $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'ledger', 'is_active' => false]);
+        $this->assertDatabaseHas('tenant_modules', ['tenant_id' => $tenant->getKey(), 'module_name' => 'pajak', 'is_active' => false]);
+    }
+
     private function makeTenant(string $id, string $name): Tenant
     {
         return Tenant::withoutEvents(fn () => Tenant::query()->create([
