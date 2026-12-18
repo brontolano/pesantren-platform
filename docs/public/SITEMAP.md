@@ -16,13 +16,13 @@ Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `t
 
 - `/core`
 - `/kesantrian`
-- `/keuangan`
-- `/notifikasi`
+- `/modul/keuangan`
+- `/modul/notifikasi`
 - `/cms`
-- `/ppdb`
+- `/modul/ppdb`
 - `/portal_wali`
 - `/ledger`
-- `/pajak`
+- `/modul/pajak`
 - `/payroll`
 - `/pembiayaan`
 - `/pengadaan`
@@ -43,4 +43,4 @@ Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `t
 - `/blog`
 - `/blog/{slug}` untuk artikel pusat yang sudah terbit
 
-Alias `/modul/{key}` mengarah ke `/{key}` dengan status 301 dan tidak dimasukkan ke sitemap. Tenant menggunakan sitemap dinamisnya sendiri pada host tenant melalui route tenant `/sitemap.xml`.
+Alias `/modul/{key}` untuk modul yang tidak berbenturan dengan route tenant mengarah ke `/{key}` dengan status 301. `/modul/keuangan`, `/modul/notifikasi`, `/modul/ppdb`, dan `/modul/pajak` menjadi URL kanonis agar tidak mengambil alih route tenant; sitemap hanya memuat URL kanonis. Tenant menggunakan sitemap dinamisnya sendiri pada host tenant melalui route tenant `/sitemap.xml`.

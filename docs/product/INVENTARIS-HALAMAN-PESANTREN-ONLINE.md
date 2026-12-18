@@ -16,13 +16,13 @@ Halaman HTML `/peta-situs`, `/platform/peta-situs`, dan halaman informasi terpis
 ├── Katalog modul · roadmap
 │   ├── Inti Sistem (/core)
 │   ├── Kesantrian (/kesantrian)
-│   ├── Keuangan (/keuangan)
-│   ├── Notifikasi WA (/notifikasi)
+│   ├── Keuangan (/modul/keuangan)
+│   ├── Notifikasi WA (/modul/notifikasi)
 │   ├── Website & CMS (/cms)
-│   ├── PPDB (/ppdb)
+│   ├── PPDB (/modul/ppdb)
 │   ├── Portal Wali (/portal_wali)
 │   ├── Buku Besar (/ledger)
-│   ├── Pajak (/pajak)
+│   ├── Pajak (/modul/pajak)
 │   ├── Payroll (/payroll)
 │   ├── Pembiayaan (/pembiayaan)
 │   ├── Pengadaan (/pengadaan)
@@ -48,7 +48,7 @@ Halaman HTML `/peta-situs`, `/platform/peta-situs`, dan halaman informasi terpis
     └── Artikel terbit (/blog/{slug})
 ```
 
-Contoh alur dan sasaran pengguna dapat menjadi bagian dari halaman aktif; daftar ini tidak menghidupkan kembali route halaman yang dipensiunkan. Seluruh alias katalog `/modul/{key}` mengarah dengan status 301 ke URL kanonis `/{key}`; sitemap dan tautan internal hanya memuat URL kanonis. Entri katalog modul tetap berstatus **“Roadmap · perlu validasi”**.
+Contoh alur dan sasaran pengguna dapat menjadi bagian dari halaman aktif; daftar ini tidak menghidupkan kembali route halaman yang dipensiunkan. Alias katalog `/modul/{key}` untuk slug tanpa benturan route tenant mengarah dengan status 301 ke `/{key}`. Keuangan, Notifikasi WA, PPDB, dan Pajak tetap memakai `/modul/{key}` sebagai URL kanonis agar route tenant tidak tertimpa; sitemap dan tautan internal hanya memuat URL kanonis. Entri katalog modul tetap berstatus **“Roadmap · perlu validasi”**.
 
 ## Panel Admin Pusat
 
