@@ -2,7 +2,7 @@
 
 Dokumen ini menyimpan inventaris internal halaman publik dan Panel Admin Pusat; dokumen ini bukan halaman atau menu aplikasi.
 
-Halaman HTML `/peta-situs` dan `/platform/peta-situs` sudah dihapus. Endpoint teknis `/sitemap.xml` dikelola terpisah.
+Halaman HTML `/peta-situs`, `/platform/peta-situs`, dan halaman informasi terpisah `/cara-kerja`, `/untuk-lembaga`, `/layanan`, `/status-layanan`, `/bantuan`, serta `/aksesibilitas` sudah dipensiunkan. Endpoint teknis `/sitemap.xml` dikelola terpisah. Mockup lama di `assets/peta-situs-pesantren-online.png` adalah arsip desain, bukan tangkapan layar atau rute aktif.
 
 ## Website resmi
 
@@ -44,11 +44,11 @@ Halaman HTML `/peta-situs` dan `/platform/peta-situs` sudah dihapus. Endpoint te
 │   ├── Kebijakan cookie (/cookie-policy)
 │   └── Panduan brand (/brand)
 └── Artikel
-│   ├── Blog (/blog)
-│   └── Artikel terbit (/blog/{slug})
+    ├── Blog (/blog)
+    └── Artikel terbit (/blog/{slug})
 ```
 
-Semua entri katalog modul diberi keterangan **“Roadmap · perlu validasi”** agar tidak dianggap sebagai klaim kesiapan produksi.
+Contoh alur dan sasaran pengguna dapat menjadi bagian dari halaman aktif; daftar ini tidak menghidupkan kembali route halaman yang dipensiunkan. Entri katalog modul tetap berstatus **“Roadmap · perlu validasi”**.
 
 ## Panel Admin Pusat
 
@@ -77,8 +77,4 @@ Semua entri katalog modul diberi keterangan **“Roadmap · perlu validasi”** 
     └── Peran & Izin (/platform/roles)
 ```
 
-Navigasi panel tetap mengikuti filter izin akun. Setiap pengguna hanya melihat tautan yang tersedia untuk perannya.
-
-## Catatan inventaris
-
-Daftar ini adalah referensi struktur, bukan halaman hidup atau menu. Cocokkan setiap rute dengan implementasi sebelum menggunakannya sebagai daftar penerimaan.
+Navigasi panel tetap mengikuti izin akun. Inventaris ini bukan menu atau rute panel.
