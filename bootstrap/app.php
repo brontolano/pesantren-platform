@@ -66,6 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ],
             append: [
                 HandleInertiaRequests::class,
+                \App\Http\Middleware\NoindexDemoTenant::class,
                 // Header keamanan global aman (nosniff/HSTS/Referrer-Policy).
                 SecurityHeaders::class,
                 RecordPlatformTraffic::class,

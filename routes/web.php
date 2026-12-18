@@ -39,6 +39,7 @@ use App\Http\Controllers\Platform\PlatformAccessController;
 use App\Http\Controllers\PublicPlatformController;
 use App\Http\Controllers\PlatformSupportAttachmentController;
 use App\Models\CentralArticle;
+use App\Support\DemoHost;
 use App\Http\Controllers\TenantWebsiteController;
 use App\Support\KebijakanPrivasiSistem;
 use App\Support\TenantBranding;
@@ -562,8 +563,9 @@ Route::get('/v3', fn () => view('landing-v3'))->name('home.v3-preview');
 // robots.txt & sitemap.xml — tenant-aware (host dinamis) untuk indeksasi mesin pencari.
 Route::get('/robots.txt', function () {
     $host = request()->getSchemeAndHttpHost();
+    $sitemap = DemoHost::matches(request()->getHost()) ? '' : "\nSitemap: {$host}/sitemap.xml";
 
-    return response("User-agent: *\nAllow: /\n\nSitemap: {$host}/sitemap.xml\n", 200, [
+    return response("User-agent: *\nAllow: /{$sitemap}\n", 200, [
         'Content-Type' => 'text/plain; charset=UTF-8',
     ]);
 })->name('seo.robots');

@@ -55,6 +55,7 @@ class TenantLandingComponentTest extends TestCase
         $tenant = $this->createRuntimeTenant('demo', 'Pesantren Demo');
         $host = $tenant->id.'.localhost';
         Config::set('demo.autologin_tenant', $tenant->getTenantKey());
+        Config::set('demo.public_url', "http://{$host}");
         tenancy()->end();
 
         $response = $this
@@ -69,6 +70,7 @@ class TenantLandingComponentTest extends TestCase
 
         $response->assertOk();
         $response->assertJsonPath('props.website.seo.robots', 'noindex,nofollow');
+        $response->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $response->assertJsonPath('props.donasiUrl', null);
 
         $sitemap = $this->call('GET', "http://{$host}/sitemap.xml", [], [], [], [
@@ -78,6 +80,39 @@ class TenantLandingComponentTest extends TestCase
 
         $sitemap->assertOk();
         $sitemap->assertDontSee('<loc>');
+    }
+
+    public function test_robots_txt_is_dynamic_for_demo_and_central_hosts(): void
+    {
+        $this->assertFileDoesNotExist(public_path('robots.txt'));
+
+        $tenant = $this->createRuntimeTenant('robots-demo', 'Pesantren Demo');
+        $demoHost = $tenant->id.'.localhost';
+        Config::set('demo.autologin_tenant', $tenant->getTenantKey());
+        Config::set('demo.public_url', "http://{$demoHost}");
+        tenancy()->end();
+
+        $demoRobots = $this->call('GET', "http://{$demoHost}/robots.txt", [], [], [], [
+            'HTTP_HOST' => $demoHost,
+            'SERVER_NAME' => $demoHost,
+        ]);
+
+        $demoRobots->assertOk();
+        $demoRobots->assertSeeText('User-agent: *');
+        $demoRobots->assertSeeText('Allow: /');
+        $demoRobots->assertDontSeeText('Sitemap:');
+
+        $centralHost = 'pesantren.localhost';
+        Config::set('tenancy.central_domains', [$centralHost]);
+
+        $centralRobots = $this->call('GET', "http://{$centralHost}/robots.txt", [], [], [], [
+            'HTTP_HOST' => $centralHost,
+            'SERVER_NAME' => $centralHost,
+        ]);
+
+        $centralRobots->assertOk();
+        $centralRobots->assertSeeText('Allow: /');
+        $centralRobots->assertSeeText("Sitemap: http://{$centralHost}/sitemap.xml");
     }
 
     public function test_host_albakids_merender_komponen_landing_v2_via_alias_host_registry(): void
