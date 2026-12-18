@@ -9,44 +9,46 @@ use App\Http\Controllers\Api\PublicDirectoryApiController;
 use App\Http\Controllers\Api\TenantApiController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\CentralBlogController;
+use App\Http\Controllers\CentralBlogMediaController;
 use App\Http\Controllers\DonasiPublikController;
 use App\Http\Controllers\HapusAkunController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\PanelMasukController;
-use App\Http\Controllers\Platform\PlatformDashboardController;
-use App\Http\Controllers\Platform\PlatformAuditController;
-use App\Http\Controllers\Platform\PlatformDomainWebsiteController;
+use App\Http\Controllers\Platform\PlatformAccessController;
 use App\Http\Controllers\Platform\PlatformAiController;
+use App\Http\Controllers\Platform\PlatformAiProviderConfigController;
+use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBlogController;
 use App\Http\Controllers\Platform\PlatformChatController;
 use App\Http\Controllers\Platform\PlatformChatResponseStatisticsController;
-use App\Http\Controllers\Platform\PlatformAiProviderConfigController;
-use App\Http\Controllers\Platform\PlatformKnowledgeController;
-use App\Http\Controllers\Platform\PlatformMediaController;
-use App\Http\Controllers\Platform\PlatformMediaUploadAttemptController;
-use App\Http\Controllers\Platform\PlatformMediaSettingsController;
-use App\Http\Controllers\Platform\PlatformNotificationController;
+use App\Http\Controllers\Platform\PlatformDashboardController;
+use App\Http\Controllers\Platform\PlatformDomainWebsiteController;
 use App\Http\Controllers\Platform\PlatformIncidentController;
+use App\Http\Controllers\Platform\PlatformKnowledgeController;
+use App\Http\Controllers\Platform\PlatformLeadController;
+use App\Http\Controllers\Platform\PlatformMediaController;
+use App\Http\Controllers\Platform\PlatformMediaSettingsController;
+use App\Http\Controllers\Platform\PlatformMediaUploadAttemptController;
+use App\Http\Controllers\Platform\PlatformModuleCatalogController;
+use App\Http\Controllers\Platform\PlatformNotificationController;
 use App\Http\Controllers\Platform\PlatformServerController;
 use App\Http\Controllers\Platform\PlatformSupportController;
-use App\Http\Controllers\Platform\PlatformVisitController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformTenantInstallationController;
 use App\Http\Controllers\Platform\PlatformTenantModuleActivationController;
-use App\Http\Controllers\Platform\PlatformModuleCatalogController;
-use App\Http\Controllers\Platform\PlatformLeadController;
-use App\Http\Controllers\Platform\PlatformAccessController;
-use App\Http\Controllers\PublicPlatformController;
+use App\Http\Controllers\Platform\PlatformVisitController;
 use App\Http\Controllers\PlatformSupportAttachmentController;
+use App\Http\Controllers\PublicPlatformController;
 use App\Http\Controllers\TenantWebsiteController;
 use App\Models\CentralArticle;
+use App\Support\CentralChatPublicAccess;
 use App\Support\DemoHost;
 use App\Support\KebijakanPrivasiSistem;
 use App\Support\TenantBranding;
 use App\Support\TenantLoginDomain;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\QueryException;
 use Modules\CMS\Http\Controllers\AppShellController;
 use Modules\CMS\Http\Controllers\EmbedWidgetController;
 use Modules\CMS\Http\Controllers\SitemapController;
@@ -494,7 +496,7 @@ Route::get('/jelajahi-platform', function () {
     return view('platform-explore');
 })->name('public.platform.explore');
 Route::get('/chat', function () {
-    abort_unless(\App\Support\CentralChatPublicAccess::allows(request()), 404);
+    abort_unless(CentralChatPublicAccess::allows(request()), 404);
 
     return view('public.chat');
 })->name('public.chat.central.full');
@@ -503,7 +505,7 @@ Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
     ->whereNumber('id')
     ->middleware('auth')
     ->name('public.blog.preview');
-Route::get('/blog/media/{key}', [\App\Http\Controllers\CentralBlogMediaController::class, 'show'])
+Route::get('/blog/media/{key}', [CentralBlogMediaController::class, 'show'])
     ->where('key', '[0-9a-fA-F-]{36}')
     ->name('public.blog.media');
 Route::get('/blog/{slug}', [CentralBlogController::class, 'show'])
