@@ -584,7 +584,7 @@ Route::get('/sitemap.xml', function () {
     $urls = [
         '/',
         '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
-        '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
+        '/daftar', '/brand', '/core', '/kesantrian', '/modul/keuangan', '/modul/notifikasi',
         '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
         '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
         '/crm', '/koperasi', '/file_storage', '/ai', '/chat',
