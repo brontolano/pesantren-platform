@@ -112,6 +112,30 @@ class BaitulMaalDonasiTest extends TestCase
         $halaman->assertSee('BSI 7211223344');
     }
 
+    public function test_demo_tidak_menerima_donasi_publik(): void
+    {
+        [$tenant, $program] = $this->siapkanTenantDenganProgram('demo');
+        $host = 'demo.localhost';
+        config(['demo.autologin_tenant' => $tenant->getTenantKey()]);
+        tenancy()->end();
+
+        $headers = [
+            'HTTP_HOST' => $host,
+            'SERVER_NAME' => $host,
+        ];
+
+        $this->call('GET', 'http://'.$host.'/donasi', [], [], [], $headers)
+            ->assertNotFound();
+        $this->postDonasi($host, [
+            'program_donasi_id' => $program->id,
+            'nama_donatur' => 'Donatur Contoh',
+            'nominal' => 10000,
+        ])->assertNotFound();
+
+        tenancy()->initialize($tenant);
+        $this->assertSame(0, Donasi::query()->count());
+    }
+
     public function test_konfirmasi_membuat_jurnal_seimbang_sumber_dana_benar_dan_idempoten(): void
     {
         [, $program, $sumberDana] = $this->siapkanTenantDenganProgram('bm-konf', '05');

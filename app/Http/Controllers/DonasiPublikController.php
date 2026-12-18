@@ -108,6 +108,8 @@ class DonasiPublikController extends Controller
 
     private function ensurePublicTenant(): void
     {
-        PublicTenantDomain::resolve(request());
+        $domain = PublicTenantDomain::resolve(request());
+
+        abort_if((string) $domain->tenant_id === (string) config('demo.autologin_tenant'), 404);
     }
 }

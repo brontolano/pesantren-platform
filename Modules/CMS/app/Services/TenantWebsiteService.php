@@ -82,7 +82,7 @@ class TenantWebsiteService
                 'canonicalUrl' => $canonicalUrl,
                 'siteName' => $brandingName,
                 'imageUrl' => $ogImageUrl,
-                'robots' => $seo['robots'] ?? 'index,follow',
+                'robots' => $this->isDemoTenant() ? 'noindex,nofollow' : ($seo['robots'] ?? 'index,follow'),
                 'sitemapUrl' => url('/sitemap.xml'),
                 'schema' => array_filter([
                     '@context' => 'https://schema.org',
@@ -134,7 +134,7 @@ class TenantWebsiteService
             ?? $this->resolveAssetUrl($article->featured_image_url ?: null)
             ?? $website['seo']['imageUrl'];
 
-        $robots = $seoMeta?->robots ?: 'index,follow';
+        $robots = $this->isDemoTenant() ? 'noindex,nofollow' : ($seoMeta?->robots ?: 'index,follow');
         $schemaType = $seoMeta?->schema_type ?: 'BlogPosting';
         $canonical = $seoMeta?->canonical_url ?: $canonicalUrl;
 
@@ -756,5 +756,11 @@ class TenantWebsiteService
     protected function isAlbaKidsTenant(): bool
     {
         return TenantCustomizationRegistry::stringValue('website_defaults') === 'albakids';
+    }
+
+    private function isDemoTenant(): bool
+    {
+        return tenant()?->getTenantKey() !== null
+            && (string) tenant()->getTenantKey() === (string) config('demo.autologin_tenant');
     }
 }

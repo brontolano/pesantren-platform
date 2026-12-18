@@ -50,6 +50,36 @@ class TenantLandingComponentTest extends TestCase
         $response->assertDontSee('AlbaKidsLandingV2', false);
     }
 
+    public function test_demo_landing_tidak_diindeks_dan_tidak_menampilkan_donasi(): void
+    {
+        $tenant = $this->createRuntimeTenant('demo', 'Pesantren Demo');
+        $host = $tenant->id.'.localhost';
+        Config::set('demo.autologin_tenant', $tenant->getTenantKey());
+        tenancy()->end();
+
+        $response = $this
+            ->withHeaders([
+                'X-Inertia' => 'true',
+                'X-Requested-With' => 'XMLHttpRequest',
+            ])
+            ->call('GET', "http://{$host}/", [], [], [], [
+                'HTTP_HOST' => $host,
+                'SERVER_NAME' => $host,
+            ]);
+
+        $response->assertOk();
+        $response->assertJsonPath('props.website.seo.robots', 'noindex,nofollow');
+        $response->assertJsonPath('props.donasiUrl', null);
+
+        $sitemap = $this->call('GET', "http://{$host}/sitemap.xml", [], [], [], [
+            'HTTP_HOST' => $host,
+            'SERVER_NAME' => $host,
+        ]);
+
+        $sitemap->assertOk();
+        $sitemap->assertDontSee('<loc>');
+    }
+
     public function test_host_albakids_merender_komponen_landing_v2_via_alias_host_registry(): void
     {
         // Jalur alias host registry — sama dengan cek host lama di

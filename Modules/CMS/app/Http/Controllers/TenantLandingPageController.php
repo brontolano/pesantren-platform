@@ -87,7 +87,7 @@ class TenantLandingPageController extends Controller
      * tenant di-set) + tautan donasi. Defensif: kegagalan apa pun → kosong, bukan
      * 500. (CMS toggle per-fitur menyusul — lihat blueprint 1-aplikasi.)
      *
-     * @return array{jadwalSholat: list<array>, arahKiblat: int|null, donasiUrl: string}
+     * @return array{jadwalSholat: list<array>, arahKiblat: int|null, donasiUrl: string|null}
      */
     private function ibadahPayload(): array
     {
@@ -113,7 +113,8 @@ class TenantLandingPageController extends Controller
             }
         }
 
-        $tampilDonasi = (bool) Setting::getTenantValue('beranda.tampil_donasi', true);
+        $isDemoTenant = (string) tenant()?->getTenantKey() === (string) config('demo.autologin_tenant');
+        $tampilDonasi = ! $isDemoTenant && (bool) Setting::getTenantValue('beranda.tampil_donasi', true);
 
         return [
             'jadwalSholat' => $jadwalSholat,

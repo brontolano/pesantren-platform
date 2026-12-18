@@ -13,7 +13,9 @@ class SitemapController extends Controller
     {
         PublicTenantDomain::resolve(request());
 
-        $urls = collect([
+        $isDemoTenant = (string) tenant()?->getTenantKey() === (string) config('demo.autologin_tenant');
+
+        $urls = $isDemoTenant ? collect() : collect([
             [
                 'loc' => url('/'),
                 'lastmod' => now()->toDateString(),
