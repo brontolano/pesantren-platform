@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\TenantLoginDomain;
 use Closure;
 use Illuminate\Http\Request;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -33,6 +34,8 @@ class InitializeTenancyForWebRequests
         }
 
         if (tenancy()->initialized) {
+            TenantLoginDomain::resolve($request);
+
             return $next($request);
         }
 
@@ -44,6 +47,8 @@ class InitializeTenancyForWebRequests
 
             return redirect()->away('https://'.$apex.$request->getRequestUri(), 301);
         }
+
+        TenantLoginDomain::resolve($request);
 
         return app(InitializeTenancyByDomain::class)->handle($request, $next);
     }

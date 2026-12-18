@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Middleware\EnsureTenantLoginDomain;
+use App\Http\Middleware\InitializeTenancyForApiRequests;
+use App\Http\Middleware\InitializeTenancyForWebRequests;
 use App\Support\PublicTenantDomain;
 use App\Support\TenantLoginDomain;
 use Closure;
@@ -76,6 +78,24 @@ class TenantLoginDomainRuntimeTest extends TestCase
 
         $this->assertSame($domain->id, TenantLoginDomain::resolve($request)->id);
         $this->assertSame($domain->id, PublicTenantDomain::resolve($request)->id);
+    }
+
+    public function test_global_tenancy_middleware_rejects_unverified_custom_hosts_for_web_and_api(): void
+    {
+        foreach (['website', 'sistem'] as $type) {
+            $host = "global-pending-{$type}.test";
+            $this->createDomain("global-pending-{$type}", $host, $type, false);
+            $request = $this->bindRequest($host);
+
+            $this->assertHttpStatus(404, fn () => app(InitializeTenancyForWebRequests::class)->handle(
+                $request,
+                fn (Request $nextRequest) => response('allowed'),
+            ));
+            $this->assertHttpStatus(404, fn () => app(InitializeTenancyForApiRequests::class)->handle(
+                $request,
+                fn (Request $nextRequest) => response('allowed'),
+            ));
+        }
     }
 
     public function test_verified_but_inactive_domain_is_rejected_before_login_and_panel(): void
