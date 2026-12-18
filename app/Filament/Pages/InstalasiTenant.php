@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Wizard Instalasi Tenant (CENTRAL only) — "click to install".
@@ -265,6 +266,12 @@ class InstalasiTenant extends Page implements HasForms
             Notification::make()
                 ->title($this->result['all_ok'] ? 'Instalasi selesai — semua cek hijau ✅' : 'Instalasi selesai dengan peringatan ⚠️')
                 ->{$this->result['all_ok'] ? 'success' : 'warning'}()
+                ->send();
+        } catch (ValidationException $e) {
+            Notification::make()
+                ->title('Domain tenant tidak dapat digunakan.')
+                ->body(collect($e->errors())->flatten()->implode(' '))
+                ->danger()
                 ->send();
         } catch (\Throwable $e) {
             report($e);
