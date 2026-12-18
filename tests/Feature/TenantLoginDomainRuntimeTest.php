@@ -69,7 +69,9 @@ class TenantLoginDomainRuntimeTest extends TestCase
     public function test_managed_subdomain_remains_available_while_custom_website_domain_is_pending(): void
     {
         $managedHost = 'managed-domain-pending.pesantren.online';
-        $domain = $this->createDomain('managed-domain-pending', $managedHost, 'subdomain', false);
+        // Legacy rows can label a platform-owned host as website; trust its
+        // platform suffix, not a stale type or absent TXT verification.
+        $domain = $this->createDomain('managed-domain-pending', $managedHost, 'website', false);
         $domain->tenant->domains()->create([
             'domain' => 'website-pending.example.test',
             'type' => 'website',
@@ -78,6 +80,20 @@ class TenantLoginDomainRuntimeTest extends TestCase
 
         $this->assertSame($domain->id, TenantLoginDomain::resolve($request)->id);
         $this->assertSame($domain->id, PublicTenantDomain::resolve($request)->id);
+    }
+
+    public function test_legacy_unverified_custom_host_labeled_as_subdomain_is_rejected(): void
+    {
+        foreach ([
+            'legacy-login-custom.example.test',
+            'legacy-public-custom.example.test',
+        ] as $host) {
+            $this->createDomain(str_replace('.', '-', $host), $host, 'subdomain', false);
+            $request = $this->bindRequest($host);
+
+            $this->assertHttpStatus(404, fn () => TenantLoginDomain::resolve($request));
+            $this->assertHttpStatus(404, fn () => PublicTenantDomain::resolve($request));
+        }
     }
 
     public function test_global_tenancy_middleware_rejects_unverified_custom_hosts_for_web_and_api(): void

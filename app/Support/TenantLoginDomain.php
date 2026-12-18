@@ -10,10 +10,11 @@ use Stancl\Tenancy\Database\Models\Domain;
 /**
  * Boundary untuk permukaan login/panel tenant.
  *
- * Subdomain platform dikelola platform dan tidak memerlukan challenge manual.
- * Domain custom website maupun sistem/login baru boleh dipakai untuk auth
- * setelah pemiliknya terverifikasi. Ini melindungi login dan panel yang sudah
- * memiliki sesi dari domain yang belum membuktikan kepemilikannya.
+ * Host di bawah domain platform dikelola platform dan tidak memerlukan
+ * challenge manual. Domain custom baru boleh dipakai untuk auth setelah
+ * pemiliknya terverifikasi, termasuk baris legacy dengan type yang keliru.
+ * Ini melindungi login dan panel yang sudah memiliki sesi dari domain yang
+ * belum membuktikan kepemilikannya.
  */
 final class TenantLoginDomain
 {
@@ -29,7 +30,7 @@ final class TenantLoginDomain
         abort_unless($domain !== null, 404);
         abort_unless(in_array((string) $domain->type, ['subdomain', 'website', 'sistem'], true), 404);
 
-        if ((string) $domain->type !== 'subdomain') {
+        if (! PlatformTenantDomain::isManagedHost((string) $domain->domain)) {
             abort_unless(filled($domain->verified_at), 404);
         }
 
