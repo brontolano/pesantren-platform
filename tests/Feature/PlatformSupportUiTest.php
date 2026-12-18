@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PlatformSupportReply;
 use App\Models\PlatformSupportTicket;
 use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -24,7 +25,7 @@ class PlatformSupportUiTest extends TestCase
             'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets', 'model_has_roles', 'model_has_permissions',
             'role_has_permissions', 'domains', 'tenants', 'users', 'roles', 'permissions',
         ]);
-        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->seed(RolesAndPermissionsSeeder::class);
     }
 
     public function test_workspace_tiket_merender_antrean_dan_detail(): void
@@ -32,6 +33,7 @@ class PlatformSupportUiTest extends TestCase
         $admin = $this->admin('support-ui');
         $tenant = $this->createTestTenant('support-ui-'.bin2hex(random_bytes(3)), 'Pesantren Dukungan UI');
         $ticket = $this->ticket($admin, $tenant->id, 'Tiket tampilan baru');
+        $ticket->forceFill(['assigned_to_user_id' => $admin->getKey()])->save();
         PlatformSupportReply::query()->create([
             'platform_support_ticket_id' => $ticket->id,
             'author_user_id' => $admin->id,
@@ -44,6 +46,8 @@ class PlatformSupportUiTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->component('Platform/SupportTickets')
                 ->where('selected.ticket_number', 'SUP-UI-001')
+                ->where('selected.assigned_to_user_id', $admin->getKey())
+                ->where('selected.assigned_to', $admin->name)
                 ->where('selected.replies.0.body', 'Mohon bantu diperiksa.')
                 ->where('selected.status_changes.0.event_type', 'created')
                 ->where('selected.status_changes.0.event_type_label', 'Tiket dibuat')
@@ -76,6 +80,19 @@ class PlatformSupportUiTest extends TestCase
             'actor_user_id' => $admin->id,
             'actor_name' => $admin->name,
         ]);
+    }
+
+    public function test_penanggung_jawab_tiket_dapat_dikosongkan(): void
+    {
+        $admin = $this->admin('support-clear-assignee');
+        $ticket = $this->ticket($admin, 'support-clear-assignee-tenant', 'Tiket lepas tugas');
+        $ticket->forceFill(['assigned_to_user_id' => $admin->getKey()])->save();
+
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/support-desk/'.$ticket->id.'/update', [
+            'status' => 'open', 'priority' => 'normal', 'category' => 'teknis', 'assigned_to_user_id' => null,
+        ])->assertRedirect();
+
+        $this->assertNull($ticket->fresh()->assigned_to_user_id);
     }
 
     public function test_akun_tenant_ditolak(): void

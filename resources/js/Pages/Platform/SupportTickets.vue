@@ -18,13 +18,13 @@ const assignedTo = ref('');
 const statusTabs = [{ key: 'all', label: 'Semua', count: 'all' }, { key: 'open', label: 'Terbuka', count: 'open' }, { key: 'waiting', label: 'Menunggu', count: 'waiting' }, { key: 'closed', label: 'Selesai', count: 'closed' }];
 
 watch(() => props.selected?.id, syncForm, { immediate: true });
-function syncForm() { status.value = props.selected?.status || 'open'; priority.value = props.selected?.priority || 'normal'; category.value = props.selected?.category || 'teknis'; assignedTo.value = props.selected?.assigned_to || ''; replyBody.value = ''; internalNote.value = false; }
+function syncForm() { status.value = props.selected?.status || 'open'; priority.value = props.selected?.priority || 'normal'; category.value = props.selected?.category || 'teknis'; assignedTo.value = props.selected?.assigned_to_user_id ?? ''; replyBody.value = ''; internalNote.value = false; }
 function go(statusFilter = props.filters?.status || 'all', q = searchTerm.value, ticket = props.selected?.id) { loading.value = true; router.get(props.actions.index, { status: statusFilter === 'all' ? undefined : statusFilter, q: q.trim() || undefined, ticket: ticket || undefined }, { preserveState: true, preserveScroll: true, replace: true, onFinish: () => { loading.value = false; } }); }
 function selectTicket(ticket) { go(props.filters?.status || 'all', searchTerm.value, ticket.id); }
 function clearFilters() { searchTerm.value = ''; go('all', '', props.selected?.id); }
 function formatDate(value) { if (!value) return 'Belum ada data'; const date = new Date(value); return Number.isNaN(date.getTime()) ? 'Belum ada data' : new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(date); }
 function statusClass(value) { return `is-${value || 'unknown'}`; }
-function updateTicket() { if (!props.selected || saving.value) return; saving.value = true; router.post(`${props.actions.update_base}/${props.selected.id}/update`, { status: status.value, priority: priority.value, category: category.value, assigned_to_user_id: assignedTo.value || undefined }, { preserveScroll: true, onFinish: () => { saving.value = false; } }); }
+function updateTicket() { if (!props.selected || saving.value) return; saving.value = true; router.post(`${props.actions.update_base}/${props.selected.id}/update`, { status: status.value, priority: priority.value, category: category.value, assigned_to_user_id: assignedTo.value || null }, { preserveScroll: true, onFinish: () => { saving.value = false; } }); }
 function reply() { if (!props.selected || saving.value || !replyBody.value.trim()) return; saving.value = true; router.post(`${props.actions.reply_base}/${props.selected.id}/reply`, { body: replyBody.value, internal_note: internalNote.value }, { preserveScroll: true, onFinish: () => { saving.value = false; } }); }
 </script>
 
