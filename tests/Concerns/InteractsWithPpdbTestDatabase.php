@@ -160,8 +160,11 @@ trait InteractsWithPpdbTestDatabase
             'is_active' => true,
         ]);
 
-        $tenant->domains()->create(['domain' => $id]);
-        $tenant->domains()->create(['domain' => $domain]);
+        foreach ([$id, $domain] as $runtimeDomainName) {
+            $runtimeDomain = $tenant->domains()->create(['domain' => $runtimeDomainName]);
+            $runtimeDomain->forceFill(['verified_at' => now()])->save();
+        }
+
         app(TenantProvisioner::class)->provision($tenant);
 
         if (function_exists('tenancy') && tenancy()->initialized) {
