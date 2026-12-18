@@ -9,44 +9,47 @@ use App\Http\Controllers\Api\PublicDirectoryApiController;
 use App\Http\Controllers\Api\TenantApiController;
 use App\Http\Controllers\Auth\StaffLoginController;
 use App\Http\Controllers\CentralBlogController;
+use App\Http\Controllers\CentralBlogMediaController;
 use App\Http\Controllers\DonasiPublikController;
 use App\Http\Controllers\HapusAkunController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\PanelMasukController;
-use App\Http\Controllers\Platform\PlatformDashboardController;
-use App\Http\Controllers\Platform\PlatformAuditController;
-use App\Http\Controllers\Platform\PlatformDomainWebsiteController;
+use App\Http\Controllers\Platform\PlatformAccessController;
 use App\Http\Controllers\Platform\PlatformAiController;
+use App\Http\Controllers\Platform\PlatformAiProviderConfigController;
+use App\Http\Controllers\Platform\PlatformAuditController;
 use App\Http\Controllers\Platform\PlatformBlogController;
 use App\Http\Controllers\Platform\PlatformChatController;
 use App\Http\Controllers\Platform\PlatformChatResponseStatisticsController;
-use App\Http\Controllers\Platform\PlatformAiProviderConfigController;
-use App\Http\Controllers\Platform\PlatformKnowledgeController;
-use App\Http\Controllers\Platform\PlatformMediaController;
-use App\Http\Controllers\Platform\PlatformMediaUploadAttemptController;
-use App\Http\Controllers\Platform\PlatformMediaSettingsController;
-use App\Http\Controllers\Platform\PlatformNotificationController;
+use App\Http\Controllers\Platform\PlatformDashboardController;
+use App\Http\Controllers\Platform\PlatformDomainWebsiteController;
 use App\Http\Controllers\Platform\PlatformIncidentController;
+use App\Http\Controllers\Platform\PlatformKnowledgeController;
+use App\Http\Controllers\Platform\PlatformLeadController;
+use App\Http\Controllers\Platform\PlatformMediaController;
+use App\Http\Controllers\Platform\PlatformMediaSettingsController;
+use App\Http\Controllers\Platform\PlatformMediaUploadAttemptController;
+use App\Http\Controllers\Platform\PlatformModuleCatalogController;
+use App\Http\Controllers\Platform\PlatformNotificationController;
 use App\Http\Controllers\Platform\PlatformServerController;
 use App\Http\Controllers\Platform\PlatformSupportController;
-use App\Http\Controllers\Platform\PlatformVisitController;
 use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformTenantInstallationController;
 use App\Http\Controllers\Platform\PlatformTenantModuleActivationController;
-use App\Http\Controllers\Platform\PlatformModuleCatalogController;
-use App\Http\Controllers\Platform\PlatformLeadController;
-use App\Http\Controllers\Platform\PlatformAccessController;
-use App\Http\Controllers\PublicPlatformController;
+use App\Http\Controllers\Platform\PlatformVisitController;
 use App\Http\Controllers\PlatformSupportAttachmentController;
+use App\Http\Controllers\PublicPlatformController;
 use App\Http\Controllers\TenantWebsiteController;
 use App\Models\CentralArticle;
+use App\Support\CentralChatPublicAccess;
 use App\Support\DemoHost;
 use App\Support\KebijakanPrivasiSistem;
+use App\Support\PublicModulePaths;
 use App\Support\TenantBranding;
 use App\Support\TenantLoginDomain;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\QueryException;
 use Modules\CMS\Http\Controllers\AppShellController;
 use Modules\CMS\Http\Controllers\EmbedWidgetController;
 use Modules\CMS\Http\Controllers\SitemapController;
@@ -494,7 +497,7 @@ Route::get('/jelajahi-platform', function () {
     return view('platform-explore');
 })->name('public.platform.explore');
 Route::get('/chat', function () {
-    abort_unless(\App\Support\CentralChatPublicAccess::allows(request()), 404);
+    abort_unless(CentralChatPublicAccess::allows(request()), 404);
 
     return view('public.chat');
 })->name('public.chat.central.full');
@@ -503,29 +506,31 @@ Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
     ->whereNumber('id')
     ->middleware('auth')
     ->name('public.blog.preview');
-Route::get('/blog/media/{key}', [\App\Http\Controllers\CentralBlogMediaController::class, 'show'])
+Route::get('/blog/media/{key}', [CentralBlogMediaController::class, 'show'])
     ->where('key', '[0-9a-fA-F-]{36}')
     ->name('public.blog.media');
 Route::get('/blog/{slug}', [CentralBlogController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('public.blog.show');
-foreach (['core', 'kesantrian', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
-    Route::get('/'.$modulePath, function () use ($modulePath) {
+foreach (PublicModulePaths::SLUGS as $modulePath) {
+    $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
+
+    Route::get($canonicalPath, function () use ($modulePath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
         return view('module', ['slug' => $modulePath]);
     })->name('public.module.'.$modulePath);
 }
-Route::get('/modul/ppdb', function () {
-    abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
+foreach (PublicModulePaths::SLUGS as $modulePath) {
+    $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
+    if ($canonicalPath === '/modul/'.$modulePath) {
+        continue;
+    }
 
-    return view('module', ['slug' => 'ppdb']);
-})->name('public.module.ppdb.detail');
-foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
-    Route::get('/modul/'.$modulePath, function () use ($modulePath) {
+    Route::get('/modul/'.$modulePath, function () use ($canonicalPath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
-        return view('module', ['slug' => $modulePath]);
+        return redirect()->to($canonicalPath, 301);
     })->name('public.module.catalog.'.$modulePath);
 }
 Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
@@ -580,12 +585,10 @@ Route::get('/sitemap.xml', function () {
     $urls = [
         '/',
         '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
-        '/daftar', '/brand', '/core', '/kesantrian', '/modul/keuangan', '/modul/notifikasi',
-        '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
-        '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
-        '/crm', '/koperasi', '/file_storage', '/ai', '/chat',
+        '/daftar', '/brand', '/chat',
         '/blog',
     ];
+    $urls = array_merge($urls, PublicModulePaths::canonicalPaths());
     $centralConnection = config('tenancy.database.central_connection', config('database.default'));
     if (Schema::connection($centralConnection)->hasTable('central_articles')) {
         $urls = array_merge($urls, CentralArticle::query()->published()->pluck('slug')->map(fn (string $slug): string => '/blog/'.rawurlencode($slug))->all());

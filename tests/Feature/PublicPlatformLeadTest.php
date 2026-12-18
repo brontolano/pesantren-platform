@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\PlatformInstitutionLead;
+use App\Support\PublicModulePaths;
 use Illuminate\Support\Str;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
@@ -133,10 +134,10 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $response->assertSee('/keamanan-privasi', false);
-        $response->assertSee('<loc>'.url('/modul/keuangan').'</loc>', false);
-        $response->assertSee('<loc>'.url('/modul/notifikasi').'</loc>', false);
-        $response->assertDontSee('<loc>'.url('/keuangan').'</loc>', false);
-        $response->assertDontSee('<loc>'.url('/notifikasi').'</loc>', false);
+        foreach (PublicModulePaths::SLUGS as $modulePath) {
+            $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
+            $response->assertSee('<loc>'.url($canonicalPath).'</loc>', false);
+        }
         foreach (['/cara-kerja', '/untuk-lembaga', '/layanan', '/status-layanan', '/bantuan', '/aksesibilitas'] as $path) {
             $response->assertDontSee($path, false);
         }
@@ -150,25 +151,32 @@ class PublicPlatformLeadTest extends TestCase
 
     public function test_module_detail_exposes_readiness_context_without_production_promise(): void
     {
-        $response = $this->get('/modul/core');
+        $response = $this->get('/core');
 
         $response->assertOk();
         $response->assertSee('Roadmap — perlu validasi', false);
         $response->assertSee('Digunakan oleh', false);
         $response->assertSee('Prasyarat kesiapan', false);
+        $response->assertSee('href="'.route('public.module.keuangan').'"', false);
         $response->assertSee('rel="canonical"', false);
         $response->assertDontSee('Siap produksi', false);
     }
 
-    public function test_finance_and_notification_module_catalog_paths_render_public_pages(): void
+    public function test_module_urls_use_safe_canonical_paths_and_redirect_available_catalog_aliases(): void
     {
-        $this->get('/modul/keuangan')
-            ->assertOk()
-            ->assertSee('Keuangan yang mudah dipahami dan dipertanggungjawabkan.', false);
+        foreach (PublicModulePaths::SLUGS as $modulePath) {
+            $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
 
-        $this->get('/modul/notifikasi')
-            ->assertOk()
-            ->assertSee('Informasi penting sampai pada waktunya.', false);
+            $this->get($canonicalPath)
+                ->assertOk()
+                ->assertSee('<link rel="canonical" href="'.url($canonicalPath).'"', false);
+
+            if ($canonicalPath !== '/modul/'.$modulePath) {
+                $this->get('/modul/'.$modulePath)
+                    ->assertStatus(301)
+                    ->assertRedirect(url($canonicalPath));
+            }
+        }
     }
 
     public function test_tenant_cannot_render_central_information_surfaces(): void

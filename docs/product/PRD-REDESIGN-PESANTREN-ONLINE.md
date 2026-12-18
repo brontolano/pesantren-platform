@@ -662,6 +662,8 @@ Pembaruan kode lokal TEN-03 pada 18 Desember 2026: wizard instalasi menolak doma
 
 Pembaruan kode lokal TEN-07/WFL-01/WFL-03 pada 18 Desember 2026: pengelola non-superadmin hanya dapat menetapkan izin pusat yang memang dimilikinya melalui role custom; role bawaan/tenant dan akun superadmin tidak dapat diubah melalui manajemen akses pusat. Regresi eskalasi role dan akun ditambahkan tetapi tidak dijalankan; perubahan belum dirilis maupun diverifikasi pada panel live.
 
+Pembaruan kode lokal BLOG-02/ISO-01 pada 18 Desember 2026: aksi tambah, ubah, dan hapus pengguna/peran pusat kini dicatat oleh actor dan subject di ledger pusat dalam transaksi yang sama. Metadata hanya menyimpan slug peran/izin dan nama field yang berubah; nilai identitas atau kredensial tidak disimpan. Regresi untuk keenam aksi ditambahkan; CI dan verifikasi Panel Admin live masih menunggu.
+
 ## Lampiran B — Ketentuan makna istilah
 
 - **Tenant:** satu organisasi pesantren/yayasan yang ruang data dan penggunanya dibatasi.

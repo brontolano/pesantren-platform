@@ -6,11 +6,13 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Support\PlatformNavigation;
 use App\Support\RoleLabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -80,11 +82,18 @@ final class PlatformAccessController extends Controller
     {
         $actor = $this->guard($request, 'manage_users');
         $data = $this->validateUser($request, $actor);
-        $record = User::withoutGlobalScopes()->create([
-            'name' => trim($data['name']), 'email' => Str::lower(trim($data['email'])),
-            'password' => Hash::make($data['password']), 'tenant_id' => null,
-        ]);
-        $this->syncWebRoles($record, $data['roles']);
+        DB::connection(config('tenancy.database.central_connection', config('database.default')))->transaction(function () use ($actor, $data): void {
+            $record = User::withoutGlobalScopes()->create([
+                'name' => trim($data['name']), 'email' => Str::lower(trim($data['email'])),
+                'password' => Hash::make($data['password']), 'tenant_id' => null,
+            ]);
+            $this->syncWebRoles($record, $data['roles']);
+
+            app(AuditLogger::class)->log('platform_user.created', $actor, $record, [
+                'roles' => array_values($data['roles']),
+                'source' => 'platform_theme_1',
+            ]);
+        });
 
         return redirect()->to(url('/platform/users'))->with('success', 'Pengguna pusat berhasil dibuat.');
     }
@@ -95,11 +104,40 @@ final class PlatformAccessController extends Controller
         $record = User::withoutGlobalScopes()->whereNull('tenant_id')->findOrFail($user);
         $this->assertManageableUser($actor, $record);
         $data = $this->validateUser($request, $actor, $record);
-        $record->forceFill(['name' => trim($data['name']), 'email' => Str::lower(trim($data['email']))])->save();
-        if (filled($data['password'] ?? null)) {
-            $record->forceFill(['password' => Hash::make($data['password'])])->save();
-        }
-        $this->syncWebRoles($record, $data['roles']);
+        $before = [
+            'name' => (string) $record->name,
+            'email' => (string) $record->email,
+            'roles' => $record->roles()->where('guard_name', 'web')->orderBy('name')->pluck('name')->all(),
+        ];
+        DB::connection(config('tenancy.database.central_connection', config('database.default')))->transaction(function () use ($actor, $data, $before, $record): void {
+            $record->forceFill(['name' => trim($data['name']), 'email' => Str::lower(trim($data['email']))])->save();
+            if (filled($data['password'] ?? null)) {
+                $record->forceFill(['password' => Hash::make($data['password'])])->save();
+            }
+            $this->syncWebRoles($record, $data['roles']);
+
+            $afterRoles = $record->roles()->where('guard_name', 'web')->orderBy('name')->pluck('name')->all();
+            $changedFields = [];
+            if ($before['name'] !== (string) $record->name) {
+                $changedFields[] = 'name';
+            }
+            if ($before['email'] !== (string) $record->email) {
+                $changedFields[] = 'email';
+            }
+            if ($before['roles'] !== $afterRoles) {
+                $changedFields[] = 'roles';
+            }
+            if (filled($data['password'] ?? null)) {
+                $changedFields[] = 'password';
+            }
+
+            app(AuditLogger::class)->log('platform_user.updated', $actor, $record, [
+                'changed_fields' => $changedFields,
+                'roles_before' => $before['roles'],
+                'roles_after' => $afterRoles,
+                'source' => 'platform_theme_1',
+            ]);
+        });
 
         return redirect()->to(url('/platform/users'))->with('success', 'Pengguna pusat berhasil diperbarui.');
     }
@@ -110,7 +148,14 @@ final class PlatformAccessController extends Controller
         $record = User::withoutGlobalScopes()->whereNull('tenant_id')->findOrFail($user);
         abort_if((int) $record->getKey() === (int) $actor->getKey(), 422, 'Sesi pengguna yang sedang dipakai tidak dapat dihapus.');
         $this->assertManageableUser($actor, $record);
-        $record->delete();
+        $roles = $record->roles()->where('guard_name', 'web')->orderBy('name')->pluck('name')->all();
+        DB::connection(config('tenancy.database.central_connection', config('database.default')))->transaction(function () use ($actor, $record, $roles): void {
+            app(AuditLogger::class)->log('platform_user.deleted', $actor, $record, [
+                'roles' => $roles,
+                'source' => 'platform_theme_1',
+            ]);
+            $record->delete();
+        });
 
         return redirect()->to(url('/platform/users'))->with('success', 'Pengguna pusat dihapus.');
     }
@@ -156,8 +201,15 @@ final class PlatformAccessController extends Controller
     {
         $actor = $this->guard($request, 'manage_roles');
         $data = $this->validateRole($request, $actor);
-        $record = Role::create(['name' => Str::lower(trim($data['name'])), 'guard_name' => 'web']);
-        $record->syncPermissions($data['permissions'] ?? []);
+        DB::connection(config('tenancy.database.central_connection', config('database.default')))->transaction(function () use ($actor, $data): void {
+            $record = Role::create(['name' => Str::lower(trim($data['name'])), 'guard_name' => 'web']);
+            $record->syncPermissions($data['permissions'] ?? []);
+
+            app(AuditLogger::class)->log('platform_role.created', $actor, $record, [
+                'permissions' => $record->permissions()->where('guard_name', 'web')->orderBy('name')->pluck('name')->all(),
+                'source' => 'platform_theme_1',
+            ]);
+        });
 
         return redirect()->to(url('/platform/roles'))->with('success', 'Peran berhasil dibuat.');
     }
@@ -168,8 +220,21 @@ final class PlatformAccessController extends Controller
         $record = Role::query()->where('guard_name', 'web')->whereNotIn('name', self::HIDDEN_ROLE_NAMES)->findOrFail($role);
         $this->assertManageableRole($actor, $record);
         $data = $this->validateRole($request, $actor, $record);
-        $record->update(['name' => Str::lower(trim($data['name']))]);
-        $record->syncPermissions($data['permissions'] ?? []);
+        $beforeName = (string) $record->name;
+        $beforePermissions = $record->permissions()->where('guard_name', 'web')->orderBy('name')->pluck('name')->all();
+        DB::connection(config('tenancy.database.central_connection', config('database.default')))->transaction(function () use ($actor, $beforeName, $beforePermissions, $data, $record): void {
+            $record->update(['name' => Str::lower(trim($data['name']))]);
+            $record->syncPermissions($data['permissions'] ?? []);
+            $afterPermissions = $record->permissions()->where('guard_name', 'web')->orderBy('name')->pluck('name')->all();
+
+            app(AuditLogger::class)->log('platform_role.updated', $actor, $record, [
+                'name_before' => $beforeName,
+                'name_after' => (string) $record->name,
+                'permissions_before' => $beforePermissions,
+                'permissions_after' => $afterPermissions,
+                'source' => 'platform_theme_1',
+            ]);
+        });
 
         return redirect()->to(url('/platform/roles'))->with('success', 'Peran berhasil diperbarui.');
     }
@@ -180,7 +245,14 @@ final class PlatformAccessController extends Controller
         $record = Role::query()->where('guard_name', 'web')->whereNotIn('name', ['super_admin', ...self::HIDDEN_ROLE_NAMES])->findOrFail($role);
         $this->assertManageableRole($actor, $record);
         abort_if($record->users()->exists(), 422, 'Peran yang masih dipakai pengguna tidak dapat dihapus.');
-        $record->delete();
+        $permissions = $record->permissions()->where('guard_name', 'web')->orderBy('name')->pluck('name')->all();
+        DB::connection(config('tenancy.database.central_connection', config('database.default')))->transaction(function () use ($actor, $permissions, $record): void {
+            app(AuditLogger::class)->log('platform_role.deleted', $actor, $record, [
+                'permissions' => $permissions,
+                'source' => 'platform_theme_1',
+            ]);
+            $record->delete();
+        });
 
         return redirect()->to(url('/platform/roles'))->with('success', 'Peran dihapus.');
     }
