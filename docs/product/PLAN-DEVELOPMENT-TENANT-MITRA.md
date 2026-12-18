@@ -1,6 +1,6 @@
 # Rencana Pengembangan Tenant/Mitra Pesantren.online
 
-Tanggal: 18 Desember 2026  
+Tanggal: 18 Desember 2026
 Status: rancangan untuk validasi; belum menjadi persetujuan membangun seluruh modul.
 
 ## Tujuan dan batas
@@ -47,4 +47,3 @@ Sebelum perubahan skema atau pemakaian data mitra:
 2. Selesaikan dan verifikasi live alur Panel Admin Pusat dengan akun staf berwenang.
 3. Minta keputusan Gerbang 0 pada tenancy database, profil/mitra pilot, dan satu proses pilot sebelum implementasi tenant.
 4. Jalankan Tahap 1–3 dengan data sintetis; baru kemudian putuskan demo publik dan pilot.
-
