@@ -33,6 +33,7 @@
         <span class="sr-only">Memuat ruang kerja…</span>
     </div>
 </div>
+@include('partials.public-header')
 <main id="konten" class="full-map-page" tabindex="-1">
 <section class="full-building-map landing-hero" id="peta-ruang" aria-labelledby="building-map-title">
     <h1 id="building-map-title" class="sr-only">Ruang kerja digital pesantren.online</h1>
@@ -183,6 +184,5 @@
 </main>
 
 @include('partials.public-footer')
-@include('partials.central-chat')
 
 </body></html>
