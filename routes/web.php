@@ -527,7 +527,7 @@ foreach (PublicModulePaths::SLUGS as $modulePath) {
         continue;
     }
 
-    Route::get('/modul/'.$modulePath, function () use ($modulePath, $canonicalPath) {
+    Route::get('/modul/'.$modulePath, function () use ($canonicalPath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
         return redirect()->to($canonicalPath, 301);
