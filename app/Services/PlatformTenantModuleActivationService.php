@@ -7,8 +7,8 @@ namespace App\Services;
 use App\Models\ModuleRegistry;
 use App\Models\Tenant;
 use App\Models\TenantModule;
-use App\Support\ModuleSetupMap;
 use App\Models\User;
+use App\Support\ModuleSetupMap;
 use Illuminate\Support\Facades\DB;
 
 final class PlatformTenantModuleActivationService
@@ -39,7 +39,7 @@ final class PlatformTenantModuleActivationService
                     'is_core' => $isCore,
                     'active' => $isCore || ($isReleased && (bool) ($row?->is_active)),
                     'installed_at' => $row?->installed_at?->toIso8601String(),
-                    'editable' => ! $isCore && $isReleased,
+                    'editable' => !$isCore && $isReleased,
                     'prerequisites' => array_values(array_map(
                         fn (string $key): string => $labels->get($key, $key),
                         $dependencyKeys,
@@ -133,7 +133,7 @@ final class PlatformTenantModuleActivationService
                 $key = (string) $module->key;
                 $isActive = filter_var($requested[$key] ?? false, FILTER_VALIDATE_BOOLEAN);
                 if (($isActive && in_array($key, $blockedEnableKeys, true))
-                    || (! $isActive && in_array($key, $blockedDisableKeys, true))) {
+                    || (!$isActive && in_array($key, $blockedDisableKeys, true))) {
                     continue;
                 }
                 $row = TenantModule::query()
@@ -142,7 +142,7 @@ final class PlatformTenantModuleActivationService
                     ->first();
 
                 if ($row === null) {
-                    if (! $isActive) {
+                    if (!$isActive) {
                         continue;
                     }
 

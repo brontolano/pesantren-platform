@@ -98,6 +98,7 @@ class PublicPlatformLeadTest extends TestCase
             $response = $this->get($path);
 
             $response->assertOk();
+            $response->assertHeaderMissing('X-Robots-Tag');
             $response->assertSee($content, false);
             $response->assertSee('class="skip-link" href="#main"', false);
         }
