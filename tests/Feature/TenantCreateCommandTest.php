@@ -63,7 +63,7 @@ class TenantCreateCommandTest extends TestCase
             'name' => 'Asy-Syifaa',
             'subdomain' => 'asy-syifaa',
         ])
-            ->expectsOutput("Tenant dengan subdomain 'asy-syifaa' sudah ada. Data awal diverifikasi.")
+            ->expectsOutput("Tenant 'asy-syifaa' sudah ada — memverifikasi data awal.")
             ->assertSuccessful();
 
         $this->assertSame(1, Tenant::query()->count());
@@ -131,5 +131,51 @@ class TenantCreateCommandTest extends TestCase
             'type' => 'sistem',
             'verified_at' => null,
         ]);
+    }
+
+    public function test_command_rejects_custom_domains_inside_platform_namespace_before_provisioning(): void
+    {
+        $this->artisan('tenant:create', [
+            'name' => 'Pondok Uji Namespace',
+            'subdomain' => 'pondok-uji-namespace',
+            '--website-domain' => 'pondok-uji-namespace.pesantren.online',
+        ])
+            ->expectsOutput('Subdomain terkelola, domain website, dan domain sistem harus berbeda.')
+            ->assertFailed();
+
+        $this->assertDatabaseMissing('tenants', ['id' => 'pondok-uji-namespace']);
+
+        $this->artisan('tenant:create', [
+            'name' => 'Pondok Uji Tenant Lain',
+            'subdomain' => 'pondok-uji-tenant-lain',
+            '--system-domain' => 'tenant-lain.pesantren.online',
+        ])
+            ->expectsOutput('Domain khusus tidak boleh memakai domain platform pesantren.online.')
+            ->assertFailed();
+
+        $this->assertDatabaseMissing('tenants', ['id' => 'pondok-uji-tenant-lain']);
+    }
+
+    public function test_command_rejects_custom_domain_owned_by_another_tenant(): void
+    {
+        $owner = Tenant::create([
+            'id' => 'domain-owner',
+            'name' => 'Domain Owner',
+            'is_active' => true,
+        ]);
+        $owner->domains()->create([
+            'domain' => 'milik-tenant-lain.example.test',
+            'type' => 'website',
+        ]);
+
+        $this->artisan('tenant:create', [
+            'name' => 'Pondok Uji Duplikasi',
+            'subdomain' => 'pondok-uji-duplikasi',
+            '--website-domain' => 'milik-tenant-lain.example.test',
+        ])
+            ->expectsOutput("Domain 'milik-tenant-lain.example.test' sudah dipakai tenant lain.")
+            ->assertFailed();
+
+        $this->assertDatabaseMissing('tenants', ['id' => 'pondok-uji-duplikasi']);
     }
 }

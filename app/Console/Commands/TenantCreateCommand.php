@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Services\TenantProvisioner;
 use App\Support\PlatformTenantDomain;
 use Illuminate\Console\Command;
+use Stancl\Tenancy\Database\Models\Domain;
 
 class TenantCreateCommand extends Command
 {
@@ -30,13 +31,16 @@ class TenantCreateCommand extends Command
             return self::FAILURE;
         }
 
-        if (! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $subdomain)) {
+        if (mb_strlen($subdomain) > 63 || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $subdomain)) {
             $this->error('Subdomain hanya boleh huruf kecil, angka, dan tanda hubung.');
 
             return self::FAILURE;
         }
 
         $managedSubdomain = PlatformTenantDomain::subdomain($subdomain);
+        if (! $this->validateDomainMappings($subdomain, $managedSubdomain, $websiteDomain, $systemDomain)) {
+            return self::FAILURE;
+        }
 
         $existingByName = Tenant::query()->where('name', $name)->first();
         if ($existingByName && $existingByName->getKey() !== $subdomain) {
@@ -105,5 +109,49 @@ class TenantCreateCommand extends Command
                 'is_primary' => $isPrimary,
             ]
         );
+    }
+
+    private function validateDomainMappings(
+        string $tenantId,
+        string $managedSubdomain,
+        string $websiteDomain,
+        string $systemDomain,
+    ): bool {
+        $customDomains = array_filter(
+            [$websiteDomain, $systemDomain],
+            static fn (string $domain): bool => $domain !== '',
+        );
+        $centralDomains = array_map('strtolower', (array) config('tenancy.central_domains', []));
+
+        if (in_array($managedSubdomain, $customDomains, true) || ($websiteDomain !== '' && $websiteDomain === $systemDomain)) {
+            $this->error('Subdomain terkelola, domain website, dan domain sistem harus berbeda.');
+
+            return false;
+        }
+
+        foreach ($customDomains as $domain) {
+            if (mb_strlen($domain) > 255 || ! str_contains($domain, '.') || filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+                $this->error("Domain '{$domain}' tidak valid.");
+
+                return false;
+            }
+
+            if (str_ends_with($domain, PlatformTenantDomain::SUFFIX) || in_array($domain, $centralDomains, true)) {
+                $this->error('Domain khusus tidak boleh memakai domain platform pesantren.online.');
+
+                return false;
+            }
+        }
+
+        foreach (array_unique([$managedSubdomain, ...$customDomains]) as $domain) {
+            $existing = Domain::query()->where('domain', $domain)->first();
+            if ($existing !== null && (string) $existing->tenant_id !== $tenantId) {
+                $this->error("Domain '{$domain}' sudah dipakai tenant lain.");
+
+                return false;
+            }
+        }
+
+        return true;
     }
 }
