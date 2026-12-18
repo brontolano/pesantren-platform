@@ -23,6 +23,8 @@ class PublicLandingAccessibilityContractTest extends TestCase
         $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Platform/Dashboard.vue'));
 
         $this->assertStringContainsString('class="skip-link" href="#konten"', $landing);
+        $this->assertStringContainsString("@include('partials.public-header')", $landing);
+        $this->assertStringNotContainsString("@include('partials.central-chat')", $landing);
         $this->assertStringContainsString('<main id="konten"', $landing);
         $this->assertStringContainsString('tabindex="-1"', $landing);
         $this->assertStringContainsString('Bertumbuh sesuai kesiapan', $landing);
