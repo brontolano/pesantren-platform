@@ -15,6 +15,7 @@ class PublicPlatformLeadTest extends TestCase
     {
         parent::setUp();
 
+        $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady(['platform_institution_leads', 'tenants', 'domains']);
         $this->truncatePpdbTables(['platform_institution_leads', 'domains', 'tenants']);
     }
