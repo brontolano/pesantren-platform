@@ -121,9 +121,10 @@ trait InteractsWithPpdbTestDatabase
             'is_active' => true,
         ]);
 
-        $tenant->domains()->create([
+        $runtimeDomain = $tenant->domains()->create([
             'domain' => $domain ?? "{$id}.localhost",
         ]);
+        $runtimeDomain->forceFill(['verified_at' => now()])->save();
 
         return $tenant;
     }

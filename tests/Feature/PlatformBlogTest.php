@@ -45,7 +45,7 @@ class PlatformBlogTest extends TestCase
             ->where('summary.draft', 1)
             ->has('articles.data', 1)
             ->where('articles.data.0.title', 'Draf onboarding')
-            ->where('navigation.12.label', 'Blog Pusat'));
+            ->where('navigation.14.label', 'Blog Pusat'));
     }
 
     public function test_akun_tenant_tidak_dapat_membuka_blog_pusat(): void
