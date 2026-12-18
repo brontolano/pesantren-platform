@@ -44,6 +44,7 @@ use App\Models\CentralArticle;
 use App\Support\CentralChatPublicAccess;
 use App\Support\DemoHost;
 use App\Support\KebijakanPrivasiSistem;
+use App\Support\PublicModulePaths;
 use App\Support\TenantBranding;
 use App\Support\TenantLoginDomain;
 use Illuminate\Database\QueryException;
@@ -511,18 +512,25 @@ Route::get('/blog/media/{key}', [CentralBlogMediaController::class, 'show'])
 Route::get('/blog/{slug}', [CentralBlogController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('public.blog.show');
-foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
-    Route::get('/'.$modulePath, function () use ($modulePath) {
+foreach (PublicModulePaths::SLUGS as $modulePath) {
+    $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
+
+    Route::get($canonicalPath, function () use ($modulePath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
         return view('module', ['slug' => $modulePath]);
     })->name('public.module.'.$modulePath);
 }
-foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
-    Route::get('/modul/'.$modulePath, function () use ($modulePath) {
+foreach (PublicModulePaths::SLUGS as $modulePath) {
+    $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
+    if ($canonicalPath === '/modul/'.$modulePath) {
+        continue;
+    }
+
+    Route::get('/modul/'.$modulePath, function () use ($modulePath, $canonicalPath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
-        return redirect()->to('/'.$modulePath, 301);
+        return redirect()->to($canonicalPath, 301);
     })->name('public.module.catalog.'.$modulePath);
 }
 Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
@@ -577,12 +585,10 @@ Route::get('/sitemap.xml', function () {
     $urls = [
         '/',
         '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
-        '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
-        '/cms', '/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
-        '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
-        '/crm', '/koperasi', '/file_storage', '/ai', '/chat',
+        '/daftar', '/brand', '/chat',
         '/blog',
     ];
+    $urls = array_merge($urls, PublicModulePaths::canonicalPaths());
     $centralConnection = config('tenancy.database.central_connection', config('database.default'));
     if (Schema::connection($centralConnection)->hasTable('central_articles')) {
         $urls = array_merge($urls, CentralArticle::query()->published()->pluck('slug')->map(fn (string $slug): string => '/blog/'.rawurlencode($slug))->all());

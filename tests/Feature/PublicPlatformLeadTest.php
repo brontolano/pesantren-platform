@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\PlatformInstitutionLead;
+use App\Support\PublicModulePaths;
 use Illuminate\Support\Str;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
@@ -133,9 +134,9 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $response->assertSee('/keamanan-privasi', false);
-        foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
-            $response->assertSee('<loc>'.url('/'.$modulePath).'</loc>', false);
-            $response->assertDontSee('<loc>'.url('/modul/'.$modulePath).'</loc>', false);
+        foreach (PublicModulePaths::SLUGS as $modulePath) {
+            $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
+            $response->assertSee('<loc>'.url($canonicalPath).'</loc>', false);
         }
         foreach (['/cara-kerja', '/untuk-lembaga', '/layanan', '/status-layanan', '/bantuan', '/aksesibilitas'] as $path) {
             $response->assertDontSee($path, false);
@@ -156,21 +157,25 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertSee('Roadmap — perlu validasi', false);
         $response->assertSee('Digunakan oleh', false);
         $response->assertSee('Prasyarat kesiapan', false);
+        $response->assertSee('href="'.route('public.module.keuangan').'"', false);
         $response->assertSee('rel="canonical"', false);
         $response->assertDontSee('Siap produksi', false);
     }
 
-    public function test_module_urls_use_root_paths_as_canonical_and_redirect_catalog_aliases(): void
+    public function test_module_urls_use_safe_canonical_paths_and_redirect_available_catalog_aliases(): void
     {
-        foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
-            $canonicalPath = '/'.$modulePath;
+        foreach (PublicModulePaths::SLUGS as $modulePath) {
+            $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
 
             $this->get($canonicalPath)
                 ->assertOk()
                 ->assertSee('<link rel="canonical" href="'.url($canonicalPath).'"', false);
-            $this->get('/modul/'.$modulePath)
-                ->assertStatus(301)
-                ->assertRedirect(url($canonicalPath));
+
+            if ($canonicalPath !== '/modul/'.$modulePath) {
+                $this->get('/modul/'.$modulePath)
+                    ->assertStatus(301)
+                    ->assertRedirect(url($canonicalPath));
+            }
         }
     }
 
