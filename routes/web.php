@@ -525,6 +525,10 @@ foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal
     Route::get('/modul/'.$modulePath, function () use ($modulePath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
+        if (in_array($modulePath, ['keuangan', 'notifikasi'], true)) {
+            return redirect()->to('/'.$modulePath, 301);
+        }
+
         return view('module', ['slug' => $modulePath]);
     })->name('public.module.catalog.'.$modulePath);
 }

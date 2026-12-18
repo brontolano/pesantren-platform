@@ -15,6 +15,7 @@ class PublicPlatformLeadTest extends TestCase
     {
         parent::setUp();
 
+        $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady(['platform_institution_leads', 'tenants', 'domains']);
         $this->truncatePpdbTables(['platform_institution_leads', 'domains', 'tenants']);
     }
@@ -132,6 +133,10 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $response->assertSee('/keamanan-privasi', false);
+        $response->assertSee('<loc>'.url('/keuangan').'</loc>', false);
+        $response->assertSee('<loc>'.url('/notifikasi').'</loc>', false);
+        $response->assertDontSee('<loc>'.url('/modul/keuangan').'</loc>', false);
+        $response->assertDontSee('<loc>'.url('/modul/notifikasi').'</loc>', false);
         foreach (['/cara-kerja', '/untuk-lembaga', '/layanan', '/status-layanan', '/bantuan', '/aksesibilitas'] as $path) {
             $response->assertDontSee($path, false);
         }
@@ -153,6 +158,26 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertSee('Prasyarat kesiapan', false);
         $response->assertSee('rel="canonical"', false);
         $response->assertDontSee('Siap produksi', false);
+    }
+
+    public function test_finance_and_notification_module_urls_use_canonical_paths_and_redirect_aliases(): void
+    {
+        foreach ([
+            ['/keuangan', 'Keuangan yang mudah dipahami dan dipertanggungjawabkan.'],
+            ['/notifikasi', 'Informasi penting sampai pada waktunya.'],
+        ] as [$canonicalPath, $content]) {
+            $this->get($canonicalPath)
+                ->assertOk()
+                ->assertSee($content, false)
+                ->assertSee('<link rel="canonical" href="'.url($canonicalPath).'"', false);
+        }
+
+        $this->get('/modul/keuangan')
+            ->assertStatus(301)
+            ->assertRedirect(url('/keuangan'));
+        $this->get('/modul/notifikasi')
+            ->assertStatus(301)
+            ->assertRedirect(url('/notifikasi'));
     }
 
     public function test_tenant_cannot_render_central_information_surfaces(): void
