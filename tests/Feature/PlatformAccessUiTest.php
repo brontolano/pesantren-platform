@@ -115,7 +115,7 @@ class PlatformAccessUiTest extends TestCase
         $operator->assignRole($usersOnly);
         $superAdmin = $this->makeUser('access-ui-root-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
 
-        $this->actingAs($operator)->get('/platform/users/'.$superAdmin->getKey())->assertForbidden();
+        $this->actingAs($operator)->get('/platform/users/'.$superAdmin->getKey().'/edit')->assertForbidden();
         $this->withTestingCsrfToken()->actingAs($operator)->patch('/platform/users/'.$superAdmin->getKey(), [
             'name' => 'Diubah oleh operator',
             'email' => 'changed-root@pesantren.test',
@@ -208,7 +208,7 @@ class PlatformAccessUiTest extends TestCase
         ])->assertNotFound();
         $this->withTestingCsrfToken()->actingAs($admin)->delete('/platform/roles/'.$sanctumRole->getKey())->assertNotFound();
 
-        $this->actingAs($admin)->get('/platform/users/'.$target->getKey())->assertOk()->assertInertia(fn ($page) => $page
+        $this->actingAs($admin)->get('/platform/users/'.$target->getKey().'/edit')->assertOk()->assertInertia(fn ($page) => $page
             ->component('Platform/UserEditor')
             ->where('record.roles', []));
         $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/users/'.$target->getKey(), [
