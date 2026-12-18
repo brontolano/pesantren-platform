@@ -36,9 +36,17 @@ jobs:
 
       - name: Build frontend assets
         run: npm run build
+      - name: Upload built frontend assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-frontend-assets
+          path: public/build
+          if-no-files-found: error
+          retention-days: 1
 
   test:
     name: test (${{ matrix.suite }} shard ${{ matrix.shard }})
+    needs: frontend
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -101,6 +109,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Download built frontend assets
+        uses: actions/download-artifact@v4
+        with:
+          name: built-frontend-assets
+          path: public/build
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
