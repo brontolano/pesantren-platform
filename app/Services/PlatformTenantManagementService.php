@@ -6,8 +6,10 @@ namespace App\Services;
 
 use App\Models\Tenant;
 use App\Models\User;
+use App\Support\PlatformTenantDomain;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Satu sumber tulis untuk registry Mitra pusat.
@@ -51,7 +53,7 @@ final class PlatformTenantManagementService
 
         return DB::connection($connection)->transaction(function () use ($tenant, $data, $actor): Tenant {
             $before = $this->auditSnapshot($tenant);
-            [$attributes, $domains] = $this->splitFormData($data);
+            [$attributes, $domains] = $this->splitFormData($data, $tenant);
             unset($attributes['id']);
 
             $tenant->update($attributes);
@@ -100,15 +102,18 @@ final class PlatformTenantManagementService
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array{0: array<string, mixed>, 1: array{subdomain: ?string, website: ?string, sistem: ?string}}
+     * @return array{0: array<string, mixed>, 1: array{subdomain: string, website: ?string, sistem: ?string}}
      */
-    private function splitFormData(array $data): array
+    private function splitFormData(array $data, ?Tenant $tenant = null): array
     {
+        $subdomain = $this->managedSubdomain($data['primary_domain'] ?? null);
+
         $domains = [
-            'subdomain' => $this->nullableString($data['primary_domain'] ?? null),
+            'subdomain' => $subdomain,
             'website' => $this->nullableString($data['website_domain'] ?? null),
             'sistem' => $this->nullableString($data['sistem_domain'] ?? null),
         ];
+        $this->validateDomainMappings($domains, $tenant);
 
         $attributes = Arr::except($data, ['primary_domain', 'website_domain', 'sistem_domain', 'address']);
         if (array_key_exists('address', $data) && ! array_key_exists('contact_address', $attributes)) {
@@ -118,6 +123,109 @@ final class PlatformTenantManagementService
         $attributes['is_active'] = in_array($attributes['status'], ['registered', 'active'], true);
 
         return [$attributes, $domains];
+    }
+
+    private function managedSubdomain(mixed $value): string
+    {
+        $subdomain = $this->nullableString($value);
+        if ($subdomain === null) {
+            throw ValidationException::withMessages([
+                'primary_domain' => 'Subdomain platform wajib diisi.',
+            ]);
+        }
+        if (mb_strlen($subdomain) > 255) {
+            throw ValidationException::withMessages([
+                'primary_domain' => 'Subdomain platform maksimal 255 karakter.',
+            ]);
+        }
+
+        if (! str_contains($subdomain, '.')) {
+            $subdomain = PlatformTenantDomain::subdomain($subdomain);
+        }
+
+        $suffix = PlatformTenantDomain::SUFFIX;
+        if (! str_ends_with($subdomain, $suffix)) {
+            throw ValidationException::withMessages([
+                'primary_domain' => 'Subdomain fallback harus memakai domain platform pesantren.online.',
+            ]);
+        }
+
+        $slug = substr($subdomain, 0, -strlen($suffix));
+        if (mb_strlen($slug) > 63 || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
+            throw ValidationException::withMessages([
+                'primary_domain' => 'Gunakan slug subdomain berisi huruf kecil, angka, dan tanda hubung.',
+            ]);
+        }
+
+        return $subdomain;
+    }
+
+    /**
+     * @param  array{subdomain: string, website: ?string, sistem: ?string}  $domains
+     */
+    private function validateDomainMappings(array $domains, ?Tenant $tenant): void
+    {
+        $errors = [];
+        $suffix = PlatformTenantDomain::SUFFIX;
+        $centralDomains = array_map('strtolower', (array) config('tenancy.central_domains', []));
+
+        foreach (['website', 'sistem'] as $type) {
+            $domain = $domains[$type];
+            if ($domain === null) {
+                continue;
+            }
+
+            if (mb_strlen($domain) > 255 || ! str_contains($domain, '.') || filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+                $errors[$type === 'website' ? 'website_domain' : 'sistem_domain'] = 'Masukkan nama domain yang valid.';
+            } elseif (str_ends_with($domain, $suffix) || in_array($domain, $centralDomains, true)) {
+                $errors[$type === 'website' ? 'website_domain' : 'sistem_domain'] = 'Domain platform hanya dapat dipakai sebagai subdomain kelolaan.';
+            }
+        }
+
+        $seen = [];
+        foreach ($domains as $type => $domain) {
+            if ($domain === null) {
+                continue;
+            }
+
+            if (in_array($domain, $seen, true)) {
+                $field = match ($type) {
+                    'subdomain' => 'primary_domain',
+                    'website' => 'website_domain',
+                    default => 'sistem_domain',
+                };
+                $errors[$field] = 'Subdomain dan domain khusus harus berbeda.';
+            }
+            $seen[] = $domain;
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        $connection = (string) config('tenancy.database.central_connection', config('database.default'));
+        foreach ($domains as $type => $domain) {
+            if ($domain === null) {
+                continue;
+            }
+
+            $query = DB::connection($connection)->table('domains')->where('domain', $domain);
+            if ($tenant !== null) {
+                $query->where('tenant_id', '!=', $tenant->getKey());
+            }
+            if ($query->exists()) {
+                $field = match ($type) {
+                    'subdomain' => 'primary_domain',
+                    'website' => 'website_domain',
+                    default => 'sistem_domain',
+                };
+                $errors[$field] = 'Domain tersebut sudah digunakan oleh mitra lain.';
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     /**
@@ -156,6 +264,6 @@ final class PlatformTenantManagementService
     {
         $value = trim((string) ($value ?? ''));
 
-        return $value === '' ? null : $value;
+        return $value === '' ? null : strtolower($value);
     }
 }

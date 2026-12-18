@@ -336,7 +336,8 @@ final class PlatformTenantController extends Controller
             'location_latitude' => $tenant->getAttribute('location_latitude'),
             'location_longitude' => $tenant->getAttribute('location_longitude'),
             'status' => $tenant->status ?: ($tenant->is_active ? 'active' : 'inactive'),
-            'primary_domain' => $tenant->domains->firstWhere('type', 'subdomain')?->domain,
+            'primary_domain' => $tenant->domains->firstWhere('type', 'subdomain')?->domain
+                ?? PlatformTenantDomain::subdomain((string) $tenant->getKey()),
             'website_domain' => $tenant->domains->firstWhere('type', 'website')?->domain,
             'sistem_domain' => $tenant->domains->firstWhere('type', 'sistem')?->domain,
         ];
