@@ -3282,7 +3282,7 @@ summary span {
 .central-chat[data-motion="reduced"] .central-chat-status-dot,
 .central-chat[data-motion="reduced"] .central-chat-typing-dots i { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .central-chat[data-chat-state] .central-chat-mascot { animation: none; } }
-@media (max-width: 560px) { .central-chat { right: .75rem; bottom: .75rem; } .central-chat-panel { width: calc(100vw - 1.5rem); } }
+@media (max-width: 560px) { .central-chat { right: .75rem; bottom: .75rem; } .central-chat-panel { width: calc(100vw - 1.5rem); } .khadim-path { display: none; } }
 @media (prefers-reduced-motion: reduce) { .central-chat-panel, .central-chat-toggle { transition: none; } .central-chat-mascot, .central-chat-toggle-mascot, .central-chat-mascot-orbit, .central-chat-toggle-dot, .central-chat-typing-dots i { animation: none; } .central-chat-message--fresh { animation: none; } }
 
 .brand-document--full .module-mascot-item img {
