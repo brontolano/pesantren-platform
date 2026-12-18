@@ -201,7 +201,7 @@ class PlatformAccessUiTest extends TestCase
 
         $this->actingAs($admin)->get('/platform/roles')->assertOk()->assertInertia(fn ($page) => $page
             ->component('Platform/Roles')
-            ->where('roles.data', fn (array $roles): bool => collect($roles)->every(fn (array $role): bool => $role['name'] !== $roleName)));
+            ->where('roles.data', fn ($roles): bool => collect($roles)->every(fn (array $role): bool => $role['name'] !== $roleName)));
         $this->actingAs($admin)->get('/platform/roles/'.$sanctumRole->getKey().'/edit')->assertNotFound();
         $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/roles/'.$sanctumRole->getKey(), [
             'name' => $roleName.'-changed', 'permissions' => [],
