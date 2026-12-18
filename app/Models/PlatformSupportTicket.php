@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PlatformSupportTicket extends Model
 {
+    private ?string $statusBeforeUpdate = null;
+
     protected $fillable = [
         'ticket_number', 'tenant_id', 'created_by_user_id', 'assigned_to_user_id', 'category', 'impact', 'priority', 'subject', 'description',
         'status', 'status_updated_by', 'status_updated_at', 'last_reply_at',
@@ -19,6 +21,44 @@ class PlatformSupportTicket extends Model
         return ['status_updated_at' => 'datetime', 'last_reply_at' => 'datetime'];
     }
 
+    public function save(array $options = [])
+    {
+        return $this->getConnection()->transaction(fn () => parent::save($options));
+    }
+
+    protected static function booted(): void
+    {
+        static::created(function (self $ticket): void {
+            app(\App\Services\PlatformSupportTicketStatusHistory::class)->record(
+                $ticket,
+                null,
+                (string) ($ticket->status ?: 'open'),
+                $ticket->status_updated_by ?? $ticket->created_by_user_id,
+                'created',
+            );
+        });
+
+        static::updating(function (self $ticket): void {
+            $ticket->statusBeforeUpdate = $ticket->isDirty('status')
+                ? (string) $ticket->getOriginal('status')
+                : null;
+        });
+
+        static::updated(function (self $ticket): void {
+            if ($ticket->wasChanged('status')) {
+                app(\App\Services\PlatformSupportTicketStatusHistory::class)->record(
+                    $ticket,
+                    $ticket->statusBeforeUpdate,
+                    (string) $ticket->status,
+                    $ticket->status_updated_by !== null ? (int) $ticket->status_updated_by : null,
+                    'transition',
+                );
+            }
+
+            $ticket->statusBeforeUpdate = null;
+        });
+    }
+
     public function scopeForTenant(Builder $query, string $tenantId): Builder
     {
         return $query->where('tenant_id', $tenantId);
@@ -27,6 +67,11 @@ class PlatformSupportTicket extends Model
     public function replies(): HasMany
     {
         return $this->hasMany(PlatformSupportReply::class);
+    }
+
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(PlatformSupportTicketStatusChange::class);
     }
 
     public function attachments(): HasMany

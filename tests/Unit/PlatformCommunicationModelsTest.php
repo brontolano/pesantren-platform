@@ -34,6 +34,7 @@ class PlatformCommunicationModelsTest extends TestCase
         (require base_path('database/migrations/2026_11_27_000002_create_platform_support_tickets_table.php'))->up();
         (require base_path('database/migrations/2026_12_07_000003_create_platform_support_attachments_table.php'))->up();
         (require base_path('database/migrations/2026_12_07_000004_add_assignment_to_platform_support_tickets_table.php'))->up();
+        (require base_path('database/migrations/2026_12_18_000001_create_platform_support_ticket_status_changes_table.php'))->up();
     }
 
     public function test_pengumuman_hanya_muncul_pada_tenant_dan_periode_yang_sesuai(): void

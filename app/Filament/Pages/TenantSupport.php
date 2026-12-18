@@ -202,7 +202,13 @@ class TenantSupport extends Page
             'is_internal' => false,
             'body' => trim($data['replyBody']),
         ]);
-        $ticket->update(['last_reply_at' => now(), 'status' => 'open', 'status_updated_by' => $user->getKey(), 'status_updated_at' => now()]);
+        $ticketChanges = ['last_reply_at' => now()];
+        if ($ticket->status !== 'open') {
+            $ticketChanges['status'] = 'open';
+            $ticketChanges['status_updated_by'] = $user->getKey();
+            $ticketChanges['status_updated_at'] = now();
+        }
+        $ticket->update($ticketChanges);
         $this->replyBody = '';
         Notification::make()->title('Balasan terkirim')->success()->send();
     }

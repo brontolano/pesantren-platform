@@ -6,3 +6,10 @@
 @media (max-width: 1000px) { .platform-support-workspace { grid-template-columns: minmax(250px, .8fr) minmax(0, 1.2fr); }.platform-support-detail-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .platform-support-heading { display: block; }.platform-support-heading-note { margin-top: 17px; }.platform-support-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }.platform-support-workspace { grid-template-columns: 1fr; }.platform-support-list-panel { border-right: 0; border-bottom: 1px solid #e7efe9; }.platform-support-ticket-list { max-height: 340px; }.platform-support-detail-panel { padding: 18px; }.platform-support-detail-header { display: block; }.platform-support-detail-header > .platform-support-status { margin-top: 11px; }.platform-support-detail-controls { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .platform-support-detail-controls { grid-template-columns: 1fr; }.platform-support-detail-controls .platform-support-save { width: 100%; }.platform-support-message time { width: 100%; margin-left: 0; margin-top: 2px; } }
+.platform-support-history { display: grid; gap: 10px; margin-top: 16px; padding: 13px; border: 1px solid #e4ece6; border-radius: 10px; background: #fbfdfb; }
+.platform-support-history h3 { margin: 0; color: var(--support-ink); font-size: 11px; }
+.platform-support-history > div > small { display: block; margin-top: 3px; color: #87978e; font-size: 9px; }
+.platform-support-history ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.platform-support-history li { display: grid; gap: 3px; padding-left: 10px; border-left: 2px solid #cfe3d4; }
+.platform-support-history li strong { color: var(--support-ink); font-size: 10px; overflow-wrap: anywhere; }
+.platform-support-history li span, .platform-support-history > p { margin: 0; color: #819188; font-size: 9px; overflow-wrap: anywhere; }

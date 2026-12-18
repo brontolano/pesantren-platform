@@ -61,6 +61,18 @@ class PlatformAccessUiTest extends TestCase
         $this->assertTrue($blogger->hasRole($roleName));
     }
 
+    public function test_nama_peran_bawaan_tetap_dilarang_setelah_normalisasi(): void
+    {
+        $admin = $this->makeUser('access-ui-normalized-role-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/roles', [
+            'name' => 'SUPER_ADMIN',
+            'permissions' => [],
+        ])->assertSessionHasErrors('name');
+
+        $this->assertSame(1, Role::query()->where('name', 'super_admin')->where('guard_name', 'web')->count());
+    }
+
     public function test_akses_server_side_memisahkan_manage_users_dan_manage_roles(): void
     {
         $usersOnly = Role::findOrCreate('access-users-only-'.bin2hex(random_bytes(2)), 'web');
@@ -71,6 +83,153 @@ class PlatformAccessUiTest extends TestCase
         $this->actingAs($operator)->get('/platform/users')->assertOk();
         $this->actingAs($operator)->get('/platform/roles')->assertForbidden();
         $this->actingAs($operator)->get('/platform/roles/create')->assertForbidden();
+    }
+
+    public function test_operator_manage_users_tidak_dapat_menetapkan_super_admin_atau_peran_tenant(): void
+    {
+        $usersOnly = Role::findOrCreate('access-users-only-'.bin2hex(random_bytes(2)), 'web');
+        $usersOnly->givePermissionTo(Permission::findOrCreate('manage_users', 'web'));
+        $operator = $this->makeUser('access-ui-assigner-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
+        $operator->assignRole($usersOnly);
+
+        foreach (['super_admin', 'admin_pesantren', 'customer_service'] as $roleName) {
+            $email = 'access-ui-escalation-'.bin2hex(random_bytes(3)).'@pesantren.test';
+            $this->withTestingCsrfToken()->actingAs($operator)->post('/platform/users', [
+                'name' => 'Pengguna Uji',
+                'email' => $email,
+                'password' => 'kata-sandi-uji-123',
+                'roles' => [$roleName],
+            ])->assertSessionHasErrors('roles.0');
+
+            $this->assertDatabaseMissing('users', ['email' => $email]);
+        }
+    }
+
+    public function test_operator_manage_users_tidak_dapat_mengubah_atau_menghapus_akun_super_admin(): void
+    {
+        $usersOnly = Role::findOrCreate('access-users-only-'.bin2hex(random_bytes(2)), 'web');
+        $usersOnly->givePermissionTo(Permission::findOrCreate('manage_users', 'web'));
+        $operator = $this->makeUser('access-ui-operator-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
+        $operator->assignRole($usersOnly);
+        $superAdmin = $this->makeUser('access-ui-root-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+
+        $this->actingAs($operator)->get('/platform/users/'.$superAdmin->getKey())->assertForbidden();
+        $this->withTestingCsrfToken()->actingAs($operator)->patch('/platform/users/'.$superAdmin->getKey(), [
+            'name' => 'Diubah oleh operator',
+            'email' => 'changed-root@pesantren.test',
+            'roles' => ['super_admin'],
+        ])->assertForbidden();
+        $this->withTestingCsrfToken()->actingAs($operator)->delete('/platform/users/'.$superAdmin->getKey())->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $superAdmin->getKey(), 'email' => $superAdmin->email]);
+    }
+
+    public function test_role_manager_hanya_dapat_mendelegasikan_izin_pusat_yang_dimilikinya(): void
+    {
+        $managerRole = Role::findOrCreate('access-role-manager-'.bin2hex(random_bytes(2)), 'web');
+        $managerRole->givePermissionTo([
+            Permission::findOrCreate('manage_roles', 'web'),
+            Permission::findOrCreate('manage_users', 'web'),
+            Permission::findOrCreate('central_blog.write', 'web'),
+        ]);
+        $operator = $this->makeUser('access-ui-role-manager-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
+        $operator->assignRole($managerRole);
+
+        $sanctumOnlyPublish = Permission::findOrCreate('central_blog.publish', 'sanctum');
+        $operator->permissions()->attach($sanctumOnlyPublish->getKey());
+
+        $crossGuardRoleName = 'access-ui-cross-guard-'.bin2hex(random_bytes(2));
+        $this->withTestingCsrfToken()->actingAs($operator)->post('/platform/roles', [
+            'name' => $crossGuardRoleName,
+            'permissions' => ['central_blog.publish'],
+        ])->assertSessionHasErrors('permissions.0');
+        $this->assertDatabaseMissing('roles', ['name' => $crossGuardRoleName, 'guard_name' => 'web']);
+
+        $blockedRoleName = 'access-ui-escalated-'.bin2hex(random_bytes(2));
+        $this->withTestingCsrfToken()->actingAs($operator)->post('/platform/roles', [
+            'name' => $blockedRoleName,
+            'permissions' => ['manage_users'],
+        ])->assertSessionHasErrors('permissions.0');
+        $this->assertDatabaseMissing('roles', ['name' => $blockedRoleName]);
+
+        $safeRoleName = 'access-ui-blog-writer-'.bin2hex(random_bytes(2));
+        $this->withTestingCsrfToken()->actingAs($operator)->post('/platform/roles', [
+            'name' => $safeRoleName,
+            'permissions' => ['central_blog.write'],
+        ])->assertRedirect('/platform/roles');
+        $this->assertDatabaseHas('roles', ['name' => $safeRoleName, 'guard_name' => 'web']);
+
+        $targetEmail = 'access-ui-blog-writer-'.bin2hex(random_bytes(3)).'@pesantren.test';
+        $this->withTestingCsrfToken()->actingAs($operator)->post('/platform/users', [
+            'name' => 'Penulis Uji',
+            'email' => $targetEmail,
+            'password' => 'kata-sandi-uji-123',
+            'roles' => [$safeRoleName],
+        ])->assertRedirect('/platform/users');
+
+        $this->assertTrue(User::withoutGlobalScopes()->where('email', $targetEmail)->firstOrFail()->hasRole($safeRoleName));
+    }
+
+    public function test_role_manager_tidak_dapat_mengubah_peran_bawaan(): void
+    {
+        $managerRole = Role::findOrCreate('access-role-manager-'.bin2hex(random_bytes(2)), 'web');
+        $managerRole->givePermissionTo([
+            Permission::findOrCreate('manage_roles', 'web'),
+            Permission::findOrCreate('central_blog.write', 'web'),
+        ]);
+        $operator = $this->makeUser('access-ui-role-manager-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
+        $operator->assignRole($managerRole);
+        $builtinRole = Role::findByName('admin_pesantren', 'web');
+
+        $this->actingAs($operator)->get('/platform/roles/'.$builtinRole->getKey().'/edit')->assertForbidden();
+    }
+
+    public function test_panel_pusat_membatasi_peran_dan_izin_ke_guard_web(): void
+    {
+        $admin = $this->makeUser('access-ui-guard-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $roleName = 'access-sanctum-only-'.bin2hex(random_bytes(2));
+        $sanctumRole = Role::create(['name' => $roleName, 'guard_name' => 'sanctum']);
+        $sanctumPermission = Permission::create(['name' => $roleName.'-permission', 'guard_name' => 'sanctum']);
+        $webRole = Role::create(['name' => 'access-web-kept-'.bin2hex(random_bytes(2)), 'guard_name' => 'web']);
+        $target = User::withoutGlobalScopes()->create([
+            'name' => 'Akun Lintas Guard', 'email' => 'access-ui-cross-'.bin2hex(random_bytes(3)).'@pesantren.test',
+            'password' => 'kata-sandi-uji', 'tenant_id' => null,
+        ]);
+        $target->roles()->attach($sanctumRole->getKey());
+
+        $this->actingAs($admin)->get('/platform/roles')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Platform/Roles')
+            ->where('roles.data', fn (array $roles): bool => collect($roles)->every(fn (array $role): bool => $role['name'] !== $roleName)));
+        $this->actingAs($admin)->get('/platform/roles/'.$sanctumRole->getKey().'/edit')->assertNotFound();
+        $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/roles/'.$sanctumRole->getKey(), [
+            'name' => $roleName.'-changed', 'permissions' => [],
+        ])->assertNotFound();
+        $this->withTestingCsrfToken()->actingAs($admin)->delete('/platform/roles/'.$sanctumRole->getKey())->assertNotFound();
+
+        $this->actingAs($admin)->get('/platform/users/'.$target->getKey())->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Platform/UserEditor')
+            ->where('record.roles', []));
+        $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/users/'.$target->getKey(), [
+            'name' => $target->name, 'email' => $target->email, 'password' => null, 'roles' => [$webRole->name],
+        ])->assertRedirect('/platform/users');
+        $this->assertDatabaseHas('model_has_roles', [
+            'role_id' => $sanctumRole->getKey(), 'model_type' => User::class, 'model_id' => $target->getKey(),
+        ]);
+        $this->assertDatabaseHas('model_has_roles', [
+            'role_id' => $webRole->getKey(), 'model_type' => User::class, 'model_id' => $target->getKey(),
+        ]);
+
+        $email = 'access-ui-cross-guard-'.bin2hex(random_bytes(3)).'@pesantren.test';
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/users', [
+            'name' => 'Pengguna Guard Uji', 'email' => $email, 'password' => 'kata-sandi-uji-123', 'roles' => [$roleName],
+        ])->assertSessionHasErrors('roles.0');
+        $this->assertDatabaseMissing('users', ['email' => $email]);
+
+        $createdRoleName = 'access-web-role-'.bin2hex(random_bytes(2));
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/roles', [
+            'name' => $createdRoleName, 'permissions' => [$sanctumPermission->name],
+        ])->assertSessionHasErrors('permissions.0');
+        $this->assertDatabaseMissing('roles', ['name' => $createdRoleName, 'guard_name' => 'web']);
     }
 
     private function makeUser(string $email, ?string $role): User

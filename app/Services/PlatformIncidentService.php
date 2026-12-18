@@ -73,11 +73,7 @@ class PlatformIncidentService
             $recovered->forceFill($attributes)->save();
 
             if ($recovered->support_ticket_id) {
-                PlatformSupportTicket::query()->whereKey($recovered->support_ticket_id)->update([
-                    'status' => 'open',
-                    'status_updated_by' => $actorId,
-                    'status_updated_at' => now(),
-                ]);
+                $this->updateLinkedTicketStatus($tenantId, (int) $recovered->support_ticket_id, 'open', $actorId);
             }
 
             return $recovered;
@@ -143,11 +139,7 @@ class PlatformIncidentService
         ])->save();
 
         if ($consecutive >= 2 && $incident->support_ticket_id) {
-            PlatformSupportTicket::query()->whereKey($incident->support_ticket_id)->update([
-                'status' => 'closed',
-                'status_updated_by' => $actorId,
-                'status_updated_at' => now(),
-            ]);
+            $this->updateLinkedTicketStatus($tenantId, (int) $incident->support_ticket_id, 'closed', $actorId);
         }
 
         return $incident;
@@ -160,5 +152,21 @@ class PlatformIncidentService
             'database', 'application', 'storage' => 'teknis',
             default => 'lainnya',
         };
+    }
+
+    private function updateLinkedTicketStatus(string $tenantId, int $ticketId, string $status, ?int $actorId): void
+    {
+        $ticket = PlatformSupportTicket::query()
+            ->where('tenant_id', $tenantId)
+            ->find($ticketId);
+        if (! $ticket || $ticket->status === $status) {
+            return;
+        }
+
+        $ticket->forceFill([
+            'status' => $status,
+            'status_updated_by' => $actorId,
+            'status_updated_at' => now(),
+        ])->save();
     }
 }

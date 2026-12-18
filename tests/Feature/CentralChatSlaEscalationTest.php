@@ -27,14 +27,14 @@ class CentralChatSlaEscalationTest extends TestCase
         Config::set('ai.central_chat.enabled', true);
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'central_chat_conversations', 'central_chat_messages',
-            'platform_support_tickets', 'platform_support_replies', 'platform_chat_notification_logs',
+            'platform_support_tickets', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_chat_notification_logs',
         ]);
         Artisan::call('migrate', ['--force' => true]);
         if (! Schema::connection('pgsql')->hasColumn('central_chat_conversations', 'assigned_to_user_id')) {
             Artisan::call('migrate:fresh', ['--force' => true]);
         }
         $this->truncatePpdbTables([
-            'central_chat_messages', 'central_chat_conversations', 'platform_support_replies',
+            'central_chat_messages', 'central_chat_conversations', 'platform_support_ticket_status_changes', 'platform_support_replies',
             'platform_support_tickets', 'platform_chat_notification_logs', 'domains', 'tenants', 'users',
         ]);
     }

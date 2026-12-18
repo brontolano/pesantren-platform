@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Tenant;
 use App\Models\User;
+use App\Services\PlatformTenantInstallationService;
 use App\Support\PlatformTenantDomain;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
@@ -58,6 +60,52 @@ class PlatformTenantInstallationUiTest extends TestCase
                 'sistem_domain' => 'validasi.test',
             ])
             ->assertSessionHasErrors(['slug', 'website_domain', 'sistem_domain']);
+    }
+
+    public function test_form_menolak_domain_khusus_yang_bertabrakan_dengan_subdomain_platform(): void
+    {
+        $admin = $this->makeUser('installation-ui-managed-domain-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $slug = 'pondok-'.str()->lower(str()->random(5));
+        $managedSubdomain = PlatformTenantDomain::subdomain($slug);
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/instalasi-tenant', [
+                'name' => 'Lembaga Uji Domain',
+                'slug' => $slug,
+                'admin_email' => 'admin-domain-'.bin2hex(random_bytes(3)).'@pesantren.test',
+                'website_domain' => strtoupper($managedSubdomain),
+            ])
+            ->assertSessionHasErrors(['website_domain']);
+    }
+
+    public function test_hasil_instalasi_tetap_mengarahkan_admin_ke_subdomain_platform(): void
+    {
+        $admin = $this->makeUser('installation-ui-result-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $slug = 'pondok-'.str()->lower(str()->random(5));
+        $tenant = new Tenant;
+        $tenant->setAttribute('id', $slug);
+        $tenant->setAttribute('name', 'Lembaga Uji');
+
+        $this->mock(PlatformTenantInstallationService::class, function ($mock) use ($tenant): void {
+            $mock->shouldReceive('install')->once()->andReturn([
+                'tenant' => $tenant,
+                'credentials' => ['email' => 'admin@lembaga.test', 'password' => 'synthetic-test-password'],
+                'checks' => [],
+            ]);
+        });
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/instalasi-tenant', [
+                'name' => 'Lembaga Uji',
+                'slug' => $slug,
+                'admin_email' => 'admin@lembaga.test',
+                'sistem_domain' => 'sistem.lembaga.test',
+            ])
+            ->assertRedirect('/platform/instalasi-tenant')
+            ->assertSessionHas('installation_result', fn (array $result): bool =>
+                $result['admin_url'] === 'https://'.PlatformTenantDomain::subdomain($slug).'/admin'
+                && $result['pending_custom_domains'] === ['sistem.lembaga.test']
+            );
     }
 
     public function test_draft_wizard_tersimpan_dan_dimunculkan_saat_kembali(): void

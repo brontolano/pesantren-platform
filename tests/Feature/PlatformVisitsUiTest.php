@@ -18,10 +18,10 @@ class PlatformVisitsUiTest extends TestCase
         $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles', 'platform_visit_schedules', 'platform_visit_reports',
-            'platform_support_tickets', 'platform_support_replies', 'platform_support_attachments',
+            'platform_support_tickets', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments',
         ]);
         $this->truncatePpdbTables([
-            'platform_visit_reports', 'platform_visit_schedules', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets',
+            'platform_visit_reports', 'platform_visit_schedules', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets',
             'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
         ]);
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);

@@ -29,11 +29,11 @@ class PlatformDomainMonitoringTest extends TestCase
         parent::setUp();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles',
-            'platform_support_tickets', 'platform_support_replies', 'platform_incidents',
+            'platform_support_tickets', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_incidents',
             'platform_domain_health_checks', 'platform_announcements', 'platform_announcement_reads',
         ]);
         $this->truncatePpdbTables([
-            'platform_support_replies', 'platform_support_tickets', 'platform_incidents',
+            'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_tickets', 'platform_incidents',
             'platform_announcement_reads', 'platform_announcements', 'platform_domain_health_checks',
             'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
         ]);
@@ -105,6 +105,13 @@ class PlatformDomainMonitoringTest extends TestCase
         $this->assertDatabaseHas('platform_domain_health_checks', ['status' => 'normal']);
         $this->assertDatabaseHas('platform_incidents', ['status' => 'recovered']);
         $this->assertDatabaseHas('platform_support_tickets', ['status' => 'closed']);
+        $this->assertDatabaseHas('platform_support_ticket_status_changes', [
+            'event_type' => 'transition',
+            'from_status' => 'open',
+            'to_status' => 'closed',
+            'actor_user_id' => null,
+            'actor_name' => 'Otomatisasi',
+        ]);
     }
 
     public function test_dns_salah_langsung_membuka_tiket_otomatis_tanpa_actor(): void

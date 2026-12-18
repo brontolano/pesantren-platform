@@ -59,7 +59,13 @@ final class PlatformTenantInstallationController extends Controller
                 'tenant_id' => $tenant->getKey(),
                 'tenant_name' => $tenant->name,
                 'tenant_public_name' => $tenant->getAttribute('public_name'),
-                'admin_url' => 'https://'.($systemDomain !== '' ? $systemDomain : $subdomain).'/admin',
+                // Custom login domains are unverified when this wizard creates them.
+                // Keep the first admin link on the platform-managed subdomain.
+                'admin_url' => 'https://'.$subdomain.'/admin',
+                'pending_custom_domains' => array_values(array_filter([
+                    trim((string) ($data['website_domain'] ?? '')),
+                    $systemDomain,
+                ])),
                 'credentials' => $result['credentials'],
                 'checks' => $result['checks'],
                 'all_ok' => collect($result['checks'])->every(fn (array $check): bool => $check['ok']),
@@ -104,8 +110,15 @@ final class PlatformTenantInstallationController extends Controller
             }
         }
 
-        $domainRule = static function (string $attribute, mixed $value, \Closure $fail): void {
+        $managedSubdomain = PlatformTenantDomain::subdomain(Str::lower(trim((string) $request->input('slug', ''))));
+        $domainRule = static function (string $attribute, mixed $value, \Closure $fail) use ($managedSubdomain): void {
             if (! filled($value)) {
+                return;
+            }
+
+            if (Str::lower(trim((string) $value)) === $managedSubdomain) {
+                $fail('Gunakan subdomain platform otomatis pada kolom subdomain, bukan sebagai domain khusus.');
+
                 return;
             }
 

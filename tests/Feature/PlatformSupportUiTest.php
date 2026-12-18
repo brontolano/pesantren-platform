@@ -18,10 +18,10 @@ class PlatformSupportUiTest extends TestCase
         $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles', 'model_has_permissions', 'role_has_permissions',
-            'platform_support_tickets', 'platform_support_replies', 'platform_support_attachments',
+            'platform_support_tickets', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments',
         ]);
         $this->truncatePpdbTables([
-            'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets', 'model_has_roles', 'model_has_permissions',
+            'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets', 'model_has_roles', 'model_has_permissions',
             'role_has_permissions', 'domains', 'tenants', 'users', 'roles', 'permissions',
         ]);
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
@@ -45,6 +45,8 @@ class PlatformSupportUiTest extends TestCase
                 ->component('Platform/SupportTickets')
                 ->where('selected.ticket_number', 'SUP-UI-001')
                 ->where('selected.replies.0.body', 'Mohon bantu diperiksa.')
+                ->where('selected.status_changes.0.event_type', 'created')
+                ->where('selected.status_changes.0.event_type_label', 'Tiket dibuat')
                 ->where('summary.open', 1));
     }
 
@@ -65,6 +67,15 @@ class PlatformSupportUiTest extends TestCase
         $this->assertSame('high', $fresh->priority);
         $this->assertSame('website', $fresh->category);
         $this->assertDatabaseHas('platform_support_replies', ['platform_support_ticket_id' => $ticket->id, 'body' => 'Kami sedang memeriksa gangguan ini.']);
+        $this->assertDatabaseCount('platform_support_ticket_status_changes', 2);
+        $this->assertDatabaseHas('platform_support_ticket_status_changes', [
+            'platform_support_ticket_id' => $ticket->id,
+            'event_type' => 'transition',
+            'from_status' => 'open',
+            'to_status' => 'waiting',
+            'actor_user_id' => $admin->id,
+            'actor_name' => $admin->name,
+        ]);
     }
 
     public function test_akun_tenant_ditolak(): void

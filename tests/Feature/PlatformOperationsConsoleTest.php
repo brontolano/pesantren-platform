@@ -45,7 +45,7 @@ class PlatformOperationsConsoleTest extends TestCase
         $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles',
-            'platform_support_tickets', 'platform_support_replies', 'platform_support_attachments', 'platform_announcements',
+            'platform_support_tickets', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_announcements',
             'platform_announcement_reads', 'failed_jobs', 'jobs',
             'platform_runtime_heartbeats',
             'platform_metric_samples',
@@ -54,7 +54,7 @@ class PlatformOperationsConsoleTest extends TestCase
             'central_chat_messages', 'central_chat_conversations',
         ]);
         $this->truncatePpdbTables([
-            'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets', 'platform_announcement_reads',
+            'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets', 'platform_announcement_reads',
             'platform_announcements', 'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
             'platform_runtime_heartbeats',
             'platform_metric_samples',

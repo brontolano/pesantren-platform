@@ -104,7 +104,7 @@ class SupportDesk extends Page
             'body' => trim($data['replyBody']),
         ]);
         $ticketChanges = ['last_reply_at' => now()];
-        if (! $data['internalNote']) {
+        if (! $data['internalNote'] && $ticket->status !== 'waiting') {
             $ticketChanges['status'] = 'waiting';
             $ticketChanges['status_updated_by'] = $user->getKey();
             $ticketChanges['status_updated_at'] = now();
@@ -130,14 +130,17 @@ class SupportDesk extends Page
                 'assignedToUserId' => 'Penanggung jawab harus merupakan superadmin platform.',
             ]);
         }
-        $ticket->update([
+        $changes = [
             'assigned_to_user_id' => $assigneeId,
             'category' => $data['category'],
-            'status' => $data['status'],
             'priority' => $data['priority'],
-            'status_updated_by' => auth()->id(),
-            'status_updated_at' => now(),
-        ]);
+        ];
+        if ($ticket->status !== $data['status']) {
+            $changes['status'] = $data['status'];
+            $changes['status_updated_by'] = auth()->id();
+            $changes['status_updated_at'] = now();
+        }
+        $ticket->update($changes);
         Notification::make()->title('Kasus diperbarui')->success()->send();
     }
 

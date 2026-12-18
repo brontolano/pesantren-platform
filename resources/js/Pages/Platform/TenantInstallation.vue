@@ -137,6 +137,9 @@ async function copyValue(key, value) {
                     <div><span>Email admin</span><strong>{{ result.credentials?.email }}</strong><button type="button" @click="copyValue('email', result.credentials?.email)">{{ copied === 'email' ? 'Tersalin' : 'Salin' }}</button></div>
                     <div><span>Password awal</span><strong>{{ result.credentials?.password || 'Admin sudah memiliki password' }}</strong><button v-if="result.credentials?.password" type="button" @click="copyValue('password', result.credentials.password)">{{ copied === 'password' ? 'Tersalin' : 'Salin' }}</button></div>
                 </div>
+                <div v-if="result.pending_custom_domains?.length" class="platform-installation-warning" role="status">
+                    <PlatformIcon name="alert" /><span>Domain khusus {{ result.pending_custom_domains.join(', ') }} belum dapat dipakai sampai verifikasi TXT selesai. Gunakan subdomain platform pada tautan panel admin; verifikasi domain dapat dilanjutkan dari Detail Mitra.</span>
+                </div>
                 <div class="platform-installation-result-actions"><a class="platform-tenant-installation-primary-link" :href="result.admin_url" target="_blank" rel="noreferrer">Buka panel admin <PlatformIcon name="arrow" /></a><a :href="actions.list">Lihat daftar mitra</a></div>
                 <div class="platform-installation-checks" aria-label="Hasil health check">
                     <div v-for="check in result.checks || []" :key="check.key" :class="check.ok ? 'is-ok' : 'is-failed'"><PlatformIcon :name="check.ok ? 'check' : 'alert'" /><span><strong>{{ check.label }}</strong><small>{{ check.detail }}</small></span></div>
@@ -169,7 +172,7 @@ async function copyValue(key, value) {
                             <div class="platform-installation-subdomain"><PlatformIcon name="globe" /><div><span>Subdomain platform</span><strong>{{ generatedSubdomain }}</strong></div></div>
                             <div class="platform-installation-grid">
                                 <label class="platform-installation-field is-wide" for="installation-website"><span>Domain website publik <em>(opsional)</em></span><input id="installation-website" v-model="form.website_domain" type="text" maxlength="255" placeholder="alhikmah.sch.id" /><small>DNS domain harus diarahkan ke server sebelum situs publik dipakai.</small><small v-if="errorFor('website_domain')" class="platform-field-error">{{ errorFor('website_domain') }}</small></label>
-                                <label class="platform-installation-field is-wide" for="installation-system"><span>Domain panel admin <em>(opsional)</em></span><input id="installation-system" v-model="form.sistem_domain" type="text" maxlength="255" placeholder="sistem.alhikmah.sch.id" /><small>Jika kosong, panel memakai subdomain platform.</small><small v-if="errorFor('sistem_domain')" class="platform-field-error">{{ errorFor('sistem_domain') }}</small></label>
+                                <label class="platform-installation-field is-wide" for="installation-system"><span>Domain panel admin <em>(opsional)</em></span><input id="installation-system" v-model="form.sistem_domain" type="text" maxlength="255" placeholder="sistem.alhikmah.sch.id" /><small>Domain khusus baru aktif setelah verifikasi TXT. Panel awal tetap dibuka lewat subdomain platform.</small><small v-if="errorFor('sistem_domain')" class="platform-field-error">{{ errorFor('sistem_domain') }}</small></label>
                             </div>
                         </section>
 

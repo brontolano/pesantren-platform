@@ -6,7 +6,7 @@
 Internet
   ↓ HTTPS
 Traefik
-  ↓ HTTP internal via pesantren-v2-proxy
+  ↓ HTTP internal via external `traefik-net`
 FrankenPHP + Caddy internal
   ↓
 Laravel application
@@ -26,7 +26,7 @@ Laravel application
 
 - Do not add public TLS or public reverse-proxy routes to `Caddyfile`.
 - Do not remove `Caddyfile` while `Dockerfile` runs `frankenphp run --config /etc/caddy/Caddyfile`.
-- Add public domain routes through Traefik labels and attach target services to `pesantren-v2-proxy`.
+- Add public domain routes through Traefik labels and attach target services to the external `traefik-net` network.
 - Keep `pesantren-platform` as the only production Compose project.
 - Keep retired `pesantren-v2-live` and `pesantren-v2-stage` projects absent.
 

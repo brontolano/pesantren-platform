@@ -19,11 +19,11 @@ class PlatformIncidentsUiTest extends TestCase
         $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles', 'platform_incidents',
-            'platform_support_tickets', 'platform_support_replies', 'platform_support_attachments', 'platform_announcements',
+            'platform_support_tickets', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_announcements',
             'audit_logs',
         ]);
         $this->truncatePpdbTables([
-            'platform_incidents', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets',
+            'platform_incidents', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets',
             'platform_announcements', 'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
             'audit_logs',
         ]);

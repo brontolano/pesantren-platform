@@ -25,11 +25,11 @@ class PlatformIncidentTest extends TestCase
         parent::setUp();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'tenants', 'domains', 'roles', 'permissions', 'model_has_roles',
-            'platform_support_tickets', 'platform_support_replies', 'platform_support_attachments',
+            'platform_support_tickets', 'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments',
             'platform_incidents', 'platform_announcements',
         ]);
         $this->truncatePpdbTables([
-            'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets',
+            'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets',
             'platform_incidents', 'platform_announcements', 'model_has_roles', 'domains', 'tenants', 'users', 'roles', 'permissions',
         ]);
 
@@ -115,6 +115,13 @@ class PlatformIncidentTest extends TestCase
             'id' => $recovered->support_ticket_id,
             'status' => 'closed',
         ]);
+        $this->assertDatabaseHas('platform_support_ticket_status_changes', [
+            'platform_support_ticket_id' => $recovered->support_ticket_id,
+            'event_type' => 'transition',
+            'from_status' => 'open',
+            'to_status' => 'closed',
+            'actor_user_id' => $actor->id,
+        ]);
 
         $reopened = $service->recordFailure(
             'ops-tenant',
@@ -132,6 +139,13 @@ class PlatformIncidentTest extends TestCase
         $this->assertDatabaseHas('platform_support_tickets', [
             'id' => $reopened->support_ticket_id,
             'status' => 'open',
+        ]);
+        $this->assertDatabaseHas('platform_support_ticket_status_changes', [
+            'platform_support_ticket_id' => $reopened->support_ticket_id,
+            'event_type' => 'transition',
+            'from_status' => 'closed',
+            'to_status' => 'open',
+            'actor_user_id' => $actor->id,
         ]);
     }
 

@@ -42,10 +42,10 @@ final class PlatformSupportController extends Controller
             ->get();
 
         $selected = $selectedId !== null
-            ? PlatformSupportTicket::query()->with(['tenant', 'assignedTo', 'attachments', 'replies' => fn ($query) => $query->orderBy('created_at')])->find($selectedId)
+            ? PlatformSupportTicket::query()->with(['tenant', 'assignedTo', 'attachments', 'statusChanges' => fn ($query) => $query->orderByDesc('id'), 'replies' => fn ($query) => $query->orderBy('created_at')])->find($selectedId)
             : $tickets->first();
         if ($selected) {
-            $selected->loadMissing(['tenant', 'assignedTo', 'attachments', 'replies' => fn ($query) => $query->orderBy('created_at')]);
+            $selected->loadMissing(['tenant', 'assignedTo', 'attachments', 'statusChanges' => fn ($query) => $query->orderByDesc('id'), 'replies' => fn ($query) => $query->orderBy('created_at')]);
         }
 
         return Inertia::render('Platform/SupportTickets', [
@@ -83,14 +83,17 @@ final class PlatformSupportController extends Controller
         if ($assigneeId !== null && ! $this->staff()->contains('id', $assigneeId)) {
             throw ValidationException::withMessages(['assigned_to_user_id' => 'Penanggung jawab harus merupakan superadmin platform.']);
         }
-        $ticket->forceFill([
+        $changes = [
             'assigned_to_user_id' => $assigneeId,
             'category' => $data['category'],
-            'status' => $data['status'],
             'priority' => $data['priority'],
-            'status_updated_by' => $user->getKey(),
-            'status_updated_at' => now(),
-        ])->save();
+        ];
+        if ($ticket->status !== $data['status']) {
+            $changes['status'] = $data['status'];
+            $changes['status_updated_by'] = $user->getKey();
+            $changes['status_updated_at'] = now();
+        }
+        $ticket->forceFill($changes)->save();
 
         return $this->back($ticket, 'Kasus diperbarui.');
     }
@@ -111,7 +114,7 @@ final class PlatformSupportController extends Controller
             'body' => trim($data['body']),
         ]);
         $changes = ['last_reply_at' => now()];
-        if (! $internal) {
+        if (! $internal && $ticket->status !== 'waiting') {
             $changes['status'] = 'waiting';
             $changes['status_updated_by'] = $user->getKey();
             $changes['status_updated_at'] = now();
@@ -170,6 +173,19 @@ final class PlatformSupportController extends Controller
                 'id' => $reply->getKey(), 'author_name' => $reply->author_name, 'body' => $reply->body,
                 'is_internal' => (bool) $reply->is_internal, 'created_at' => $reply->created_at?->toIso8601String(),
             ])->values();
+            $data['status_changes'] = $ticket->statusChanges->map(fn ($change): array => [
+                'id' => $change->getKey(),
+                'event_type' => $change->event_type,
+                'event_type_label' => match ($change->event_type) {
+                    'baseline' => 'Status tercatat',
+                    'created' => 'Tiket dibuat',
+                    default => 'Status berubah',
+                },
+                'from_status_label' => $change->from_status ? $this->statusLabel($change->from_status) : null,
+                'to_status_label' => $this->statusLabel($change->to_status),
+                'actor_name' => $change->actor_name,
+                'created_at' => $change->created_at?->toIso8601String(),
+            ])->values();
             $data['attachments'] = $ticket->attachments->map(fn ($attachment): array => [
                 'id' => $attachment->getKey(), 'name' => $attachment->original_name, 'size' => $attachment->size,
                 'url' => url('/support/attachments/'.$attachment->getKey()),
@@ -177,5 +193,14 @@ final class PlatformSupportController extends Controller
         }
 
         return $data;
+    }
+
+    private function statusLabel(string $status): string
+    {
+        return match ($status) {
+            'waiting' => 'Menunggu',
+            'closed' => 'Selesai',
+            default => 'Terbuka',
+        };
     }
 }

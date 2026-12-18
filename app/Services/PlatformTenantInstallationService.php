@@ -29,6 +29,18 @@ final class PlatformTenantInstallationService
     public function install(array $data, User $actor): array
     {
         $slug = Str::lower(trim((string) $data['slug']));
+        $managedSubdomain = PlatformTenantDomain::subdomain($slug);
+        $customDomains = array_values(array_filter(array_map(
+            static fn (string $domain): string => Str::lower(trim($domain)),
+            [(string) ($data['website_domain'] ?? ''), (string) ($data['sistem_domain'] ?? '')],
+        )));
+
+        if (in_array($managedSubdomain, $customDomains, true)) {
+            throw new \RuntimeException('Subdomain platform otomatis tidak dapat didaftarkan ulang sebagai domain khusus.');
+        }
+        if (count($customDomains) !== count(array_unique($customDomains))) {
+            throw new \RuntimeException('Domain website dan domain sistem harus berbeda.');
+        }
         if (Tenant::query()->whereKey($slug)->exists() || in_array($slug, self::RESERVED_SLUGS, true)) {
             throw new \RuntimeException('Tenant ID tersebut sudah digunakan atau dicadangkan untuk platform.');
         }
