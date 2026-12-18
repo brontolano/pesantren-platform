@@ -45,9 +45,15 @@ jobs:
           HEAD_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          mapfile -d '' changed_php_files < <(
-            git diff --name-only -z --diff-filter=ACMRT "$BASE_SHA" "$HEAD_SHA" -- '*.php'
-          )
+          changed_php_files_file="$(mktemp)"
+          trap 'rm -f "$changed_php_files_file"' EXIT
+          git diff \
+            --name-only \
+            -z \
+            --diff-filter=ACMRT \
+            "$BASE_SHA" "$HEAD_SHA" \
+            -- '*.php' > "$changed_php_files_file"
+          mapfile -d '' changed_php_files < "$changed_php_files_file"
           if ((${#changed_php_files[@]} == 0)); then
             echo "No PHP files changed."
             exit 0
