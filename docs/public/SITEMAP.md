@@ -20,7 +20,8 @@ Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `t
 - `/komunikasi`
 - `/administrasi`
 - `/akademik`
-- `/keuangan`
+- `/modul/keuangan`
+- `/modul/notifikasi`
 - `/pusat-kendali`
 
 ## Legal
