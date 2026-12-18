@@ -187,7 +187,7 @@ trait InteractsWithPpdbTestDatabase
 
         $tenant = Tenant::withoutGlobalScopes()->find($id);
         if ($tenant === null) {
-            $tenant = new Tenant();
+            $tenant = new Tenant;
             $tenant->id = $id;
         }
 

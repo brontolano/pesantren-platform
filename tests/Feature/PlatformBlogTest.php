@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CentralArticle;
 use App\Models\User;
+use App\Services\CentralArticleConcurrencyGuard;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -130,7 +131,7 @@ class PlatformBlogTest extends TestCase
             'slug' => 'versi-publik-lama-baru',
             'excerpt' => 'Ringkasan baru.',
             'content' => '<p>Isi revisi sebagai draf.</p>',
-            'editor_loaded_at' => app(\App\Services\CentralArticleConcurrencyGuard::class)->token($article),
+            'editor_loaded_at' => app(CentralArticleConcurrencyGuard::class)->token($article),
         ])->assertRedirect();
 
         $article->refresh();
