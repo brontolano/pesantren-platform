@@ -78,6 +78,27 @@ class PlatformTenantInstallationUiTest extends TestCase
             ->assertSessionHasErrors(['website_domain']);
     }
 
+    public function test_install_service_menolak_domain_dalam_namespace_platform_sebelum_membuat_tenant(): void
+    {
+        $admin = $this->makeUser('installation-ui-platform-domain-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $slug = 'pondok-'.str()->lower(str()->random(5));
+
+        try {
+            app(PlatformTenantInstallationService::class)->install([
+                'name' => 'Lembaga Uji Domain Platform',
+                'slug' => $slug,
+                'admin_email' => 'admin-platform-domain@pesantren.test',
+                'website_domain' => 'another-tenant'.PlatformTenantDomain::SUFFIX,
+            ], $admin);
+
+            $this->fail('Custom domain under the managed platform namespace should be rejected.');
+        } catch (\Illuminate\Validation\ValidationException $exception) {
+            $this->assertArrayHasKey('website_domain', $exception->errors());
+        }
+
+        $this->assertFalse(Tenant::query()->whereKey($slug)->exists());
+    }
+
     public function test_hasil_instalasi_tetap_mengarahkan_admin_ke_subdomain_platform(): void
     {
         $admin = $this->makeUser('installation-ui-result-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');

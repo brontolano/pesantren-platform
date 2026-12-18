@@ -122,6 +122,12 @@ final class PlatformTenantInstallationController extends Controller
                 return;
             }
 
+            if (Str::endsWith(Str::lower(trim((string) $value)), PlatformTenantDomain::SUFFIX)) {
+                $fail('Domain platform hanya dapat dipakai sebagai subdomain kelolaan.');
+
+                return;
+            }
+
             if (DB::table('domains')->where('domain', (string) $value)->exists()) {
                 $fail('Domain tersebut sudah digunakan oleh mitra lain.');
             }

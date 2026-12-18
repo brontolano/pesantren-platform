@@ -113,7 +113,7 @@ final class PlatformTenantManagementService
             'website' => $this->nullableString($data['website_domain'] ?? null),
             'sistem' => $this->nullableString($data['sistem_domain'] ?? null),
         ];
-        $this->validateDomainMappings($domains, $tenant);
+        $this->assertDomainMappingsAvailable($domains, $tenant);
 
         $attributes = Arr::except($data, ['primary_domain', 'website_domain', 'sistem_domain', 'address']);
         if (array_key_exists('address', $data) && ! array_key_exists('contact_address', $attributes)) {
@@ -163,7 +163,7 @@ final class PlatformTenantManagementService
     /**
      * @param  array{subdomain: string, website: ?string, sistem: ?string}  $domains
      */
-    private function validateDomainMappings(array $domains, ?Tenant $tenant): void
+    public function assertDomainMappingsAvailable(array $domains, ?Tenant $tenant = null): void
     {
         $errors = [];
         $suffix = PlatformTenantDomain::SUFFIX;
