@@ -6,6 +6,8 @@ use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PlatformTenantInstallationService;
 use App\Support\PlatformTenantDomain;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Validation\ValidationException;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -23,7 +25,7 @@ class PlatformTenantInstallationUiTest extends TestCase
         $this->truncatePpdbTables([
             'model_has_roles', 'role_has_permissions', 'domains', 'audit_logs', 'tenants', 'users', 'roles', 'permissions',
         ]);
-        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->seed(RolesAndPermissionsSeeder::class);
     }
 
     public function test_wizard_theme_1_merender_dan_menggunakan_suffix_domain_resmi(): void
@@ -92,7 +94,7 @@ class PlatformTenantInstallationUiTest extends TestCase
             ], $admin);
 
             $this->fail('Custom domain under the managed platform namespace should be rejected.');
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->assertArrayHasKey('website_domain', $exception->errors());
         }
 
@@ -123,8 +125,7 @@ class PlatformTenantInstallationUiTest extends TestCase
                 'sistem_domain' => 'sistem.lembaga.test',
             ])
             ->assertRedirect('/platform/instalasi-tenant')
-            ->assertSessionHas('installation_result', fn (array $result): bool =>
-                $result['admin_url'] === 'https://'.PlatformTenantDomain::subdomain($slug).'/admin'
+            ->assertSessionHas('installation_result', fn (array $result): bool => $result['admin_url'] === 'https://'.PlatformTenantDomain::subdomain($slug).'/admin'
                 && $result['pending_custom_domains'] === ['sistem.lembaga.test']
             );
     }

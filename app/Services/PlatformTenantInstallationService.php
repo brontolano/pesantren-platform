@@ -6,8 +6,8 @@ namespace App\Services;
 
 use App\Models\Setting;
 use App\Models\Tenant;
-use App\Support\PlatformTenantDomain;
 use App\Models\User;
+use App\Support\PlatformTenantDomain;
 use Illuminate\Support\Str;
 
 /**
@@ -23,7 +23,7 @@ final class PlatformTenantInstallationService
     public const RESERVED_SLUGS = ['www', 'platform', 'admin', 'api', 'mail', 'sistem', 'app', 'dokumentasi'];
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array{tenant: Tenant, credentials: array{email: string, password: ?string}, checks: list<array{key: string, label: string, ok: bool, detail: string}>}
      */
     public function install(array $data, User $actor): array
