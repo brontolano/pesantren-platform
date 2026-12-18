@@ -6,8 +6,8 @@ namespace App\Services;
 
 use App\Models\Setting;
 use App\Models\Tenant;
-use App\Support\PlatformTenantDomain;
 use App\Models\User;
+use App\Support\PlatformTenantDomain;
 use Illuminate\Support\Str;
 
 /**
@@ -23,17 +23,16 @@ final class PlatformTenantInstallationService
     public const RESERVED_SLUGS = ['www', 'platform', 'admin', 'api', 'mail', 'sistem', 'app', 'dokumentasi'];
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array{tenant: Tenant, credentials: array{email: string, password: ?string}, checks: list<array{key: string, label: string, ok: bool, detail: string}>}
      */
     public function install(array $data, User $actor): array
     {
         $slug = Str::lower(trim((string) $data['slug']));
         $managedSubdomain = PlatformTenantDomain::subdomain($slug);
-        $customDomains = array_values(array_filter(array_map(
-            static fn (string $domain): string => Str::lower(trim($domain)),
-            [(string) ($data['website_domain'] ?? ''), (string) ($data['sistem_domain'] ?? '')],
-        )));
+        $websiteDomain = Str::lower(trim((string) ($data['website_domain'] ?? '')));
+        $systemDomain = Str::lower(trim((string) ($data['sistem_domain'] ?? '')));
+        $customDomains = array_values(array_filter([$websiteDomain, $systemDomain]));
 
         if (in_array($managedSubdomain, $customDomains, true)) {
             throw new \RuntimeException('Subdomain platform otomatis tidak dapat didaftarkan ulang sebagai domain khusus.');
@@ -44,6 +43,12 @@ final class PlatformTenantInstallationService
         if (Tenant::query()->whereKey($slug)->exists() || in_array($slug, self::RESERVED_SLUGS, true)) {
             throw new \RuntimeException('Tenant ID tersebut sudah digunakan atau dicadangkan untuk platform.');
         }
+
+        app(PlatformTenantManagementService::class)->assertDomainMappingsAvailable([
+            'subdomain' => $managedSubdomain,
+            'website' => $websiteDomain !== '' ? $websiteDomain : null,
+            'sistem' => $systemDomain !== '' ? $systemDomain : null,
+        ]);
 
         $tenant = Tenant::create([
             'id' => $slug,

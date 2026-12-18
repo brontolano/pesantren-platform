@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Models\Setting;
 use App\Models\Tenant;
+use App\Services\PlatformTenantManagementService;
 use App\Services\TenantHealthCheck;
 use App\Services\TenantProvisioner;
 use App\Support\PlatformTenantDomain;
@@ -20,6 +21,7 @@ use Filament\Schemas\Components\Wizard\Step;
 use Filament\Schemas\Schema;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Wizard Instalasi Tenant (CENTRAL only) — "click to install".
@@ -211,7 +213,17 @@ class InstalasiTenant extends Page implements HasForms
             return;
         }
 
+        $subdomain = PlatformTenantDomain::subdomain($slug);
+        $website = strtolower(trim((string) ($data['website_domain'] ?? '')));
+        $sistem = strtolower(trim((string) ($data['sistem_domain'] ?? '')));
+
         try {
+            app(PlatformTenantManagementService::class)->assertDomainMappingsAvailable([
+                'subdomain' => $subdomain,
+                'website' => $website !== '' ? $website : null,
+                'sistem' => $sistem !== '' ? $sistem : null,
+            ]);
+
             // create() memicu TenantCreated → CreateDatabase + MigrateDatabase (sync).
             $tenant = Tenant::create([
                 'id' => $slug,
@@ -220,10 +232,6 @@ class InstalasiTenant extends Page implements HasForms
             ]);
 
             // Domain: subdomain FQDN selalu + kustom bila diisi (pola CreateTenant page).
-            $subdomain = PlatformTenantDomain::subdomain($slug);
-            $website = strtolower(trim((string) ($data['website_domain'] ?? '')));
-            $sistem = strtolower(trim((string) ($data['sistem_domain'] ?? '')));
-
             $tenant->domains()->updateOrCreate(
                 ['domain' => $subdomain],
                 ['type' => 'subdomain', 'is_primary' => $website === ''],
@@ -247,7 +255,8 @@ class InstalasiTenant extends Page implements HasForms
             $this->result = [
                 'tenant_id' => $slug,
                 'tenant_name' => $tenant->name,
-                'admin_url' => 'https://'.($sistem !== '' ? $sistem : $subdomain).'/admin',
+                'admin_url' => 'https://'.$subdomain.'/admin',
+                'pending_custom_domains' => array_values(array_filter([$website, $sistem])),
                 'email' => $creds['email'],
                 'password' => $creds['password'], // null bila user sudah ada
                 'checks' => $checks,
@@ -257,6 +266,12 @@ class InstalasiTenant extends Page implements HasForms
             Notification::make()
                 ->title($this->result['all_ok'] ? 'Instalasi selesai — semua cek hijau ✅' : 'Instalasi selesai dengan peringatan ⚠️')
                 ->{$this->result['all_ok'] ? 'success' : 'warning'}()
+                ->send();
+        } catch (ValidationException $e) {
+            Notification::make()
+                ->title('Domain tenant tidak dapat digunakan.')
+                ->body(collect($e->errors())->flatten()->implode(' '))
+                ->danger()
                 ->send();
         } catch (\Throwable $e) {
             report($e);

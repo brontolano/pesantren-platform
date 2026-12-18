@@ -9,24 +9,25 @@ use App\Http\Controllers\Controller;
 use App\Models\PlatformAnnouncement;
 use App\Models\Tenant;
 use App\Models\TenantModule;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\DomainVerificationService;
-use App\Services\PlatformTenantManagementService;
 use App\Services\PlatformTenantLocationHistoryService;
+use App\Services\PlatformTenantManagementService;
 use App\Support\PlatformNavigation;
 use App\Support\PlatformTenantDomain;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Stancl\Tenancy\Database\Models\Domain;
-use Carbon\CarbonImmutable;
 
 final class PlatformTenantController extends Controller
 {
@@ -70,6 +71,10 @@ final class PlatformTenantController extends Controller
         $data = $this->validateForm($request);
         $result = app(PlatformTenantManagementService::class)->create($data, $user);
         $credentials = $result['credentials'];
+        $managedSubdomain = $result['tenant']->domains()->where('type', 'subdomain')->value('domain');
+        if (filled($managedSubdomain)) {
+            $credentials['admin_url'] = 'https://'.$managedSubdomain.'/admin';
+        }
 
         $redirect = redirect()->to(url('/platform/tenants/'.$result['tenant']->getKey()))
             ->with('success', 'Mitra baru berhasil dibuat dan ruang kerjanya sedang disiapkan.');
@@ -297,11 +302,11 @@ final class PlatformTenantController extends Controller
 
     private function guard(?object $user): void
     {
-        abort_unless($user instanceof \App\Models\User && TenantResource::canRecovery($user), 403);
+        abort_unless($user instanceof User && TenantResource::canRecovery($user), 403);
     }
 
     /** @return array<string, mixed> */
-    private function editorProps(\App\Models\User $user): array
+    private function editorProps(User $user): array
     {
         return [
             'operator' => PlatformNavigation::operator($user),
@@ -331,7 +336,8 @@ final class PlatformTenantController extends Controller
             'location_latitude' => $tenant->getAttribute('location_latitude'),
             'location_longitude' => $tenant->getAttribute('location_longitude'),
             'status' => $tenant->status ?: ($tenant->is_active ? 'active' : 'inactive'),
-            'primary_domain' => $tenant->domains->firstWhere('type', 'subdomain')?->domain,
+            'primary_domain' => $tenant->domains->firstWhere('type', 'subdomain')?->domain
+                ?? PlatformTenantDomain::subdomain((string) $tenant->getKey()),
             'website_domain' => $tenant->domains->firstWhere('type', 'website')?->domain,
             'sistem_domain' => $tenant->domains->firstWhere('type', 'sistem')?->domain,
         ];

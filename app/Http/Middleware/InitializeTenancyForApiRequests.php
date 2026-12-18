@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Support\TenantLoginDomain;
 use Closure;
 use Illuminate\Http\Request;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
@@ -21,6 +22,10 @@ class InitializeTenancyForApiRequests
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if (! in_array($request->getHost(), config('tenancy.central_domains', []), true)) {
+            TenantLoginDomain::resolve($request);
+        }
+
         // Tidak semua endpoint API membutuhkan tenant (mis. katalog wilayah
         // publik di host pusat). Hanya route API yang benar-benar memakai
         // auth:sanctum yang boleh membuka konteks database tenant.

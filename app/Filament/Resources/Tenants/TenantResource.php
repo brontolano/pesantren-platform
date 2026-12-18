@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Tenants;
 
 use App\Filament\Resources\Tenants\Pages\ListTenants;
-use App\Filament\Resources\Tenants\Pages\ViewTenant;
 use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Models\User;
@@ -21,8 +20,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Notifications\Notification;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -218,7 +217,7 @@ class TenantResource extends Resource
             Section::make('Domain Mapping')->schema([
                 TextInput::make('primary_domain')
                     ->label('Subdomain (fallback)')
-                    ->helperText('Misal: asy-syifaa → asy-syifaa.pesantren-platform.com')
+                    ->helperText('Misal: asy-syifaa → asy-syifaa.pesantren.online')
                     ->required()
                     ->rules(['different:website_domain', 'different:sistem_domain'])
                     ->maxLength(255),

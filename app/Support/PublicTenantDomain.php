@@ -10,10 +10,10 @@ use Stancl\Tenancy\Database\Models\Domain;
 /**
  * Guard tunggal untuk permukaan publik tenant.
  *
- * Subdomain yang dikelola platform boleh langsung tampil. Domain custom
- * bertipe `website` wajib sudah melewati verifikasi kepemilikan. Domain
- * `sistem`, host central, host asing, dan tenant nonaktif tidak boleh dirender
- * sebagai situs publik.
+ * Host di bawah domain platform boleh langsung tampil. Domain custom wajib
+ * melewati verifikasi kepemilikan, termasuk baris legacy dengan type yang
+ * keliru. Domain `sistem`, host central, host asing, dan tenant nonaktif tidak
+ * boleh dirender sebagai situs publik.
  */
 final class PublicTenantDomain
 {
@@ -29,7 +29,7 @@ final class PublicTenantDomain
         abort_unless($domain !== null, 404);
         abort_unless(in_array((string) $domain->type, ['subdomain', 'website'], true), 404);
 
-        if ((string) $domain->type === 'website') {
+        if (! PlatformTenantDomain::isManagedHost((string) $domain->domain)) {
             abort_unless(filled($domain->verified_at), 404);
         }
 

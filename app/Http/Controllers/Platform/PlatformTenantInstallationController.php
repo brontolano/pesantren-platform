@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
-use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PlatformTenantInstallationService;
 use App\Support\PlatformNavigation;
@@ -118,6 +117,12 @@ final class PlatformTenantInstallationController extends Controller
 
             if (Str::lower(trim((string) $value)) === $managedSubdomain) {
                 $fail('Gunakan subdomain platform otomatis pada kolom subdomain, bukan sebagai domain khusus.');
+
+                return;
+            }
+
+            if (Str::endsWith(Str::lower(trim((string) $value)), PlatformTenantDomain::SUFFIX)) {
+                $fail('Domain platform hanya dapat dipakai sebagai subdomain kelolaan.');
 
                 return;
             }

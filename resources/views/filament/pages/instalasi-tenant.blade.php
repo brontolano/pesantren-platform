@@ -54,6 +54,14 @@
             <x-filament::section>
                 <x-slot name="heading">🔑 Kredensial Admin Pesantren</x-slot>
 
+                @if (! empty($result['pending_custom_domains']))
+                    <div class="mb-4 rounded-lg border border-warning-300 bg-warning-50 dark:bg-warning-950 p-3 text-sm">
+                        Domain kustom berikut terkunci sampai verifikasi TXT berhasil:
+                        <b>{{ implode(', ', $result['pending_custom_domains']) }}</b>.
+                        Gunakan subdomain platform di bawah ini untuk login sementara.
+                    </div>
+                @endif
+
                 @if ($result['password'])
                     <div class="rounded-lg border border-warning-300 bg-warning-50 dark:bg-warning-950 p-4 space-y-2"
                          x-data="{ copied: false,
