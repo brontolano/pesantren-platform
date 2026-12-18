@@ -29,8 +29,7 @@ final class PlatformTenantManagementService
         $tenant = Tenant::create($attributes);
 
         $this->syncDomains($tenant, $domains, creating: true);
-        $adminDomain = $domains['sistem'] ?? $domains['website'] ?? (($domains['subdomain'] ?? $tenant->getKey()).'.localhost');
-        $credentials = app(TenantProvisioner::class)->provision($tenant, 'admin@'.$adminDomain);
+        $credentials = app(TenantProvisioner::class)->provision($tenant, 'admin@'.$tenant->getKey().'.localhost');
 
         app(AuditLogger::class)->log(
             'tenant.created',

@@ -25,7 +25,7 @@ class TenantCreateCommandTest extends TestCase
             'name' => 'Asy-Syifaa',
             'subdomain' => 'asy-syifaa',
         ])
-            ->expectsOutput("Tenant 'Asy-Syifaa' created with subdomain 'asy-syifaa'")
+            ->expectsOutput("Tenant 'Asy-Syifaa' dibuat (subdomain: asy-syifaa.pesantren.online).")
             ->assertSuccessful();
 
         $tenant = Tenant::query()->find('asy-syifaa');
@@ -35,7 +35,7 @@ class TenantCreateCommandTest extends TestCase
         $this->assertTrue($tenant->is_active);
         $this->assertDatabaseHas('domains', [
             'tenant_id' => 'asy-syifaa',
-            'domain' => 'asy-syifaa',
+            'domain' => 'asy-syifaa.pesantren.online',
         ]);
         $this->assertDatabaseHas('users', [
             'tenant_id' => 'asy-syifaa',
@@ -68,6 +68,11 @@ class TenantCreateCommandTest extends TestCase
 
         $this->assertSame(1, Tenant::query()->count());
         $this->assertDatabaseCount('domains', 1);
+        $this->assertDatabaseHas('domains', [
+            'tenant_id' => 'asy-syifaa',
+            'domain' => 'asy-syifaa.pesantren.online',
+            'type' => 'subdomain',
+        ]);
         $this->assertDatabaseHas('users', [
             'tenant_id' => 'asy-syifaa',
             'email' => 'admin@asy-syifaa.localhost',
@@ -88,5 +93,43 @@ class TenantCreateCommandTest extends TestCase
             ->assertFailed();
 
         $this->assertDatabaseCount('tenants', 0);
+    }
+
+    public function test_custom_domains_remain_pending_while_admin_uses_platform_subdomain(): void
+    {
+        $this->artisan('tenant:create', [
+            'name' => 'Pondok Uji Domain',
+            'subdomain' => 'pondok-uji-domain',
+            '--website-domain' => 'website.example.test',
+            '--system-domain' => 'sistem.example.test',
+        ])
+            ->expectsOutput('URL login admin: https://pondok-uji-domain.pesantren.online/admin')
+            ->assertSuccessful();
+
+        $this->assertDatabaseHas('users', [
+            'tenant_id' => 'pondok-uji-domain',
+            'email' => 'admin@pondok-uji-domain.localhost',
+        ]);
+        $this->assertDatabaseMissing('users', [
+            'tenant_id' => 'pondok-uji-domain',
+            'email' => 'admin@sistem.example.test',
+        ]);
+        $this->assertDatabaseHas('domains', [
+            'tenant_id' => 'pondok-uji-domain',
+            'domain' => 'pondok-uji-domain.pesantren.online',
+            'type' => 'subdomain',
+        ]);
+        $this->assertDatabaseHas('domains', [
+            'tenant_id' => 'pondok-uji-domain',
+            'domain' => 'website.example.test',
+            'type' => 'website',
+            'verified_at' => null,
+        ]);
+        $this->assertDatabaseHas('domains', [
+            'tenant_id' => 'pondok-uji-domain',
+            'domain' => 'sistem.example.test',
+            'type' => 'sistem',
+            'verified_at' => null,
+        ]);
     }
 }

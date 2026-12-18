@@ -70,6 +70,10 @@ final class PlatformTenantController extends Controller
         $data = $this->validateForm($request);
         $result = app(PlatformTenantManagementService::class)->create($data, $user);
         $credentials = $result['credentials'];
+        $managedSubdomain = $result['tenant']->domains()->where('type', 'subdomain')->value('domain');
+        if (filled($managedSubdomain)) {
+            $credentials['admin_url'] = 'https://'.$managedSubdomain.'/admin';
+        }
 
         $redirect = redirect()->to(url('/platform/tenants/'.$result['tenant']->getKey()))
             ->with('success', 'Mitra baru berhasil dibuat dan ruang kerjanya sedang disiapkan.');

@@ -216,7 +216,10 @@ class PlatformTenantsTest extends TestCase
         $admin = $this->makeUser('mitra-create-'.$this->runId.'@pesantren.test', null, 'super_admin');
         Event::fake();
         $this->mock(\App\Services\TenantProvisioner::class, function ($mock): void {
-            $mock->shouldReceive('provision')->once()->andReturn([
+            $mock->shouldReceive('provision')->once()->withArgs(function ($tenant, string $email): bool {
+                return $tenant->getKey() === 'mitra-baru-'.$this->runId
+                    && $email === 'admin@mitra-baru-'.$this->runId.'.localhost';
+            })->andReturn([
                 'email' => 'admin-baru@create-'.$this->runId.'.localhost',
                 'password' => 'Sementara123',
             ]);
@@ -234,16 +237,29 @@ class PlatformTenantsTest extends TestCase
                 'location_longitude' => '106.8',
                 'status' => 'registered',
                 'primary_domain' => 'create-'.$this->runId.'.pesantren.online',
-                'website_domain' => '',
-                'sistem_domain' => '',
+                'website_domain' => 'site-create-'.$this->runId.'.example.test',
+                'sistem_domain' => 'sistem-create-'.$this->runId.'.example.test',
             ])
             ->assertRedirect('/platform/tenants/mitra-baru-'.$this->runId);
 
         $this->assertDatabaseHas('tenants', ['id' => 'mitra-baru-'.$this->runId, 'name' => 'Mitra Baru '.$this->runId]);
+        $this->assertDatabaseHas('domains', [
+            'tenant_id' => 'mitra-baru-'.$this->runId,
+            'domain' => 'site-create-'.$this->runId.'.example.test',
+            'type' => 'website',
+            'verified_at' => null,
+        ]);
+        $this->assertDatabaseHas('domains', [
+            'tenant_id' => 'mitra-baru-'.$this->runId,
+            'domain' => 'sistem-create-'.$this->runId.'.example.test',
+            'type' => 'sistem',
+            'verified_at' => null,
+        ]);
         $this->get('/platform/tenants/mitra-baru-'.$this->runId)
             ->assertInertia(fn ($page) => $page
                 ->component('Platform/TenantDetail')
                 ->where('credentials.email', 'admin-baru@create-'.$this->runId.'.localhost')
+                ->where('credentials.admin_url', 'https://create-'.$this->runId.'.pesantren.online/admin')
                 ->where('credentials.password', 'Sementara123'));
     }
 

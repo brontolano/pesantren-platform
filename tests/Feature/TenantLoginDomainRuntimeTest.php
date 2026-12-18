@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Middleware\EnsureTenantLoginDomain;
 use App\Http\Controllers\Auth\StaffLoginController;
+use App\Support\PublicTenantDomain;
 use App\Support\TenantLoginDomain;
 use Closure;
 use Illuminate\Http\Request;
@@ -53,6 +54,28 @@ class TenantLoginDomainRuntimeTest extends TestCase
                 ),
             );
         }
+    }
+
+    public function test_unverified_custom_website_domain_is_rejected_before_public_site_resolution(): void
+    {
+        $host = 'public-website-pending.test';
+        $this->createDomain('public-website-pending', $host, 'website', false);
+
+        $this->assertHttpStatus(404, fn () => PublicTenantDomain::resolve($this->bindRequest($host)));
+    }
+
+    public function test_managed_subdomain_remains_available_while_custom_website_domain_is_pending(): void
+    {
+        $managedHost = 'managed-domain-pending.pesantren.online';
+        $domain = $this->createDomain('managed-domain-pending', $managedHost, 'subdomain', false);
+        $domain->tenant->domains()->create([
+            'domain' => 'website-pending.example.test',
+            'type' => 'website',
+        ]);
+        $request = $this->bindRequest($managedHost);
+
+        $this->assertSame($domain->id, TenantLoginDomain::resolve($request)->id);
+        $this->assertSame($domain->id, PublicTenantDomain::resolve($request)->id);
     }
 
     public function test_verified_but_inactive_domain_is_rejected_before_login_and_panel(): void
