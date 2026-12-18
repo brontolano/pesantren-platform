@@ -3,24 +3,36 @@
 namespace Tests\Feature;
 
 use App\Models\Tenant;
-use App\Models\User;
+use App\Services\TenantProvisioner;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
+use Mockery;
+use Mockery\MockInterface;
+use Stancl\Tenancy\Events\TenantCreated;
 use Tests\TestCase;
 
 class TenantCreateCommandTest extends TestCase
 {
     use RefreshDatabase;
 
+    private MockInterface $tenantProvisioner;
+
     protected function setUp(): void
     {
         parent::setUp();
 
+        // These tests cover central registry wiring. Physical tenant database
+        // creation cannot run inside RefreshDatabase's PostgreSQL transaction.
+        Event::fake([TenantCreated::class]);
+        $this->tenantProvisioner = $this->mock(TenantProvisioner::class);
         $this->seed(RolesAndPermissionsSeeder::class);
     }
 
-    public function test_command_creates_tenant_domain_and_bootstrap_users(): void
+    public function test_command_creates_tenant_domain_and_requests_managed_admin_provisioning(): void
     {
+        $this->expectProvisioning('asy-syifaa');
+
         $this->artisan('tenant:create', [
             'name' => 'Asy-Syifaa',
             'subdomain' => 'asy-syifaa',
@@ -37,21 +49,12 @@ class TenantCreateCommandTest extends TestCase
             'tenant_id' => 'asy-syifaa',
             'domain' => 'asy-syifaa.pesantren.online',
         ]);
-        $this->assertDatabaseHas('users', [
-            'tenant_id' => 'asy-syifaa',
-            'email' => 'admin@asy-syifaa.localhost',
-        ]);
-        $this->assertDatabaseHas('users', [
-            'tenant_id' => 'asy-syifaa',
-            'email' => 'tu@asy-syifaa.localhost',
-        ]);
-
-        $this->assertTrue(User::withoutGlobalScopes()->where('email', 'admin@asy-syifaa.localhost')->firstOrFail()->hasRole('super_admin'));
-        $this->assertTrue(User::withoutGlobalScopes()->where('email', 'tu@asy-syifaa.localhost')->firstOrFail()->hasRole('tu'));
     }
 
-    public function test_command_is_idempotent_and_repairs_missing_bootstrap_data(): void
+    public function test_command_is_idempotent_and_repairs_missing_central_domain_data(): void
     {
+        $this->expectProvisioning('asy-syifaa');
+
         $tenant = Tenant::create([
             'id' => 'asy-syifaa',
             'name' => 'Asy-Syifaa',
@@ -73,14 +76,6 @@ class TenantCreateCommandTest extends TestCase
             'domain' => 'asy-syifaa.pesantren.online',
             'type' => 'subdomain',
         ]);
-        $this->assertDatabaseHas('users', [
-            'tenant_id' => 'asy-syifaa',
-            'email' => 'admin@asy-syifaa.localhost',
-        ]);
-        $this->assertDatabaseHas('users', [
-            'tenant_id' => 'asy-syifaa',
-            'email' => 'tu@asy-syifaa.localhost',
-        ]);
     }
 
     public function test_command_rejects_invalid_subdomain_format(): void
@@ -97,6 +92,8 @@ class TenantCreateCommandTest extends TestCase
 
     public function test_custom_domains_remain_pending_while_admin_uses_platform_subdomain(): void
     {
+        $this->expectProvisioning('pondok-uji-domain');
+
         $this->artisan('tenant:create', [
             'name' => 'Pondok Uji Domain',
             'subdomain' => 'pondok-uji-domain',
@@ -106,14 +103,6 @@ class TenantCreateCommandTest extends TestCase
             ->expectsOutput('URL login admin: https://pondok-uji-domain.pesantren.online/admin')
             ->assertSuccessful();
 
-        $this->assertDatabaseHas('users', [
-            'tenant_id' => 'pondok-uji-domain',
-            'email' => 'admin@pondok-uji-domain.localhost',
-        ]);
-        $this->assertDatabaseMissing('users', [
-            'tenant_id' => 'pondok-uji-domain',
-            'email' => 'admin@sistem.example.test',
-        ]);
         $this->assertDatabaseHas('domains', [
             'tenant_id' => 'pondok-uji-domain',
             'domain' => 'pondok-uji-domain.pesantren.online',
@@ -177,5 +166,15 @@ class TenantCreateCommandTest extends TestCase
             ->assertFailed();
 
         $this->assertDatabaseMissing('tenants', ['id' => 'pondok-uji-duplikasi']);
+    }
+
+    private function expectProvisioning(string $tenantId): void
+    {
+        $email = 'admin@'.$tenantId.'.localhost';
+
+        $this->tenantProvisioner->shouldReceive('provision')
+            ->once()
+            ->with(Mockery::on(static fn (Tenant $tenant): bool => (string) $tenant->getKey() === $tenantId), $email)
+            ->andReturn(['email' => $email, 'password' => null]);
     }
 }
