@@ -79,7 +79,8 @@ final class PlatformSupportController extends Controller
             'priority' => ['required', 'in:low,normal,high,urgent'],
             'assigned_to_user_id' => ['nullable', 'integer'],
         ]);
-        $assigneeId = $data['assigned_to_user_id'] !== null && $data['assigned_to_user_id'] !== '' ? (int) $data['assigned_to_user_id'] : null;
+        $requestedAssigneeId = $data['assigned_to_user_id'] ?? null;
+        $assigneeId = $requestedAssigneeId !== null && $requestedAssigneeId !== '' ? (int) $requestedAssigneeId : null;
         if ($assigneeId !== null && ! $this->staff()->contains('id', $assigneeId)) {
             throw ValidationException::withMessages(['assigned_to_user_id' => 'Penanggung jawab harus merupakan superadmin platform.']);
         }
@@ -167,6 +168,7 @@ final class PlatformSupportController extends Controller
         ];
 
         if ($detail) {
+            $data['assigned_to_user_id'] = $ticket->assigned_to_user_id;
             $data['description'] = $ticket->description;
             $data['created_at'] = $ticket->created_at?->toIso8601String();
             $data['replies'] = $ticket->replies->map(fn (PlatformSupportReply $reply): array => [
