@@ -509,7 +509,7 @@ Route::get('/blog/media/{key}', [\App\Http\Controllers\CentralBlogMediaControlle
 Route::get('/blog/{slug}', [CentralBlogController::class, 'show'])
     ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*')
     ->name('public.blog.show');
-foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
+foreach (['core', 'kesantrian', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
     Route::get('/'.$modulePath, function () use ($modulePath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
@@ -580,7 +580,7 @@ Route::get('/sitemap.xml', function () {
     $urls = [
         '/',
         '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
-        '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
+        '/daftar', '/brand', '/core', '/kesantrian', '/modul/keuangan', '/modul/notifikasi',
         '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
         '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
         '/crm', '/koperasi', '/file_storage', '/ai', '/chat',
