@@ -38,12 +38,39 @@ jobs:
         run: npm run build
 
   test:
-    name: test (${{ matrix.suite }})
+    name: test (${{ matrix.suite }} shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        suite: [Unit, Feature]
+        include:
+          - suite: Unit
+            shard: 0
+            shard_total: 1
+          - suite: Feature
+            shard: 1
+            shard_total: 8
+          - suite: Feature
+            shard: 2
+            shard_total: 8
+          - suite: Feature
+            shard: 3
+            shard_total: 8
+          - suite: Feature
+            shard: 4
+            shard_total: 8
+          - suite: Feature
+            shard: 5
+            shard_total: 8
+          - suite: Feature
+            shard: 6
+            shard_total: 8
+          - suite: Feature
+            shard: 7
+            shard_total: 8
+          - suite: Feature
+            shard: 8
+            shard_total: 8
 
     services:
       postgres:
@@ -104,4 +131,15 @@ jobs:
           SESSION_DRIVER: array
           QUEUE_CONNECTION: sync
           REDIS_HOST: 127.0.0.1
-        run: php -d memory_limit=3G vendor/bin/phpunit --testsuite "${{ matrix.suite }}"
+        shell: bash
+        run: |
+          if [[ "${{ matrix.suite }}" == "Unit" ]]; then
+            php -d memory_limit=3G vendor/bin/phpunit --testsuite Unit
+          else
+            mapfile -t test_files < <(find tests/Feature -type f -name '*Test.php' | sort | awk -v shard="${{ matrix.shard }}" -v total="${{ matrix.shard_total }}" '(NR - 1) % total == (shard - 1)')
+            if ((${#test_files[@]} == 0)); then
+              echo "No Feature tests found for shard ${{ matrix.shard }}"
+              exit 1
+            fi
+            php -d memory_limit=3G vendor/bin/phpunit "${test_files[@]}"
+          fi
