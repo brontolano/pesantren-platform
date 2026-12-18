@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -23,7 +24,7 @@ class PlatformAccessUiTest extends TestCase
         $this->truncatePpdbTables([
             'audit_logs', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'users', 'roles', 'permissions', 'tenants',
         ]);
-        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->seed(RolesAndPermissionsSeeder::class);
     }
 
     public function test_pengguna_dan_peran_merender_surface_theme_1(): void
