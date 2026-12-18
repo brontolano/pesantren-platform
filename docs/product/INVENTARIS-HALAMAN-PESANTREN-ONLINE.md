@@ -16,8 +16,8 @@ Halaman HTML `/peta-situs`, `/platform/peta-situs`, dan halaman informasi terpis
 ├── Katalog modul · roadmap
 │   ├── Inti Sistem (/modul/core)
 │   ├── Kesantrian (/modul/kesantrian)
-│   ├── Keuangan (/modul/keuangan)
-│   ├── Notifikasi WA (/modul/notifikasi)
+│   ├── Keuangan (/keuangan)
+│   ├── Notifikasi WA (/notifikasi)
 │   ├── Website & CMS (/modul/cms)
 │   ├── PPDB (/modul/ppdb)
 │   ├── Portal Wali (/modul/portal_wali)
@@ -48,7 +48,7 @@ Halaman HTML `/peta-situs`, `/platform/peta-situs`, dan halaman informasi terpis
     └── Artikel terbit (/blog/{slug})
 ```
 
-Contoh alur dan sasaran pengguna dapat menjadi bagian dari halaman aktif; daftar ini tidak menghidupkan kembali route halaman yang dipensiunkan. Entri katalog modul tetap berstatus **“Roadmap · perlu validasi”**.
+Contoh alur dan sasaran pengguna dapat menjadi bagian dari halaman aktif; daftar ini tidak menghidupkan kembali route halaman yang dipensiunkan. Alias `/modul/keuangan` dan `/modul/notifikasi` mengarah ke URL kanonis; sitemap hanya memuat URL kanonis. Entri katalog modul tetap berstatus **“Roadmap · perlu validasi”**.
 
 ## Panel Admin Pusat
 
