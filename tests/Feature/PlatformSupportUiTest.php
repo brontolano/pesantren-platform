@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PlatformSupportReply;
 use App\Models\PlatformSupportTicket;
 use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -24,7 +25,7 @@ class PlatformSupportUiTest extends TestCase
             'platform_support_ticket_status_changes', 'platform_support_replies', 'platform_support_attachments', 'platform_support_tickets', 'model_has_roles', 'model_has_permissions',
             'role_has_permissions', 'domains', 'tenants', 'users', 'roles', 'permissions',
         ]);
-        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->seed(RolesAndPermissionsSeeder::class);
     }
 
     public function test_workspace_tiket_merender_antrean_dan_detail(): void

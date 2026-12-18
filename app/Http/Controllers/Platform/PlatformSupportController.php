@@ -160,7 +160,9 @@ final class PlatformSupportController extends Controller
             'category' => $ticket->category,
             'priority' => $ticket->priority,
             'status' => $ticket->status,
-            'status_label' => match ($ticket->status) { 'waiting' => 'Menunggu', 'closed' => 'Selesai', default => 'Terbuka' },
+            'status_label' => match ($ticket->status) {
+                'waiting' => 'Menunggu', 'closed' => 'Selesai', default => 'Terbuka'
+            },
             'assigned_to' => $ticket->assignedTo?->name,
             'reply_count' => (int) ($ticket->replies_count ?? $ticket->replies?->count() ?? 0),
             'last_activity_at' => ($ticket->last_reply_at ?? $ticket->created_at)?->toIso8601String(),
