@@ -2,15 +2,16 @@
 
 namespace Tests\Feature;
 
-use App\Models\Tenant;
-use App\Models\TenantModule;
 use App\Models\PlatformAnnouncement;
 use App\Models\PlatformSupportTicket;
+use App\Models\Tenant;
+use App\Models\TenantModule;
 use App\Models\User;
+use App\Services\TenantProvisioner;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -215,7 +216,7 @@ class PlatformTenantsTest extends TestCase
     {
         $admin = $this->makeUser('mitra-create-'.$this->runId.'@pesantren.test', null, 'super_admin');
         Event::fake();
-        $this->mock(\App\Services\TenantProvisioner::class, function ($mock): void {
+        $this->mock(TenantProvisioner::class, function ($mock): void {
             $mock->shouldReceive('provision')->once()->withArgs(function ($tenant, string $email): bool {
                 return $tenant->getKey() === 'mitra-baru-'.$this->runId
                     && $email === 'admin@mitra-baru-'.$this->runId.'.localhost';

@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\EnsureTenantLoginDomain;
 use App\Http\Controllers\Auth\StaffLoginController;
+use App\Http\Middleware\EnsureTenantLoginDomain;
 use App\Support\PublicTenantDomain;
 use App\Support\TenantLoginDomain;
 use Closure;

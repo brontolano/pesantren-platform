@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 final class PlatformTenantManagementService
 {
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array{tenant: Tenant, credentials: array{email: string, password: ?string}}
      */
     public function create(array $data, User $actor): array
@@ -43,7 +43,7 @@ final class PlatformTenantManagementService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function update(Tenant $tenant, array $data, User $actor): Tenant
     {
@@ -99,7 +99,7 @@ final class PlatformTenantManagementService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      * @return array{0: array<string, mixed>, 1: array{subdomain: ?string, website: ?string, sistem: ?string}}
      */
     private function splitFormData(array $data): array
@@ -121,7 +121,7 @@ final class PlatformTenantManagementService
     }
 
     /**
-     * @param array{subdomain: ?string, website: ?string, sistem: ?string} $domains
+     * @param  array{subdomain: ?string, website: ?string, sistem: ?string}  $domains
      */
     private function syncDomains(Tenant $tenant, array $domains, bool $creating): void
     {
