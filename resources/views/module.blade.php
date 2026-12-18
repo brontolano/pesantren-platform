@@ -220,8 +220,8 @@
         <h1 id="module-title">{{ $module['title'] }}</h1>
         <p>{{ $module['description'] }}</p>
         <div class="module-actions" aria-label="Navigasi modul">
-            <a class="primary module-transition-link" href="{{ url('/modul/'.$module['next']) }}">Lanjut ke {{ $modules[$module['next']]['label'] }} <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
-            <a class="secondary module-transition-link" href="{{ url('/modul/'.$previousSlug) }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> {{ $modules[$previousSlug]['label'] }}</a>
+            <a class="primary module-transition-link" href="{{ url('/'.$module['next']) }}">Lanjut ke {{ $modules[$module['next']]['label'] }} <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+            <a class="secondary module-transition-link" href="{{ url('/'.$previousSlug) }}"><i class="ti ti-arrow-left" aria-hidden="true"></i> {{ $modules[$previousSlug]['label'] }}</a>
         </div>
     </section>
     <figure class="module-art module-cover-art">
@@ -237,7 +237,7 @@
 <section class="module-sections" aria-label="Informasi {{ $module['label'] }}">
     <nav class="module-switcher" aria-label="Modul lain">
         @foreach($moduleKeys as $key)
-            <a href="{{ url('/modul/'.$key) }}" @if($key === $slug) aria-current="page" @endif>{{ $modules[$key]['label'] }}</a>
+            <a href="{{ url('/'.$key) }}" @if($key === $slug) aria-current="page" @endif>{{ $modules[$key]['label'] }}</a>
         @endforeach
     </nav>
     <article class="module-detail" aria-labelledby="module-detail-title">
@@ -293,7 +293,7 @@
                     <ul class="module-related-list">
                         @foreach($moduleRelatedKeys as $relatedKey)
                             @if(isset($modules[$relatedKey]))
-                                <li><a href="{{ url('/modul/'.$relatedKey) }}"><strong>{{ $modules[$relatedKey]['label'] }}</strong><span>Lihat hubungan kerja dan kesiapan modul →</span></a></li>
+                                <li><a href="{{ url('/'.$relatedKey) }}"><strong>{{ $modules[$relatedKey]['label'] }}</strong><span>Lihat hubungan kerja dan kesiapan modul →</span></a></li>
                             @endif
                         @endforeach
                     </ul>

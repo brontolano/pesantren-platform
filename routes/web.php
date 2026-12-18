@@ -516,20 +516,11 @@ foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal
         return view('module', ['slug' => $modulePath]);
     })->name('public.module.'.$modulePath);
 }
-Route::get('/modul/ppdb', function () {
-    abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
-
-    return view('module', ['slug' => 'ppdb']);
-})->name('public.module.ppdb.detail');
 foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
     Route::get('/modul/'.$modulePath, function () use ($modulePath) {
         abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
-        if (in_array($modulePath, ['keuangan', 'notifikasi'], true)) {
-            return redirect()->to('/'.$modulePath, 301);
-        }
-
-        return view('module', ['slug' => $modulePath]);
+        return redirect()->to('/'.$modulePath, 301);
     })->name('public.module.catalog.'.$modulePath);
 }
 Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
@@ -584,8 +575,8 @@ Route::get('/sitemap.xml', function () {
     $urls = [
         '/',
         '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
-        '/daftar', '/brand', '/core', '/kesantrian', '/modul/keuangan', '/modul/notifikasi',
-        '/cms', '/modul/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
+        '/daftar', '/brand', '/core', '/kesantrian', '/keuangan', '/notifikasi',
+        '/cms', '/ppdb', '/portal_wali', '/ledger', '/pajak', '/payroll', '/pembiayaan',
         '/pengadaan', '/akademik', '/asrama', '/tahfidz', '/kesehatan', '/kegiatan', '/mutu',
         '/crm', '/koperasi', '/file_storage', '/ai', '/chat',
         '/blog',

@@ -133,10 +133,10 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $response->assertSee('/keamanan-privasi', false);
-        $response->assertSee('<loc>'.url('/keuangan').'</loc>', false);
-        $response->assertSee('<loc>'.url('/notifikasi').'</loc>', false);
-        $response->assertDontSee('<loc>'.url('/modul/keuangan').'</loc>', false);
-        $response->assertDontSee('<loc>'.url('/modul/notifikasi').'</loc>', false);
+        foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
+            $response->assertSee('<loc>'.url('/'.$modulePath).'</loc>', false);
+            $response->assertDontSee('<loc>'.url('/modul/'.$modulePath).'</loc>', false);
+        }
         foreach (['/cara-kerja', '/untuk-lembaga', '/layanan', '/status-layanan', '/bantuan', '/aksesibilitas'] as $path) {
             $response->assertDontSee($path, false);
         }
@@ -150,7 +150,7 @@ class PublicPlatformLeadTest extends TestCase
 
     public function test_module_detail_exposes_readiness_context_without_production_promise(): void
     {
-        $response = $this->get('/modul/core');
+        $response = $this->get('/core');
 
         $response->assertOk();
         $response->assertSee('Roadmap — perlu validasi', false);
@@ -160,24 +160,18 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertDontSee('Siap produksi', false);
     }
 
-    public function test_finance_and_notification_module_urls_use_canonical_paths_and_redirect_aliases(): void
+    public function test_module_urls_use_root_paths_as_canonical_and_redirect_catalog_aliases(): void
     {
-        foreach ([
-            ['/keuangan', 'Keuangan yang mudah dipahami dan dipertanggungjawabkan.'],
-            ['/notifikasi', 'Informasi penting sampai pada waktunya.'],
-        ] as [$canonicalPath, $content]) {
+        foreach (['core', 'kesantrian', 'keuangan', 'notifikasi', 'cms', 'ppdb', 'portal_wali', 'ledger', 'pajak', 'payroll', 'pembiayaan', 'pengadaan', 'akademik', 'asrama', 'tahfidz', 'kesehatan', 'kegiatan', 'mutu', 'crm', 'koperasi', 'file_storage', 'ai'] as $modulePath) {
+            $canonicalPath = '/'.$modulePath;
+
             $this->get($canonicalPath)
                 ->assertOk()
-                ->assertSee($content, false)
                 ->assertSee('<link rel="canonical" href="'.url($canonicalPath).'"', false);
+            $this->get('/modul/'.$modulePath)
+                ->assertStatus(301)
+                ->assertRedirect(url($canonicalPath));
         }
-
-        $this->get('/modul/keuangan')
-            ->assertStatus(301)
-            ->assertRedirect(url('/keuangan'));
-        $this->get('/modul/notifikasi')
-            ->assertStatus(301)
-            ->assertRedirect(url('/notifikasi'));
     }
 
     public function test_tenant_cannot_render_central_information_surfaces(): void

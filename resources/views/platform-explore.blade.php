@@ -123,7 +123,7 @@
                     <div class="explore-group" data-explore-group="{{ $groupLabel }}"><h3>{{ $groupLabel }}</h3><div class="explore-app-grid">
                     @foreach($items as [$slug, $label, $description])
                         @php($moduleIndex++)
-                        <article class="explore-module-card"><span class="explore-module-index">{{ str_pad($moduleIndex, 2, '0', STR_PAD_LEFT) }}</span><div class="explore-module-icon"><img src="{{ asset('assets/brand/icons/ekosistem/modules-transparent-v2/'.str_replace('_', '-', $slug).'.png') }}" alt="" aria-hidden="true"></div><h4>{{ $label }}</h4><span class="explore-module-status">Roadmap — perlu validasi</span><p>{{ $description }}</p><a href="{{ url('/modul/'.$slug) }}">Lihat ruang kerja <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></article>
+                        <article class="explore-module-card"><span class="explore-module-index">{{ str_pad($moduleIndex, 2, '0', STR_PAD_LEFT) }}</span><div class="explore-module-icon"><img src="{{ asset('assets/brand/icons/ekosistem/modules-transparent-v2/'.str_replace('_', '-', $slug).'.png') }}" alt="" aria-hidden="true"></div><h4>{{ $label }}</h4><span class="explore-module-status">Roadmap — perlu validasi</span><p>{{ $description }}</p><a href="{{ url('/'.$slug) }}">Lihat ruang kerja <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></article>
                     @endforeach
                     </div></div>
                 @endforeach

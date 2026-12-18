@@ -14,28 +14,28 @@ Halaman HTML `/peta-situs`, `/platform/peta-situs`, dan halaman informasi terpis
 │   ├── Konsultasi (/daftar)
 │   └── Kontak (/kontak)
 ├── Katalog modul · roadmap
-│   ├── Inti Sistem (/modul/core)
-│   ├── Kesantrian (/modul/kesantrian)
+│   ├── Inti Sistem (/core)
+│   ├── Kesantrian (/kesantrian)
 │   ├── Keuangan (/keuangan)
 │   ├── Notifikasi WA (/notifikasi)
-│   ├── Website & CMS (/modul/cms)
-│   ├── PPDB (/modul/ppdb)
-│   ├── Portal Wali (/modul/portal_wali)
-│   ├── Buku Besar (/modul/ledger)
-│   ├── Pajak (/modul/pajak)
-│   ├── Payroll (/modul/payroll)
-│   ├── Pembiayaan (/modul/pembiayaan)
-│   ├── Pengadaan (/modul/pengadaan)
-│   ├── Akademik (/modul/akademik)
-│   ├── Asrama (/modul/asrama)
-│   ├── Tahfidz (/modul/tahfidz)
-│   ├── Kesehatan & Konseling (/modul/kesehatan)
-│   ├── Kegiatan & Perizinan (/modul/kegiatan)
-│   ├── Mutu / SYAMIL (/modul/mutu)
-│   ├── CRM & Penawaran (/modul/crm)
-│   ├── Koperasi / POS (/modul/koperasi)
-│   ├── File Storage (/modul/file_storage)
-│   └── AI Khadim Digital (/modul/ai)
+│   ├── Website & CMS (/cms)
+│   ├── PPDB (/ppdb)
+│   ├── Portal Wali (/portal_wali)
+│   ├── Buku Besar (/ledger)
+│   ├── Pajak (/pajak)
+│   ├── Payroll (/payroll)
+│   ├── Pembiayaan (/pembiayaan)
+│   ├── Pengadaan (/pengadaan)
+│   ├── Akademik (/akademik)
+│   ├── Asrama (/asrama)
+│   ├── Tahfidz (/tahfidz)
+│   ├── Kesehatan & Konseling (/kesehatan)
+│   ├── Kegiatan & Perizinan (/kegiatan)
+│   ├── Mutu / SYAMIL (/mutu)
+│   ├── CRM & Penawaran (/crm)
+│   ├── Koperasi / POS (/koperasi)
+│   ├── File Storage (/file_storage)
+│   └── AI Khadim Digital (/ai)
 ├── Tentang & kebijakan
 │   ├── Tentang pesantren.online (/tentang)
 │   ├── Keamanan & privasi (/keamanan-privasi)
@@ -48,7 +48,7 @@ Halaman HTML `/peta-situs`, `/platform/peta-situs`, dan halaman informasi terpis
     └── Artikel terbit (/blog/{slug})
 ```
 
-Contoh alur dan sasaran pengguna dapat menjadi bagian dari halaman aktif; daftar ini tidak menghidupkan kembali route halaman yang dipensiunkan. Alias `/modul/keuangan` dan `/modul/notifikasi` mengarah ke URL kanonis; sitemap hanya memuat URL kanonis. Entri katalog modul tetap berstatus **“Roadmap · perlu validasi”**.
+Contoh alur dan sasaran pengguna dapat menjadi bagian dari halaman aktif; daftar ini tidak menghidupkan kembali route halaman yang dipensiunkan. Seluruh alias katalog `/modul/{key}` mengarah dengan status 301 ke URL kanonis `/{key}`; sitemap dan tautan internal hanya memuat URL kanonis. Entri katalog modul tetap berstatus **“Roadmap · perlu validasi”**.
 
 ## Panel Admin Pusat
 
