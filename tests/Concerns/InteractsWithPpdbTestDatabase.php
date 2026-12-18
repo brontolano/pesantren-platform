@@ -121,9 +121,10 @@ trait InteractsWithPpdbTestDatabase
             'is_active' => true,
         ]);
 
-        $tenant->domains()->create([
+        $runtimeDomain = $tenant->domains()->create([
             'domain' => $domain ?? "{$id}.localhost",
         ]);
+        $runtimeDomain->forceFill(['verified_at' => now()])->save();
 
         return $tenant;
     }
@@ -159,8 +160,11 @@ trait InteractsWithPpdbTestDatabase
             'is_active' => true,
         ]);
 
-        $tenant->domains()->create(['domain' => $id]);
-        $tenant->domains()->create(['domain' => $domain]);
+        foreach ([$id, $domain] as $runtimeDomainName) {
+            $runtimeDomain = $tenant->domains()->create(['domain' => $runtimeDomainName]);
+            $runtimeDomain->forceFill(['verified_at' => now()])->save();
+        }
+
         app(TenantProvisioner::class)->provision($tenant);
 
         if (function_exists('tenancy') && tenancy()->initialized) {
@@ -186,7 +190,7 @@ trait InteractsWithPpdbTestDatabase
 
         $tenant = Tenant::withoutGlobalScopes()->find($id);
         if ($tenant === null) {
-            $tenant = new Tenant();
+            $tenant = new Tenant;
             $tenant->id = $id;
         }
 

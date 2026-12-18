@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\CentralArticle;
 use App\Models\User;
+use App\Services\CentralArticleConcurrencyGuard;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -45,7 +46,7 @@ class PlatformBlogTest extends TestCase
             ->where('summary.draft', 1)
             ->has('articles.data', 1)
             ->where('articles.data.0.title', 'Draf onboarding')
-            ->where('navigation.12.label', 'Blog Pusat'));
+            ->where('navigation.14.label', 'Blog Pusat'));
     }
 
     public function test_akun_tenant_tidak_dapat_membuka_blog_pusat(): void
@@ -130,7 +131,7 @@ class PlatformBlogTest extends TestCase
             'slug' => 'versi-publik-lama-baru',
             'excerpt' => 'Ringkasan baru.',
             'content' => '<p>Isi revisi sebagai draf.</p>',
-            'editor_loaded_at' => app(\App\Services\CentralArticleConcurrencyGuard::class)->token($article),
+            'editor_loaded_at' => app(CentralArticleConcurrencyGuard::class)->token($article),
         ])->assertRedirect();
 
         $article->refresh();
