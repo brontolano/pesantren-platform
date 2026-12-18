@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AuditLog;
 use App\Models\User;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -17,10 +18,10 @@ class PlatformAccessUiTest extends TestCase
         parent::setUp();
         $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady([
-            'users', 'roles', 'permissions', 'model_has_roles', 'model_has_permissions', 'role_has_permissions', 'tenants',
+            'users', 'roles', 'permissions', 'model_has_roles', 'model_has_permissions', 'role_has_permissions', 'tenants', 'audit_logs',
         ]);
         $this->truncatePpdbTables([
-            'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'users', 'roles', 'permissions', 'tenants',
+            'audit_logs', 'model_has_permissions', 'model_has_roles', 'role_has_permissions', 'users', 'roles', 'permissions', 'tenants',
         ]);
         $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
     }
@@ -230,6 +231,69 @@ class PlatformAccessUiTest extends TestCase
             'name' => $createdRoleName, 'permissions' => [$sanctumPermission->name],
         ])->assertSessionHasErrors('permissions.0');
         $this->assertDatabaseMissing('roles', ['name' => $createdRoleName, 'guard_name' => 'web']);
+    }
+
+    public function test_mutasi_pengguna_dan_peran_dicatat_di_ledger_pusat_tanpa_kredensial(): void
+    {
+        $admin = $this->makeUser('access-ui-audit-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $roleName = 'audit-role-'.bin2hex(random_bytes(3));
+        $updatedRoleName = $roleName.'-updated';
+
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/roles', [
+            'name' => $roleName,
+            'permissions' => ['central_blog.write'],
+        ])->assertRedirect('/platform/roles');
+        $role = Role::query()->where('name', $roleName)->firstOrFail();
+
+        $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/roles/'.$role->getKey(), [
+            'name' => $updatedRoleName,
+            'permissions' => ['central_blog.write', 'central_blog.preview'],
+        ])->assertRedirect('/platform/roles');
+        $role = $role->fresh();
+
+        $email = 'access-ui-audited-user-'.bin2hex(random_bytes(3)).'@pesantren.test';
+        $name = 'Pengguna Audit Uji';
+        $password = 'synthetic-audit-password-'.bin2hex(random_bytes(4));
+        $updatedPassword = 'synthetic-updated-password-'.bin2hex(random_bytes(4));
+        $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/users', [
+            'name' => $name,
+            'email' => $email,
+            'password' => $password,
+            'roles' => [$updatedRoleName],
+        ])->assertRedirect('/platform/users');
+        $user = User::withoutGlobalScopes()->where('email', $email)->firstOrFail();
+
+        $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/users/'.$user->getKey(), [
+            'name' => 'Pengguna Audit Diperbarui',
+            'email' => $email,
+            'password' => $updatedPassword,
+            'roles' => [$updatedRoleName],
+        ])->assertRedirect('/platform/users');
+
+        $this->withTestingCsrfToken()->actingAs($admin)->delete('/platform/users/'.$user->getKey())->assertRedirect('/platform/users');
+        $this->withTestingCsrfToken()->actingAs($admin)->delete('/platform/roles/'.$role->getKey())->assertRedirect('/platform/roles');
+
+        $logs = AuditLog::query()->whereIn('action', [
+            'platform_role.created', 'platform_role.updated', 'platform_role.deleted',
+            'platform_user.created', 'platform_user.updated', 'platform_user.deleted',
+        ])->orderBy('id')->get()->keyBy('action');
+
+        $this->assertCount(6, $logs);
+        foreach ($logs as $log) {
+            $this->assertNull($log->tenant_id);
+            $this->assertSame((int) $admin->getKey(), (int) $log->user_id);
+        }
+        $this->assertSame((int) $role->getKey(), (int) $logs['platform_role.created']->subject_id);
+        $this->assertSame([$updatedRoleName], $logs['platform_user.created']->metadata['roles']);
+        $this->assertSame(['central_blog.preview', 'central_blog.write'], $logs['platform_role.updated']->metadata['permissions_after']);
+        $this->assertContains('password', $logs['platform_user.updated']->metadata['changed_fields']);
+        $this->assertSame((int) $user->getKey(), (int) $logs['platform_user.deleted']->subject_id);
+        $this->assertSame((int) $role->getKey(), (int) $logs['platform_role.deleted']->subject_id);
+
+        $serializedMetadata = json_encode($logs->pluck('metadata')->all(), JSON_THROW_ON_ERROR);
+        foreach ([$email, $name, $password, $updatedPassword] as $privateValue) {
+            $this->assertStringNotContainsString($privateValue, $serializedMetadata);
+        }
     }
 
     private function makeUser(string $email, ?string $role): User
