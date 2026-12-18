@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Models\User;
 use Database\Seeders\ModuleRegistrySeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -26,7 +27,7 @@ class PlatformTenantModuleActivationUiTest extends TestCase
             'tenant_modules', 'module_registry', 'model_has_roles', 'role_has_permissions',
             'tenants', 'users', 'roles', 'permissions', 'audit_logs',
         ]);
-        $this->seed(\Database\Seeders\RolesAndPermissionsSeeder::class);
+        $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(ModuleRegistrySeeder::class);
     }
 

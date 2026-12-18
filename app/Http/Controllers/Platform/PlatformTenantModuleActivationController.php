@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Platform;
 use App\Filament\Resources\Tenants\TenantResource;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Services\PlatformTenantModuleActivationService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
@@ -59,7 +60,7 @@ final class PlatformTenantModuleActivationController extends Controller
         return $redirect;
     }
 
-    private function render(\App\Models\User $user, ?Tenant $selected): Response
+    private function render(User $user, ?Tenant $selected): Response
     {
         $tenants = Tenant::query()
             ->orderBy('name')
@@ -92,10 +93,10 @@ final class PlatformTenantModuleActivationController extends Controller
         ]);
     }
 
-    private function guard(Request $request): \App\Models\User
+    private function guard(Request $request): User
     {
         $user = $request->user();
-        abort_unless($user instanceof \App\Models\User && TenantResource::canRecovery($user), 403);
+        abort_unless($user instanceof User && TenantResource::canRecovery($user), 403);
 
         return $user;
     }

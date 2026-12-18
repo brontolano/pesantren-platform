@@ -114,7 +114,7 @@ class TenantLandingPageController extends Controller
         }
 
         $isDemoTenant = (string) tenant()?->getTenantKey() === (string) config('demo.autologin_tenant');
-        $tampilDonasi = ! $isDemoTenant && (bool) Setting::getTenantValue('beranda.tampil_donasi', true);
+        $tampilDonasi = !$isDemoTenant && (bool) Setting::getTenantValue('beranda.tampil_donasi', true);
 
         return [
             'jadwalSholat' => $jadwalSholat,
