@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureCentralPlatformHost;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InitializeTenancyForApiRequests;
 use App\Http\Middleware\InitializeTenancyForWebRequests;
+use App\Http\Middleware\NoindexDemoTenant;
 use App\Http\Middleware\RedirectDomainKanonis;
 use App\Http\Middleware\RecordPlatformTraffic;
 use App\Http\Middleware\RedirectDomainFallback;
@@ -66,7 +67,7 @@ return Application::configure(basePath: dirname(__DIR__))
             ],
             append: [
                 HandleInertiaRequests::class,
-                \App\Http\Middleware\NoindexDemoTenant::class,
+                NoindexDemoTenant::class,
                 // Header keamanan global aman (nosniff/HSTS/Referrer-Policy).
                 SecurityHeaders::class,
                 RecordPlatformTraffic::class,
