@@ -10,6 +10,7 @@ use App\Support\PlatformNavigation;
 use App\Support\RoleLabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -268,7 +269,7 @@ final class PlatformAccessController extends Controller
         });
     }
 
-    /** @return \Illuminate\Support\Collection<int, Role> */
+    /** @return Collection<int, Role> */
     private function assignableRoles(User $actor)
     {
         $roles = Role::query()
