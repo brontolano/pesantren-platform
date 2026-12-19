@@ -13,5 +13,7 @@ Dokumen:
 - [Brand module mascots](BRAND-MODULE-MASCOTS.md)
 - [Tabler icon audit](BRAND-TABLER-ICON-AUDIT.md)
 - [Tabler icons](BRAND-TABLER-ICONS.md)
+- [Brand gates](GATES.md)
+- [Arsip referensi Brand Guidelines v1.1](references/Pesantren.Online-Brand-Guidelines-v1.1.zip)
 
 Gunakan `pesantren.online` sebagai nama brand utama. Penerapan visual harus tetap mengikuti guidelines dan sistem ikon yang berlaku.

@@ -24,7 +24,7 @@ Empat checkbox yang tersisa adalah gate environment dan persetujuan: pilot teris
 
 - Kerjakan satu alur pengguna sampai utuh; petakan requirement ID ke route, page/resource, model, policy, job, dan test sebelum mengubah kode.
 - Perlakukan pusat dan tenant sebagai konteks data yang berbeda. Permission di server, koneksi database, cache, queue, notifikasi, file, AI knowledge, dan ekspor harus mengikuti isolasi tenant.
-- Jangan menganggap test lokal sebagai bukti staging atau production. Status terbaru dan batas bukti dicatat di [progress.md](../../progress.md), [findings.md](../../findings.md), dan [task_plan.md](../../task_plan.md).
+- Jangan menganggap test lokal sebagai bukti staging atau production. Status terbaru dan batas bukti dicatat di [progress.md](records/progress.md), [findings.md](records/findings.md), dan [task_plan.md](records/task_plan.md).
 - Jangan menyentuh tenant Asy-Syifaa yang aktif di VPS, project compose produksi, commit, push, atau deployment sebagai langkah sampingan.
 - Jika requirement PRD masih terbuka, catat keputusan yang diperlukan pemilik produk; jangan mengisinya dengan asumsi teknis.
 

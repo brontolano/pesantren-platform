@@ -35,9 +35,9 @@ Landing utama kini menyebut empat ruang kerja secara langsung: Resepsionis, Kesa
 - PRD: docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md
 - Rencana CMS: docs/product/PLAN-CMS-PESANTREN-ONLINE.md
 - Rencana integrasi: docs/integrations/PLAN-INTEGRASI-WEBSITE.md
-- Findings: findings.md
-- Progress: progress.md
-- Task plan: task_plan.md
+- Findings: docs/development/records/findings.md
+- Progress: docs/development/records/progress.md
+- Task plan: docs/development/records/task_plan.md
 
 Kanban visual dibuat sebagai Site read-only untuk membantu melihat progres. Status resmi tetap berasal dari PRD dan log lokal agar perubahan di Site tidak mengubah requirement tanpa review.
 

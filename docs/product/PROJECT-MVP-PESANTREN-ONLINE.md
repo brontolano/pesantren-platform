@@ -35,9 +35,9 @@ Landing utama kini menyebut empat ruang kerja secara langsung: Resepsionis, Kesa
 - PRD: docs/product/PRD-REDESIGN-PESANTREN-ONLINE.md
 - Rencana CMS: docs/product/PLAN-CMS-PESANTREN-ONLINE.md
 - Rencana integrasi: docs/integrations/PLAN-INTEGRASI-WEBSITE.md
-- Findings: findings.md
-- Progress: progress.md
-- Task plan: task_plan.md
+- Findings: docs/development/records/findings.md
+- Progress: docs/development/records/progress.md
+- Task plan: docs/development/records/task_plan.md
 
 Kanban visual dibuat sebagai Site read-only untuk membantu melihat progres. Status resmi tetap berasal dari PRD dan log lokal agar perubahan di Site tidak mengubah requirement tanpa review.
 
@@ -159,7 +159,7 @@ Runtime CMS-02 kemudian lulus 1 test/15 assertion pada dua tenant fisik: draf, s
 
 ## 2026-12-10 — Sinkronisasi Dokumentasi
 
-- Memperbarui `progress.md`, `task_plan.md`, `docs/product/PROJECT-MVP-PESANTREN-ONLINE.md`, dan `findings.md` dengan status terkini per 2026-12-07.
+- Memperbarui `docs/development/records/progress.md`, `docs/development/records/task_plan.md`, `docs/product/PROJECT-MVP-PESANTREN-ONLINE.md`, dan `docs/development/records/findings.md` dengan status terkini per 2026-12-07.
 - Tidak ada implementasi kode baru; sesi ini hanya menyelaraskan catatan proyek agar Agents Orchestrator dan pekerjaan lanjutan memiliki konteks akurat.
 - Branch `main` dengan perubahan lokal uncommitted; tidak ada commit, push, atau deploy.
 - Semua bukti runtime lokal (PostgreSQL database-per-tenant, PHPUnit contract suite, browser smoke 15 route) tetap valid.

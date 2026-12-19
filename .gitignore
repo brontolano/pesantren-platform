@@ -1,4 +1,7 @@
 *.log
+*.cookie
+*.cookies
+cj.txt
 .DS_Store
 .env
 .env.backup
@@ -37,7 +40,7 @@ Homestead.json
 Homestead.yaml
 Thumbs.db
 
-testsprite_tests\tmp\config.json
+tests/e2e/testsprite/tmp/config.json
 .claude/
 /.unlazy/
 

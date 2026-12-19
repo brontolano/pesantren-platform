@@ -27,15 +27,22 @@
 | Folder | Isi | Aturan |
 |---|---|---|
 | `docs/` | **Semua dokumen** (.md): panduan, blueprint, SOP, laporan | dokumen baru → SINI, bukan root |
+| `docs/brand/references/` | Arsip referensi brand (`.zip` / paket sumber guidelines) | jangan taruh arsip `.zip` di root |
+| `docs/development/records/` | Catatan kerja aktif (`plan.md`, `progress.md`, `task_plan.md`, `findings.md`) | agar root tetap ringkas |
+| `docs/content/` | Draf konten/artikel pusat | |
+| `docs/ekosistem-pesantren-online/` | Paket dokumentasi dan visual pemetaan 22 modul | |
 | `docs/work-packages/` | Laporan/checklist build per work-package | arsip pekerjaan selesai |
-| `scripts/` | Skrip operasional aktif (`.sh`/`.ps1`): backup, deploy, dev | skrip ops → SINI |
-| `scripts/arsip/` | Skrip sekali-pakai yang sudah mati (codemod lama) | jangan hapus, arsipkan |
+| `brand-assets/` | Aset sumber logo dan ikon master (dirujuk dokumen brand & `tools/`) | |
+| `scripts/` | Skrip operasional aktif (`.sh`/`.ps1`/`.mjs`): backup, deploy, dev, verifikasi | skrip ops → SINI |
+| `scripts/arsip/` | Skrip sekali-pakai yang sudah selesai (termasuk `icon-batches/`) | jangan hapus, arsipkan |
+| `tools/` | Utilitas verifikasi browser/Blade dan generator aset maskot/ikon | dirujuk `LOCAL-TESTING.md` & dok brand |
+| `tests/e2e/testsprite/` | Skenario dan laporan uji E2E TestSprite | dipindah dari root `testsprite_tests/` |
 | `stubs/` | Template generator nwidart modules | jarang disentuh |
 | `integrasi/` | Aset integrasi (mis. plugin WordPress) | |
 | `.github/` | Workflow CI/CD (test, deploy) | |
 
 ### Berkas root yang WAJIB di sini (jangan pindah)
-`artisan` · `composer.json/.lock` · `package.json/-lock.json` · `phpunit.xml` · `vite.config.js` · `vite-module-loader.js` · `modules_statuses.json` · `.env*` · `.gitignore` · `.gitattributes` · `.editorconfig` · `.dockerignore` · `.npmrc` · `Dockerfile*` · `docker-compose*.yml` · `Caddyfile` · `README.md`
+`artisan` · `composer.json/.lock` · `package.json/-lock.json` · `phpunit.xml` · `vite.config.js` · `vite-module-loader.js` · `modules_statuses.json` · `.env*` · `.gitignore` · `.gitattributes` · `.editorconfig` · `.dockerignore` · `.npmrc` · `Dockerfile*` · `docker-compose*.yml` · `Caddyfile*` · `README.md` · `AGENTS.md` · `STATE.md` · `loop-constraints.md`
 
 > **Kenapa root terlihat “penuh” (~42 item)?** Karena itulah bentuk standar proyek Laravel — tool (composer, npm, docker, git, vite, phpunit) membacanya otomatis dari root. **Itu rapi, bukan berantakan.** Tak bisa dikurangi tanpa merusak aplikasi.
 
@@ -108,6 +115,6 @@ Folder induk `_PESANTREN/` menampung repo + materi lain. Tata letaknya:
 ## Pemeriksaan rutin (1 menit)
 ```bash
 git status              # harus bersih (tak ada file nyasar/untracked aneh)
-ls *.md *.txt 2>/dev/null   # di root: idealnya HANYA README.md
+ls *.md *.txt *.zip 2>/dev/null   # di root: idealnya HANYA README.md, AGENTS.md, STATE.md, loop-constraints.md
 ```
 Kalau muncul file lepas di root → pindahkan ke `docs/`/`scripts/` lalu commit. Itu saja kunci “selalu rapi”.

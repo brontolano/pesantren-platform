@@ -12,6 +12,8 @@ Dokumentasi aktif untuk codebase produksi `pesantren-platform`.
 - [Integrasi](./integrations/README.md)
 - [Situs publik](./public/README.md)
 - [Brand](./brand/README.md)
+- [Konten dan draf artikel](./content/blog-pusat-9-draf.md)
+- [Paket ekosistem dan visual](./ekosistem-pesantren-online/README.md)
 - [Ruang kerja referensi](./platform%20pesantren%20online/README.md), catatan Obsidian yang belum menjadi sumber kebenaran.
 
 ## Aturan dokumentasi
