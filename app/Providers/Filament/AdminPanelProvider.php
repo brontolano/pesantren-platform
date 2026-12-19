@@ -2,8 +2,6 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Auth\PlatformAppAuthentication;
-use App\Filament\Auth\PlatformEmailAuthentication;
 use App\Filament\Pages\Auth\PlatformEditProfile;
 use App\Filament\Pages\Auth\PlatformLogin;
 use App\Http\Middleware\EnsureCentralPlatformHost;
@@ -36,15 +34,6 @@ class AdminPanelProvider extends PanelProvider
             ->profile(PlatformEditProfile::class)
             ->authGuard((string) config('auth.defaults.guard', 'web'))
             ->emailChangeVerification()
-            ->multiFactorAuthentication(
-                [
-                    PlatformAppAuthentication::make()->recoverable()->codeWindow(1),
-                    PlatformEmailAuthentication::make(),
-                ],
-                // Provider ini hanya untuk panel pusat. Status wajib statis agar
-                // route penyiapan MFA terdaftar sebelum sesi pengguna tersedia.
-                isRequired: true,
-            )
             ->spa()
             ->defaultThemeMode(ThemeMode::Light)
             ->sidebarCollapsibleOnDesktop()

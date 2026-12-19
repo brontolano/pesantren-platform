@@ -5,7 +5,7 @@ use App\Http\Middleware\CheckModuleActive;
 use App\Http\Middleware\EnsureUserIsJemaah;
 use App\Http\Middleware\EnsureUserIsWali;
 use App\Http\Middleware\EnsureCentralPlatformHost;
-use App\Http\Middleware\EnsureCentralPlatformMfa;
+use App\Http\Middleware\EnsureCentralPlatformOperatorSession;
 use App\Http\Middleware\EnsurePlatformArticlePublicationStepUp;
 use App\Http\Middleware\EnsurePlatformStepUp;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -70,9 +70,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 InitializeTenancyForWebRequests::class,
             ],
             append: [
-                // Rute /platform memakai Laravel + Inertia, di luar group panel
-                // Filament. Paksa penyiapan faktor akun pusat di kedua surface.
-                EnsureCentralPlatformMfa::class,
+                // Terapkan batas waktu dan pencabutan sesi operator pusat pada
+                // panel Filament, halaman Inertia, dan request Livewire terkait.
+                EnsureCentralPlatformOperatorSession::class,
                 HandleInertiaRequests::class,
                 NoindexDemoTenant::class,
                 // Header keamanan global aman (nosniff/HSTS/Referrer-Policy).

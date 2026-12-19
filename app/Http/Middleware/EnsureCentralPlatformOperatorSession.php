@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
-class EnsureCentralPlatformMfa
+class EnsureCentralPlatformOperatorSession
 {
     private const PLATFORM_IDLE_TIMEOUT_SECONDS = 1800;
 
@@ -48,28 +48,7 @@ class EnsureCentralPlatformMfa
             return $this->terminatePlatformSession($request, $user, 'revoked');
         }
 
-        $panel = Filament::getCurrentOrDefaultPanel();
-        $hasEnabledMultiFactorProvider = collect($panel->getMultiFactorAuthenticationProviders())
-            ->contains(fn ($provider): bool => $provider->isEnabled($user));
-
-        if ($hasEnabledMultiFactorProvider) {
-            return $next($request);
-        }
-
-        $setupRoute = $panel->getSetUpRequiredMultiFactorAuthenticationRouteName();
-
-        if ($request->routeIs($setupRoute)) {
-            return $next($request);
-        }
-
-        $setupUrl = $panel->getSetUpRequiredMultiFactorAuthenticationUrl();
-        abort_unless(filled($setupUrl), 403);
-
-        if (! $request->isMethodSafe()) {
-            redirect()->setIntendedUrl(url('/platform'));
-        }
-
-        return redirect()->guest($setupUrl);
+        return $next($request);
     }
 
     private function enforcePlatformSessionTimeout(Request $request, User $user): ?Response

@@ -26,17 +26,16 @@ class MfaConfigurationTest extends TestCase
         $this->tenant->domains()->create(['domain' => 'asy-syifaa']);
     }
 
-    public function test_filament_registers_profile_and_mfa_provider(): void
+    public function test_filament_registers_profile_without_login_mfa(): void
     {
         $panel = Filament::getDefaultPanel();
 
         $this->assertTrue(Route::has('filament.admin.auth.profile'));
         $this->assertTrue($panel->hasProfile());
-        $this->assertTrue($panel->hasMultiFactorAuthentication());
-        $this->assertArrayHasKey('email_code', $panel->getMultiFactorAuthenticationProviders());
+        $this->assertFalse($panel->hasMultiFactorAuthentication());
     }
 
-    public function test_super_admin_is_required_to_use_mfa(): void
+    public function test_super_admin_is_not_required_to_set_up_mfa_for_login(): void
     {
         tenancy()->initialize($this->tenant);
 
@@ -50,7 +49,7 @@ class MfaConfigurationTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($user);
 
-        $this->assertTrue(Filament::getCurrentOrDefaultPanel()->isMultiFactorAuthenticationRequired());
+        $this->assertFalse(Filament::getCurrentOrDefaultPanel()->isMultiFactorAuthenticationRequired());
 
         tenancy()->end();
     }
