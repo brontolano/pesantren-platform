@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Platform;
 use App\Filament\Resources\Tenants\TenantResource;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformAnnouncement;
+use App\Models\PlatformSupportTicket;
 use App\Models\Tenant;
 use App\Models\TenantModule;
 use App\Models\User;
@@ -17,13 +18,16 @@ use App\Services\PlatformTenantManagementService;
 use App\Support\PlatformNavigation;
 use App\Support\PlatformTenantDomain;
 use Carbon\CarbonImmutable;
+use App\Services\PlatformSupportAccessService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -79,7 +83,7 @@ final class PlatformTenantController extends Controller
         $redirect = redirect()->to(url('/platform/tenants/'.$result['tenant']->getKey()))
             ->with('success', 'Mitra baru berhasil dibuat dan ruang kerjanya sedang disiapkan.');
         if ($credentials['password'] !== null) {
-            $redirect->with('tenant_credentials', $credentials);
+            $redirect->with('tenant_credentials_ciphertext', Crypt::encryptString(json_encode($credentials, JSON_THROW_ON_ERROR)));
         }
 
         return $redirect;
@@ -179,6 +183,20 @@ final class PlatformTenantController extends Controller
         $history = Schema::connection($this->centralConnection())->hasTable('platform_tenant_location_histories')
             ? app(PlatformTenantLocationHistoryService::class)->historyLines($tenant)
             : [];
+        $supportTickets = PlatformSupportTicket::query()
+            ->where('tenant_id', (string) $tenant->getKey())
+            ->whereIn('status', ['open', 'waiting'])
+            ->orderByDesc('last_reply_at')
+            ->orderByDesc('created_at')
+            ->limit(50)
+            ->get(['id', 'ticket_number', 'status', 'priority', 'category'])
+            ->map(fn (PlatformSupportTicket $ticket): array => [
+                'id' => $ticket->getKey(),
+                'ticket_number' => (string) $ticket->ticket_number,
+                'status' => (string) $ticket->status,
+                'priority' => (string) $ticket->priority,
+                'category' => (string) $ticket->category,
+            ])->values()->all();
 
         return Inertia::render('Platform/TenantDetail', [
             'operator' => PlatformNavigation::operator($user),
@@ -201,8 +219,9 @@ final class PlatformTenantController extends Controller
                 'visits' => $this->mapVisits($tenant->visitSchedules ?? collect()),
                 'overview' => $overview,
             ],
-            'credentials' => $request->session()->pull('tenant_credentials'),
-            'domainChallenge' => $request->session()->pull('domain_verification_challenge'),
+            'credentials' => $this->pullTenantCredentials($request),
+            'domainChallenge' => $this->pullDomainChallenge($request),
+            'supportTickets' => $supportTickets,
             'permissions' => ['manage' => TenantResource::canRecovery($user)],
             'actions' => [
                 'list' => url('/platform/tenants'),
@@ -210,6 +229,7 @@ final class PlatformTenantController extends Controller
                 'edit' => url('/platform/tenants/'.$tenant->getKey().'/edit'),
                 'modules' => url('/platform/tenants/'.$tenant->getKey().'/modules'),
                 'legacy_edit' => url('/platform/tenants/'.$tenant->getKey().'/edit'),
+                'support_access_start' => url('/platform/tenants/'.$tenant->getKey().'/support-access'),
             ],
         ]);
     }
@@ -261,10 +281,14 @@ final class PlatformTenantController extends Controller
             return $redirect->with('success', 'Bukti TXT cocok. Domain berhasil diverifikasi.');
         }
 
-        $request->session()->flash('domain_verification_challenge', [
+        $challenge = [
             'domain' => $domainRecord->domain,
             'txt_value' => DomainVerificationService::TXT_PREFIX.$token,
-        ]);
+        ];
+        $request->session()->flash(
+            'domain_verification_challenge_ciphertext',
+            Crypt::encryptString(json_encode($challenge, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE)),
+        );
 
         return $redirect->with('warning', 'Bukti TXT belum ditemukan. Pasang nilai challenge berikut pada DNS domain, lalu periksa kembali.');
     }
@@ -279,22 +303,26 @@ final class PlatformTenantController extends Controller
             'reason' => ['nullable', 'string', 'max:1000', 'required_if:status,suspended,inactive'],
         ]);
 
-        $before = $tenant->status;
         $status = (string) $data['status'];
-        $tenant->forceFill([
-            'status' => $status,
-            'is_active' => in_array($status, ['registered', 'active'], true),
-            'suspended_at' => $status === 'suspended' ? now() : null,
-            'suspended_by_user_id' => $status === 'suspended' ? $user->getKey() : null,
-            'suspended_reason' => in_array($status, ['suspended', 'inactive'], true) ? trim((string) ($data['reason'] ?? '')) : null,
-        ])->save();
+        $connection = (string) config('tenancy.database.central_connection', config('database.default'));
+        DB::connection($connection)->transaction(function () use ($tenant, $user, $status, $data): void {
+            $tenant = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
+            $before = (string) $tenant->status;
+            $tenant->forceFill([
+                'status' => $status,
+                'is_active' => in_array($status, ['registered', 'active'], true),
+                'suspended_at' => $status === 'suspended' ? now() : null,
+                'suspended_by_user_id' => $status === 'suspended' ? $user->getKey() : null,
+                'suspended_reason' => in_array($status, ['suspended', 'inactive'], true) ? trim((string) ($data['reason'] ?? '')) : null,
+            ])->save();
 
-        app(AuditLogger::class)->log('tenant.status_changed', $user, $tenant, [
-            'before' => $before,
-            'after' => $status,
-            'reason' => $data['reason'] ?? null,
-            'source' => 'platform_theme_1',
-        ]);
+            app(AuditLogger::class)->log('tenant.status_changed', $user, $tenant, [
+                'before' => $before,
+                'after' => $status,
+                'reason_provided' => filled($data['reason'] ?? null),
+                'source' => 'platform_theme_1',
+            ]);
+        });
 
         return redirect()->to(url('/platform/tenants/'.$tenant->getKey()))
             ->with('success', 'Status mitra diperbarui.');
@@ -333,6 +361,7 @@ final class PlatformTenantController extends Controller
             'contact_email' => $tenant->getAttribute('contact_email'),
             'contact_phone' => $tenant->getAttribute('contact_phone'),
             'contact_address' => $tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address'),
+            'support_access_policy' => app(PlatformSupportAccessService::class)->ticketContentPolicy($tenant),
             'location_latitude' => $tenant->getAttribute('location_latitude'),
             'location_longitude' => $tenant->getAttribute('location_longitude'),
             'status' => $tenant->status ?: ($tenant->is_active ? 'active' : 'inactive'),
@@ -403,6 +432,7 @@ final class PlatformTenantController extends Controller
             'contact_email' => ['nullable', 'email', 'max:150'],
             'contact_phone' => ['nullable', 'string', 'max:40'],
             'contact_address' => ['nullable', 'string', 'max:500'],
+            'support_access_policy' => ['sometimes', 'string', Rule::in(['case_assigned_audited', 'tenant_approval_required'])],
             'location_latitude' => ['nullable', 'numeric', 'between:-90,90', 'required_with:location_longitude'],
             'location_longitude' => ['nullable', 'numeric', 'between:-180,180', 'required_with:location_latitude'],
             'status' => ['required', Rule::in(['registered', 'active', 'suspended', 'inactive'])],
@@ -593,7 +623,6 @@ final class PlatformTenantController extends Controller
             ->map(fn ($ticket): array => [
                 'id' => $ticket->getKey(),
                 'ticket_number' => $ticket->ticket_number,
-                'subject' => $ticket->subject,
                 'status' => $ticket->status,
                 'priority' => $ticket->priority,
                 'last_activity_at' => optional($ticket->last_reply_at ?? $ticket->updated_at ?? $ticket->created_at)?->toIso8601String(),
@@ -792,6 +821,68 @@ final class PlatformTenantController extends Controller
                 'created_at' => CarbonImmutable::parse((string) $row->created_at)->toIso8601String(),
             ];
         })->values()->all();
+    }
+
+    /** @return array{email:string,password:string}|null */
+    private function pullTenantCredentials(Request $request): ?array
+    {
+        $ciphertext = $request->session()->pull('tenant_credentials_ciphertext');
+        if (is_string($ciphertext) && $ciphertext !== '') {
+            try {
+                $credentials = json_decode(Crypt::decryptString($ciphertext), true, 512, JSON_THROW_ON_ERROR);
+            } catch (DecryptException|\JsonException) {
+                return null;
+            }
+
+            if (is_array($credentials)
+                && is_string($credentials['email'] ?? null)
+                && is_string($credentials['password'] ?? null)) {
+                return ['email' => $credentials['email'], 'password' => $credentials['password']];
+            }
+
+            return null;
+        }
+
+        // Consume one-time plaintext flashes created before the encrypted payload rollout.
+        $legacy = $request->session()->pull('tenant_credentials');
+        if (is_array($legacy)
+            && is_string($legacy['email'] ?? null)
+            && is_string($legacy['password'] ?? null)) {
+            return ['email' => $legacy['email'], 'password' => $legacy['password']];
+        }
+
+        return null;
+    }
+
+    /** @return array{domain:string,txt_value:string}|null */
+    private function pullDomainChallenge(Request $request): ?array
+    {
+        $ciphertext = $request->session()->pull('domain_verification_challenge_ciphertext');
+        if (is_string($ciphertext) && $ciphertext !== '') {
+            try {
+                $challenge = json_decode(Crypt::decryptString($ciphertext), true, 512, JSON_THROW_ON_ERROR);
+            } catch (DecryptException|\JsonException) {
+                return null;
+            }
+
+            if (is_array($challenge)
+                && is_string($challenge['domain'] ?? null)
+                && is_string($challenge['txt_value'] ?? null)) {
+                return ['domain' => $challenge['domain'], 'txt_value' => $challenge['txt_value']];
+            }
+
+            return null;
+        }
+
+        // Consume one-time plaintext flashes created before the encrypted payload rollout.
+        $legacy = $request->session()->pull('domain_verification_challenge');
+        if (is_array($legacy)
+            && is_string($legacy['domain'] ?? null)
+            && is_string($legacy['txt_value'] ?? null)) {
+            return ['domain' => $legacy['domain'], 'txt_value' => $legacy['txt_value']];
+        }
+
+        return null;
     }
 
     private function centralConnection(): string

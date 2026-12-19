@@ -8,3 +8,4 @@
 .platform-incident-communication select { min-width: 190px; max-width: 100%; min-height: 30px; padding: 0 8px; border: 1px solid var(--incident-border); border-radius: 8px; background: #fff; color: var(--incident-ink); font: inherit; font-size: 9px; }
 .platform-incident-communication select:focus { border-color: #9dc7aa; box-shadow: 0 0 0 3px rgba(11,110,79,.1); outline: none; }
 .platform-incident-communication select:disabled { opacity: .65; }
+.platform-incidents-retry { min-height: 40px; padding: 0 13px; border: 1px solid #d2e2d6; border-radius: 10px; background: #fff; color: var(--incident-green); font: inherit; font-size: 10px; font-weight: 800; cursor: pointer; }

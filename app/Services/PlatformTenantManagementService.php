@@ -27,7 +27,7 @@ final class PlatformTenantManagementService
      */
     public function create(array $data, User $actor): array
     {
-        [$attributes, $domains] = $this->splitFormData($data);
+        [$attributes, $domains] = $this->splitFormData($data, creating: true);
         $tenant = Tenant::create($attributes);
 
         $this->syncDomains($tenant, $domains, creating: true);
@@ -52,6 +52,7 @@ final class PlatformTenantManagementService
         $connection = (string) config('tenancy.database.central_connection', config('database.default'));
 
         return DB::connection($connection)->transaction(function () use ($tenant, $data, $actor): Tenant {
+            $beforeSensitive = $this->sensitiveAuditValues($tenant);
             $before = $this->auditSnapshot($tenant);
             [$attributes, $domains] = $this->splitFormData($data, $tenant);
             unset($attributes['id']);
@@ -59,12 +60,29 @@ final class PlatformTenantManagementService
             $tenant->update($attributes);
             $this->syncDomains($tenant, $domains, creating: false);
             $tenant->refresh();
+            $afterSensitive = $this->sensitiveAuditValues($tenant);
+            $after = $this->auditSnapshot($tenant);
+            if (($before['support_access_policy'] ?? 'case_assigned_audited') !== ($after['support_access_policy'] ?? 'case_assigned_audited')) {
+                app(PlatformSupportAccessService::class)->endTenantTicketContentGrants($tenant, $actor);
+            }
+
+            $changedSensitiveFields = array_keys(array_filter(
+                $beforeSensitive,
+                fn (?string $value, string $field): bool => $value !== ($afterSensitive[$field] ?? null),
+                ARRAY_FILTER_USE_BOTH,
+            ));
+            $auditMetadata = ['before' => $before, 'after' => $after];
+            if ($changedSensitiveFields !== []) {
+                // Preserve evidence that confidential profile fields changed
+                // without persisting their contact details or precise values.
+                $auditMetadata['sensitive_fields_changed'] = $changedSensitiveFields;
+            }
 
             app(AuditLogger::class)->log(
                 'tenant.updated',
                 $actor,
                 $tenant,
-                ['before' => $before, 'after' => $this->auditSnapshot($tenant)],
+                $auditMetadata,
             );
             app(PlatformTenantLocationHistoryService::class)->record($tenant, $actor, 'platform_edit');
 
@@ -81,12 +99,7 @@ final class PlatformTenantManagementService
             'public_name' => $tenant->getAttribute('public_name'),
             'is_active' => (bool) $tenant->is_active,
             'status' => $tenant->status,
-            'contact_person' => $tenant->getAttribute('contact_person'),
-            'contact_email' => $tenant->getAttribute('contact_email'),
-            'contact_phone' => $tenant->getAttribute('contact_phone'),
-            'contact_address' => $tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address'),
-            'location_latitude' => $tenant->getAttribute('location_latitude'),
-            'location_longitude' => $tenant->getAttribute('location_longitude'),
+            'support_access_policy' => $tenant->getAttribute('support_access_policy') ?: 'case_assigned_audited',
             'domains' => $tenant->domains()
                 ->get(['domain', 'type', 'is_primary', 'verified_at'])
                 ->map(fn ($domain): array => [
@@ -100,11 +113,35 @@ final class PlatformTenantManagementService
         ];
     }
 
+    /** @return array<string, ?string> */
+    private function sensitiveAuditValues(Tenant $tenant): array
+    {
+        return [
+            'contact_person' => $this->normalizeSensitiveAuditValue($tenant->getAttribute('contact_person')),
+            'contact_email' => $this->normalizeSensitiveAuditValue($tenant->getAttribute('contact_email')),
+            'contact_phone' => $this->normalizeSensitiveAuditValue($tenant->getAttribute('contact_phone')),
+            'contact_address' => $this->normalizeSensitiveAuditValue($tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address')),
+            'location_latitude' => $this->normalizeSensitiveAuditValue($tenant->getAttribute('location_latitude')),
+            'location_longitude' => $this->normalizeSensitiveAuditValue($tenant->getAttribute('location_longitude')),
+        ];
+    }
+
+    private function normalizeSensitiveAuditValue(mixed $value): ?string
+    {
+        if (! is_scalar($value)) {
+            return null;
+        }
+
+        $normalized = trim((string) $value);
+
+        return $normalized === '' ? null : $normalized;
+    }
+
     /**
      * @param  array<string, mixed>  $data
      * @return array{0: array<string, mixed>, 1: array{subdomain: string, website: ?string, sistem: ?string}}
      */
-    private function splitFormData(array $data, ?Tenant $tenant = null): array
+    private function splitFormData(array $data, ?Tenant $tenant = null, bool $creating = false): array
     {
         $subdomain = $this->managedSubdomain($data['primary_domain'] ?? null);
 
@@ -116,6 +153,9 @@ final class PlatformTenantManagementService
         $this->assertDomainMappingsAvailable($domains, $tenant);
 
         $attributes = Arr::except($data, ['primary_domain', 'website_domain', 'sistem_domain', 'address']);
+        if ($creating) {
+            $attributes['support_access_policy'] = $attributes['support_access_policy'] ?? 'case_assigned_audited';
+        }
         if (array_key_exists('address', $data) && ! array_key_exists('contact_address', $attributes)) {
             $attributes['contact_address'] = $data['address'];
         }

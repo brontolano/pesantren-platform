@@ -11,14 +11,17 @@ const props = defineProps({
 });
 
 const stateDefaults = {
-    loading: { icon: 'clock', label: 'Memuat' },
-    empty: { icon: 'clipboard', label: 'Belum ada data' },
-    error: { icon: 'alert', label: 'Terjadi kendala' },
-    success: { icon: 'check', label: 'Berhasil' },
+    loading: { icon: 'clock' },
+    empty: { icon: 'clipboard' },
+    'no-results': { icon: 'search' },
+    error: { icon: 'alert' },
+    unauthorized: { icon: 'lock' },
+    stale: { icon: 'clock' },
 };
 
 const stateMeta = computed(() => stateDefaults[props.variant] || stateDefaults.empty);
 const stateRole = computed(() => props.variant === 'error' ? 'alert' : 'status');
+const stateLive = computed(() => props.variant === 'error' ? 'assertive' : 'polite');
 </script>
 
 <template>
@@ -26,9 +29,9 @@ const stateRole = computed(() => props.variant === 'error' ? 'alert' : 'status')
         class="platform-state"
         :class="[`platform-state--${variant}`, { 'is-compact': compact }]"
         :role="stateRole"
-        aria-live="polite"
+        :aria-live="stateLive"
     >
-        <span class="platform-state-icon" :aria-label="stateMeta.label">
+        <span class="platform-state-icon" aria-hidden="true">
             <PlatformIcon :name="icon || stateMeta.icon" />
         </span>
         <div class="platform-state-copy">

@@ -5,12 +5,16 @@ use App\Http\Middleware\CheckModuleActive;
 use App\Http\Middleware\EnsureUserIsJemaah;
 use App\Http\Middleware\EnsureUserIsWali;
 use App\Http\Middleware\EnsureCentralPlatformHost;
+use App\Http\Middleware\EnsureCentralPlatformMfa;
+use App\Http\Middleware\EnsurePlatformArticlePublicationStepUp;
+use App\Http\Middleware\EnsurePlatformStepUp;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InitializeTenancyForApiRequests;
 use App\Http\Middleware\InitializeTenancyForWebRequests;
 use App\Http\Middleware\NoindexDemoTenant;
 use App\Http\Middleware\RedirectDomainKanonis;
 use App\Http\Middleware\RecordPlatformTraffic;
+use App\Http\Middleware\ProtectPlatformOldInput;
 use App\Http\Middleware\RedirectDomainFallback;
 use App\Http\Middleware\SecurityHeaders;
 use Filament\Notifications\Notification;
@@ -66,11 +70,15 @@ return Application::configure(basePath: dirname(__DIR__))
                 InitializeTenancyForWebRequests::class,
             ],
             append: [
+                // Rute /platform memakai Laravel + Inertia, di luar group panel
+                // Filament. Paksa penyiapan faktor akun pusat di kedua surface.
+                EnsureCentralPlatformMfa::class,
                 HandleInertiaRequests::class,
                 NoindexDemoTenant::class,
                 // Header keamanan global aman (nosniff/HSTS/Referrer-Policy).
                 SecurityHeaders::class,
                 RecordPlatformTraffic::class,
+                ProtectPlatformOldInput::class,
             ],
         );
         $middleware->api(append: [
@@ -90,6 +98,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'wali' => EnsureUserIsWali::class,
             'jemaah' => EnsureUserIsJemaah::class,
             'api.key' => AuthenticateTenantApiKey::class,
+            'platform.step-up' => EnsurePlatformStepUp::class,
+            'platform.article-publication-step-up' => EnsurePlatformArticlePublicationStepUp::class,
         ]);
 
         // API publik (lintas-origin dari website tenant) — stateless, dilindungi CORS.

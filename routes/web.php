@@ -37,8 +37,11 @@ use App\Http\Controllers\Platform\PlatformTenantController;
 use App\Http\Controllers\Platform\PlatformTenantInstallationController;
 use App\Http\Controllers\Platform\PlatformTenantModuleActivationController;
 use App\Http\Controllers\Platform\PlatformVisitController;
-use App\Http\Controllers\PlatformSupportAttachmentController;
+use App\Http\Controllers\Platform\PlatformSupportAccessController;
+use App\Http\Controllers\Platform\PlatformOperatorSessionController;
+use App\Http\Controllers\Platform\PlatformSearchController;
 use App\Http\Controllers\PublicPlatformController;
+use App\Http\Controllers\PlatformSupportAttachmentController;
 use App\Http\Controllers\TenantWebsiteController;
 use App\Models\CentralArticle;
 use App\Support\CentralChatPublicAccess;
@@ -114,11 +117,19 @@ Route::get('/', function () {
 // Panel pusat memakai UI internal Pesantren Platform. Route resource lama tetap
 // dilayani Filament selama migrasi per modul; root dashboard sudah dipisahkan
 // agar shell pusat tidak lagi bergantung pada layout Filament.
+// Shell pusat menyamakan invalidasi sesi setelah perubahan kata sandi dengan Filament.
+Route::middleware('auth.session')->group(function (): void {
 Route::get('/platform', PlatformDashboardController::class)
     ->middleware('auth')
     // Nama ini dipertahankan sebagai jembatan untuk resource Filament yang
     // masih memanggil PlatformDashboard::getUrl() saat navigasi dibangun.
     ->name('filament.admin.pages.platform-dashboard');
+Route::post('/platform/search', PlatformSearchController::class)
+    ->middleware(['auth', 'throttle:30,1'])
+    ->name('platform.search');
+Route::post('/platform/security/step-up/verify', [\App\Http\Controllers\Platform\PlatformStepUpController::class, 'verify'])
+    ->middleware('auth')
+    ->name('platform.security.step-up.verify');
 // Registry Mitra dan form create/edit memakai shell Tema 1. Data, status, dan
 // audit tetap melalui model pusat serta gerbang superadmin; helper/resource
 // Filament lama hanya dipertahankan sebagai bridge kompatibilitas domain.
@@ -129,14 +140,14 @@ Route::get('/platform/tenants/create', [PlatformTenantController::class, 'create
     ->middleware('auth')
     ->name('filament.admin.resources.tenants.create');
 Route::post('/platform/tenants', [PlatformTenantController::class, 'store'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->name('platform.tenants.store');
 Route::get('/platform/tenants/{tenant}/edit', [PlatformTenantController::class, 'edit'])
     ->middleware('auth')
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->name('filament.admin.resources.tenants.edit');
 Route::patch('/platform/tenants/{tenant}', [PlatformTenantController::class, 'update'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->name('platform.tenants.update');
 
@@ -146,11 +157,14 @@ Route::get('/platform/instalasi-tenant', [PlatformTenantInstallationController::
     ->middleware('auth')
     ->name('platform.tenant-installation.create');
 Route::post('/platform/instalasi-tenant', [PlatformTenantInstallationController::class, 'store'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->name('platform.tenant-installation.store');
 Route::post('/platform/instalasi-tenant/draft', [PlatformTenantInstallationController::class, 'saveDraft'])
     ->middleware('auth')
     ->name('platform.tenant-installation.draft');
+Route::delete('/platform/instalasi-tenant/draft', [PlatformTenantInstallationController::class, 'destroyDraft'])
+    ->middleware('auth')
+    ->name('platform.tenant-installation.draft.destroy');
 
 // Pengguna dan peran pusat memakai surface Theme 1. Izin tetap diperiksa
 // controller-side agar role Blog dapat diatur Admin platform tanpa membuka
@@ -160,40 +174,62 @@ Route::get('/platform/users', [PlatformAccessController::class, 'users'])
 Route::get('/platform/users/create', [PlatformAccessController::class, 'createUser'])
     ->middleware('auth')->name('platform.users.create');
 Route::post('/platform/users', [PlatformAccessController::class, 'storeUser'])
-    ->middleware('auth')->name('platform.users.store');
+    ->middleware(['auth', 'platform.step-up'])->name('platform.users.store');
 Route::get('/platform/users/{user}/edit', [PlatformAccessController::class, 'editUser'])
     ->middleware('auth')->whereNumber('user')->name('platform.users.edit');
 Route::patch('/platform/users/{user}', [PlatformAccessController::class, 'updateUser'])
-    ->middleware('auth')->whereNumber('user')->name('platform.users.update');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('user')->name('platform.users.update');
 Route::delete('/platform/users/{user}', [PlatformAccessController::class, 'destroyUser'])
-    ->middleware('auth')->whereNumber('user')->name('platform.users.destroy');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('user')->name('platform.users.destroy');
 
 Route::get('/platform/roles', [PlatformAccessController::class, 'roles'])
     ->middleware('auth')->name('platform.roles.index');
 Route::get('/platform/roles/create', [PlatformAccessController::class, 'createRole'])
     ->middleware('auth')->name('platform.roles.create');
 Route::post('/platform/roles', [PlatformAccessController::class, 'storeRole'])
-    ->middleware('auth')->name('platform.roles.store');
+    ->middleware(['auth', 'platform.step-up'])->name('platform.roles.store');
 Route::get('/platform/roles/{role}/edit', [PlatformAccessController::class, 'editRole'])
     ->middleware('auth')->whereNumber('role')->name('platform.roles.edit');
 Route::patch('/platform/roles/{role}', [PlatformAccessController::class, 'updateRole'])
-    ->middleware('auth')->whereNumber('role')->name('platform.roles.update');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('role')->name('platform.roles.update');
 Route::delete('/platform/roles/{role}', [PlatformAccessController::class, 'destroyRole'])
-    ->middleware('auth')->whereNumber('role')->name('platform.roles.destroy');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('role')->name('platform.roles.destroy');
 
 Route::get('/platform/tenants/{tenant}', [PlatformTenantController::class, 'show'])
     ->middleware('auth')
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->name('filament.admin.resources.tenants.view');
 Route::post('/platform/tenants/{tenant}/domains/{domain}/verify', [PlatformTenantController::class, 'verifyDomain'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->whereNumber('domain')
     ->name('platform.tenants.domains.verify');
 Route::post('/platform/tenants/{tenant}/status', [PlatformTenantController::class, 'updateStatus'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->name('platform.tenants.status');
+Route::post('/platform/tenants/{tenant}/support-access', [PlatformSupportAccessController::class, 'start'])
+    ->middleware(['auth', 'platform.step-up', 'throttle:10,1'])
+    ->where('tenant', '[A-Za-z0-9_-]+')
+    ->name('platform.support-access.start');
+Route::get('/platform/support-access/{grant}', [PlatformSupportAccessController::class, 'show'])
+    ->middleware('auth')
+    ->whereNumber('grant')
+    ->name('platform.support-access.show');
+Route::post('/platform/support-access/{grant}/end', [PlatformSupportAccessController::class, 'end'])
+    ->middleware('auth')
+    ->whereNumber('grant')
+    ->name('platform.support-access.end');
+Route::get('/platform/security/sessions', [PlatformOperatorSessionController::class, 'index'])
+    ->middleware('auth')
+    ->name('platform.security.sessions');
+Route::post('/platform/security/sessions/revoke-others', [PlatformOperatorSessionController::class, 'revokeOthers'])
+    ->middleware(['auth', 'platform.step-up'])
+    ->name('platform.security.sessions.revoke-others');
+Route::post('/platform/security/sessions/{session}/revoke', [PlatformOperatorSessionController::class, 'revoke'])
+    ->middleware(['auth', 'platform.step-up'])
+    ->whereNumber('session')
+    ->name('platform.security.sessions.revoke');
 
 // Aktivasi modul tenant memakai workspace Theme 1. Class Filament lama tetap
 // tersedia sebagai bridge test/katalog, tetapi route operator pusat dirender
@@ -202,7 +238,7 @@ Route::get('/platform/katalog-modul', [PlatformModuleCatalogController::class, '
     ->middleware('auth')
     ->name('platform.module-catalog');
 Route::patch('/platform/katalog-modul/{module}', [PlatformModuleCatalogController::class, 'update'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('module')
     ->name('platform.module-catalog.update');
 Route::get('/platform/aktivasi-modul-tenant', [PlatformTenantModuleActivationController::class, 'index'])
@@ -213,7 +249,7 @@ Route::get('/platform/tenants/{tenant}/modules', [PlatformTenantModuleActivation
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->name('platform.tenants.modules');
 Route::patch('/platform/tenants/{tenant}/modules', [PlatformTenantModuleActivationController::class, 'update'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->where('tenant', '[A-Za-z0-9_-]+')
     ->name('platform.tenants.modules.update');
 
@@ -229,15 +265,15 @@ Route::post('/platform/platform-institution-leads/{lead}/process', [PlatformLead
     ->whereNumber('lead')
     ->name('platform.leads.process');
 Route::post('/platform/platform-institution-leads/{lead}/accept', [PlatformLeadController::class, 'accept'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('lead')
     ->name('platform.leads.accept');
 Route::post('/platform/platform-institution-leads/{lead}/reject', [PlatformLeadController::class, 'reject'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('lead')
     ->name('platform.leads.reject');
 Route::post('/platform/platform-institution-leads/{lead}/resend', [PlatformLeadController::class, 'resend'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('lead')
     ->name('platform.leads.resend');
 
@@ -248,21 +284,21 @@ Route::get('/platform/platform-broadcasts', [PlatformNotificationController::cla
 Route::get('/platform/platform-broadcasts/create', [PlatformNotificationController::class, 'createBroadcast'])
     ->middleware('auth')->name('filament.admin.resources.platform-broadcasts.create');
 Route::post('/platform/platform-broadcasts', [PlatformNotificationController::class, 'storeBroadcast'])
-    ->middleware('auth')->name('platform.notifications.broadcasts.store');
+    ->middleware(['auth', 'platform.step-up'])->name('platform.notifications.broadcasts.store');
 Route::get('/platform/platform-broadcasts/{broadcast}/edit', [PlatformNotificationController::class, 'editBroadcast'])
     ->middleware('auth')->whereNumber('broadcast')->name('filament.admin.resources.platform-broadcasts.edit');
 Route::patch('/platform/platform-broadcasts/{broadcast}', [PlatformNotificationController::class, 'updateBroadcast'])
-    ->middleware('auth')->whereNumber('broadcast')->name('platform.notifications.broadcasts.update');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('broadcast')->name('platform.notifications.broadcasts.update');
 Route::post('/platform/platform-broadcasts/{broadcast}/publish', [PlatformNotificationController::class, 'publish'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('broadcast')
     ->name('platform.notifications.broadcasts.publish');
 Route::post('/platform/platform-broadcasts/{broadcast}/retry', [PlatformNotificationController::class, 'retry'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('broadcast')
     ->name('platform.notifications.broadcasts.retry');
 Route::post('/platform/platform-broadcasts/{broadcast}/withdraw', [PlatformNotificationController::class, 'withdraw'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('broadcast')
     ->name('platform.notifications.broadcasts.withdraw');
 Route::get('/platform/platform-maintenance-windows', [PlatformNotificationController::class, 'maintenance'])
@@ -271,25 +307,25 @@ Route::get('/platform/platform-maintenance-windows', [PlatformNotificationContro
 Route::get('/platform/platform-maintenance-windows/create', [PlatformNotificationController::class, 'createMaintenance'])
     ->middleware('auth')->name('filament.admin.resources.platform-maintenance-windows.create');
 Route::post('/platform/platform-maintenance-windows', [PlatformNotificationController::class, 'storeMaintenance'])
-    ->middleware('auth')->name('platform.notifications.maintenance.store');
+    ->middleware(['auth', 'platform.step-up'])->name('platform.notifications.maintenance.store');
 Route::get('/platform/platform-maintenance-windows/{window}/edit', [PlatformNotificationController::class, 'editMaintenance'])
     ->middleware('auth')->whereNumber('window')->name('filament.admin.resources.platform-maintenance-windows.edit');
 Route::patch('/platform/platform-maintenance-windows/{window}', [PlatformNotificationController::class, 'updateMaintenance'])
-    ->middleware('auth')->whereNumber('window')->name('platform.notifications.maintenance.update');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('window')->name('platform.notifications.maintenance.update');
 Route::post('/platform/platform-maintenance-windows/{window}/schedule', [PlatformNotificationController::class, 'schedule'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('window')
     ->name('platform.notifications.maintenance.schedule');
 Route::post('/platform/platform-maintenance-windows/{window}/start', [PlatformNotificationController::class, 'start'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('window')
     ->name('platform.notifications.maintenance.start');
 Route::post('/platform/platform-maintenance-windows/{window}/recover', [PlatformNotificationController::class, 'recover'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('window')
     ->name('platform.notifications.maintenance.recover');
 Route::post('/platform/platform-maintenance-windows/{window}/cancel', [PlatformNotificationController::class, 'cancel'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('window')
     ->name('platform.notifications.maintenance.cancel');
 
@@ -307,6 +343,10 @@ Route::post('/platform/support-desk/{ticket}/reply', [PlatformSupportController:
     ->middleware('auth')
     ->whereNumber('ticket')
     ->name('platform.support.reply');
+Route::post('/platform/support-desk/{ticket}/content-access', [PlatformSupportController::class, 'startContentAccess'])
+    ->middleware(['auth', 'platform.step-up', 'throttle:10,1'])
+    ->whereNumber('ticket')
+    ->name('platform.support.content-access');
 
 // Pendampingan memakai kalender dan antrean Theme 1. Semua transisi tetap
 // melewati PlatformVisitService agar aturan satu kunjungan per hari, riwayat,
@@ -333,10 +373,17 @@ Route::get('/platform/log-gangguan', [PlatformIncidentController::class, 'index'
 Route::get('/platform/audit', [PlatformAuditController::class, 'index'])
     ->middleware('auth')
     ->name('platform.audit.index');
+Route::get('/platform/audit/export', [PlatformAuditController::class, 'export'])
+    ->middleware(['auth', 'platform.step-up', 'throttle:10,1'])
+    ->name('platform.audit.export');
 Route::patch('/platform/log-gangguan/{incident}/announcement', [PlatformIncidentController::class, 'updateAnnouncement'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('incident')
     ->name('platform.incidents.announcement');
+Route::patch('/platform/log-gangguan/{incident}/maintenance-window', [PlatformIncidentController::class, 'updateMaintenanceWindow'])
+    ->middleware(['auth', 'platform.step-up'])
+    ->whereNumber('incident')
+    ->name('platform.incidents.maintenance-window');
 
 // Customer Service memakai workspace antrean dua panel Theme 1. Izin tetap
 // melewati CentralChatAccess dan seluruh perubahan percakapan melewati
@@ -373,13 +420,13 @@ Route::get('/platform/platform-ai-provider-configs', [PlatformAiProviderConfigCo
 Route::get('/platform/platform-ai-provider-configs/create', [PlatformAiProviderConfigController::class, 'create'])
     ->middleware('auth')->name('filament.admin.resources.platform-ai-provider-configs.create');
 Route::post('/platform/platform-ai-provider-configs', [PlatformAiProviderConfigController::class, 'store'])
-    ->middleware('auth')->name('platform.ai-providers.store');
+    ->middleware(['auth', 'platform.step-up'])->name('platform.ai-providers.store');
 Route::get('/platform/platform-ai-provider-configs/{config}/edit', [PlatformAiProviderConfigController::class, 'edit'])
     ->middleware('auth')->whereNumber('config')->name('filament.admin.resources.platform-ai-provider-configs.edit');
 Route::patch('/platform/platform-ai-provider-configs/{config}', [PlatformAiProviderConfigController::class, 'update'])
-    ->middleware('auth')->whereNumber('config')->name('platform.ai-providers.update');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('config')->name('platform.ai-providers.update');
 Route::post('/platform/platform-ai-provider-configs/{config}/health', [PlatformAiProviderConfigController::class, 'health'])
-    ->middleware('auth')->whereNumber('config')->name('platform.ai-providers.health');
+    ->middleware(['auth', 'platform.step-up'])->whereNumber('config')->name('platform.ai-providers.health');
 
 // Kondisi server memakai shell Tema 1; service snapshot dan gerbang superadmin
 // tetap sama dengan adapter operasional lama.
@@ -414,15 +461,15 @@ Route::post('/platform/knowledge-resmi/{source}/submit', [PlatformKnowledgeContr
     ->whereNumber('source')
     ->name('platform.knowledge.submit');
 Route::post('/platform/knowledge-resmi/{source}/approve', [PlatformKnowledgeController::class, 'approve'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('source')
     ->name('platform.knowledge.approve');
 Route::post('/platform/knowledge-resmi/{source}/reject', [PlatformKnowledgeController::class, 'reject'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('source')
     ->name('platform.knowledge.reject');
 Route::post('/platform/knowledge-resmi/{source}/revoke', [PlatformKnowledgeController::class, 'revoke'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('source')
     ->name('platform.knowledge.revoke');
 Route::post('/platform/knowledge-resmi/{source}/revision', [PlatformKnowledgeController::class, 'saveRevision'])
@@ -451,19 +498,19 @@ Route::get('/platform/central-articles/{article}/edit', [PlatformBlogController:
     ->whereNumber('article')
     ->name('platform.blog.edit');
 Route::patch('/platform/central-articles/{article}', [PlatformBlogController::class, 'update'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.article-publication-step-up'])
     ->whereNumber('article')
     ->name('platform.blog.update');
 Route::post('/platform/central-articles/{article}/publish', [PlatformBlogController::class, 'publish'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('article')
     ->name('platform.blog.publish');
 Route::post('/platform/central-articles/{article}/cancel-schedule', [PlatformBlogController::class, 'cancelSchedule'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('article')
     ->name('platform.blog.cancel-schedule');
 Route::post('/platform/central-articles/{article}/withdraw', [PlatformBlogController::class, 'withdraw'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->whereNumber('article')
     ->name('platform.blog.withdraw');
 
@@ -488,8 +535,9 @@ Route::get('/platform/central-media-settings', [PlatformMediaSettingsController:
     ->middleware('auth')
     ->name('filament.admin.pages.platform-media-storage-settings');
 Route::patch('/platform/central-media-settings', [PlatformMediaSettingsController::class, 'update'])
-    ->middleware('auth')
+    ->middleware(['auth', 'platform.step-up'])
     ->name('platform.media-settings.update');
+});
 
 Route::get('/jelajahi-platform', function () {
     abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);

@@ -42,4 +42,9 @@ return [
             explode(',', (string) env('PLATFORM_DOMAIN_EXPECTED_IPS', (string) env('DNS_SERVER_IP', ''))),
         ))),
     ],
+
+    'incidents' => [
+        // Tiga interval pemeriksaan domain lima menit tanpa bukti baru.
+        'evidence_stale_after_seconds' => (int) env('PLATFORM_INCIDENT_EVIDENCE_STALE_AFTER', 900),
+    ],
 ];

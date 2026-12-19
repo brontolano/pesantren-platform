@@ -105,6 +105,11 @@ class StorageQuotaService
      */
     public function ppdbBytes(): int
     {
+        return $this->measuredPpdbBytes() ?? 0;
+    }
+
+    private function measuredPpdbBytes(): ?int
+    {
         if (! class_exists(CalonSantriDokumen::class)) {
             return 0;
         }
@@ -112,8 +117,8 @@ class StorageQuotaService
         try {
             return (int) CalonSantriDokumen::query()
                 ->sum(DB::raw("COALESCE((metadata->>'size')::bigint, 0)"));
-        } catch (\Throwable $e) {
-            return 0;
+        } catch (\Throwable) {
+            return null;
         }
     }
 
@@ -126,6 +131,11 @@ class StorageQuotaService
      */
     public function diskBytes(): int
     {
+        return $this->measuredDiskBytes() ?? 0;
+    }
+
+    private function measuredDiskBytes(): ?int
+    {
         try {
             $disk = Storage::disk(self::diskName());
             $total = 0;
@@ -134,8 +144,8 @@ class StorageQuotaService
             }
 
             return $total;
-        } catch (\Throwable $e) {
-            return 0;
+        } catch (\Throwable) {
+            return null;
         }
     }
 
@@ -147,10 +157,17 @@ class StorageQuotaService
      */
     public function databaseBytes(): int
     {
+        return $this->measuredDatabaseBytes() ?? 0;
+    }
+
+    private function measuredDatabaseBytes(): ?int
+    {
         try {
-            return (int) (DB::selectOne('SELECT pg_database_size(current_database()) AS s')->s ?? 0);
-        } catch (\Throwable $e) {
-            return 0;
+            $size = DB::selectOne('SELECT pg_database_size(current_database()) AS s')->s ?? null;
+
+            return $size === null ? null : (int) $size;
+        } catch (\Throwable) {
+            return null;
         }
     }
 
@@ -175,6 +192,33 @@ class StorageQuotaService
             'disk_bytes' => $disk,
             'db_bytes' => $db,
             'footprint_bytes' => $disk + $db,
+        ];
+    }
+
+    /**
+     * Storage telemetry with unavailable measurements kept nullable.
+     * Upload quota callers continue to use the existing integer API above.
+     *
+     * @return array{media_bytes:?int,disk_bytes:?int,db_bytes:?int,footprint_bytes:?int}
+     */
+    public function telemetryBreakdown(): array
+    {
+        try {
+            $mediaFiles = (int) MediaFile::withTrashed()->sum('size_bytes');
+        } catch (\Throwable) {
+            $mediaFiles = null;
+        }
+
+        $ppdbFiles = $this->measuredPpdbBytes();
+        $media = $mediaFiles !== null && $ppdbFiles !== null ? $mediaFiles + $ppdbFiles : null;
+        $disk = $this->measuredDiskBytes();
+        $database = $this->measuredDatabaseBytes();
+
+        return [
+            'media_bytes' => $media,
+            'disk_bytes' => $disk,
+            'db_bytes' => $database,
+            'footprint_bytes' => $disk !== null && $database !== null ? $disk + $database : null,
         ];
     }
 

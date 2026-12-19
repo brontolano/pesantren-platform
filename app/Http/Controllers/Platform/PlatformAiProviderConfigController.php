@@ -7,9 +7,11 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -62,27 +64,59 @@ final class PlatformAiProviderConfigController extends Controller
     {
         $user = $this->guard($request);
         $data = $this->validateConfig($request);
-        AiTenantProviderConfig::query()->create([...$data, 'is_enabled' => (bool) ($data['is_enabled'] ?? false)]);
+        $isEnabled = (bool) ($data['is_enabled'] ?? false);
+
+        DB::connection($this->centralConnection())->transaction(function () use ($data, $user, $isEnabled): void {
+            $config = AiTenantProviderConfig::query()->create([...$data, 'is_enabled' => $isEnabled]);
+            app(AuditLogger::class)->log('ai_tenant_provider.created', $user, $config, [
+                'tenant_id' => (string) $config->tenant_id,
+                'provider' => (string) $config->provider,
+                'is_enabled' => $isEnabled,
+                'key_configured' => filled($config->api_key),
+                'model_tiers' => array_keys((array) $config->models),
+            ]);
+        });
 
         return redirect()->to(url('/platform/platform-ai-provider-configs'))->with('success', 'Provider AI tenant disimpan.');
     }
 
     public function update(Request $request, AiTenantProviderConfig $config): RedirectResponse
     {
-        $this->guard($request);
+        $user = $this->guard($request);
         $data = $this->validateConfig($request, $config);
-        if (! filled($data['api_key'] ?? null)) {
+        $keyUpdated = filled($data['api_key'] ?? null);
+        if (! $keyUpdated) {
             unset($data['api_key']);
         }
-        $config->forceFill([...$data, 'is_enabled' => (bool) ($data['is_enabled'] ?? false)])->save();
+        $isEnabled = (bool) ($data['is_enabled'] ?? false);
+
+        DB::connection($this->centralConnection())->transaction(function () use ($config, $data, $user, $keyUpdated, $isEnabled): void {
+            $config->forceFill([...$data, 'is_enabled' => $isEnabled])->save();
+            app(AuditLogger::class)->log('ai_tenant_provider.updated', $user, $config, [
+                'tenant_id' => (string) $config->tenant_id,
+                'provider' => (string) $config->provider,
+                'is_enabled' => $isEnabled,
+                'key_updated' => $keyUpdated,
+                'key_configured' => filled($config->api_key),
+                'model_tiers' => array_keys((array) $config->models),
+            ]);
+        });
 
         return redirect()->to(url('/platform/platform-ai-provider-configs/'.$config->getKey().'/edit'))->with('success', 'Provider AI tenant diperbarui.');
     }
 
     public function health(Request $request, AiTenantProviderConfig $config): RedirectResponse
     {
-        $this->guard($request);
-        app(PlatformTenantAiProviderHealthService::class)->check($config->fresh(['tenant']));
+        $user = $this->guard($request);
+        $reading = app(PlatformTenantAiProviderHealthService::class)->check($config->fresh(['tenant']));
+        app(AuditLogger::class)->log('ai_tenant_provider.health_checked', $user, $config, [
+            'tenant_id' => (string) $config->tenant_id,
+            'provider' => (string) ($reading['provider'] ?? $config->provider),
+            'scope' => $reading['scope'] ?? null,
+            'status' => $reading['status'] ?? 'unknown',
+            'latency_ms' => $reading['latency_ms'] ?? null,
+            'model_count' => count((array) ($reading['models'] ?? [])),
+        ]);
 
         return redirect()->to(url('/platform/platform-ai-provider-configs'))->with('success', 'Pemeriksaan provider dijalankan.');
     }
@@ -93,6 +127,11 @@ final class PlatformAiProviderConfigController extends Controller
         abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
 
         return $user;
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 
     private function editor(Request $request, ?AiTenantProviderConfig $config): Response

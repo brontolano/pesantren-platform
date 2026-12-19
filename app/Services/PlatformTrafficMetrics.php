@@ -89,17 +89,17 @@ final class PlatformTrafficMetrics
             ];
 
             $empty['site_visits_central'] = $this->reading(
-                value: (int) ($central ?? 0),
+                value: $this->counterValue($central),
                 detail: 'Kunjungan HTML GET/HEAD pada website pusat pada window terakhir.',
                 metadata: [...$metadata, 'definition' => 'central_public_html_safe_requests_per_minute'],
             );
             $empty['site_visits_tenants'] = $this->reading(
-                value: (int) ($tenants ?? 0),
+                value: $this->counterValue($tenants),
                 detail: 'Total kunjungan HTML GET/HEAD pada seluruh website tenant pada window terakhir.',
                 metadata: [...$metadata, 'definition' => 'tenant_public_html_safe_requests_per_minute'],
             );
             $empty['application_requests'] = $this->reading(
-                value: (int) ($application ?? 0),
+                value: $this->counterValue($application),
                 detail: 'Request route dinamis non-publik pada window terakhir.',
                 metadata: $metadata,
             );
@@ -125,6 +125,21 @@ final class PlatformTrafficMetrics
     private function key(string $metric, string $window): string
     {
         return self::KEY_PREFIX.$metric.':'.$window;
+    }
+
+    private function counterValue(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value >= 0 ? $value : null;
+        }
+
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $parsed = filter_var($value, FILTER_VALIDATE_INT);
+
+        return $parsed === false || $parsed < 0 ? null : $parsed;
     }
 
     private function isCentralPublicHtml(Request $request, Response $response, string $routeName): bool
@@ -181,14 +196,14 @@ final class PlatformTrafficMetrics
     }
 
     /** @param array<string, mixed> $metadata @return array<string, mixed> */
-    private function reading(int $value, string $detail, array $metadata): array
+    private function reading(?int $value, string $detail, array $metadata): array
     {
         return [
-            'status' => 'ok',
+            'status' => $value === null ? 'unknown' : 'ok',
             'value' => $value,
             'unit' => 'request/min',
             'source' => 'central request counter',
-            'detail' => $detail,
+            'detail' => $value === null ? 'Belum ada sample counter pada window ini. '.$detail : $detail,
             'measured_at' => now(),
             'metadata' => $metadata,
         ];

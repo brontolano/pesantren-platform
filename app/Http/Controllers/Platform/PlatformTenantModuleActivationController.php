@@ -41,11 +41,16 @@ final class PlatformTenantModuleActivationController extends Controller
             'modules.*' => ['boolean'],
         ]);
         $result = app(PlatformTenantModuleActivationService::class)->sync($tenant, $data['modules'] ?? [], $user);
-        $blockedMessage = collect($result['blocked'] ?? [])
-            ->map(fn (array $item): string => ($item['action'] ?? 'enable') === 'disable'
-                ? 'Penonaktifan '.$item['label'].' ditahan; masih dibutuhkan oleh '.implode(', ', $item['dependents'] ?? [])
-                : 'Aktivasi '.$item['label'].' ditahan; prasyarat belum dipilih: '.implode(', ', $item['missing'] ?? []))
+        $blockedActivationMessage = collect($result['blocked'] ?? [])
+            ->map(fn (array $item): string => $item['label'].' (butuh: '.implode(', ', $item['missing']).')')
             ->implode('; ');
+        $blockedDeactivationMessage = collect($result['blocked_deactivations'] ?? [])
+            ->map(fn (array $item): string => $item['label'].' masih dibutuhkan oleh '.implode(', ', $item['dependents']))
+            ->implode('; ');
+        $blockedMessages = collect([
+            $blockedActivationMessage !== '' ? 'Aktivasi ditahan karena prasyarat belum aktif: '.$blockedActivationMessage : null,
+            $blockedDeactivationMessage !== '' ? 'Penonaktifan ditahan karena masih menjadi prasyarat: '.$blockedDeactivationMessage : null,
+        ])->filter()->implode('. ');
 
         $redirect = redirect()
             ->to(url('/platform/tenants/'.$tenant->getKey().'/modules'))
@@ -53,8 +58,8 @@ final class PlatformTenantModuleActivationController extends Controller
                 ? 'Tidak ada perubahan aktivasi modul.'
                 : "Aktivasi modul diperbarui: {$result['enabled']} diaktifkan, {$result['disabled']} dinonaktifkan.");
 
-        if ($blockedMessage !== '') {
-            $redirect->with('warning', 'Sebagian perubahan aktivasi ditahan: '.$blockedMessage.'.');
+        if ($blockedMessages !== '') {
+            $redirect->with('warning', 'Sebagian perubahan ditahan. '.$blockedMessages.'.');
         }
 
         return $redirect;

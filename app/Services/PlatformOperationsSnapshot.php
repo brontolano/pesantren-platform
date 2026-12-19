@@ -129,13 +129,20 @@ class PlatformOperationsSnapshot
         $services = [
             ['key' => 'scheduler', 'label' => 'Scheduler Laravel', 'detail' => 'Pekerjaan terjadwal dan heartbeat aplikasi'],
         ];
-        if ($queueDriver !== 'sync' && $queueDriver !== 'null') {
-            $services[] = ['key' => 'worker-default', 'label' => 'Worker antrean umum', 'detail' => 'Antrean default dan notifikasi'];
-            if (config('queue.connections.redis.driver') === 'redis') {
-                $services[] = ['key' => 'worker-broadcast', 'label' => 'Worker siaran', 'detail' => 'Antrean broadcast WhatsApp'];
-            }
-            if (config('queue.connections.redis-ai.driver') === 'redis') {
-                $services[] = ['key' => 'worker-ai', 'label' => 'Worker modul AI', 'detail' => 'Antrean pekerjaan AI'];
+
+        $workerConnections = [
+            ['key' => 'worker-default', 'label' => 'Worker antrean umum', 'detail' => 'Antrean default dan notifikasi', 'connection' => $queueDriver],
+            ['key' => 'worker-broadcast', 'label' => 'Worker siaran', 'detail' => 'Antrean broadcast WhatsApp', 'connection' => 'redis'],
+            ['key' => 'worker-ai', 'label' => 'Worker modul AI', 'detail' => 'Antrean pekerjaan AI', 'connection' => 'redis-ai'],
+        ];
+        foreach ($workerConnections as $worker) {
+            $driver = (string) config("queue.connections.{$worker['connection']}.driver", $worker['connection']);
+            if (! in_array($driver, ['sync', 'null'], true)) {
+                $services[] = [
+                    'key' => $worker['key'],
+                    'label' => $worker['label'],
+                    'detail' => $worker['detail'],
+                ];
             }
         }
         foreach ($services as $service) {
@@ -391,7 +398,7 @@ class PlatformOperationsSnapshot
                         'ticket_number' => $t->ticket_number,
                         'tenant' => $t->tenant?->name,
                         'tenant_id' => $t->tenant_id,
-                        'title' => $t->subject,
+                        'title' => 'Kasus dukungan prioritas tinggi',
                         'priority' => $t->priority,
                         'category' => $t->category ?? 'system',
                         'created_at' => $t->created_at,
@@ -471,7 +478,11 @@ class PlatformOperationsSnapshot
                         },
                         'primary_domain' => $primaryDomain,
                         'domains' => $tenant->domains->pluck('domain')->implode(', '),
-                        'issues' => $issues->toArray(),
+                        'issues' => $issues->map(fn (array $issue): array => [
+                            'category' => $issue['category'],
+                            'label' => $issue['label'],
+                            'impact' => $issue['impact'],
+                        ])->values()->all(),
                         'highest_impact' => $highestImpact,
                         'next_visit' => $nextVisit ? [
                             'scheduled_at' => $nextVisit->scheduled_at,
@@ -704,9 +715,9 @@ class PlatformOperationsSnapshot
             'label' => 'Antrean pekerjaan',
             'status' => $hasError ? 'error' : 'ok',
             'detail' => collect($queues)->map(fn (array $item): string => $item['label'].': '.$item['detail'])->implode(' · '),
-            'value' => $total,
+            'value' => $hasError ? null : $total,
             'unit' => 'pekerjaan',
-            'pending' => $total,
+            'pending' => $hasError ? null : $total,
             'queues' => $queues,
             'source' => 'probe antrean default, broadcast, dan AI',
         ];

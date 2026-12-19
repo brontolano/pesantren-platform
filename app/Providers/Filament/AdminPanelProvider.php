@@ -2,9 +2,11 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Auth\PlatformAppAuthentication;
+use App\Filament\Auth\PlatformEmailAuthentication;
+use App\Filament\Pages\Auth\PlatformEditProfile;
 use App\Filament\Pages\Auth\PlatformLogin;
 use App\Http\Middleware\EnsureCentralPlatformHost;
-use Filament\Auth\MultiFactor\Email\EmailAuthentication;
 use Filament\Enums\ThemeMode;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -31,10 +33,17 @@ class AdminPanelProvider extends PanelProvider
             ->path('platform')
             ->login(PlatformLogin::class)
             ->passwordReset()
-            ->profile()
+            ->profile(PlatformEditProfile::class)
+            ->authGuard((string) config('auth.defaults.guard', 'web'))
+            ->emailChangeVerification()
             ->multiFactorAuthentication(
-                [EmailAuthentication::make()],
-                isRequired: fn (): bool => auth()->user()?->hasAnyRole(['super_admin', 'kepala']) ?? false,
+                [
+                    PlatformAppAuthentication::make()->recoverable()->codeWindow(1),
+                    PlatformEmailAuthentication::make(),
+                ],
+                // Provider ini hanya untuk panel pusat. Status wajib statis agar
+                // route penyiapan MFA terdaftar sebelum sesi pengguna tersedia.
+                isRequired: true,
             )
             ->spa()
             ->defaultThemeMode(ThemeMode::Light)
@@ -47,8 +56,8 @@ class AdminPanelProvider extends PanelProvider
             // koneksi ke Bunny Fonts. Auth/profile tetap memakai Filament,
             // tetapi dependensi font eksternal tidak ikut menghambat render.
             ->font('Plus Jakarta Sans', provider: LocalFontProvider::class)
-            ->brandName('Pesantren.online')
-            ->brandLogo(fn () => view('filament.brand', ['name' => 'Pesantren.online']))
+            ->brandName('pesantren.online')
+            ->brandLogo(fn () => view('filament.brand', ['name' => 'pesantren.online']))
             ->brandLogoHeight('2.25rem')
             ->colors([
                 'primary' => Color::hex('#087A58'),

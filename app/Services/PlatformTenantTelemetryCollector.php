@@ -183,24 +183,56 @@ final class PlatformTenantTelemetryCollector
     private function captureStorageRow(Tenant $tenant, array $fallback): array
     {
         $quota = app(StorageQuotaService::class);
-        $breakdown = $quota->breakdown();
-        $quotaBytes = $quota->quotaBytes((string) $tenant->getKey());
-        $quotaUsedBytes = $quota->usedBytes();
+        $breakdown = $quota->telemetryBreakdown();
+        try {
+            $quotaGb = $quota->quotaGb((string) $tenant->getKey());
+        } catch (Throwable) {
+            $quotaGb = null;
+        }
+
+        $quotaBytes = $quotaGb !== null && $quotaGb > 0 ? $quotaGb * self::BYTES_PER_GB : null;
+        $quotaUsedBytes = $breakdown['media_bytes'];
+        $missing = [];
+        foreach ([
+            'media_bytes' => 'pemakaian media',
+            'disk_bytes' => 'disk',
+            'db_bytes' => 'database',
+        ] as $key => $label) {
+            if ($breakdown[$key] === null) {
+                $missing[] = $label;
+            }
+        }
+        if ($quotaGb === null || $quotaGb <= 0) {
+            $missing[] = 'kuota tenant';
+        }
+
+        $footprint = $breakdown['footprint_bytes'];
+        $detail = [];
+        if ($footprint !== null) {
+            $detail[] = 'Footprint '.StorageQuotaService::humanBytes($footprint);
+        }
+        if ($quotaUsedBytes !== null && $quotaGb !== null && $quotaGb > 0) {
+            $detail[] = 'kuota terpakai '.round($quotaUsedBytes / self::BYTES_PER_GB, 2).' GB';
+        }
+        if ($missing !== []) {
+            $detail[] = 'Belum dapat mengukur '.implode(', ', $missing);
+        }
+        $complete = $missing === [];
 
         return [[
             ...$fallback,
-            'status' => 'ok',
-            'media_bytes' => (int) ($breakdown['media_bytes'] ?? 0),
-            'disk_bytes' => (int) ($breakdown['disk_bytes'] ?? 0),
-            'db_bytes' => (int) ($breakdown['db_bytes'] ?? 0),
-            'footprint_bytes' => (int) ($breakdown['footprint_bytes'] ?? 0),
-            'quota_gb' => $quota->quotaGb((string) $tenant->getKey()),
+            'status' => $complete ? 'ok' : 'warning',
+            'media_bytes' => $breakdown['media_bytes'],
+            'disk_bytes' => $breakdown['disk_bytes'],
+            'db_bytes' => $breakdown['db_bytes'],
+            'footprint_bytes' => $footprint,
+            'quota_gb' => $quotaGb,
             'quota_used_bytes' => $quotaUsedBytes,
-            'quota_percent' => $quotaBytes > 0
+            'quota_percent' => $quotaBytes !== null && $quotaUsedBytes !== null && $quotaBytes > 0
                 ? min(100, round($quotaUsedBytes / $quotaBytes * 100, 1))
-                : 100,
-            'detail' => 'Footprint '.StorageQuotaService::humanBytes((int) ($breakdown['footprint_bytes'] ?? 0)).'; kuota terpakai '.round($quotaUsedBytes / self::BYTES_PER_GB, 2).' GB.',
-        ], true];
+                : null,
+            'detail' => implode('; ', $detail).'.',
+        ], $complete];
     }
 
     /** @param array<string, mixed> $fallback @return array{0:array<string,mixed>,1:bool} */

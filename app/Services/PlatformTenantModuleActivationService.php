@@ -57,7 +57,7 @@ final class PlatformTenantModuleActivationService
     }
 
     /** @param array<string, mixed> $requested */
-    /** @return array{changed:int,enabled:int,disabled:int,blocked:list<array{action:string,key:string,label:string,missing:list<string>,dependents:list<string>}>} */
+    /** @return array{changed:int,enabled:int,disabled:int,blocked:list<array{key:string,label:string,missing:list<string>}>,blocked_deactivations:list<array{key:string,label:string,dependents:list<string>}>} */
     public function sync(Tenant $tenant, array $requested, User $actor): array
     {
         $released = ModuleRegistry::query()
@@ -66,80 +66,81 @@ final class PlatformTenantModuleActivationService
             ->orderBy('sort')
             ->get();
         $releasedKeys = $released->pluck('key')->all();
-        $before = TenantModule::query()
-            ->where('tenant_id', $tenant->getKey())
-            ->whereIn('module_name', $releasedKeys)
-            ->where('is_active', true)
-            ->pluck('module_name')
-            ->all();
         $now = now();
         $changed = 0;
         $enabled = 0;
         $disabled = 0;
         $blocked = [];
-        $blockedEnableKeys = [];
-        $blockedDisableKeys = [];
-        $requestedActive = collect($released->pluck('key')->all())
-            ->filter(fn (string $key): bool => filter_var($requested[$key] ?? false, FILTER_VALIDATE_BOOLEAN))
-            ->values()
-            ->all();
+        $blockedDeactivations = [];
+        $before = [];
         $releasedLabels = $released->mapWithKeys(fn (ModuleRegistry $module): array => [(string) $module->key => (string) $module->label]);
-        foreach ($requestedActive as $key) {
-            $missing = collect(ModuleSetupMap::deps($key))
-                ->reject(fn (string $dependency): bool => in_array($dependency, $requestedActive, true))
-                ->map(fn (string $dependency): string => $releasedLabels->get($dependency, $dependency))
+        DB::connection($this->centralConnection())->transaction(function () use ($released, $releasedKeys, $releasedLabels, $requested, $tenant, $actor, $now, &$changed, &$enabled, &$disabled, &$blocked, &$blockedDeactivations, &$before): void {
+            // Serialize module changes per tenant so concurrent activation and
+            // deactivation requests cannot invalidate each other's dependency checks.
+            Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
+            $rows = TenantModule::query()
+                ->where('tenant_id', $tenant->getKey())
+                ->whereIn('module_name', $releasedKeys)
+                ->lockForUpdate()
+                ->get();
+            $rowsByModule = $rows->keyBy('module_name');
+            $before = $rows->where('is_active', true)->pluck('module_name')->map(fn ($key): string => (string) $key)->all();
+            $requestedActive = collect($releasedKeys)
+                ->filter(fn (string $key): bool => array_key_exists($key, $requested)
+                    ? filter_var($requested[$key], FILTER_VALIDATE_BOOLEAN)
+                    : in_array($key, $before, true))
                 ->values()
                 ->all();
-            if ($missing !== []) {
-                $blocked[] = [
-                    'action' => 'enable',
-                    'key' => $key,
-                    'label' => $releasedLabels->get($key, $key),
-                    'missing' => $missing,
-                    'dependents' => [],
-                ];
-                $blockedEnableKeys[] = $key;
-            }
-        }
+            $requestedActiveSet = array_fill_keys($requestedActive, true);
 
-        foreach ($before as $dependency) {
-            if (in_array($dependency, $requestedActive, true)) {
-                continue;
-            }
-
-            $dependents = collect($before)
-                ->filter(fn (string $key): bool => in_array($key, $requestedActive, true)
-                    && in_array($dependency, ModuleSetupMap::deps($key), true))
-                ->map(fn (string $key): string => $releasedLabels->get($key, $key))
-                ->values()
-                ->all();
-
-            if ($dependents === []) {
-                continue;
+            foreach ($requestedActive as $key) {
+                $missing = collect(ModuleSetupMap::deps($key))
+                    ->reject(fn (string $dependency): bool => isset($requestedActiveSet[$dependency])
+                        || (! in_array($dependency, $releasedKeys, true) && in_array($dependency, $before, true)))
+                    ->map(fn (string $dependency): string => $releasedLabels->get($dependency, $dependency))
+                    ->values()
+                    ->all();
+                if ($missing !== []) {
+                    $blocked[] = [
+                        'key' => $key,
+                        'label' => $releasedLabels->get($key, $key),
+                        'missing' => $missing,
+                    ];
+                }
             }
 
-            $blocked[] = [
-                'action' => 'disable',
-                'key' => $dependency,
-                'label' => $releasedLabels->get($dependency, $dependency),
-                'missing' => [],
-                'dependents' => $dependents,
-            ];
-            $blockedDisableKeys[] = $dependency;
-        }
-
-        DB::connection($this->centralConnection())->transaction(function () use ($released, $requested, $tenant, $now, $blockedEnableKeys, $blockedDisableKeys, &$changed, &$enabled, &$disabled): void {
-            foreach ($released as $module) {
-                $key = (string) $module->key;
-                $isActive = filter_var($requested[$key] ?? false, FILTER_VALIDATE_BOOLEAN);
-                if (($isActive && in_array($key, $blockedEnableKeys, true))
-                    || (!$isActive && in_array($key, $blockedDisableKeys, true))) {
+            $dependentsByPrerequisite = [];
+            foreach ($before as $dependentKey) {
+                if (! isset($requestedActiveSet[$dependentKey])) {
                     continue;
                 }
-                $row = TenantModule::query()
-                    ->where('tenant_id', $tenant->getKey())
-                    ->where('module_name', $key)
-                    ->first();
+
+                foreach (ModuleSetupMap::deps($dependentKey) as $prerequisiteKey) {
+                    if (in_array($prerequisiteKey, $before, true) && ! isset($requestedActiveSet[$prerequisiteKey])) {
+                        $dependentsByPrerequisite[$prerequisiteKey][] = $releasedLabels->get($dependentKey, $dependentKey);
+                    }
+                }
+            }
+            foreach ($dependentsByPrerequisite as $key => $dependents) {
+                $blockedDeactivations[] = [
+                    'key' => (string) $key,
+                    'label' => $releasedLabels->get($key, $key),
+                    'dependents' => array_values(array_unique($dependents)),
+                ];
+            }
+
+            $blockedKeys = collect($blocked)->pluck('key')->all();
+            $blockedDeactivationKeys = collect($blockedDeactivations)->pluck('key')->all();
+            foreach ($released as $module) {
+                $key = (string) $module->key;
+                $isActive = isset($requestedActiveSet[$key]);
+                if ($isActive && in_array($key, $blockedKeys, true)) {
+                    continue;
+                }
+                if (! $isActive && in_array($key, $blockedDeactivationKeys, true)) {
+                    continue;
+                }
+                $row = $rowsByModule->get($key);
 
                 if ($row === null) {
                     if (!$isActive) {
@@ -172,24 +173,38 @@ final class PlatformTenantModuleActivationService
                 $changed++;
                 $isActive ? $enabled++ : $disabled++;
             }
+
+            $after = TenantModule::query()
+                ->where('tenant_id', $tenant->getKey())
+                ->whereIn('module_name', $releasedKeys)
+                ->where('is_active', true)
+                ->pluck('module_name')
+                ->all();
+            app(AuditLogger::class)->log('tenant.modules_synced', $actor, $tenant, [
+                'source' => 'platform_theme_1',
+                'before' => array_values($before),
+                'after' => array_values($after),
+                'changed' => $changed,
+                'enabled' => $enabled,
+                'disabled' => $disabled,
+                'blocked_activations' => array_map(
+                    fn (array $item): array => ['module' => $item['key'], 'missing_prerequisites' => $item['missing']],
+                    $blocked,
+                ),
+                'blocked_deactivations' => array_map(
+                    fn (array $item): array => ['prerequisite' => $item['key'], 'active_dependents' => $item['dependents']],
+                    $blockedDeactivations,
+                ),
+            ]);
         });
 
-        $after = TenantModule::query()
-            ->where('tenant_id', $tenant->getKey())
-            ->whereIn('module_name', $releasedKeys)
-            ->where('is_active', true)
-            ->pluck('module_name')
-            ->all();
-        app(AuditLogger::class)->log('tenant.modules_synced', $actor, $tenant, [
-            'source' => 'platform_theme_1',
-            'before' => array_values($before),
-            'after' => array_values($after),
+        return [
             'changed' => $changed,
             'enabled' => $enabled,
             'disabled' => $disabled,
-        ]);
-
-        return compact('changed', 'enabled', 'disabled', 'blocked');
+            'blocked' => $blocked,
+            'blocked_deactivations' => $blockedDeactivations,
+        ];
     }
 
     private function centralConnection(): string

@@ -165,11 +165,12 @@ return [
     |
     | By setting this option to true, session cookies will only be sent back
     | to the server if the browser has a HTTPS connection. This will keep
-    | the cookie from being sent to you when it can't be done securely.
+    | the cookie from being sent when it can't be done securely. Production
+    | defaults to secure; SESSION_SECURE_COOKIE can override that default.
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE') ?? (env('APP_ENV') === 'production'),
 
     /*
     |--------------------------------------------------------------------------

@@ -17,7 +17,7 @@ class PlatformIncident extends Model
 
     protected $fillable = [
         'tenant_id', 'component', 'incident_key', 'status', 'impact', 'source',
-        'support_ticket_id', 'platform_announcement_id', 'started_at', 'resolved_at', 'consecutive_normal_results',
+        'support_ticket_id', 'platform_announcement_id', 'platform_maintenance_window_id', 'started_at', 'resolved_at', 'consecutive_normal_results',
         'reopen_count', 'evidence', 'recovery_evidence', 'resolved_by_user_id',
     ];
 
@@ -46,6 +46,11 @@ class PlatformIncident extends Model
     public function announcement(): BelongsTo
     {
         return $this->belongsTo(PlatformAnnouncement::class, 'platform_announcement_id');
+    }
+
+    public function maintenanceWindow(): BelongsTo
+    {
+        return $this->belongsTo(PlatformMaintenanceWindow::class, 'platform_maintenance_window_id');
     }
 
     public function resolver(): BelongsTo

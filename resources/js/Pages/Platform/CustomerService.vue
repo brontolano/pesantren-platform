@@ -5,6 +5,7 @@ import { Head, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
 import PlatformState from '@/Components/Platform/PlatformState.vue';
+import { usePlatformUrlFilterSync } from '@/Shared/usePlatformUrlFilterSync';
 
 const props = defineProps({
     operator: Object,
@@ -18,6 +19,7 @@ const props = defineProps({
 });
 
 const searchTerm = ref(props.filters?.q || '');
+usePlatformUrlFilterSync(() => { searchTerm.value = props.filters?.q || ''; });
 const replyBody = ref('');
 const loading = ref(false);
 const saving = ref(false);
@@ -37,6 +39,7 @@ const statusTabs = [
 
 const selectedIsQueue = computed(() => props.selected?.status === 'handoff' || props.selected?.is_pending_follow_up);
 const canReply = computed(() => selectedIsQueue.value && (!props.selected?.assigned_to_id || Number(props.selected.assigned_to_id) === Number(props.operator?.id)));
+const hasConversationFilters = computed(() => Boolean(searchTerm.value.trim()) || (props.filters?.status || 'all') !== 'all');
 
 watch(() => props.selected?.id, (selectedId) => {
     replyBody.value = '';
@@ -118,6 +121,7 @@ function selectConversation(conversation, event) {
     go(props.filters?.status || 'all', searchTerm.value, conversation.id);
 }
 function clearSearch() { searchTerm.value = ''; go(props.filters?.status || 'all', ''); }
+function clearFilters() { searchTerm.value = ''; go('all', ''); }
 function formatDate(value) {
     if (!value) return 'Belum ada data';
     const date = new Date(value);
@@ -184,7 +188,7 @@ function confirmAndPost(action, message) {
                             <small>{{ conversation.assigned_to || 'Belum ditugaskan' }} · {{ formatDate(conversation.last_activity_at) }}</small>
                         </button>
                     </div>
-                    <PlatformState v-else variant="empty" compact title="Belum ada percakapan" message="Antrean dengan filter ini masih kosong."><template #action><button v-if="searchTerm || filters.status !== 'all'" type="button" @click="searchTerm = ''; go('all', '')">Hapus filter</button></template></PlatformState>
+                    <PlatformState v-else :variant="hasConversationFilters ? 'no-results' : 'empty'" compact :title="hasConversationFilters ? 'Tidak ada percakapan yang cocok' : 'Belum ada percakapan'" :message="hasConversationFilters ? 'Ubah kata kunci atau filter untuk melihat percakapan lain.' : 'Percakapan yang masuk akan muncul di antrean ini.'"><template #action><button v-if="hasConversationFilters" type="button" @click="clearFilters">Hapus filter</button></template></PlatformState>
                 </aside>
 
                 <article class="platform-chat-detail" aria-label="Detail percakapan" :aria-hidden="mobileViewport && !mobileDetailOpen ? 'true' : undefined" @keydown.esc="closeMobileDetail">

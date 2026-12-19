@@ -1,7 +1,10 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformStepUpDialog from '@/Components/Platform/PlatformStepUpDialog.vue';
+import '../../css/platform-support-access.css';
+import '../../css/platform-step-up.css';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -18,6 +21,19 @@ const mobileCloseButton = ref(null);
 const sidebarRef = ref(null);
 const previouslyFocusedElement = ref(null);
 const previousBodyOverflow = ref('');
+const commandOpen = ref(false);
+const commandTerm = ref('');
+const commandResults = ref([]);
+const commandStatus = ref('idle');
+const commandInput = ref(null);
+const commandDialog = ref(null);
+const commandTrigger = ref(null);
+const previousCommandFocus = ref(null);
+const previousCommandBodyOverflow = ref('');
+const commandShortcut = ref('Ctrl K');
+let commandSearchTimer = null;
+let commandRequest = null;
+let commandRequestSequence = 0;
 function readSidebarPreference() {
     try {
         return typeof window !== 'undefined'
@@ -38,18 +54,38 @@ function writeSidebarPreference(collapsed) {
 const sidebarCollapsed = ref(readSidebarPreference());
 const page = usePage();
 const isLoggingOut = ref(false);
-const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+const isEndingSupportAccess = ref(false);
+const stepUpOpen = ref(false);
+const stepUpRetryNotice = ref(false);
+const stepUpNoticePageUrl = ref(page.url);
 const topbarHandoffCount = computed(() => Number(props.handoffCount || page.props.platform?.handoff_count || 0));
+const platformEnvironment = computed(() => page.props.platform?.environment || 'Tidak diketahui');
+const supportAccess = computed(() => page.props.supportAccess || null);
 const canAccessCustomerService = computed(() => props.navigation.some((item) => item.href?.includes('/platform/central-chat-conversations')));
 const sidebarToggleLabel = computed(() => sidebarCollapsed.value ? 'Lebarkan sidebar' : 'Ciutkan sidebar');
 
 const navGroups = computed(() => [
     { key: 'utama', label: 'Ruang kerja' },
-    { key: 'operasional', label: 'Operasional' },
-    { key: 'komunikasi', label: 'Komunikasi' },
-    { key: 'konten', label: 'Konten' },
-    { key: 'akses', label: 'Akses' },
-]);
+    { key: 'lembaga', label: 'Lembaga & onboarding' },
+    { key: 'layanan', label: 'Dukungan & layanan' },
+    { key: 'konten-komunikasi', label: 'Konten & komunikasi' },
+    { key: 'ai', label: 'AI Khadim Digital' },
+    { key: 'keandalan', label: 'Keandalan platform' },
+    { key: 'akses', label: 'Pengaturan & audit' },
+].filter((group) => props.navigation.some((item) => item.group === group.key)));
+
+const commandNavigation = computed(() => {
+    const query = commandTerm.value.trim().toLocaleLowerCase('id-ID');
+    const matches = props.navigation.filter((item) => !query
+        || item.label?.toLocaleLowerCase('id-ID').includes(query)
+        || navGroups.value.find((group) => group.key === item.group)?.label.toLocaleLowerCase('id-ID').includes(query));
+
+    return (query ? matches : props.navigation).slice(0, 6);
+});
+
+function commandGroupLabel(groupKey) {
+    return navGroups.value.find((group) => group.key === groupKey)?.label || 'Navigasi';
+}
 
 function logout() {
     if (isLoggingOut.value) return;
@@ -62,6 +98,23 @@ function logout() {
             if (window.location.pathname === '/platform') isLoggingOut.value = false;
         },
     });
+}
+
+function endSupportAccess() {
+    if (!supportAccess.value || isEndingSupportAccess.value) return;
+    isEndingSupportAccess.value = true;
+    router.post(supportAccess.value.end_url, {}, {
+        preserveScroll: true,
+        onFinish: () => { isEndingSupportAccess.value = false; },
+    });
+}
+
+function formatSupportExpiry(value) {
+    if (!value) return 'Belum tercatat';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? 'Belum tercatat'
+        : new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: 'short' }).format(date);
 }
 
 function toggleSidebar() {
@@ -100,6 +153,196 @@ function closeMobileNav() {
     nextTick(() => returnTarget?.focus());
 }
 
+function clearCommandSearch() {
+    window.clearTimeout(commandSearchTimer);
+    commandSearchTimer = null;
+    commandRequestSequence += 1;
+    commandRequest?.abort();
+    commandRequest = null;
+}
+
+async function runCommandSearch() {
+    const query = commandTerm.value.trim();
+    if (query.length < 2) {
+        commandResults.value = [];
+        commandStatus.value = 'idle';
+        return;
+    }
+
+    commandRequest?.abort();
+    const controller = new AbortController();
+    const sequence = ++commandRequestSequence;
+    commandRequest = controller;
+    commandStatus.value = 'loading';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+    try {
+        const response = await fetch('/platform/search', {
+            method: 'POST',
+            credentials: 'same-origin',
+            cache: 'no-store',
+            signal: controller.signal,
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({ q: query }),
+        });
+        if ([401, 403].includes(response.status)) {
+            if (sequence !== commandRequestSequence || !commandOpen.value) return;
+            commandResults.value = [];
+            commandStatus.value = 'unauthorized';
+            return;
+        }
+        if (!response.ok) throw new Error('Pencarian gagal.');
+
+        const payload = await response.json();
+        if (sequence !== commandRequestSequence || !commandOpen.value) return;
+        commandResults.value = Array.isArray(payload.results) ? payload.results : [];
+        commandStatus.value = 'ready';
+    } catch (error) {
+        if (error?.name === 'AbortError' || sequence !== commandRequestSequence) return;
+        commandResults.value = [];
+        commandStatus.value = 'error';
+    }
+}
+
+function scheduleCommandSearch() {
+    window.clearTimeout(commandSearchTimer);
+    commandRequestSequence += 1;
+    commandRequest?.abort();
+    commandRequest = null;
+    commandResults.value = [];
+    if (commandTerm.value.trim().length < 2) {
+        commandStatus.value = 'idle';
+        return;
+    }
+
+    commandStatus.value = 'loading';
+    commandSearchTimer = window.setTimeout(runCommandSearch, 220);
+}
+
+function openCommandPalette() {
+    if (commandOpen.value) return;
+    if (mobileNavOpen.value) {
+        previousCommandFocus.value = mobileMenuButton.value;
+        closeMobileNav();
+    } else {
+        previousCommandFocus.value = document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : commandTrigger.value;
+    }
+    previousCommandBodyOverflow.value = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    commandOpen.value = true;
+    nextTick(() => commandInput.value?.focus());
+}
+
+function closeCommandPalette(restoreFocus = true) {
+    if (!commandOpen.value) return;
+
+    commandOpen.value = false;
+    document.body.style.overflow = previousCommandBodyOverflow.value;
+    clearCommandSearch();
+    commandTerm.value = '';
+    commandResults.value = [];
+    commandStatus.value = 'idle';
+    const returnTarget = previousCommandFocus.value?.isConnected
+        ? previousCommandFocus.value
+        : commandTrigger.value;
+
+    if (restoreFocus) nextTick(() => returnTarget?.focus());
+}
+
+function handleCommandDialogKeydown(event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        // Biarkan tombol panah mengedit posisi caret saat query masih fokus.
+        // Navigasi hasil dimulai setelah fokus berpindah ke salah satu hasil.
+        if (!(document.activeElement instanceof HTMLElement)
+            || !document.activeElement.matches('.platform-command-result[href]')) return;
+
+        const links = Array.from(commandDialog.value?.querySelectorAll('.platform-command-result[href]') || [])
+            .filter((element) => element instanceof HTMLElement && element.offsetParent !== null);
+        if (!links.length) return;
+
+        const currentIndex = links.indexOf(document.activeElement);
+        const nextIndex = currentIndex === -1
+            ? (event.key === 'ArrowDown' ? 0 : links.length - 1)
+            : (currentIndex + (event.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+        event.preventDefault();
+        links[nextIndex].focus();
+        return;
+    }
+
+    if (event.key !== 'Tab') return;
+
+    const elements = Array.from(commandDialog.value?.querySelectorAll(
+        'input:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+    ) || []).filter((element) => element instanceof HTMLElement && element.offsetParent !== null);
+    if (!elements.length) {
+        event.preventDefault();
+        return;
+    }
+
+    const first = elements[0];
+    const last = elements[elements.length - 1];
+    if (!elements.includes(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+    }
+}
+
+function handleGlobalKeydown(event) {
+    if (event.key === 'Escape' && commandOpen.value) {
+        event.preventDefault();
+        closeCommandPalette();
+        return;
+    }
+
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.key.toLowerCase() !== 'k') return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return;
+
+    event.preventDefault();
+    openCommandPalette();
+}
+
+watch(commandTerm, () => {
+    if (commandOpen.value) scheduleCommandSearch();
+});
+
+watch(() => page.props.flash?.platform_step_up_challenge, async (challenge) => {
+    if (!challenge) return;
+    if (commandOpen.value) closeCommandPalette(false);
+    if (mobileNavOpen.value) closeMobileNav();
+    stepUpRetryNotice.value = false;
+    await nextTick();
+    stepUpOpen.value = true;
+}, { immediate: true });
+
+watch(() => page.url, (url) => {
+    if (url === stepUpNoticePageUrl.value) return;
+    stepUpNoticePageUrl.value = url;
+    stepUpRetryNotice.value = false;
+});
+
+function closeStepUpDialog() {
+    stepUpOpen.value = false;
+}
+
+function handleStepUpVerified() {
+    stepUpOpen.value = false;
+    stepUpRetryNotice.value = true;
+}
+
 function handleMobileNavKeydown(event) {
     if (!mobileNavOpen.value) return;
 
@@ -119,7 +362,12 @@ function handleMobileNavKeydown(event) {
 
     const first = elements[0];
     const last = elements[elements.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    const activeElementIsInDrawer = elements.includes(document.activeElement);
+
+    if (!activeElementIsInDrawer) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
     } else if (!event.shiftKey && document.activeElement === last) {
@@ -131,11 +379,16 @@ function handleMobileNavKeydown(event) {
 onMounted(() => {
     sidebarCollapsed.value = readSidebarPreference();
     document.addEventListener('keydown', handleMobileNavKeydown);
+    document.addEventListener('keydown', handleGlobalKeydown);
+    commandShortcut.value = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘ K' : 'Ctrl K';
 });
 
 onBeforeUnmount(() => {
     document.removeEventListener('keydown', handleMobileNavKeydown);
-    document.body.style.overflow = previousBodyOverflow.value;
+    document.removeEventListener('keydown', handleGlobalKeydown);
+    clearCommandSearch();
+    if (commandOpen.value) document.body.style.overflow = previousCommandBodyOverflow.value;
+    else if (mobileNavOpen.value) document.body.style.overflow = previousBodyOverflow.value;
 });
 </script>
 
@@ -146,17 +399,20 @@ onBeforeUnmount(() => {
         :class="{ 'is-sidebar-collapsed': sidebarCollapsed }"
         @keydown.esc="closeMobileNav"
     >
-        <a class="platform-skip-link" href="#platform-main">Lewati ke isi utama</a>
+        <a class="platform-skip-link" href="#platform-main" :inert="mobileNavOpen || commandOpen || stepUpOpen">Lewati ke isi utama</a>
         <aside
             id="platform-navigation"
             ref="sidebarRef"
             class="platform-sidebar"
             :class="{ 'is-open': mobileNavOpen }"
+            :inert="commandOpen || stepUpOpen"
+            :role="mobileNavOpen ? 'dialog' : undefined"
+            :aria-modal="mobileNavOpen ? 'true' : undefined"
             aria-label="Navigasi ruang kendali"
         >
             <div class="platform-brand">
-                <a href="/" aria-label="Pesantren.online beranda">
-                    <img src="/assets/brand/pesantren-online-logo-primary.png" alt="Pesantren.online" />
+                <a href="/" aria-label="pesantren.online beranda">
+                    <img src="/assets/brand/pesantren-online-logo-primary.png" alt="pesantren.online" />
                     <span class="platform-brand-mark" aria-hidden="true">P</span>
                 </a>
                 <button ref="mobileCloseButton" class="platform-sidebar-close" type="button" aria-label="Tutup navigasi" @click="closeMobileNav">
@@ -168,7 +424,7 @@ onBeforeUnmount(() => {
                 <span class="platform-avatar platform-avatar--brand">P</span>
                 <span>
                     <small>Ruang kendali</small>
-                    <strong>Pesantren.online</strong>
+                    <strong>pesantren.online</strong>
                 </span>
                 <span class="platform-workspace-state">Pusat</span>
             </div>
@@ -195,6 +451,7 @@ onBeforeUnmount(() => {
             </nav>
 
             <div class="platform-sidebar-footer">
+                <a href="/platform/profile" class="platform-legacy-link">Keamanan akun &amp; MFA <span>↗</span></a>
                 <a v-if="legacyPanelUrl" :href="legacyPanelUrl" class="platform-legacy-link">Kelola modul lanjutan <span>↗</span></a>
                 <form method="post" action="/keluar" class="platform-logout-form" @submit.prevent="logout">
                     <input type="hidden" name="_token" :value="csrfToken" />
@@ -215,7 +472,7 @@ onBeforeUnmount(() => {
 
         <div v-if="mobileNavOpen" class="platform-sidebar-backdrop" aria-hidden="true" @click="closeMobileNav"></div>
 
-        <main id="platform-main" class="platform-main" tabindex="-1">
+        <main id="platform-main" class="platform-main" tabindex="-1" :inert="mobileNavOpen || commandOpen || stepUpOpen">
             <header class="platform-topbar">
                 <button
                     class="platform-sidebar-toggle"
@@ -233,7 +490,23 @@ onBeforeUnmount(() => {
                 </button>
                 <div class="platform-breadcrumb"><span>{{ breadcrumbGroup }}</span><b>/</b><strong>{{ breadcrumbPage }}</strong></div>
                 <div class="platform-topbar-actions">
-                    <span class="platform-topbar-note"><span class="platform-live-dot"></span>Data pusat</span>
+                    <span class="platform-topbar-context">Pusat</span>
+                    <span class="platform-environment-badge"><span class="platform-sr-only">Lingkungan server: </span>{{ platformEnvironment }}</span>
+                    <button
+                        ref="commandTrigger"
+                        class="platform-command-trigger"
+                        type="button"
+                        aria-label="Buka pencarian dan perintah"
+                        aria-haspopup="dialog"
+                        :aria-controls="commandOpen ? 'platform-command-dialog' : undefined"
+                        :aria-expanded="commandOpen"
+                        aria-keyshortcuts="Control+K Meta+K"
+                        @click="openCommandPalette"
+                    >
+                        <PlatformIcon name="search" />
+                        <span>Cari</span>
+                        <kbd>{{ commandShortcut }}</kbd>
+                    </button>
                     <Link v-if="canAccessCustomerService" href="/platform/central-chat-conversations" prefetch="hover" class="platform-icon-button platform-notification" aria-label="Customer Service">
                         <PlatformIcon name="chat" /><span v-if="topbarHandoffCount">{{ topbarHandoffCount }}</span>
                     </Link>
@@ -241,7 +514,106 @@ onBeforeUnmount(() => {
                 </div>
             </header>
 
+            <section v-if="supportAccess" class="platform-support-access-banner" aria-label="Akses dukungan JIT aktif">
+                <PlatformIcon name="shield" />
+                <div><strong>Akses {{ supportAccess.scope_label }} JIT aktif</strong><span aria-live="polite">{{ supportAccess.tenant_name }} · {{ supportAccess.ticket_number }} · berakhir {{ formatSupportExpiry(supportAccess.expires_at) }}</span></div>
+                <a :href="supportAccess.show_url">{{ supportAccess.scope === 'ticket_content_read_only' ? 'Buka tiket' : 'Buka diagnostik' }}</a>
+                <button type="button" :disabled="isEndingSupportAccess" @click="endSupportAccess">{{ isEndingSupportAccess ? 'Mengakhiri…' : 'Akhiri akses' }}</button>
+            </section>
+
+            <div v-if="stepUpRetryNotice" class="platform-step-up-retry-notice" role="status">
+                <PlatformIcon name="shield" />
+                <span>Verifikasi berhasil. Tindakan sebelumnya belum dijalankan. Ulangi tindakan itu sekarang.</span>
+                <button type="button" @click="stepUpRetryNotice = false">Tutup</button>
+            </div>
+
             <slot />
         </main>
+
+        <div v-if="commandOpen" class="platform-command-overlay" @click.self="closeCommandPalette">
+            <section
+                id="platform-command-dialog"
+                ref="commandDialog"
+                class="platform-command-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="platform-command-title"
+                :aria-busy="commandStatus === 'loading'"
+                @keydown="handleCommandDialogKeydown"
+            >
+                <div class="platform-command-heading">
+                    <div>
+                        <h2 id="platform-command-title">Pencarian pusat</h2>
+                        <p>Cari pada bagian yang dapat Anda akses.</p>
+                    </div>
+                    <button type="button" class="platform-command-close" aria-label="Tutup pencarian" @click="closeCommandPalette">
+                        <PlatformIcon name="close" />
+                    </button>
+                </div>
+
+                <label class="platform-sr-only" for="platform-command-search">Cari halaman dan data pusat</label>
+                <div class="platform-command-input-wrap">
+                    <PlatformIcon name="search" />
+                    <input
+                        id="platform-command-search"
+                        ref="commandInput"
+                        v-model="commandTerm"
+                        type="search"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Cari mitra, pendaftaran, tiket, domain, percakapan, artikel…"
+                        aria-describedby="platform-command-help"
+                    />
+                </div>
+
+                <div id="platform-command-help" class="platform-command-help">
+                    <span>Masukkan minimal 2 karakter. Percakapan dicari melalui nomor ID.</span>
+                    <kbd>Esc</kbd>
+                </div>
+
+                <div class="platform-command-results" aria-live="polite" aria-relevant="additions text">
+                    <section v-if="commandNavigation.length" class="platform-command-section">
+                        <h3>{{ commandTerm.trim().length < 2 ? 'Menu cepat' : 'Halaman' }}</h3>
+                        <ul>
+                            <li v-for="item in commandNavigation" :key="item.href">
+                                <Link class="platform-command-result" :href="item.href" @click="closeCommandPalette(false)">
+                                    <span class="platform-command-result-type">{{ commandGroupLabel(item.group) }}</span>
+                                    <span class="platform-command-result-copy"><strong>{{ item.label }}</strong></span>
+                                    <PlatformIcon name="arrow" />
+                                </Link>
+                            </li>
+                        </ul>
+                    </section>
+                    <p v-if="commandStatus === 'idle' && commandTerm.trim().length > 0" class="platform-command-message">Ketik minimal 2 karakter untuk mencari data.</p>
+                    <p v-else-if="commandStatus === 'loading'" class="platform-command-message" role="status">Mencari data…</p>
+                    <p v-else-if="commandStatus === 'unauthorized'" class="platform-command-message" role="alert">Akses ke pencarian pusat tidak tersedia. Hasil disembunyikan.</p>
+                    <p v-else-if="commandStatus === 'error'" class="platform-command-message" role="alert">
+                        Pencarian data gagal. <button type="button" @click="runCommandSearch">Coba lagi</button>
+                    </p>
+                    <p v-else-if="commandStatus === 'ready' && commandResults.length === 0" class="platform-command-message">Tidak ada data yang cocok.</p>
+                    <section v-if="commandResults.length" class="platform-command-section">
+                        <h3>Data pusat</h3>
+                        <ul>
+                        <li v-for="result in commandResults" :key="`${result.type}-${result.url}`">
+                            <Link class="platform-command-result" :href="result.url" @click="closeCommandPalette(false)">
+                                <span class="platform-command-result-type">{{ result.type_label }}</span>
+                                <span class="platform-command-result-copy">
+                                    <strong>{{ result.title }}</strong>
+                                    <small>{{ result.description }}</small>
+                                </span>
+                                <PlatformIcon name="arrow" />
+                            </Link>
+                        </li>
+                        </ul>
+                    </section>
+                </div>
+            </section>
+        </div>
+
+        <PlatformStepUpDialog
+            :open="stepUpOpen"
+            @close="closeStepUpDialog"
+            @verified="handleStepUpVerified"
+        />
     </div>
 </template>

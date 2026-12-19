@@ -1,5 +1,85 @@
 # Progress log — Project MVP Pesantren.online
 
+## Inventaris source UI pusat — 19 Desember 2026 — ISO-01/TEN-01/SUP-02
+
+- Ada 31 halaman Vue di `resources/js/Pages/Platform`. Primitive `PlatformState` menyediakan varian `loading`, `empty`, `no-results`, `error`, `unauthorized`, dan `stale`. Pencarian source menemukan varian loading pada 13 halaman, empty 7, no-results 16, error 17, unauthorized 2, dan stale 15; halaman editor/pengaturan/detail memakai validasi atau feedback khusus sesuai alurnya.
+- Dua belas halaman yang merender tabel utama (`AI`, `AiProviderConfigs`, `Audit`, `ChatResponseStatistics`, `Dashboard`, `DomainWebsite`, `Knowledge`, `Leads`, `Roles`, `Server`, `Tenants`, dan `Users`) memiliki label sel `data-label` serta aturan CSS kartu pada breakpoint ponsel. Pencarian/filter daftar yang ditinjau memakai navigasi Inertia; kecocokan query di seluruh filter belum dibuktikan secara interaktif.
+- Ini hanya inventaris source dan selector CSS. Tidak membuktikan tampilan tepat pada 390px, perilaku state saat HTTP/runtime gagal, atau aksesibilitas lewat browser/assistive technology. Pemeriksaan tersebut dilewati sesuai instruksi pemilik.
+
+## Platform form validation accessibility — 19 Desember 2026
+
+- Tindak lanjut source-only `ISO-01` pada `PRD-DASHBOARD-PLATFORM.md`: pesan error server kini terhubung ke kontrol terkait melalui `aria-invalid` dan `aria-describedby` pada Blog, Knowledge Resmi, kuota media pusat, katalog modul per kartu, dan Instalasi Tenant. Form Knowledge memakai konteks aksi, sedangkan katalog menyimpan error sesuai ID modul agar validasi satu kartu tidak menandai kartu lain.
+- Pemeriksaan source Inertia menunjukkan error default dibagikan sebagai string pesan pertama; helper Instalasi Tenant disesuaikan agar menangani string dan array tanpa memotong pesan menjadi karakter pertama.
+- Tidak ada tes, build, browser, atau pemeriksaan runtime yang dijalankan sesuai instruksi pemilik. Perilaku visual dan assistive technology belum diverifikasi.
+
+## Keputusan kebijakan akses dukungan JIT — 19 Desember 2026
+
+- Pemilik produk menyetujui aktivasi mandiri oleh superadmin, tiket dan alasan wajib, serta durasi maksimum 30 menit untuk akses dukungan JIT (`SUP-02`, `SUP-03`, `ISO-01`).
+- Baseline industri tidak menetapkan satu schema JIT universal. Kebijakan produk mengadopsi least privilege NIST AC-6, justifikasi/akses sementara/audit Google Cloud PAM, kontrol persetujuan konten Google Access Approval dan Microsoft Customer Lockbox, serta pembatasan akses konten support AWS ([NIST](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf), [Google PAM](https://docs.cloud.google.com/docs/security/privileged-access-management), [Google Access Approval](https://docs.cloud.google.com/assured-workloads/access-approval/docs/overview), [Microsoft](https://learn.microsoft.com/en-us/compliance/assurance/assurance-microsoft-365-service-engineer-access-control), [AWS](https://aws.amazon.com/trust-center/operator-access/)). Pilihan scope dasar tetap diagnostik teknis baca-saja untuk satu tenant: identitas/status tenant, sinyal DNS/TLS, agregat kuota/penyimpanan, jumlah delivery per kanal/status, jumlah tiket per status, insiden aktif, dan nama modul aktif. Antrean per tenant tetap “belum ada data” karena sumber ukurannya belum tersedia.
+- Konten santri/pegawai/wali, PII/sensitif lain, isi tiket dan balasan, penerima dan isi notifikasi, file, log/payload mentah, konten AI tenant, kredensial, dan ekspor dilarang oleh scope diagnostik. Pemilik meminta kebijakan isi tiket support fleksibel dan selaras dengan PRD; pertanyaan terbuka PRD nomor 10 tetap memerlukan keputusan tentang akses tanpa izin tenant dan pengecualian darurat. Karena itu, akses konten tetap terpisah dari grant diagnostik; persetujuan tenant eksplisit adalah rekomendasi desain, sedangkan pengecualian darurat belum boleh diaktifkan tanpa SOP/otorisasi. Hak route `/platform/support-desk` yang ada tidak diubah pada irisan ini. Aktivasi diagnostik mensyaratkan tiket tenant yang masih terbuka/menunggu dan alasan 20–500 karakter; alasan disimpan terenkripsi. Grant satu per operator, kedaluwarsa otomatis paling lama 30 menit, berakhir lebih cepat jika tiket ditutup, dapat dihentikan manual, dan mencatat aktivasi, pembukaan diagnostik, penghentian, serta kedaluwarsa tanpa menyimpan alasan ke audit metadata. Kode scope `diagnostics_read_only` kini ikut tercatat dalam event audit.
+- Implementasi ini membatasi permukaan diagnostik baru saja. Hak superadmin yang sudah ada pada master panel tidak diubah atau dikunci oleh grant; isolasi akses lintas seluruh fitur tenant memerlukan perubahan model peran terpisah. Aktivasi grant kini juga melewati step-up kata sandi + TOTP yang disetujui pemilik dengan bukti lima menit; kewajiban MFA sesi tetap berjalan.
+- Tidak ada tes, build, browser, atau pemeriksaan runtime yang dijalankan sesuai instruksi pemilik. Perilaku visual, isolasi runtime lintas route, dan integrasi skema belum diverifikasi.
+- Allowlist, denylist, dan prasyarat alur konten dicatat pada `docs/architecture/PLATFORM-SUPPORT-ACCESS-CONTRACT.md`; hak superadmin pada master panel tetap tidak dibatasi oleh grant diagnostik. Implementasi kode hanya memberi grant untuk halaman metrik dan tidak menambah akses tenant-content.
+
+## Audit source Global Search dan Command Palette — 19 Desember 2026 — ISO-01/TEN-01/SUP-02/CHAT-01
+
+- `POST /platform/search` berada di grup `auth.session`, memakai `auth` dan throttle 30 request/menit. Middleware web menambahkan `EnsureCentralPlatformMfa`, sehingga pencarian tunduk pada MFA serta timeout/revoke sesi `/platform`; middleware CSRF web tetap aktif. Respons JSON memakai `Cache-Control: private, no-store`.
+- Otorisasi kategori mengikuti halaman sumber: registry tenant memakai `TenantResource::canRecovery`, pendaftaran/tiket/domain hanya superadmin platform, percakapan memakai `CentralChatAccess`, dan artikel memakai `CentralBlogAccess` WRITE/PREVIEW/PUBLISH yang sama dengan izin listing `PlatformBlogController`. Hasil memilih kolom ringkas; tidak mengembalikan kontak pendaftaran, isi tiket/balasan, pesan chat, atau isi artikel.
+- Term pencarian dibatasi 2–100 karakter dan wildcard LIKE `%`, `_`, `!` di-escape. Command Palette memakai POST same-origin dengan CSRF, `cache: no-store`, debounce, abort request lama, dan membuang respons yang urutannya sudah stale.
+- Tidak ditemukan mismatch izin kategori pada source yang diperiksa. Ini hanya audit source, bukan bukti HTTP atau interaksi browser; tidak ada tes, build, atau runtime check dijalankan sesuai instruksi pemilik.
+
+## Audit source Audit Log dan ekspor — 19 Desember 2026 — ISO-01/SUP-02
+
+- `AuditLogger` meredaksi metadata secara rekursif berdasarkan nama field sensitif dan pola secret berlabel. Ditambahkan pertahanan untuk JWT berbentuk compact yang tidak berlabel dan blok private key PEM agar keduanya tidak bergantung pada nama field. Penggunaan key numerik untuk metrik token AI tetap dikecualikan dari redaksi.
+- `AuditLog` menolak event instance update/delete, override persist/delete model agar `saveQuietly()`/`deleteQuietly()` juga ditolak, dan custom Eloquent builder menolak update, delete, upsert, touch, increment/decrement, truncate, serta update-or-insert massal. Pemindaian penggunaan `audit_logs` tidak menemukan mutasi langsung di kode aplikasi. Query log pusat dan ekspor membatasi tenant ke `tenant_id IS NULL`; ekspor memakai allowlist waktu/aksi/tipe-ID objek/operator, batas 5.000 baris, `fputcsv`, mitigasi formula CSV, dan `Cache-Control: private, no-store`. Metadata, IP, dan user-agent tidak diekspor. Riwayat pada detail tenant memakai allowlist aksi dan subjek tenant/domain saat ini.
+- Ekspor kini menulis event `platform.audit.exported` sebelum stream dimulai, mencatat filter terstruktur tanpa free-text query atau isi log, lalu mengecualikan event ekspor saat ini dari CSV. Kegagalan pencatatan mencegah stream dimulai.
+- Batas yang masih terbuka: pemanggilan query builder dasar melalui `toBase()` dan SQL langsung masih dapat melewati proteksi model; foreign key `user_id` menggunakan `nullOnDelete` sehingga penghapusan user dapat menghilangkan atribusi nama operator; retensi belum diputuskan. Tidak ada migrasi atau kebijakan yang ditambahkan untuk keputusan tersebut.
+- Source-only. Tidak ada tes, build, browser, atau runtime check yang dijalankan; pola redaksi baru belum diuji terhadap runtime PHP.
+
+## Recheck autentikasi ulang untuk aksi operator — 19 Desember 2026 — ISO-01/TEN-04/SUP-03
+
+- `EnsureCentralPlatformMfa` memeriksa bahwa akun telah memiliki provider MFA aktif, tetapi tidak memvalidasi waktu challenge MFA terakhir sebagai step-up per aksi. Dari endpoint yang ditinjau, konfirmasi kata sandi saat ini hanya ada pada aktivasi JIT; aktivasi tetap tidak meminta MFA segar.
+- `PlatformAccessController` mengotorisasi perubahan user/role pusat dan menulis audit dalam transaksi, namun create/update/delete tidak meminta `current_password` atau challenge MFA baru. Update profil/status tenant dan aktivasi modul juga memakai guard + audit, bukan autentikasi ulang. Rotasi token domain memiliki konfirmasi teks `PUTAR`, yang mengonfirmasi niat tetapi bukan bukti autentikasi segar.
+- Inventaris pada audit awal di atas kini ditindaklanjuti setelah keputusan pemilik: password + TOTP aplikasi untuk aksi sensitif, masa bukti lima menit. Rute mutasi Theme 1 `/platform` yang dipilih memakai middleware server `platform.step-up`; dialog bersama tidak mengulang mutasi secara otomatis dan operator harus mengirim ulang setelah berhasil. Recheck provider dan page registration menemukan bahwa `AdminPanelProvider` tidak mendaftarkan resource/page bisnis Filament; hanya login, reset kata sandi, profil, dan MFA yang aktif. Pengelolaan profil/MFA belum memakai bukti step-up bersama dan perlu irisan khusus. Lihat kontrak autentikasi platform untuk cakupan rinci.
+- Validator password pada endpoint step-up kini mengikuti `auth.defaults.guard`, sama dengan guard yang dipakai panel pusat. Ini menutup mismatch source-level bila guard default dikonfigurasi berbeda dari `web` (`ISO-01`, `TEN-04`). Tidak ada lint atau tes yang dijalankan.
+- Bukti sesi step-up kini menyimpan sidik jari HMAC dari hash password akun dan secret TOTP yang diverifikasi. Middleware membatalkan bukti lima menit bila salah satu berubah atau TOTP dinonaktifkan; nilai password/secret mentah tidak masuk session proof (`ISO-01`, `TEN-04`). Source-only; tidak ada tes, lint, atau runtime check.
+- `AdminPanelProvider` memakai `PlatformEditProfile`, `PlatformAppAuthentication`, dan `PlatformEmailAuthentication`. Perubahan email/kata sandi operator meminta password saat ini + TOTP anti-replay dan rate limit akun+IP; validator hanya aktif untuk perubahan email/kata sandi, nama tetap memakai alur biasa, dan email baru tetap diverifikasi. Permintaan perubahan kredensial dicatat dalam transaksi tanpa nilai email/password dan limiter baru dibersihkan setelah audit berhasil. Provider TOTP memakai jendela satu langkah dan menghasilkan secret Base32 32 karakter untuk enrollment baru; credential 16 karakter lama tetap dapat digunakan. Source review juga menemukan verifier Filament memisahkan cek replay dari write cache; wrapper mengunci per operator/secret/kode sebelum verifikasi agar dua request paralel tidak sama-sama menerima OTP. `PlatformEmailAuthentication` mengganti kode email di session dengan hash berumur pendek pada cache per session dan pengambilan atomik di bawah lock, serta menerapkan rate limit gagal per operator+IP. `config/cache.php` bersumber default Redis, namun konfigurasi deployment aktual tidak dibaca. Regenerasi recovery code dan disable TOTP meminta password + TOTP anti-replay, mencatat audit dalam transaksi, dan menolak disable bila faktor email tidak aktif. Enrollment TOTP kini mengikat setup secret terenkripsi ke operator, kedaluwarsa 10 menit, meminta password serta email OTP bila faktor email telah aktif, memverifikasi TOTP baru anti-replay, lalu menyimpan secret/recovery code dan audit dalam transaksi. Setup email OTP meminta password + email OTP; bila TOTP aktif, ia juga meminta TOTP segar. Disable email meminta password + TOTP dan hanya tersedia jika TOTP tetap aktif. Flag email MFA dikeluarkan dari mass assignment `User`; provider tenant tetap dapat mengubahnya melalui metode eksplisit model. Pengelolaan faktor tenant tidak memakai provider pusat ini. Pemulihan ketika seluruh faktor hilang masih belum memiliki prosedur independen. Tidak ada tes, lint, atau runtime check.
+
+## Lindungi kredensial awal pada flash session — 19 Desember 2026 — TEN-01/ISO-01
+
+- `PlatformTenantController` mengirim password admin awal melalui flash session agar hanya tampil sekali pada detail tenant. `config/session.php` memakai `SESSION_ENCRYPT` dengan default `false`, dan `DatabaseSessionHandler` menyimpan payload session ter-encode Base64 bila `EncryptedStore` tidak aktif; nilai konfigurasi runtime tidak diperiksa dan `.env` tidak dibaca.
+- Payload kredensial tenant baru, challenge TXT domain, hasil instalasi yang dapat memuat password admin awal, serta draf instalasi yang berisi email/kontak kini dienkripsi dengan Laravel `Crypt` sebelum disimpan pada session. Data didekripsi di controller saat diperlukan dan bentuk props UI tetap sama. Flash lama dikonsumsi sekali, dan draf lama dienkripsi kembali saat pertama dibaca.
+- `ProtectPlatformOldInput` juga membungkus `_old_input` pada request `/platform`: flash input dienkripsi setelah response dibuat dan dipulihkan hanya untuk render berikutnya, kemudian dihapus. Flash plaintext lama dipakai untuk render saat ini lalu dibuang saat session disimpan. Middleware web menjalankan proteksi ini setelah `StartSession` dan pipeline route menangani exception menjadi response sebelum middleware kembali.
+- Perlindungan ini terbatas pada `/platform` dan nilai-nilai yang diketahui; enkripsi global session runtime tetap tidak diketahui. Tidak ada `.env` yang dibaca dan tidak ada perubahan konfigurasi enkripsi global yang berpotensi menginvalidasi sesi aktif.
+- Source-only; tidak ada tes/build/browser/runtime check. Rotasi session lama dan nilai konfigurasi runtime tidak diverifikasi.
+
+## Batas sesi operator pusat — 19 Desember 2026
+
+- Login pusat kini menetapkan awal sesi absolut setelah autentikasi berhasil; middleware `/platform/*` mempertahankan fallback cap waktu untuk sesi lama, lalu mengakhiri sesi setelah 30 menit tanpa request atau 8 jam total, mencatat alasan timeout tanpa menyimpan kredensial, menghapus sesi, dan mengarahkan ke login agar MFA dijalankan ulang. Pilihan ini lebih ketat dari rekomendasi [NIST SP 800-63B-4 §5.2.1](https://pages.nist.gov/800-63-4/sp800-63b.html#reauthentication) untuk AAL2 (inactivity SHOULD ≤ 1 jam; overall SHOULD ≤ 24 jam); timeout ini berbasis aktivitas request server, sehingga request latar belakang dapat dihitung sebagai aktivitas.
+- `config/session.php` source defaults: Secure true saat `APP_ENV=production` kecuali `SESSION_SECURE_COOKIE` mengoverride; HttpOnly true; SameSite `lax`; `SESSION_DOMAIN` kosong/host-only kecuali diatur. Enkripsi payload sesi global default `false`. `.env` tidak dibaca, sehingga nilai aktual dan cakupan cookie deployment belum dibuktikan.
+- Daftar sesi operator pusat memakai hash HMAC ID sesi, menyimpan user-agent tanpa alamat IP atau cookie mentah, menampilkan awal sesi dari waktu autentikasi, memberi operator pusat akses untuk mencabut perangkat lain, dan middleware menolak sesi tersebut pada request berikutnya. Baris registri sesi lama dihapus setelah 30 hari; audit log pencabutan tetap tersimpan. Shell `/platform` sudah memakai `auth.session` bersama panel Filament.
+- Tidak ada tes/build/browser/runtime check dijalankan sesuai instruksi pemilik. Pencabutan lintas instance, perilaku registri dengan driver sesi deployment, dan pengalaman login ulang belum diverifikasi; perubahan penetapan waktu login ini belum diverifikasi runtime.
+- Inventaris awal untuk desain autentikasi ulang (`ISO-01`, `TEN-04`, `SUP-03–04`): perubahan pengguna/peran pusat (`PlatformAccessController`), perubahan status tenant, rotasi token domain, aktivasi modul, backup/restore/reset data (`TenantResource`), publikasi/perubahan pemeliharaan, dan konfigurasi provider AI. Otorisasi dan beberapa konfirmasi/ketik-ID sudah tersedia, tetapi tinjauan sumber tidak menemukan autentikasi ulang baru sebelum aksi tersebut.
+- Sisa audit yang memerlukan kebijakan atau desain tersendiri: pemulihan MFA tanpa akses email, tingkat autentikasi ulang untuk aksi sensitif selain aktivasi JIT, retensi audit log serta grant/alasan JIT, dan checkpoint repair tenant. Retry provisioning otomatis tetap tertahan karena database/migrasi/seeder belum memiliki checkpoint resume yang aman.
+
+## Audit source login pusat — 19 Desember 2026 — ISO-01/TEN-04
+
+- Tinjauan ulang `AdminPanelProvider` dan `PlatformLogin` mengonfirmasi panel pusat memakai `auth.defaults.guard` yang sama dengan shell `/platform`, remember-me dipaksa nonaktif, percobaan login dibatasi per akun dan tetap mewarisi pembatas per IP dari Filament, serta tampilan memakai placeholder `nama@pesantren.online` dan `route('legal.privacy')`.
+- `AdminPanelProvider` sebelumnya hanya mengaktifkan email OTP. Menurut [NIST SP 800-63B-4 §3.1.3](https://pages.nist.gov/800-63-4/sp800-63b.html), email tidak boleh dipakai sebagai autentikator out-of-band, dan AAL2 mengharuskan verifier menawarkan opsi tahan phishing. Ini adalah gap terhadap benchmark assurance, bukan klaim bahwa aplikasi saat ini tersertifikasi AAL2.
+- Provider Filament `v5.6.6` untuk TOTP sekarang diaktifkan bersama email dengan recovery code sekali pakai; `pragmarx/google2fa v9.0.0` dan generator QR sudah tersedia di `composer.lock`. TOTP menjadi pilihan tantangan pertama agar kode email tidak dikirim otomatis untuk operator yang sudah memilih TOTP; email tetap fallback migrasi dan akun lama tidak dipaksa mengganti faktor. Secret dan recovery code memakai encrypted cast Filament dan dua kolom nullable baru pada migrasi pusat. Shell menyediakan tautan ke profil Filament untuk mengelola faktor. Middleware shell menerima provider MFA Filament mana pun yang aktif, sehingga operator yang mematikan email setelah menyiapkan TOTP tidak dikunci pada halaman setup.
+- Tidak ditemukan provider/dependensi WebAuthn/passkey pada versi composer/provider MFA saat ini. TOTP membantu migrasi dari email tetapi tidak tahan phishing; opsi passkey tetap diperlukan sebelum mengklaim dukungan autentikasi tahan phishing. Migrasi belum dijalankan dan belum ada tes/build/browser/runtime check sesuai arahan pemilik.
+- Kontrak provider WebAuthn/passkey, validasi origin/RP ID, challenge satu kali, penyimpanan credential pusat, step-up, pemulihan, dan gerbang sebelum diwajibkan dicatat di `docs/architecture/PLATFORM-AUTHENTICATION-CONTRACT.md`. Belum ada library atau origin khusus yang dipilih.
+- Pemeriksaan source saja. Tidak menjalankan test, build, browser, atau runtime check sesuai arahan pemilik.
+
+## Audit header keamanan operator — 19 Desember 2026 — ISO-01
+
+- `SecurityHeaders` menetapkan `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, dan HSTS pada koneksi HTTPS. Khusus `/platform`, header juga menolak framing melalui `X-Frame-Options: DENY` dan CSP `frame-ancestors 'none'`.
+- Pemeriksaan shell Inertia pada `resources/views/app.blade.php` menemukan script inline dark-mode sebelum mount, style inline token tema, dan skrip inline lain pada layout umum. Pemeriksaan auth Filament hanya menemukan pemuatan CSS lokal dari view login; aset runtime Filament/Livewire tetap dihasilkan panel. Belum ditemukan integrasi nonce/CSP atau CSP report collector di middleware/provider.
+- Strict CSP belum aman untuk diterapkan hanya dari source review: kebijakan `script-src`/`style-src` tanpa nonce/hash berisiko mematahkan shell, theme bootstrap, dan runtime Filament/Livewire; menambahkan `'unsafe-inline'` akan mengurangi manfaat kontrol. Rencana aman adalah inventaris per-render seluruh inline script/style, dukungan nonce pada Blade/Vite/Filament/Livewire, lalu uji `Content-Security-Policy-Report-Only` pada environment verifikasi sebelum enforce. Embed publik tetap perlu kebijakan frame yang spesifik per rute.
+- Tidak ada tes, build, browser, atau request runtime yang dijalankan. CSP report nyata, kompatibilitas nonce, dan header produksi belum diverifikasi.
+- CSP saat ini belum membatasi `default-src`, script, style, koneksi, atau gambar. Komentar middleware menunda CSP ketat karena kebutuhan inline Filament/Livewire/Alpine dan mempertahankan embed publik tenant. Perlu inventaris sumber aktual dan rancangan nonce/CSP sebelum menegakkan policy script; CSP global berisiko mematahkan embed yang sah.
+- Pemeriksaan source saja; belum ada pemeriksaan header HTTP atau browser karena arahan pemilik melarang verifikasi lokal.
+
 ## Release verification follow-up — 15 Desember 2026 (terbaru)
 
 - Bug Live Chat pusat sudah diperbaiki sampai bundle runtime: guard `Escape` pada `/chat` tidak lagi menyembunyikan percakapan full-page. Penyebab smoke sebelumnya adalah `public/build` masih menyajikan bundle lama; setelah `npm run build`, browser smoke lulus **33 route publik/modul × 2 viewport = 66 pemeriksaan**, termasuk `/chat` desktop/mobile, tombol tutup, `Escape`, maskot menutupi tombol, `/v3` tanpa widget, dan `console_errors=[]`.
@@ -143,7 +223,7 @@
 - Observasi browser read-only pada sesi Superadmin lokal mengonfirmasi halaman `Ruang Kendali` merender fokus harian, 8 pintasan, ringkasan pendaftaran/pendampingan, agenda Pekan/Bulan, telemetri, kondisi teknis, AI, antrean Live Chat, dan tindakan cepat. Tidak ada klaim baru untuk staging/production atau Chat visual aktif.
 - **Boundary pusat dan kontrak tabel diperketat.** Middleware `EnsureCentralPlatformHost` menolak akses panel dari host tenant dengan 404; kolom kendala kini dikelompokkan sebagai Domain & Website, Tiket Sistem, dan Pendampingan. Regresi console penuh terbaru lulus **24 test / 159 assertion**.
 - **Catatan pemeriksaan terbaru:** `npm run build` lulus (**802 module transformed**); `docker compose -f docker-compose.production.yml config --quiet` belum dapat lulus di mesin lokal karena environment deployment tidak lengkap; tidak ada deploy, commit, push, atau perubahan VPS.
-- Handoff lintas tim sekarang dikonsolidasikan pada [`docs/development/TEAM-CONTEXT.md`](docs/development/TEAM-CONTEXT.md), yang ditautkan dari PRD Dashboard dan Second Brain. Dokumen ini menjelaskan konteks ekosistem, kontrak tenancy, pembagian tim, status implementasi, dan gate yang masih terbuka.
+- Handoff lintas tim sekarang dikonsolidasikan pada [`docs/development/TEAM-CONTEXT.md`](../TEAM-CONTEXT.md), yang ditautkan dari PRD Dashboard dan Second Brain. Dokumen ini menjelaskan konteks ekosistem, kontrak tenancy, pembagian tim, status implementasi, dan gate yang masih terbuka.
 
 - **Status development lokal: siap untuk review sebelum commit.** Smoke publik terbaru lulus **14 route × 2 viewport = 28 pemeriksaan** tanpa console error; seluruh container lokal sehat, strict media ClamAV/ffprobe `ready` dengan override proses sesuai `LOCAL-TESTING.md`, provider compatible Chat memiliki 222 model, queue broadcast `0 OK`, dan suite Chat/Blog/Media/Dashboard/Registrasi/Notifikasi telah direvalidasi. Commit, push, deploy, staging, dan production belum dilakukan.
 - **Batas pilot:** Asy-Syifaa yang masih aktif di VPS dan seluruh tenant lama tidak disentuh. Acceptance pilot berikutnya wajib memakai tenant disposable/sintetis atau staging terisolasi dengan persetujuan eksplisit.
@@ -903,7 +983,7 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 
 ## 2026-12-11 — Draft runbook penerimaan pilot — PIL-01/02
 
-- Menambahkan [RUNBOOK-PILOT-PESANTREN-PLATFORM.md](docs/operations/RUNBOOK-PILOT-PESANTREN-PLATFORM.md) yang memetakan pemeriksaan konsol pusat, pendaftaran, CMS Blog/Media, Live Chat, isolasi tenant, recovery, dan kriteria berhenti.
+- Menambahkan [RUNBOOK-PILOT-PESANTREN-PLATFORM.md](../../operations/RUNBOOK-PILOT-PESANTREN-PLATFORM.md) yang memetakan pemeriksaan konsol pusat, pendaftaran, CMS Blog/Media, Live Chat, isolasi tenant, recovery, dan kriteria berhenti.
 - Runbook mencantumkan bukti lokal yang sudah ada serta memisahkan gate lokal, staging, dan produksi. Ia tidak mengaktifkan provider eksternal dan tidak menyatakan pilot siap dijalankan.
 - Scope pilot, akun penguji, provider, jadwal backup, dan drill restore masih menunggu review pemilik produk.
 
@@ -1908,3 +1988,219 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Behavioral probe `GET /api/tenant/themes` pada host pusat berubah menjadi **HTTP 404 JSON**, sesuai middleware tenant API baru; sebelumnya masih 401 sebelum deploy.
 - Tidak ada akses SSH langsung dari laptop untuk membaca `git rev-parse`/status container VPS, sehingga identitas commit di server tidak diverifikasi lewat SSH. Bukti live berasal dari edge HTTP dan commit `origin/main`.
 - Batch AI tenant yang sedang berjalan dihentikan ketika pemilik produk memprioritaskan deploy; batch tersebut belum memiliki exit summary dan tidak boleh dianggap lulus. Tenant Asy-Syifaa tidak disentuh.
+
+
+## 2026-12-19 — Aksesibilitas shell dan editor pusat — ISO-01/TEN-01/COM-01
+
+- Navigasi panah command palette tidak lagi mengambil alih caret saat kolom pencarian fokus. Landmark `main` bertingkat di shell dan editor diganti dengan elemen konten biasa; error validasi pada editor Mitra, Akses, Notifikasi, dan Provider AI kini terhubung ke kontrol melalui `aria-invalid`/`aria-describedby`.
+- Pemeriksaan hanya berupa tinjauan source dan diff. Tes, build, browser, scan otomatis, dan assistive technology dilewati sesuai instruksi pemilik; konformansi WCAG belum ditentukan.
+- ISO-01: konfigurasi cookie sesi kini mengaktifkan flag `Secure` secara default saat `APP_ENV=production`; nilai `SESSION_SECURE_COOKIE` eksplisit tetap dihormati. Perilaku runtime tidak diperiksa sesuai instruksi pemilik.
+
+## 2026-12-19 — Koreksi alur MFA pusat — ISO-01
+
+- Tinjauan source Filament menemukan bahwa challenge TOTP login berlangsung sebelum guard berisi pengguna terautentikasi. `PlatformAppAuthentication` kini menerima secret operator pending yang diberikan oleh closure challenge login dan mengunci pemakaian ulang berdasarkan scope secret sampai guard memiliki ID operator; jalur konfigurasi setelah login tetap dibatasi ke operator pusat.
+- Enrollment TOTP kini memakai `PlatformEmailAuthentication` juga untuk pengiriman dan konsumsi OTP email, menjaga pengikatan sesi, hash cache, lock konsumsi satu kali, dan pembatasan kegagalan yang sama dengan provider pusat.
+- Pemeriksaan hanya membaca source dan dokumentasi. Tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik. Ketersediaan lock cache lintas instance dan keberhasilan challenge login belum diverifikasi di runtime.
+
+## 2026-12-19 — Batas isi tiket dukungan — SUP-01/SUP-02, PRD Q10
+
+- PRD Redesign `SUP-01/SUP-02` dan PRD Dashboard §6 mengatur alur tiket serta izin server, tetapi akses isi dukungan tanpa persetujuan tenant dan prosedur darurat masih menjadi pertanyaan Q10.
+- Source memperlihatkan `/platform/support-desk` mengirim isi tiket kepada semua superadmin pusat; route lampiran juga mengizinkan superadmin pusat, sementara staf tenant dibatasi ke tenant aktif yang cocok. Hak ini tidak tunduk pada grant JIT diagnostik, yang hanya membaca diagnostik dan hitungan kasus.
+- Kontrak autentikasi kini mencatat model pilihan akses menurut kelas data: diagnostik, isi kasus/lampiran, data tenant di luar kasus, dan pengecualian darurat. Rekomendasi benchmark AWS, Google Cloud, dan Microsoft mendukung pemisahan metadata dari konten, akses berbasis alasan/tiket, persetujuan yang dapat dipilih, pembatasan waktu/cakupan, dan jejak audit. Ini rancangan yang fleksibel, bukan keputusan untuk mengubah akses saat ini; Q10 tetap menunggu pemilik produk.
+- Tidak ada perubahan route/policy akses tiket pada irisan ini. Tidak ada test, build, browser, atau runtime check yang dijalankan.
+
+## 2026-12-19 — Audit jejak baca tiket dan lampiran — SUP-01/SUP-02, PRD Q10
+
+- Source `PlatformSupportController` mengirim isi tiket/balasan kepada seluruh superadmin pusat; `PlatformSupportAttachmentController` mengizinkan unduhan superadmin serta staf tenant pada tenant yang cocok. Kedua controller tidak menulis event audit untuk akses baca/unduh.
+- `PLATFORM-SUPPORT-ACCESS-CONTRACT.md` kini merinci policy yang dapat dipilih per tenant/kontrak: petugas kasus dengan audit, persetujuan tenant sebagai default yang direkomendasikan, dan emergency break-glass yang tetap nonaktif; perilaku superadmin saat ini dicatat sebagai mode transisi saja. Ini belum menjadi keputusan policy atau perubahan route karena Q10 masih terbuka.
+- Tidak ada test, build, lint, browser, Docker, atau runtime check yang dijalankan.
+
+## 2026-12-19 — Pencatatan akses isi tiket dan unduhan lampiran — SUP-01/SUP-02, PRD Q10
+
+- Render daftar kasus pada `/platform/support-desk` mencatat `support.ticket.queue.viewed` dengan ID tiket/tenant yang dikembalikan; setiap render detail mencatat event `support.ticket.content.viewed`; unduhan lampiran yang lolos otorisasi mencatat `support.attachment.downloaded` sebelum file dikirim.
+- Metadata audit hanya memuat ID tenant/tiket/lampiran, jumlah hasil, dan kanal akses; subjek, konten, balasan, nama/path lampiran, serta alasan tidak disalin. Kegagalan audit menggagalkan render queue/detail atau unduhan.
+- Perubahan ini meningkatkan atribusi akses sambil mempertahankan izin yang ada; tidak memilih mode konten, persetujuan tenant, atau prosedur darurat Q10.
+- Tidak ada test, build, lint, browser, Docker, atau runtime check yang dijalankan sesuai instruksi pemilik.
+
+## 2026-12-19 — Tutup bypass step-up publikasi artikel — CMS-02/ISO-01
+
+- Tinjauan silang route dan controller menemukan bahwa `PATCH /platform/central-articles/{article}` menerima status `scheduled`/`published` tanpa middleware step-up, sehingga perubahan publikasi bisa melewati endpoint publish yang sudah diamankan.
+- Middleware `EnsurePlatformArticlePublicationStepUp` kini menerapkan bukti step-up kondisional pada route simpan: draf biasa dan revisi draf artikel terbit tidak tertahan; penjadwalan/publikasi draf serta perubahan atau pembatalan artikel terjadwal memerlukan step-up password + TOTP yang sama. Aksi publish/cancel/withdraw tersendiri tetap memakai middleware step-up langsung.
+- Pemeriksaan dilakukan melalui pembacaan route, controller, dan editor Vue saja. Tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Audit cakupan step-up aksi pusat — ISO-01/SUP-03/TEN-04/CMS-02
+
+- Pemeriksaan source route untuk pengguna/peran, tenant/domain, aktivasi modul, konfigurasi provider AI, publikasi artikel, ekspor audit, pengelolaan sesi, dan operasi maintenance/broadcast menunjukkan middleware step-up ada pada aksi sensitif yang tercakup. Perubahan artikel melalui PATCH memakai middleware kondisional yang dibahas pada catatan CMS-02.
+- Pada saat audit route, draft instalasi tenant masih disimpan terenkripsi di sesi operator; perubahan berikutnya memindahkannya ke central DB pada irisan TEN-04. Provisioning tenant persisten tetap memakai step-up. Pengakhiran grant support tidak meminta step-up agar akses dapat dicabut segera; pengelolaan sesi tetap dilindungi step-up.
+- Audit ini hanya mencakup route yang terdaftar dan controller terkait; aksi Livewire/Filament di luar route tersebut serta bukti middleware di runtime belum diverifikasi. Tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Terapkan timeout sesi operator pada Livewire — ISO-01
+
+- Pemeriksaan source Livewire menunjukkan route update memakai middleware group `web`, tetapi path-nya `/livewire/update`; `EnsureCentralPlatformMfa` sebelumnya hanya memeriksa `/platform/*`, sehingga aksi Filament seperti pengelolaan MFA tidak mengulang timeout/revocation/session-registry check.
+- Middleware kini menerapkan kontrak sesi pada route `/platform/*` serta endpoint Livewire update/upload di host pusat untuk akun pusat. Route publik lain dan host tenant tetap dilewati.
+- Source dan urutan middleware diperiksa; tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik. Perilaku request Livewire dan cakupan upload Livewire belum diverifikasi di runtime.
+
+## 2026-12-19 — Persistensi draft onboarding tenant — TEN-04
+
+- Draft instalasi kini disimpan per operator di central DB dalam bentuk ciphertext Laravel; draft session dari versi sebelumnya dimigrasikan saat dibaca. Draft dapat dihapus dari UI, terhapus bersama akun operator, dan baru dibersihkan otomatis setelah seluruh pemeriksaan readiness lulus.
+- Saat readiness belum lulus atau provisioning melempar error, draft tetap dipertahankan. Tombol instalasi dinonaktifkan setelah hasil gagal agar operator tidak mengulang ID tenant yang sudah tercatat. Tenant gagal tetap nonaktif dan pemulihan provisioning tetap memerlukan irisan repair terpisah.
+- Ketersediaan tabel diperiksa sebelum dipakai agar sesi lama tetap menjadi fallback selama migration rollout. Retensi otomatis draft belum ditetapkan; draft yang ditinggalkan tetap perlu dihapus operator.
+- Tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik. Migration dan alur lanjut lintas login belum dijalankan.
+
+## 2026-12-19 — Audit pembacaan tiket pada Theme 1 — SUP-02/SUP-03/SUP-04/ISO-01
+
+- `PlatformSupportController` kini mencatat pembacaan antrean dan detail melalui `AuditLogger`; metadata hanya berisi ID tiket/tenant, jumlah hasil, dan kanal akses, tanpa subjek, uraian, balasan, atau metadata lampiran.
+- Kontrak akses dukungan mencakup route Theme 1 dan bridge Filament. Policy konten tetap configurable per tenant/kontrak; rekomendasi `tenant_approval_required` dan break-glass nonaktif dicatat sebagai baseline desain, sedangkan Q10 dan implementasi alur persetujuan tenant tetap terbuka karena berada di luar scope panel pusat.
+- Gagal mencatat audit menghentikan response yang memuat konten. Izin baca yang ada belum berubah; pembatasan policy belum diterapkan.
+- Pemeriksaan hanya melalui pembacaan source dan dokumen. Tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Audit mutasi tiket support — SUP-04/ISO-01
+
+- Route Theme 1 dan bridge Filament kini mencatat perubahan assignment/kategori/prioritas/status serta pembuatan balasan/catatan internal ke audit log. Balasan tidak disalin ke metadata; perubahan terstruktur hanya menyimpan field yang berubah dan nilai ID/enum sebelum-sesudah.
+- Mutasi tiket, balasan, riwayat status, dan audit dijalankan di transaksi koneksi pusat yang sama, sehingga kegagalan menulis audit membatalkan perubahan tiket.
+- Tidak ada perubahan policy baca atau isolasi tenant. Pemeriksaan source-only; tidak ada test, build, lint, browser, Docker, atau runtime check.
+
+## 2026-12-19 — State unauthorized Command Palette — WEB-04/DASH-01
+
+- Pencarian global kini membedakan respons HTTP 401/403 dari kegagalan jaringan/server, menghapus hasil yang mungkin tersimpan, dan menampilkan pesan akses ditolak yang eksplisit. Error selain unauthorized tetap menyediakan retry.
+- Endpoint dan otorisasi server-side tidak berubah. Pemeriksaan hanya melalui source/diff; tidak ada test, build, lint, browser, Docker, atau runtime check.
+
+## 2026-12-19 — State unauthorized Provider AI — DASH-01/ISO-01
+
+- Pencarian, health check, dan penyimpanan konfigurasi Provider AI kini menangani respons 401/403 terpisah dari error jaringan/server. State unauthorized menyembunyikan list/editor dan mengosongkan API key yang sedang diketik; stale state hanya dipertahankan untuk kegagalan non-otorisasi.
+- Server tetap mengirim penanda `has_api_key`, bukan nilai key; model mengenkripsi dan menyembunyikan kolom API key. Usage AI tenant tetap diagregasi menurut `runtime_scope`.
+- Pemeriksaan hanya melalui source dan diff. Tidak ada test, build, lint, browser, Docker, atau runtime check.
+
+## 2026-12-19 — Keputusan baseline akses konten dukungan — SUP-01/SUP-02/ISO-01, PRD Q10
+
+- Pemilik memilih policy fleksibel per kelas data dan kontrak tenant: konten yang tenant kirim di tiket mengikuti `case_assigned_audited` (petugas ditugaskan, tiket terkait, alasan, baca-saja, grant konten terpisah maksimal 30 menit, MFA ulang, audit); kontrak tenant dapat mewajibkan persetujuan tenant per kasus/lampiran.
+- Data operasional di luar tiket default-deny dan perlu persetujuan admin tenant untuk cakupan objek tertentu. Emergency break-glass tetap nonaktif sampai SOP dan pemisahan persetujuan disetujui.
+- PRD Q10 dan kontrak support/authentication kini mencatat keputusan arah serta benchmark AWS, Google Cloud, dan Microsoft. Codebase belum memiliki enforcement assignment/content-grant, policy tenant/kontrak, atau approval tenant; akses superadmin berdiri masih menjadi gap sampai alur tersebut diimplementasikan.
+- Tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Grant konten tiket terikat sesi — SUP-01/SUP-02/ISO-01
+
+- Panel pusat kini mengirim metadata antrean tanpa subjek; detail tiket, balasan, catatan, dan lampiran hanya dikirim kepada petugas yang ditugaskan setelah grant `ticket_content_read_only` aktif untuk tiket yang sama. Aktivasi meminta alasan, password + TOTP step-up, dan grant maksimal 30 menit.
+- Grant diagnostik maupun konten terikat ke sesi browser melalui HMAC ID sesi; ID sesi mentah tidak disimpan. Grant berakhir pada timeout, sesi berubah, tiket ditutup, atau assignment berubah. Reply dan download memeriksa ulang grant; event audit hanya mencatat ID/tindakan, tanpa konten.
+- Ringkasan Dashboard, alert, dan TenantDetail berhenti mengirim subjek/objek tiket. Kasus pusat/tamu tanpa `tenant_id` tetap metadata-only. Policy kontrak yang mewajibkan persetujuan admin tenant, consent workflow, dan akses data di luar tiket belum tersedia dan harus fail-closed sebelum dipakai.
+- Pemeriksaan hanya melalui source/documentation. Tidak ada test, build, lint, browser, Docker, atau runtime check.
+
+## 2026-12-19 — Rekonsiliasi kontrak akses tiket — SUP-01/SUP-02/ISO-01
+
+- Pemeriksaan source lanjutan mengonfirmasi grant `ticket_content_read_only` membatasi pembacaan konten tenant; aksi reply hanya menulis ke percakapan dukungan pusat pada tiket yang sama dan memiliki event audit tersendiri tanpa payload. Kontrak kini membedakan kedua tindakan tersebut.
+- Dokumen kontrak sebelumnya masih menyebut service hanya mendukung scope diagnostik dan mencatat kondisi awal sebagai keadaan saat ini. Status implementasi diperbarui; temuan pra-hardening dipertahankan sebagai histori bertanggal.
+- `AdminPanelProvider` tidak mendaftarkan page bisnis pusat. `TenantPanelProvider` menemukan page Filament legacy `SupportDesk`, tetapi `canAccess()` mewajibkan panel `admin`, sehingga tenant ditolak. Jika page itu kelak diregistrasikan pusat, ia tetap perlu guard grant konten karena implementasi legacy belum memakai guard tersebut.
+- Kebijakan persetujuan tenant per kontrak belum dapat dikonfigurasi atau ditegakkan karena belum ada sumber policy maupun consent flow. Alasan disimpan terenkripsi pada grant, bukan plaintext di metadata audit. Grant pusat/tamu `tenant_id = null` juga tetap belum didukung.
+- Pemeriksaan source dan dokumen saja; tidak ada test, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Isolasi siklus hidup grant antar-sesi — SUP-01/SUP-02/ISO-01
+
+- Tinjauan JIT menemukan bahwa render support desk dari sesi browser kedua mengakhiri grant sesi pertama karena perbedaan HMAC sesi. `activeFor()` kini mengabaikan grant lain yang masih berlaku, sambil tetap mengakhirinya jika kedaluwarsa atau tiket ditutup/dialihkan. Sesi kedua tidak memperoleh isi tiket; permintaan aktivasi baru tetap melewati step-up dan alur start yang sudah ada.
+- Kontrak support/autentikasi menjelaskan perilaku lintas-sesi tersebut. Grant lama dapat diganti lewat aktivasi baru setelah step-up; render GET tidak lagi melakukan pencabutan implisit.
+- Pemeriksaan dilakukan dengan membaca alur service dan dokumentasi. Tidak ada tes, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Validasi target sebelum mengganti grant JIT — SUP-01/SUP-02/ISO-01
+
+- Aktivasi grant baru kini mengunci dan memvalidasi tenant, status, serta assignment tiket target sebelum mengakhiri grant aktif dari sesi browser lain. Request dengan target tiket yang tidak valid tidak lagi mencabut grant lama.
+- Kontrak support diperbarui agar perilaku penggantian lintas-sesi dan urutan validasinya eksplisit.
+- Pemeriksaan hanya melalui source dan dokumentasi. Tidak ada tes, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Pemulihan sintaks editor notifikasi — COM-03/COM-04
+
+- Audit source menemukan fallback string kosong pada `NotificationEditor.vue` kehilangan tanda kutip penutup dan membuat deklarasi form serta `errorFor()` tidak valid secara sintaks. Nilai default dipulihkan ke `''`, mengikuti bentuk sebelumnya di diff lokal.
+- Pencarian pola serupa pada halaman dan komponen Vue `/platform` tidak menemukan kecocokan tambahan.
+- Tidak ada build, lint, test, browser, Docker, atau runtime check sesuai instruksi pemilik; kompilasi tetap belum diverifikasi.
+
+## 2026-12-19 — Rekap audit source Theme 1 dan batas verifikasi — ISO-01/SUP-01/SUP-02/SUP-03/SUP-04/COM-03/COM-04
+
+- Audit statis mengonfirmasi 33 halaman Vue `/platform` memakai `PlatformAppLayout`; 26 mengimpor `PlatformState`. Tujuh halaman lain adalah editor/diagnostik dengan props server dan status formulir atau metrik khusus. Setiap file halaman yang memuat `<table>` juga memuat `data-label`; ini hanya bukti pola source, bukan bukti tampilan responsif.
+- Login memakai guard default `web`; panel mendaftarkan TOTP lebih dahulu dengan email OTP sebagai fallback kompatibilitas. `PlatformLogin` menambah limiter per akun yang di-hash dan memakai limiter IP bawaan Filament. Middleware pusat menetapkan idle 30 menit dan absolut 8 jam pada route `/platform` serta Livewire host pusat. Runtime challenge/setup masih belum dibuktikan.
+- Gap yang tetap terbuka: CSP report-only belum dipasang; policy persetujuan tenant per kontrak dan consent flow belum tersedia; email OTP masih dapat menjadi faktor login untuk kompatibilitas; telemetry queue per tenant belum tersedia sehingga nilainya harus tetap “Belum ada data”.
+- Tidak ada test, build, lint, `git diff --check`, browser, Docker, atau runtime check. Gerbang tersebut sengaja dilewati sesuai instruksi pemilik; audit dan implementasi belum dapat dinyatakan selesai atau siap produksi.
+
+## 2026-12-19 — Petunjuk privasi alasan grant konten — SUP-01/SUP-02/ISO-01
+
+- Form permintaan grant baca isi tiket kini menjelaskan agar operator tidak menyalin nama santri, kontak pribadi, kata sandi, token/API key, kode MFA, atau isi tiket ke alasan. Form menyebut alasan terenkripsi dan audit hanya menyimpan ID/tindakan.
+- Perubahan ini mengarahkan penggunaan alasan ke uraian tindakan teknis; tidak menambah klaim pemindaian otomatis atas teks bebas.
+- Tidak ada tes, build, lint, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Redaksi User-Agent pada ledger audit — ISO-01/SUP-04
+
+- Audit source menemukan metadata sudah melewati `redactMetadata()`, sedangkan header `User-Agent` direkam langsung. `AuditLogger` kini menerapkan `redactText()` yang sama sebelum menyimpan header agar bearer token, JWT, atau pola kredensial key/value ikut disensor.
+- Nilai User-Agent normal tetap dipertahankan untuk konteks audit; nilai yang tidak tersedia tetap `null`.
+- Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Redaksi User-Agent registry sesi — ISO-01
+
+- Audit lanjutan menemukan registry sesi operator menyimpan User-Agent mentah dan mengirimkannya ke UI keamanan sesi. Teks baru kini disensor sebelum disimpan, dan nilai lama juga disensor saat dibaca/dikirim ke UI.
+- Redaksi memakai pola yang sama dengan audit log; teks browser normal tetap terbaca dan secret yang cocok pola tidak dipaparkan.
+- Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Pelepasan API key dari state editor — ISO-01
+
+- Audit source memastikan API key provider AI disembunyikan dari serialisasi model, dipetakan ke halaman hanya sebagai boolean `has_api_key`, serta disimpan terenkripsi.
+- Editor `/platform` kini mengosongkan input API key setelah request simpan selesai, termasuk ketika respons gagal atau jaringan terputus, agar nilai yang baru diketik tidak menetap dalam state komponen.
+- Kebijakan tiket mengikuti PRD Q10 dan `PLATFORM-SUPPORT-ACCESS-CONTRACT.md`: baseline grant konten untuk petugas yang ditugaskan tetap dipakai; mode approval kontrak belum diklaim aktif karena consent flow belum tersedia. Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Policy akses isi tiket per tenant — SUP-01/SUP-02/ISO-01, PRD Q10
+
+- Menindaklanjuti Q10, editor mitra pusat kini menyimpan `support_access_policy` pada metadata tenant dan memasukkan perubahan ke konfirmasi serta audit snapshot. Tenant lama dan baru memakai `case_assigned_audited` sebagai default.
+- Policy `tenant_approval_required` dan nilai policy tak dikenal gagal-closed: grant konten baru ditolak dan konten tidak dikirim ke UI selama consent flow tenant belum tersedia. Mengubah policy mengakhiri grant konten aktif tenant itu dan mencatat pencabutan; route edit tenant memakai step-up.
+- Endpoint detail tiket kini memvalidasi grant sebelum mengambil konten penuh dan memvalidasi ulang sesudah query; perubahan policy bersamaan tidak mengirim isi tiket ke response.
+- `PLATFORM-SUPPORT-ACCESS-CONTRACT.md` dan PRD Q10 diperbarui agar membedakan policy yang dapat dikonfigurasi dari approval per kasus/lampiran yang belum tersedia. Tidak ada test, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik; perilaku masih perlu dibuktikan setelah pengguna meminta verifikasi.
+
+## 2026-12-19 — CSP report-only awal pada panel pusat — ISO-01
+
+- `SecurityHeaders` kini menambahkan `Content-Security-Policy-Report-Only` hanya pada `/platform`, memakai `Reporting-Endpoints` + `report-to` dan `report-uri` sebagai fallback browser; header tidak memblokir request dan tidak mengubah CSP frame-ancestors yang sudah diterapkan untuk panel pusat.
+- `/api/security/csp-report` menerima laporan JSON hanya pada host pusat, maksimal 64 KiB dan 20 laporan per batch, dibatasi 60 request/menit, lalu mencatat jumlah per directive dari daftar tetap. URL dokumen, blocked URI, sampel skrip, IP, dan payload penuh tidak dicatat; tidak ada pengecualian CSRF baru.
+- CSP report-only belum ditinjau dari telemetry browser dan policy belum boleh dipromosikan menjadi pemblokir. Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Minimasi PII pada audit profil tenant — ISO-01/SUP-04
+
+- Audit source menemukan snapshot `tenant.updated` menyimpan nama narahubung, email, telepon, alamat, dan koordinat mentah pada metadata `before`/`after`.
+- Snapshot kini menghilangkan nilai kontak dan koordinat. Event perubahan tetap mencatat nama field sensitif yang berubah, tanpa menyimpan nilainya; status tenant, policy akses dukungan, nama institusi, dan domain tetap tersedia untuk jejak operasional.
+- Tidak ada data audit lama yang dibaca atau diubah. Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Heartbeat worker sesuai driver antrean — COM-03/ISO-01
+
+- Audit source menemukan dashboard hanya menampilkan worker broadcast/AI jika driver antrean default aktif, sementara command heartbeat menentukan worker berdasarkan koneksi masing-masing.
+- Snapshot kini menilai `default`, `redis`, dan `redis-ai` secara terpisah. Worker aktif pada driver khusus tetap ditampilkan ketika antrean default menggunakan `sync`/`null`.
+- Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Penutupan gap audit dan interaksi control plane — TEN-03/TEN-04/MOD-03/SUP-04/COM-03/ISO-01
+
+- Pemeriksaan source memperjelas bahwa `auth.session` sudah membungkus seluruh rute `/platform`; perubahan/reset kata sandi akan dibandingkan dengan hash yang disimpan di sesi. Kandidat temuan P1 sebelumnya tidak terbukti, sehingga tidak ditambahkan middleware duplikat.
+- Aktivasi modul kini menjaga dependensi saat penonaktifan maupun kombinasi perubahan, menyerialkan perubahan per tenant, mempertahankan modul yang tidak dikirim, dan mencatat blokir prasyarat dalam transaksi yang sama dengan mutasi.
+- Perubahan status tenant dan event audit kini berada pada transaksi pusat yang sama. Audit hanya mencatat keberadaan alasan; teks alasan tetap berada pada rekam tenant dan tidak disalin ke metadata audit.
+- Login menjelaskan timeout idle 30 menit dan absolut 8 jam. Dialog Pendampingan memiliki nama aksesibel, mempertahankan isian saat request gagal, dan mengumumkan error validasi/koneksi.
+- Audit source tambahan masih menemukan gap yang belum diubah: failure auth/MFA belum seluruhnya tercatat; email OTP masih merupakan faktor alternatif TOTP pada login; izin step-up untuk mutasi operasional lain perlu klasifikasi dampak; telemetry host/container dan SLO pusat belum terukur; telemetry storage tenant dapat memindai semua objek per menit; bukti insiden tidak dibatasi; CSP body cap sebelum parser/edge belum terbukti; alur persetujuan per kasus/lampiran dan akses data tenant di luar tiket belum tersedia.
+- Review aksesibilitas bersifat statis. Kontras warna belum diukur dan interaksi screen reader/keyboard/browser/zoom/forced-colors tidak diperiksa. Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Perbaikan statis dialog dan kontras teks pusat — ISO-01/COM-03
+
+- Dialog Pendampingan kini menghubungkan nama aksesibel ke tujuan dan tenant. Validasi lokal dan kegagalan HTTP/jaringan ditampilkan sebagai peringatan; form tetap terbuka dan mempertahankan isian sampai berhasil atau dibatalkan.
+- Warna teks sekunder pada header tabel, label mobile tabel, dan petunjuk form tenant digelapkan pada selector yang ditinjau. Ini perbaikan source berdasarkan inspeksi; rasio kontras belum diukur di browser atau alat kontras.
+- Form login kini menyebut sesi berakhir setelah 30 menit tanpa aktivitas atau 8 jam sejak masuk.
+- Tidak ada tes, build, lint, `git diff --check`, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-19 — Audit source tambahan pola interaksi panel pusat — MOD-02/COM-04/SUP-01
+
+- Sweep statis menemukan 33 halaman `/platform` menggunakan `PlatformAppLayout`; komponen `PlatformState` menyediakan state loading, empty, no-results, error, unauthorized, dan stale. Palette pencarian memiliki penanganan fokus, Escape, debounce, pembatalan request, dan response akses ditolak. Sel tabel data yang ditinjau memakai label mobile; tampilan visual nyata belum diperiksa.
+- Untuk state stale yang hanya dipicu request GET, `DomainWebsite`, `Visits`, dan `ChatResponseStatistics` kini menampilkan tombol `Muat ulang` melalui handler pembacaan yang sudah ada. State error kosong tetap memakai aksi `Coba lagi`. Tombol tidak ditambahkan pada halaman yang berbagi flag error dengan mutasi, agar retry tidak mengaburkan hasil aksi yang belum pasti.
+- Temuan P2 tersisa untuk tahap berikutnya: beberapa halaman lain memiliki state stale tanpa refresh yang aman; input filter pada sejumlah daftar diinisialisasi satu kali dari props URL dengan `preserveState` sehingga potensi ketidaksinkronan saat navigasi same-page belum dapat dipastikan tanpa runtime; tabel umum memakai lebar minimum 720px dan scroll horizontal sehingga perlu penyesuaian per halaman terhadap prinsip kartu/detail pada §8 PRD; grup navigasi Operasional berisi 11 tautan sementara grup lain 1–3; dan batch aktivasi modul belum menampilkan ringkasan akhir perubahan. Aktivasi tetap menampilkan dampak/prasyarat per modul dan backend menjaga dependensi serta audit sesuai `MOD-02`/`MOD-04`.
+- Global search tiket menampilkan metadata nomor kasus, nama tenant, dan status kepada superadmin, tanpa mengembalikan isi tiket. Pembacaan deskripsi/balasan/lampiran tetap diatur oleh grant JIT terpisah. Klasifikasi metadata tersebut belum diubah karena kontrak saat ini membedakan metadata antrean dari isi tiket.
+- Review ini berbasis source; tidak ada browser, keyboard/screen reader, ukuran layar, kontras, tes, build, lint, `git diff --check`, Docker, atau runtime check yang dijalankan sesuai instruksi pemilik.
+
+## 2026-12-19 — IA navigasi dan sinkronisasi filter URL — DASH-01/TEN-01–TEN-05/SUP-01/COM-04/CMS-02/ISO-01
+
+- Grup navigasi panel pusat sekarang mengikuti pekerjaan: Lembaga & onboarding, Dukungan & layanan, Konten & komunikasi, AI Khadim Digital, Keandalan platform, serta Pengaturan & audit. Heading grup tanpa tautan yang diizinkan tidak dirender; link dan aturan izin server tidak diubah.
+- Ditambahkan `usePlatformUrlFilterSync` untuk menyelaraskan draft input lokal dengan filter server setelah URL Inertia berubah. Diterapkan pada Mitra, Pendaftaran, Domain & Website, Tiket, Pendampingan, Insiden, Audit, Pengguna/Peran, Customer Service, Blog, Media, Provider AI, Upload Attempts, dan Notifikasi. Perubahan URL yang sukses mengganti nilai draft agar kembali konsisten dengan query yang dapat disimpan/dibagikan; mutasi yang tidak mengubah URL tidak memicu sinkronisasi.
+- Perubahan mengikuti IA `RESEARCH-PANEL-ADMIN-SAAS.md` §6, kontrak filter URL §9, serta prinsip produk PRD §5. Tidak ada tes, build, lint, diff-check, browser, Docker, atau runtime check yang dijalankan sesuai instruksi pemilik.
+- Aktivasi modul tenant kini menghitung perubahan aktual dibanding katalog server dan hanya membuka konfirmasi bila ada perubahan. Konfirmasi menyebut tenant, modul yang akan diaktifkan/dinonaktifkan, dampak katalog, serta pemeriksaan prasyarat server; state “belum disimpan” juga hilang bila pengguna mengembalikan semua pilihan ke kondisi awal. Route mutasi tetap memakai `platform.step-up` dan validasi dependensi server-side (`MOD-02/MOD-04`, PRD Dashboard §9).
+- Perubahan konfirmasi aktivasi baru ditinjau melalui source; tidak ada tes, build, lint, diff-check, browser, Docker, atau runtime check yang dijalankan.
+
+## 2026-12-19 — Ringkasan konfirmasi aktivasi modul — MOD-02/MOD-04/COM-04
+
+- Mengganti dialog native dengan modal yang dapat digulir dan memiliki nama/deskripsi aksesibel, perangkap fokus keyboard, tombol kembali, dan konfirmasi terpisah. Setiap modul yang berubah kini menampilkan aksi, dampak katalog, prasyarat, serta setup wajib yang tersedia.
+- Jika request simpan gagal atau hasilnya belum pasti, modal mencegah pengiriman ulang dan menawarkan pembacaan ulang dari server; state lokal diselaraskan dengan hasil GET setelah berhasil. Validasi dependensi serta otorisasi server tidak diubah.
+- Pekerjaan mengikuti rekomendasi review UI dan data katalog `PlatformTenantModuleActivationService`; alur approval, kondisi layout, dan aksesibilitas belum diverifikasi di browser. Tidak ada tes, build, lint, diff-check, browser, Docker, atau runtime check sesuai instruksi pemilik.

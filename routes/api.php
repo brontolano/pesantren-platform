@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\CspReportController;
 use App\Http\Controllers\Api\ThemeApiController;
 use App\Http\Controllers\Api\WilayahController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/security/csp-report', [CspReportController::class, 'store'])
+    ->middleware('throttle:60,1')
+    ->name('security.csp-report');
 
 Route::prefix('wilayah')->group(function () {
     Route::get('provinces', [WilayahController::class, 'provinces']);

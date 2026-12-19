@@ -4,16 +4,22 @@ import { computed, ref } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformState from '@/Components/Platform/PlatformState.vue';
 import { useDialogFocus } from '@/Shared/useDialogFocus';
 
-const props = defineProps({ operator: Object, navigation: Array, legacyPanelUrl: String, tenant: Object, credentials: Object, domainChallenge: Object, permissions: Object, actions: Object });
+const props = defineProps({ operator: Object, navigation: Array, legacyPanelUrl: String, tenant: Object, credentials: Object, domainChallenge: Object, supportTickets: { type: Array, default: () => [] }, permissions: Object, actions: Object });
 const page = usePage();
-const requestedTab = new URLSearchParams(window.location.search).get('tab');
+const requestedTab = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
 const activeTab = ref(['overview', 'information', 'location', 'issues'].includes(requestedTab) ? requestedTab : 'overview');
 const statusOpen = ref(false); const statusDialog = ref(null);
 const status = ref(props.tenant.status);
 const reason = ref('');
 const isSaving = ref(false);
+const requestError = ref(false);
+const requestUnauthorized = ref(false);
+const startingSupportAccess = ref(false);
+const supportTicketId = ref('');
+const supportJustification = ref('');
 const domainActionLoading = ref({});
 const challengeCopied = ref(false);
 const tabs = [{ key: 'overview', label: 'Ringkasan' }, { key: 'information', label: 'Informasi' }, { key: 'location', label: 'Lokasi' }, { key: 'issues', label: 'Kendala & Kunjungan' }];
@@ -25,21 +31,62 @@ const formatDate = (value, withTime = false) => { if (!value) return 'Belum ada 
 const statusLabel = (value) => statusOptions.find((item) => item.key === value)?.label || 'Belum ada data';
 const priorityLabel = (value) => ({ mendesak: 'Mendesak', penting: 'Penting', urgent: 'Mendesak', high: 'Tinggi', normal: 'Biasa', low: 'Rendah' })[value] || value || 'Biasa';
 const supportStatusLabel = (value) => ({ open: 'Terbuka', waiting: 'Menunggu', closed: 'Selesai' })[value] || value || 'Belum ada data';
+const supportAccess = computed(() => page.props.supportAccess || null);
+const supportAccessErrorFor = (key) => {
+    const value = page.props.errors?.[key];
+    return Array.isArray(value) ? value[0] || '' : typeof value === 'string' ? value : '';
+};
+function handleHttpException(response) {
+    requestUnauthorized.value = [401, 403].includes(response.status);
+    requestError.value = !requestUnauthorized.value;
+    return false;
+}
+function handleNetworkError() { requestError.value = true; return false; }
 function selectTab(key) { activeTab.value = key; const url = new URL(window.location.href); url.searchParams.set('tab', key); window.history.replaceState({}, '', url); }
-function saveStatus() { if (isReasonRequired.value && !reason.value.trim()) return; isSaving.value = true; router.post(actions.status, { status: status.value, reason: reason.value }, { preserveScroll: true, onFinish: () => { isSaving.value = false; statusOpen.value = false; } }); }
-function verifyDomain(domain) { if (domainActionLoading.value[domain.id]) return; domainActionLoading.value[domain.id] = true; router.post(domain.verification_action, { action: 'check' }, { preserveScroll: true, onFinish: () => { domainActionLoading.value[domain.id] = false; } }); }
-function rotateDomainChallenge(domain) { if (domainActionLoading.value[domain.id]) return; if (!window.confirm(`Memutar token akan membatalkan verifikasi ${domain.domain}. Akses publik atau login pada domain ini ditolak sampai bukti TXT baru terverifikasi. Lanjutkan?`)) return; domainActionLoading.value[domain.id] = true; router.post(domain.verification_action, { action: 'rotate', confirmation: 'PUTAR' }, { preserveScroll: true, onFinish: () => { domainActionLoading.value[domain.id] = false; } }); }
+function saveStatus() { if (requestUnauthorized.value || (isReasonRequired.value && !reason.value.trim())) return; isSaving.value = true; requestError.value = false; router.post(actions.status, { status: status.value, reason: reason.value }, { preserveScroll: true, onHttpException: handleHttpException, onNetworkError: handleNetworkError, onFinish: () => { isSaving.value = false; statusOpen.value = false; } }); }
+function startSupportAccess() { if (requestUnauthorized.value || startingSupportAccess.value || !supportTicketId.value || supportJustification.value.trim().length < 20) return; startingSupportAccess.value = true; requestError.value = false; router.post(actions.support_access_start, { ticket_id: supportTicketId.value, reason: supportJustification.value.trim() }, { preserveScroll: true, onHttpException: handleHttpException, onNetworkError: handleNetworkError, onFinish: () => { startingSupportAccess.value = false; } }); }
+function verifyDomain(domain) { if (requestUnauthorized.value || domainActionLoading.value[domain.id]) return; domainActionLoading.value[domain.id] = true; requestError.value = false; router.post(domain.verification_action, { action: 'check' }, { preserveScroll: true, onHttpException: handleHttpException, onNetworkError: handleNetworkError, onFinish: () => { domainActionLoading.value[domain.id] = false; } }); }
+function rotateDomainChallenge(domain) { if (requestUnauthorized.value || domainActionLoading.value[domain.id]) return; if (!window.confirm(`Memutar token akan membatalkan verifikasi ${domain.domain}. Akses publik atau login pada domain ini ditolak sampai bukti TXT baru terverifikasi. Lanjutkan?`)) return; domainActionLoading.value[domain.id] = true; requestError.value = false; router.post(domain.verification_action, { action: 'rotate', confirmation: 'PUTAR' }, { preserveScroll: true, onHttpException: handleHttpException, onNetworkError: handleNetworkError, onFinish: () => { domainActionLoading.value[domain.id] = false; } }); }
 async function copyDomainChallenge() { if (!props.domainChallenge?.txt_value || !navigator.clipboard) return; try { await navigator.clipboard.writeText(props.domainChallenge.txt_value); challengeCopied.value = true; window.setTimeout(() => { challengeCopied.value = false; }, 1800); } catch { challengeCopied.value = false; } }
 </script>
 
 <template>
-    <Head :title="`Detail ${tenant.public_name || tenant.name}`" />
+    <Head :title="requestUnauthorized ? 'Akses detail mitra ditolak' : `Detail ${tenant.public_name || tenant.name}`" />
     <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Ruang kerja / Mitra" :breadcrumb-page="tenant.public_name || tenant.name">
         <div class="platform-content platform-tenant-detail-page">
             <div class="platform-tenant-detail-back"><a :href="actions.list"><PlatformIcon name="arrow-left" />Kembali ke Mitra</a></div>
+            <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses detail mitra tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Informasi tenant disembunyikan." />
+            <template v-else>
             <section class="platform-page-heading platform-tenant-detail-heading"><div><p class="platform-eyebrow">Detail mitra</p><h1>{{ tenant.public_name || tenant.name }}</h1><p>{{ tenant.public_name && tenant.public_name !== tenant.name ? `Nama resmi: ${tenant.name} · ` : '' }}{{ tenant.id }} · Bergabung {{ formatDate(tenant.created_at) }}</p></div><div class="platform-tenant-detail-actions"><span class="platform-tenant-status" :class="statusClass(tenant.status)"><i></i>{{ tenant.status_label }}</span><a v-if="permissions.manage" :href="actions.edit" class="platform-tenant-edit-button">Edit profil</a><button v-if="permissions.manage" type="button" class="platform-tenant-status-button" @click="statusOpen = true">Ubah status</button></div></section>
-            <section v-if="credentials?.password" class="platform-tenant-credentials" role="alert"><PlatformIcon name="check" /><div><strong>Admin awal berhasil dibuat</strong><p>Simpan kredensial ini sekarang. Password hanya ditampilkan satu kali.</p><dl><div v-if="credentials.admin_url"><dt>URL login pertama</dt><dd><a :href="credentials.admin_url" target="_blank" rel="noopener noreferrer">{{ credentials.admin_url }}</a></dd></div><div><dt>Email</dt><dd>{{ credentials.email }}</dd></div><div><dt>Password sementara</dt><dd><code>{{ credentials.password }}</code></dd></div></dl></div></section>
+            <PlatformState v-if="requestError" compact variant="stale" title="Pembaruan detail gagal" message="Detail menampilkan data terakhir yang berhasil dimuat. Periksa antrean atau sumber operasional sebelum mengulangi tindakan." />
+            <section v-if="credentials?.password" class="platform-tenant-credentials" role="alert"><PlatformIcon name="check" /><div><strong>Admin awal berhasil dibuat</strong><p>Simpan kredensial ini sekarang. Password hanya ditampilkan satu kali.</p><dl><div><dt>Email</dt><dd>{{ credentials.email }}</dd></div><div><dt>Password sementara</dt><dd><code>{{ credentials.password }}</code></dd></div></dl></div></section>
             <section v-if="tenant.issue_count" class="platform-tenant-alert"><PlatformIcon name="alert" /><div><strong>{{ tenant.issue_count }} kendala aktif perlu perhatian</strong><p>Perubahan status kendala dilakukan dari modul sumbernya. Panel ini hanya merangkum kondisi mitra.</p></div></section>
+            <section v-if="permissions.manage" class="platform-panel platform-tenant-support-access" aria-labelledby="tenant-support-access-title">
+                <div><p class="platform-eyebrow">Dukungan terbatas</p><h2 id="tenant-support-access-title">Akses diagnostik JIT</h2><p>Maksimal 30 menit untuk melihat status DNS/HTTPS, kuota dan ukuran agregat, jumlah pengiriman/tiket/insiden, serta nama modul aktif. Tidak membuka isi data atau file tenant. Akses konten memerlukan persetujuan admin tenant melalui alur terpisah yang belum tersedia.</p></div>
+                <div v-if="supportAccess && supportAccess.tenant_id === String(tenant.id)" class="platform-tenant-support-access-active">
+                    <span>Akses aktif untuk tiket {{ supportAccess.ticket_number }}. Berakhir {{ formatDate(supportAccess.expires_at, true) }}.</span>
+                    <a :href="supportAccess.show_url" class="platform-tenant-primary-action">Buka diagnostik</a>
+                </div>
+                <div v-else-if="supportAccess" class="platform-tenant-support-access-active">
+                    <span>Grant lain masih aktif untuk {{ supportAccess.tenant_name }} dan tiket {{ supportAccess.ticket_number }}.</span>
+                    <a :href="supportAccess.show_url" class="platform-tenant-primary-action">Buka grant aktif</a>
+                </div>
+                <form v-else class="platform-tenant-support-access-form" @submit.prevent="startSupportAccess">
+                    <label for="support-access-ticket">Tiket terbuka atau menunggu</label>
+                    <select id="support-access-ticket" v-model="supportTicketId" :disabled="!supportTickets.length || startingSupportAccess" :aria-invalid="Boolean(supportAccessErrorFor('ticket_id'))" :aria-describedby="supportAccessErrorFor('ticket_id') ? 'support-access-ticket-error' : 'support-access-ticket-help'">
+                        <option value="">Pilih tiket untuk tenant ini</option>
+                        <option v-for="ticket in supportTickets" :key="ticket.id" :value="ticket.id">{{ ticket.ticket_number }} · {{ supportStatusLabel(ticket.status) }} · {{ ticket.category }} · {{ priorityLabel(ticket.priority) }}</option>
+                    </select>
+                    <small id="support-access-ticket-help">{{ supportTickets.length ? 'Tiket selesai atau milik tenant lain tidak dapat dipakai.' : 'Belum ada tiket terbuka atau menunggu untuk tenant ini.' }}</small>
+                    <small v-if="supportAccessErrorFor('ticket_id')" id="support-access-ticket-error" class="platform-field-error">{{ supportAccessErrorFor('ticket_id') }}</small>
+                    <label for="support-access-reason">Alasan teknis</label>
+                    <textarea id="support-access-reason" v-model="supportJustification" rows="3" minlength="20" maxlength="500" :disabled="startingSupportAccess" placeholder="Jelaskan pemeriksaan teknis. Jangan masukkan data pribadi tenant atau rahasia." :aria-invalid="Boolean(supportAccessErrorFor('reason'))" :aria-describedby="supportAccessErrorFor('reason') ? 'support-access-reason-error' : 'support-access-reason-help'"></textarea>
+                    <small id="support-access-reason-help">Alasan disimpan terenkripsi. Grant berakhir dalam 30 menit dan dapat Anda akhiri lebih awal.</small>
+                    <small v-if="supportAccessErrorFor('reason')" id="support-access-reason-error" class="platform-field-error">{{ supportAccessErrorFor('reason') }}</small>
+                    <small id="support-access-step-up-help">Saat diaktifkan, sistem akan meminta kata sandi dan kode aplikasi autentikator.</small>
+                    <button type="submit" class="platform-tenant-primary-action" :disabled="startingSupportAccess || !supportTicketId || supportJustification.trim().length < 20"><PlatformIcon name="shield" />{{ startingSupportAccess ? 'Mengaktifkan…' : 'Aktifkan akses 30 menit' }}</button>
+                </form>
+            </section>
             <section class="platform-tenant-detail-tabs" role="tablist" aria-label="Detail mitra"><button v-for="tab in tabs" :key="tab.key" type="button" role="tab" :aria-selected="activeTab === tab.key" :class="{ 'is-active': activeTab === tab.key }" @click="selectTab(tab.key)">{{ tab.label }}</button></section>
 
             <section v-if="activeTab === 'overview'" class="platform-tenant-overview">
@@ -78,7 +125,7 @@ async function copyDomainChallenge() { if (!props.domainChallenge?.txt_value || 
                     <article class="platform-panel platform-tenant-issues-card">
                         <div class="platform-tenant-card-heading"><div><p class="platform-eyebrow">Dukungan</p><h2>Kasus support</h2></div><a href="/platform/support-desk" class="platform-tenant-module-manage">Buka antrean</a></div>
                         <dl class="platform-tenant-definition-list"><div><dt>Terbuka</dt><dd>{{ tenant.overview?.support?.open || 0 }}</dd></div><div><dt>Menunggu</dt><dd>{{ tenant.overview?.support?.waiting || 0 }}</dd></div><div><dt>Mendesak</dt><dd>{{ tenant.overview?.support?.urgent || 0 }}</dd></div><div><dt>Total tercatat</dt><dd>{{ tenant.overview?.support?.total || 0 }}</dd></div></dl>
-                        <div v-if="tenant.overview?.support?.latest?.length" class="platform-tenant-issue-list"><div v-for="ticket in tenant.overview.support.latest" :key="ticket.id"><span class="platform-tenant-issue-impact" :class="ticket.priority === 'urgent' ? 'is-critical' : ''">{{ priorityLabel(ticket.priority) }}</span><span><strong>{{ ticket.ticket_number }} · {{ ticket.subject }}</strong><small>{{ supportStatusLabel(ticket.status) }} · {{ formatDate(ticket.last_activity_at, true) }}</small></span></div></div><div v-else class="platform-tenant-inline-empty">Belum ada kasus support.</div>
+                        <div v-if="tenant.overview?.support?.latest?.length" class="platform-tenant-issue-list"><div v-for="ticket in tenant.overview.support.latest" :key="ticket.id"><span class="platform-tenant-issue-impact" :class="ticket.priority === 'urgent' ? 'is-critical' : ''">{{ priorityLabel(ticket.priority) }}</span><span><strong>Kasus {{ ticket.ticket_number }}</strong><small>{{ supportStatusLabel(ticket.status) }} · {{ formatDate(ticket.last_activity_at, true) }}</small></span></div></div><div v-else class="platform-tenant-inline-empty">Belum ada kasus support.</div>
                     </article>
                     <article class="platform-panel platform-tenant-visits-card">
                         <div class="platform-tenant-card-heading"><div><p class="platform-eyebrow">Informasi penting</p><h2>Notifikasi tenant</h2></div><a href="/platform/platform-broadcasts" class="platform-tenant-module-manage">Buka pusat</a></div>
@@ -97,5 +144,6 @@ async function copyDomainChallenge() { if (!props.domainChallenge?.txt_value || 
             <section v-else class="platform-tenant-issues-layout"><article class="platform-panel platform-tenant-issues-card"><div class="platform-tenant-card-heading"><div><p class="platform-eyebrow">Kondisi saat ini</p><h2>Kendala aktif</h2></div><span class="platform-tenant-issue-count">{{ tenant.issue_count }}</span></div><div v-if="tenant.issues?.length" class="platform-tenant-issue-list"><div v-for="item in tenant.issues" :key="`${item.category}-${item.label}`"><span class="platform-tenant-issue-impact" :class="`is-${item.impact}`">{{ item.impact === 'critical' ? 'Kritis' : item.impact === 'high' ? 'Tinggi' : item.impact === 'medium' ? 'Sedang' : 'Rendah' }}</span><span><strong>{{ item.label }}</strong><small>{{ item.category === 'domain' ? 'Domain & Website' : item.category === 'system' ? 'Tiket Sistem' : 'Pendampingan' }}</small></span></div></div><div v-else class="platform-tenant-inline-empty">Tidak ada kendala aktif.</div></article><article class="platform-panel platform-tenant-visits-card"><div class="platform-tenant-card-heading"><div><p class="platform-eyebrow">Agenda lapangan</p><h2>Kunjungan mendatang</h2></div><PlatformIcon name="calendar" /></div><div v-if="tenant.visits?.length" class="platform-tenant-visit-list"><div v-for="visit in tenant.visits" :key="`${visit.type}-${visit.scheduled_at}`"><span class="platform-tenant-visit-date">{{ formatDate(visit.scheduled_at) }}</span><span><strong>{{ visit.type || 'Pendampingan' }}</strong><small>{{ visit.officer || 'Petugas belum ditentukan' }} · {{ visit.location || 'Lokasi dari profil mitra' }}</small></span></div></div><div v-else class="platform-tenant-inline-empty">Belum ada kunjungan terjadwal.</div></article></section>
         </div>
         <div v-if="statusOpen" class="platform-tenant-modal-backdrop" @click.self="statusOpen = false"><section ref="statusDialog" class="platform-tenant-modal" role="dialog" aria-modal="true" aria-labelledby="status-modal-title" tabindex="-1"><button class="platform-tenant-modal-close" type="button" aria-label="Tutup" @click="statusOpen = false">×</button><p class="platform-eyebrow">Status mitra</p><h2 id="status-modal-title">Perbarui {{ tenant.name }}</h2><p>Pilih status operasional baru. Perubahan dicatat bersama petugas dan alasan.</p><label>Status<select v-model="status"><option v-for="option in statusOptions" :key="option.key" :value="option.key">{{ option.label }}</option></select></label><label v-if="isReasonRequired">Alasan<textarea v-model="reason" rows="3" placeholder="Jelaskan alasan perubahan"></textarea></label><div class="platform-tenant-modal-actions"><button type="button" class="platform-tenant-secondary-action" @click="statusOpen = false">Batal</button><button type="button" class="platform-tenant-primary-action" :disabled="isSaving || (isReasonRequired && !reason.trim())" @click="saveStatus">{{ isSaving ? 'Menyimpan…' : 'Simpan status' }}</button></div></section></div>
+            </template>
     </PlatformAppLayout>
 </template>

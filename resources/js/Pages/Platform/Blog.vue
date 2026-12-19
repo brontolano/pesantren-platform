@@ -5,6 +5,7 @@ import { Head, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
 import PlatformState from '@/Components/Platform/PlatformState.vue';
+import { usePlatformUrlFilterSync } from '@/Shared/usePlatformUrlFilterSync';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -18,6 +19,7 @@ const props = defineProps({
 });
 
 const searchTerm = ref(props.filters.q || '');
+usePlatformUrlFilterSync(() => { searchTerm.value = props.filters.q || ''; });
 const activeStatus = computed(() => props.filters.status || 'all');
 const isLoading = ref(false);
 
@@ -132,7 +134,7 @@ function statusClass(status) {
                     </article>
                 </div>
 
-                <PlatformState v-else variant="empty" :title="hasSearch || activeStatus !== 'all' ? 'Artikel tidak ditemukan' : 'Belum ada artikel pusat'" :message="hasSearch || activeStatus !== 'all' ? 'Coba ubah kata kunci atau filter status.' : 'Mulai dari draf pertama untuk mengisi Blog Pusat.'">
+                <PlatformState v-else :variant="hasSearch || activeStatus !== 'all' ? 'no-results' : 'empty'" :title="hasSearch || activeStatus !== 'all' ? 'Artikel tidak ditemukan' : 'Belum ada artikel pusat'" :message="hasSearch || activeStatus !== 'all' ? 'Coba ubah kata kunci atau filter status.' : 'Mulai dari draf pertama untuk mengisi Blog Pusat.'">
                     <template #action><div class="platform-blog-empty-actions"><button v-if="hasSearch || activeStatus !== 'all'" type="button" class="platform-blog-secondary-action" @click="clearFilters">Hapus filter</button><a v-if="permissions.create" class="platform-blog-primary-action" :href="actions.create"><PlatformIcon name="plus" />Tulis artikel pertama</a></div></template>
                 </PlatformState>
 

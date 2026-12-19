@@ -47,8 +47,8 @@ class TenantHealthCheck
         try {
             $tenant->run(fn () => DB::select('select 1'));
             $checks[] = $this->ok('db', 'Database tenant', 'Koneksi & query berhasil');
-        } catch (\Throwable $e) {
-            $checks[] = $this->fail('db', 'Database tenant', $e->getMessage());
+        } catch (\Throwable) {
+            $checks[] = $this->fail('db', 'Database tenant', 'Koneksi gagal. Detail teknis tidak ditampilkan di panel.');
 
             // Tanpa DB, semua cek tenant lain pasti gagal — berhenti di sini.
             return $checks;
@@ -147,9 +147,13 @@ class TenantHealthCheck
                 return $this->ok('render', 'Render panel /admin (authed)', "HTTP {$status}");
             }
 
-            return $this->fail('render', 'Render panel /admin (authed)', $status > 0 ? "HTTP {$status}" : ($out !== '' ? $out : trim($result->errorOutput())));
-        } catch (\Throwable $e) {
-            return $this->fail('render', 'Render panel /admin (authed)', $e->getMessage());
+            return $this->fail(
+                'render',
+                'Render panel /admin (authed)',
+                $status > 0 ? "HTTP {$status}" : 'Render gagal. Detail teknis tidak ditampilkan di panel.',
+            );
+        } catch (\Throwable) {
+            return $this->fail('render', 'Render panel /admin (authed)', 'Render gagal. Detail teknis tidak ditampilkan di panel.');
         }
     }
 

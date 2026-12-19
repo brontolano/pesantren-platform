@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformState from '@/Components/Platform/PlatformState.vue';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -42,11 +43,24 @@ const historyCards = [
 ];
 
 const storageTenants = computed(() => serverHealth.value.storage_per_tenant?.metadata?.tenants || []);
+const storageTelemetryState = computed(() => {
+    const status = serverHealth.value.storage_per_tenant?.status;
+    if (status === 'stale') return 'stale';
+    if (status === 'error') return 'error';
+    if (!storageTenants.value.length || !status || ['unknown', 'missing'].includes(status)) return 'empty';
+    return null;
+});
+const storageTelemetryTitle = computed(() => ({
+    empty: storageTenants.value.length ? 'Belum ada data storage mitra' : 'Belum ada mitra yang dapat diukur',
+    stale: 'Data storage mitra tertunda',
+    error: 'Data storage mitra gagal dimuat',
+}[storageTelemetryState.value] || ''));
 const checkedAt = computed(() => formatDate(snapshot.value.checked_at));
 const currentStatus = computed(() => {
     const statuses = [
         ...serviceCards.value.map((item) => item.reading?.status),
         ...resourceCards.value.map((item) => item.reading?.status),
+        serverHealth.value.storage_per_tenant?.status,
         ...checks.value.map((item) => item.status),
     ].filter(Boolean);
 
@@ -77,6 +91,7 @@ function formatNumber(value) {
 }
 
 function formatBytes(value) {
+    if (value === null || value === undefined || value === '') return 'Belum ada data';
     const bytes = Number(value);
     if (!Number.isFinite(bytes)) return 'Belum ada data';
     if (bytes < 1024 * 1024) return `${formatNumber(bytes / 1024)} KB`;
@@ -218,9 +233,9 @@ function metricSource(reading) {
                     <div class="platform-server-chart-grid">
                         <article v-for="item in historyCards" :key="item.key" class="platform-server-chart-card">
                             <div class="platform-server-chart-title"><span>{{ item.label }}</span><strong v-if="historyItem(item.key).status === 'ok'">{{ formatNumber(historyItem(item.key).max_value) }} {{ historyItem(item.key).unit || '' }}</strong></div>
-                            <svg v-if="historyItem(item.key).status === 'ok' && historyItem(item.key).svg_points" viewBox="0 0 100 44" role="img" :aria-label="`${item.label}, ${metricRange}`"><polyline :points="historyItem(item.key).svg_points" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
+                            <svg v-if="['ok', 'stale'].includes(historyItem(item.key).status) && historyItem(item.key).svg_points" viewBox="0 0 100 44" role="img" :aria-label="`${item.label}, ${metricRange}`"><polyline :points="historyItem(item.key).svg_points" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
                             <div v-else class="platform-server-chart-empty">Belum ada data</div>
-                            <small>{{ historyItem(item.key).detail || 'Sample belum tersedia.' }}</small>
+                            <small>{{ historyItem(item.key).detail || 'Sample belum tersedia.' }}<template v-if="historyItem(item.key).measured_at"> · Sampel terakhir {{ formatDate(historyItem(item.key).measured_at) }} · sumber {{ historyItem(item.key).source || 'Belum ditentukan' }}</template><template v-if="historyItem(item.key).status === 'stale'"> · Data tertunda</template></small>
                         </article>
                     </div>
                 </article>
@@ -238,9 +253,11 @@ function metricSource(reading) {
                 </article>
             </section>
 
-            <section v-if="storageTenants.length" class="platform-server-panel platform-server-storage" aria-labelledby="server-storage-heading">
-                <div class="platform-server-panel-heading"><div><p class="platform-eyebrow">Storage mitra</p><h2 id="server-storage-heading">Penggunaan per lembaga</h2><p>Footprint dihitung dari data storage yang terbaca pada sample terakhir.</p></div><span class="platform-server-section-note">{{ storageTenants.filter((item) => item.status === 'ok').length }} terukur</span></div>
-                <div class="platform-table-wrap"><table class="platform-server-table"><thead><tr><th scope="col">Mitra</th><th scope="col">Status data</th><th scope="col">Footprint</th><th scope="col">Kuota terpakai</th><th scope="col">Detail</th></tr></thead><tbody><tr v-for="item in storageTenants" :key="item.tenant_id || item.tenant_name"><td data-label="Mitra"><strong>{{ item.tenant_name }}</strong></td><td data-label="Status data"><span class="platform-status-pill" :class="statusClass(item.status)"><i></i>{{ item.status === 'ok' ? 'Terukur' : 'Belum ada data' }}</span></td><td data-label="Footprint">{{ formatBytes(item.footprint_bytes) }}</td><td data-label="Kuota terpakai">{{ item.quota_percent !== undefined ? `${item.quota_percent}% dari ${item.quota_gb} GB` : 'Belum ada data' }}</td><td data-label="Detail">{{ item.detail || 'Belum ada data' }}</td></tr></tbody></table></div>
+            <section v-if="storageTenants.length || serverHealth.storage_per_tenant" class="platform-server-panel platform-server-storage" aria-labelledby="server-storage-heading">
+                <div class="platform-server-panel-heading"><div><p class="platform-eyebrow">Storage mitra</p><h2 id="server-storage-heading">Penggunaan per lembaga</h2><p>Footprint dihitung dari data storage yang terbaca pada sample terakhir.</p></div><span class="platform-server-section-note">{{ storageTenants.filter((item) => item.status === 'ok').length }} terukur · {{ readingMeasuredAt(serverHealth.storage_per_tenant) }}</span></div>
+                <PlatformState v-if="storageTelemetryState === 'stale' && storageTenants.length" variant="stale" compact title="Data storage mitra tertunda" :message="serverHealth.storage_per_tenant?.detail || 'Tabel menampilkan sample terakhir yang tersedia.'" />
+                <PlatformState v-else-if="storageTelemetryState" :variant="storageTelemetryState" compact :title="storageTelemetryTitle" :message="serverHealth.storage_per_tenant?.detail || 'Sumber storage mitra belum memberikan sample.'" />
+                <div v-if="storageTenants.length && (!storageTelemetryState || storageTelemetryState === 'stale')" class="platform-table-wrap"><table class="platform-server-table"><thead><tr><th scope="col">Mitra</th><th scope="col">Status data</th><th scope="col">Footprint</th><th scope="col">Kuota terpakai</th><th scope="col">Detail</th></tr></thead><tbody><tr v-for="item in storageTenants" :key="item.tenant_id || item.tenant_name"><td data-label="Mitra"><strong>{{ item.tenant_name }}</strong></td><td data-label="Status data"><span class="platform-status-pill" :class="statusClass(item.status)"><i></i>{{ statusLabel(item.status) }}</span></td><td data-label="Footprint">{{ formatBytes(item.footprint_bytes) }}</td><td data-label="Kuota terpakai">{{ item.quota_percent !== null && item.quota_percent !== undefined ? `${item.quota_percent}% dari ${item.quota_gb} GB` : 'Belum ada data' }}</td><td data-label="Detail">{{ item.detail || 'Belum ada data' }}</td></tr></tbody></table></div>
             </section>
         </div>
     </PlatformAppLayout>

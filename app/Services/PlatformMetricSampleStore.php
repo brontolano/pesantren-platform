@@ -46,9 +46,12 @@ final class PlatformMetricSampleStore
             $staleAfter = max(1, (int) config('platform.metrics.stale_after_seconds', 180));
             $isStale = $measuredAt->lt(now()->subSeconds($staleAfter));
             $metadata = (array) ($sample->metadata ?? []);
+            $reportedStatus = in_array($metadata['reported_status'] ?? null, ['ok', 'warning', 'unknown', 'error', 'missing'], true)
+                ? $metadata['reported_status']
+                : 'ok';
 
             $readings[$key] = [
-                'status' => $isStale ? 'stale' : 'ok',
+                'status' => $isStale ? 'stale' : $reportedStatus,
                 'value' => (float) $sample->value,
                 'unit' => $sample->unit,
                 'source' => $sample->source,
@@ -122,16 +125,31 @@ final class PlatformMetricSampleStore
             $minimum = (float) $values->min();
             $maximum = (float) $values->max();
             $span = max(0.000001, $maximum - $minimum);
-            $denominator = max(1, $values->count() - 1);
+            $times = collect($points)->map(fn (array $point): Carbon => Carbon::parse($point['measured_at']));
+            $firstTimestamp = $times->min()->getTimestamp();
+            $lastTimestamp = $times->max()->getTimestamp();
+            $timeSpan = max(0, $lastTimestamp - $firstTimestamp);
+            $latestMeasuredAt = $items->last()->measured_at instanceof Carbon
+                ? $items->last()->measured_at
+                : Carbon::parse($items->last()->measured_at);
+            $isStale = $latestMeasuredAt->lt(now()->subSeconds(max(1, (int) config('platform.metrics.stale_after_seconds', 180))));
+            $svgPoints = collect($points)->map(function (array $point) use ($firstTimestamp, $timeSpan, $minimum, $span): string {
+                $timestamp = Carbon::parse($point['measured_at'])->getTimestamp();
+                $x = $timeSpan > 0 ? (($timestamp - $firstTimestamp) / $timeSpan) * 100 : 50;
+                $y = 38 - ((((float) $point['value'] - $minimum) / $span) * 30);
+
+                return round($x, 2).','.round($y, 2);
+            })->implode(' ');
 
             return [$key => [
-                'status' => 'ok',
+                'status' => $isStale ? 'stale' : 'ok',
                 'points' => $points,
-                'svg_points' => $values->map(fn (float $value, int $index): string => round(($index / $denominator) * 100, 2).','.round(38 - (($value - $minimum) / $span) * 30, 2))->implode(' '),
+                'svg_points' => $svgPoints,
                 'max_value' => $maximum,
                 'unit' => $items->first()->unit,
                 'source' => $items->last()->source,
                 'detail' => count($items).' sample terukur pada rentang '.$range.'.',
+                'measured_at' => $latestMeasuredAt,
                 'range' => $range,
             ]];
         })->all();
@@ -150,6 +168,9 @@ final class PlatformMetricSampleStore
             $measuredAt = $reading['measured_at'] ?? now();
             $metadata = (array) ($reading['metadata'] ?? []);
             $metadata['detail'] = (string) ($reading['detail'] ?? 'Metrik terukur');
+            if (in_array($reading['status'] ?? null, ['ok', 'warning', 'unknown', 'error', 'missing'], true)) {
+                $metadata['reported_status'] = $reading['status'];
+            }
 
             PlatformMetricSample::query()->create([
                 'metric_key' => $metricKey,

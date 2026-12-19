@@ -39,6 +39,7 @@ class Tenant extends BaseTenant implements TenantWithDatabase
         'contact_address',
         'location_latitude',
         'location_longitude',
+        'support_access_policy',
     ];
 
     protected $casts = [
@@ -146,9 +147,8 @@ class Tenant extends BaseTenant implements TenantWithDatabase
                 ->get())
             ->map(fn ($t) => [
                 'category' => 'system',
-                'label' => $t->subject,
+                'label' => 'Kasus dukungan berprioritas tinggi',
                 'impact' => $t->priority === 'urgent' ? 'critical' : 'high',
-                'detail' => $t,
             ]);
         $issues = $issues->concat($ticketIssues);
 

@@ -4,6 +4,8 @@ import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformState from '@/Components/Platform/PlatformState.vue';
+import { usePlatformUrlFilterSync } from '@/Shared/usePlatformUrlFilterSync';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -16,6 +18,7 @@ const props = defineProps({
 });
 
 const searchTerm = ref(props.filters.q || '');
+usePlatformUrlFilterSync(() => { searchTerm.value = props.filters.q || ''; });
 const isLoading = ref(false);
 const activeStatus = computed(() => props.filters.status || 'all');
 const activeIssue = computed(() => props.filters.issue || 'all');
@@ -76,7 +79,7 @@ function impactLabel(impact) { return { critical: 'Kritis', high: 'Tinggi', medi
                 </div>
 
                 <div v-if="rows.length" class="platform-tenants-table-wrap"><table class="platform-tenants-table"><thead><tr><th scope="col">Mitra</th><th scope="col">Status</th><th scope="col">Domain</th><th scope="col">Kendala aktif</th><th scope="col">Kunjungan terdekat</th><th scope="col"><span class="platform-sr-only">Aksi</span></th></tr></thead><tbody><tr v-for="tenant in rows" :key="tenant.id"><td data-label="Mitra"><Link class="platform-tenant-primary" :href="`${actions.detail_base}/${tenant.id}`" prefetch="hover"><span class="platform-tenant-monogram">{{ (tenant.public_name || tenant.name)?.slice(0, 1) || 'M' }}</span><span><strong>{{ tenant.public_name || tenant.name }}</strong><small v-if="tenant.public_name && tenant.public_name !== tenant.name">Resmi: {{ tenant.name }}</small><small>{{ tenant.id }}</small></span></Link></td><td data-label="Status"><span class="platform-tenant-status" :class="statusClass(tenant.status)"><i></i>{{ tenant.status_label }}</span></td><td data-label="Domain"><span class="platform-tenant-domain">{{ tenant.domain || 'Belum ada domain' }}</span><small v-if="tenant.domains?.length > 1" class="platform-tenant-domain-more">+{{ tenant.domains.length - 1 }} tujuan lain</small></td><td data-label="Kendala"><span v-if="tenant.issue_count" class="platform-tenant-issue"><b :class="`is-${tenant.highest_impact}`">{{ impactLabel(tenant.highest_impact) }}</b><span>{{ tenant.issue_count }} kendala</span></span><span v-else class="platform-tenant-no-issue"><PlatformIcon name="check" /> Tidak ada kendala aktif</span></td><td data-label="Kunjungan"><span v-if="tenant.next_visit" class="platform-tenant-visit"><strong>{{ formatDate(tenant.next_visit.scheduled_at) }}</strong><small>{{ tenant.next_visit.type || 'Pendampingan' }}</small></span><span v-else class="platform-tenant-muted">Belum ada jadwal</span></td><td data-label="Aksi"><Link class="platform-tenant-detail-action" :href="`${actions.detail_base}/${tenant.id}`" prefetch="hover">Detail <PlatformIcon name="arrow" /></Link></td></tr></tbody></table></div>
-                <div v-else class="platform-tenants-empty"><span class="platform-tenants-empty-icon"><PlatformIcon name="users" /></span><h3>{{ hasFilter ? 'Mitra tidak ditemukan' : 'Belum ada mitra' }}</h3><p>{{ hasFilter ? 'Coba ubah pencarian atau filter status.' : 'Mitra yang sudah terdaftar akan tampil di sini.' }}</p><button v-if="hasFilter" type="button" class="platform-tenants-secondary-action" @click="clearFilters">Hapus filter</button></div>
+                <PlatformState v-else :variant="hasFilter ? 'no-results' : 'empty'" :title="hasFilter ? 'Mitra tidak ditemukan' : 'Belum ada mitra'" :message="hasFilter ? 'Coba ubah pencarian atau filter status.' : 'Mitra yang sudah terdaftar akan tampil di sini.'"><template #action><button v-if="hasFilter" type="button" class="platform-tenants-secondary-action" @click="clearFilters">Hapus filter</button></template></PlatformState>
                 <div v-if="tenants?.last_page > 1" class="platform-tenants-pagination"><span>Halaman {{ tenants.current_page }} dari {{ tenants.last_page }}</span><div><Link v-if="tenants.prev_page_url" :href="tenants.prev_page_url" prefetch="hover">Sebelumnya</Link><Link v-if="tenants.next_page_url" :href="tenants.next_page_url" prefetch="hover">Berikutnya</Link></div></div>
             </section>
         </div>

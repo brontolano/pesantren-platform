@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformState from '@/Components/Platform/PlatformState.vue';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -11,7 +12,8 @@ const props = defineProps({
     legacyPanelUrl: { type: String, required: true },
 });
 
-const activeSection = ref('semua');
+const requestedSection = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('section') : null;
+const activeSection = ref(['semua', 'attention'].includes(requestedSection) ? requestedSection : 'semua');
 
 const snapshot = computed(() => props.snapshot || {});
 const tenants = computed(() => snapshot.value.tenants || {});
@@ -62,6 +64,14 @@ function issueLabel(issue) {
     return {
         domain: 'Domain & Website', system: 'Tiket Sistem', mentoring: 'Pendampingan',
     }[issue?.category] || issue?.category || 'Kendala';
+}
+
+function selectSection(section) {
+    activeSection.value = section;
+    const url = new URL(window.location.href);
+    if (section === 'semua') url.searchParams.delete('section');
+    else url.searchParams.set('section', section);
+    window.history.replaceState({}, '', url);
 }
 
 </script>
@@ -127,8 +137,8 @@ function issueLabel(issue) {
                         <div class="platform-panel-header">
                             <div><p class="platform-eyebrow">Peta mitra</p><h2>Yang perlu perhatian</h2></div>
                             <div class="platform-segmented" role="tablist" aria-label="Filter mitra">
-                                <button id="platform-tenants-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'semua'" :class="{ 'is-active': activeSection === 'semua' }" @click="activeSection = 'semua'">Semua mitra</button>
-                                <button id="platform-attention-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'attention'" :class="{ 'is-active': activeSection === 'attention' }" @click="activeSection = 'attention'">Perlu perhatian</button>
+                                <button id="platform-tenants-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'semua'" :class="{ 'is-active': activeSection === 'semua' }" @click="selectSection('semua')">Semua mitra</button>
+                                <button id="platform-attention-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'attention'" :class="{ 'is-active': activeSection === 'attention' }" @click="selectSection('attention')">Perlu perhatian</button>
                             </div>
                         </div>
                         <div id="platform-tenant-list" class="platform-table-wrap platform-dashboard-tenant-table-wrap" role="tabpanel" :aria-labelledby="activeSection === 'semua' ? 'platform-tenants-tab' : 'platform-attention-tab'">
@@ -151,7 +161,7 @@ function issueLabel(issue) {
                                         <td data-label="Kunjungan"><span v-if="tenant.next_visit">{{ formatDate(tenant.next_visit.scheduled_at) }}</span><span v-else class="platform-muted">Belum dijadwalkan</span></td>
                                         <td data-label="Aksi"><Link :href="`/platform/tenants/${tenant.id}`" class="platform-row-action" :aria-label="`Buka ${tenant.name}`" prefetch="hover"><PlatformIcon name="arrow" /></Link></td>
                                     </tr>
-                                    <tr v-if="!displayedTenants.length"><td colspan="6" class="platform-table-empty">Belum ada data mitra untuk ditampilkan.</td></tr>
+                                    <tr v-if="!displayedTenants.length"><td colspan="6"><PlatformState compact :variant="activeSection === 'attention' && tenantsTable.length ? 'no-results' : 'empty'" :title="activeSection === 'attention' && tenantsTable.length ? 'Tidak ada mitra yang perlu perhatian' : 'Belum ada mitra untuk ditampilkan'" :message="activeSection === 'attention' && tenantsTable.length ? 'Semua mitra tercatat tanpa kendala aktif pada snapshot ini.' : 'Mitra akan muncul setelah terdaftar di platform.'"><template #action><button v-if="activeSection === 'attention' && tenantsTable.length" type="button" class="platform-row-action" @click="selectSection('semua')">Tampilkan semua mitra</button></template></PlatformState></td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -170,7 +180,7 @@ function issueLabel(issue) {
                                 </div>
                                 <a v-if="check.action_url" class="platform-health-action" :href="check.action_url" :aria-label="`Tindak lanjut: ${check.label}`">Tindak lanjut <PlatformIcon name="arrow" /></a>
                             </div>
-                            <div v-if="!checks.length" class="platform-table-empty">Pemeriksaan belum tersedia.</div>
+                            <PlatformState v-if="!checks.length" compact variant="empty" title="Pemeriksaan belum tersedia" message="Sumber pemeriksaan operasional belum mengirimkan data." />
                         </div>
                         <Link href="/platform/server" class="platform-panel-link" prefetch="hover">Buka pusat server <span>→</span></Link>
                     </div>

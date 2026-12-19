@@ -4,6 +4,8 @@ import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
+import PlatformState from '@/Components/Platform/PlatformState.vue';
+import { usePlatformUrlFilterSync } from '@/Shared/usePlatformUrlFilterSync';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -17,10 +19,19 @@ const props = defineProps({
 const search = ref(props.filters.search || '');
 const status = ref(props.filters.status || 'all');
 const domainType = ref(props.filters.domainType || 'all');
+usePlatformUrlFilterSync(() => {
+    search.value = props.filters.search || '';
+    status.value = props.filters.status || 'all';
+    domainType.value = props.filters.domainType || 'all';
+});
+const loading = ref(false);
+const requestError = ref(false);
 
 const summary = computed(() => props.summary || {});
 const domains = computed(() => props.domains || []);
-const hasFilters = computed(() => search.value !== '' || status.value !== 'all' || domainType.value !== 'all');
+const hasFilters = computed(() => Boolean(props.filters.search)
+    || (props.filters.status || 'all') !== 'all'
+    || (props.filters.domainType || 'all') !== 'all');
 
 const summaryCards = computed(() => [
     { label: 'Seluruh domain', value: summary.value.total ?? 0, note: 'Ledger yang terdaftar', tone: 'green', icon: 'globe' },
@@ -51,12 +62,23 @@ function statusClass(value) {
 }
 
 function applyFilters() {
+    loading.value = true;
+    requestError.value = false;
     router.get('/platform/domain-website', {
         search: search.value || undefined,
         status: status.value !== 'all' ? status.value : undefined,
         domainType: domainType.value !== 'all' ? domainType.value : undefined,
-    }, { preserveScroll: true, preserveState: true, replace: true });
+    }, {
+        preserveScroll: true,
+        preserveState: true,
+        replace: true,
+        onHttpException: () => { requestError.value = true; return false; },
+        onNetworkError: () => { requestError.value = true; return false; },
+        onFinish: () => { loading.value = false; },
+    });
 }
+
+function retry() { applyFilters(); }
 
 function clearFilters() {
     search.value = '';
@@ -135,6 +157,10 @@ function clearFilters() {
                     <button type="button" class="platform-domain-apply" @click="applyFilters">Terapkan</button>
                 </div>
 
+                <PlatformState v-if="loading && domains.length" compact variant="loading" title="Memuat daftar domain" message="Memperbarui hasil ledger." />
+                <PlatformState v-else-if="requestError && domains.length" compact variant="stale" title="Pembaruan gagal" message="Daftar menampilkan hasil terakhir yang berhasil dimuat."><template #action><button type="button" class="platform-domain-clear" @click="retry">Muat ulang</button></template></PlatformState>
+                <PlatformState v-if="loading && !domains.length" variant="loading" title="Memuat domain" message="Mengambil hasil pemeriksaan yang sudah tersimpan." />
+                <PlatformState v-else-if="requestError && !domains.length" variant="error" title="Ledger domain gagal dimuat" message="Periksa koneksi lalu coba lagi. Permintaan ini tidak menjalankan probe domain."><template #action><button type="button" class="platform-domain-clear" @click="retry">Coba lagi</button></template></PlatformState>
                 <div v-if="domains.length" class="platform-table-wrap platform-domain-table-wrap">
                     <table class="platform-table platform-domain-table">
                         <thead>
@@ -155,12 +181,7 @@ function clearFilters() {
                         </tbody>
                     </table>
                 </div>
-                <div v-else class="platform-domain-empty">
-                    <span class="platform-domain-empty-icon"><PlatformIcon name="globe" /></span>
-                    <h3>{{ hasFilters ? 'Tidak ada domain yang sesuai' : 'Belum Ada Data Pemeriksaan Domain' }}</h3>
-                    <p>{{ hasFilters ? 'Coba ubah pencarian atau filter untuk melihat data lain.' : 'Scheduler akan mengisi hasil pemeriksaan setiap lima menit.' }}</p>
-                    <button v-if="hasFilters" type="button" class="platform-domain-clear" @click="clearFilters">Tampilkan semua domain</button>
-                </div>
+                <PlatformState v-else-if="!loading && !requestError" :variant="hasFilters ? 'no-results' : 'empty'" :title="hasFilters ? 'Tidak ada domain yang sesuai' : 'Belum ada data pemeriksaan domain'" :message="hasFilters ? 'Ubah pencarian atau filter untuk melihat data lain.' : 'Hasil tersedia setelah scheduler menyimpan pemeriksaan domain.'"><template #action><button v-if="hasFilters" type="button" class="platform-domain-clear" @click="clearFilters">Tampilkan semua domain</button></template></PlatformState>
                 <div class="platform-panel-footer"><span>Menampilkan hasil ledger terbaru, maksimal 500 domain.</span><span>Status tanpa sample ditandai <strong>Belum ada data</strong>.</span></div>
             </section>
         </div>

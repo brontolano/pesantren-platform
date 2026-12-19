@@ -21,7 +21,7 @@
             <img
                 class="platform-login-logo"
                 src="{{ asset('assets/brand/pesantren-online-logo-primary.png') }}"
-                alt="Pesantren.online"
+                alt="pesantren.online"
                 width="2164"
                 height="727"
                 decoding="async"
@@ -40,13 +40,13 @@
         <section class="platform-login-content" aria-labelledby="platform-login-title">
             <header class="platform-login-heading">
                 <h1 id="platform-login-title" class="platform-login-title">{{ $isMfaChallenge ? 'Verifikasi akun' : 'Masuk ke platform' }}</h1>
-                <p class="platform-login-subtitle">{{ $isMfaChallenge ? $this->getSubheading() : 'Gunakan akun pengelola.' }}</p>
+                <p class="platform-login-subtitle">{{ $isMfaChallenge ? $this->getSubheading() : 'Akses khusus operator pusat yang berwenang.' }}</p>
             </header>
 
             @if ($isMfaChallenge)
                 {{ $this->content }}
             @else
-                <form method="post" wire:submit.prevent="authenticate" class="platform-login-form" novalidate>
+                <form method="post" wire:submit.prevent="authenticate" class="platform-login-form">
                     @csrf
 
                     <div class="platform-login-field">
@@ -64,7 +64,7 @@
                                 autocomplete="username"
                                 required
                                 class="platform-login-input"
-                                placeholder="nama@pesantren.id"
+                                placeholder="nama@pesantren.online"
                                 @error('data.email') aria-describedby="email-error" aria-invalid="true" @enderror
                             >
                         </div>
@@ -112,17 +112,6 @@
                     </div>
 
                     <div class="platform-login-options">
-                        <label class="platform-login-remember">
-                            <input
-                                type="checkbox"
-                                id="remember"
-                                name="remember"
-                                wire:model.defer="data.remember"
-                                class="platform-login-checkbox"
-                            >
-                            Ingat saya
-                        </label>
-
                         @if (filament()->hasPasswordReset())
                             <a href="{{ filament()->getRequestPasswordResetUrl() }}" class="platform-login-link">Lupa kata sandi?</a>
                         @endif
@@ -135,15 +124,16 @@
                         wire:target="authenticate"
                     >
                         <span wire:loading.remove wire:target="authenticate">Masuk</span>
-                        <span wire:loading wire:target="authenticate">Memproses…</span>
+                        <span wire:loading wire:target="authenticate" role="status" aria-live="polite" aria-atomic="true">Memproses…</span>
                     </button>
                 </form>
+                <p class="platform-login-subtitle">Verifikasi tambahan melalui email atau aplikasi autentikator wajib bagi operator pusat. Sesi berakhir setelah 30 menit tanpa aktivitas atau 8 jam sejak masuk. Jika Anda memakai aplikasi autentikator, simpan recovery code di tempat aman. Keluar dari sesi setelah selesai menggunakan perangkat bersama.</p>
             @endif
         </section>
 
         <footer class="platform-login-footer">
-            <span>&copy; {{ date('Y') }} Pesantren.online</span>
-            <a href="/kebijakan-privasi" class="platform-login-link">Kebijakan privasi</a>
+            <span>&copy; {{ date('Y') }} pesantren.online</span>
+            <a href="{{ route('legal.privacy') }}" class="platform-login-link">Kebijakan privasi</a>
         </footer>
     </main>
     </div>

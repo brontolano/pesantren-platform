@@ -1,0 +1,83 @@
+.platform-support-access-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 28px 0;
+    padding: 12px 16px;
+    border: 1px solid #e4c574;
+    border-radius: 13px;
+    color: #59440c;
+    background: #fff8e6;
+}
+.platform-support-access-banner > .platform-svg-icon { flex: 0 0 auto; width: 20px; height: 20px; }
+.platform-support-access-banner > div { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.platform-support-access-banner strong { font-size: 12px; }
+.platform-support-access-banner span { color: #77652f; font-size: 11px; overflow-wrap: anywhere; }
+.platform-support-access-banner a,
+.platform-support-access-banner button { min-height: 38px; padding: 8px 12px; border: 1px solid #d7ba66; border-radius: 9px; color: #59440c; background: #fffdf7; font: inherit; font-size: 11px; font-weight: 750; text-decoration: none; cursor: pointer; }
+.platform-support-access-banner button:disabled { opacity: .65; cursor: wait; }
+.platform-support-access-banner a:focus-visible,
+.platform-support-access-banner button:focus-visible { outline: 3px solid #176d52; outline-offset: 2px; }
+@media (max-width: 680px) {
+    .platform-support-access-banner { align-items: flex-start; flex-wrap: wrap; margin: 10px 12px 0; padding: 12px; }
+    .platform-support-access-banner > div { flex-basis: calc(100% - 36px); }
+    .platform-support-access-banner a { margin-left: 32px; }
+}
+
+.platform-support-access-page { display: grid; gap: 18px; }
+.platform-support-access-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.platform-support-access-heading h1 { margin: 4px 0 6px; color: #173b2b; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.04em; }
+.platform-support-access-heading p:last-child { margin: 0; color: #5f6f65; font-size: 12px; }
+.platform-support-access-notice { display: flex; align-items: flex-start; gap: 14px; padding: 18px; border: 1px solid #e4c574; border-radius: 14px; color: #59440c; background: #fff8e6; }
+.platform-support-access-notice > .platform-svg-icon { flex: 0 0 auto; width: 22px; height: 22px; }
+.platform-support-access-notice > div { min-width: 0; flex: 1; }
+.platform-support-access-notice h2 { margin: 0 0 6px; font-size: 14px; }
+.platform-support-access-notice p { margin: 4px 0; color: #77652f; font-size: 11px; line-height: 1.55; }
+.platform-support-access-notice .platform-support-access-justification { color: #59440c; }
+.platform-support-access-notice button { flex: 0 0 auto; min-height: 40px; padding: 8px 12px; border: 1px solid #d7ba66; border-radius: 9px; color: #59440c; background: #fffdf7; font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; }
+.platform-support-access-notice button:disabled { opacity: .65; cursor: wait; }
+.platform-support-access-notice button:focus-visible { outline: 3px solid #176d52; outline-offset: 2px; }
+.platform-support-access-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.platform-support-access-summary article, .platform-support-access-card { min-width: 0; padding: 18px; border: 1px solid #e6eee8; border-radius: 14px; background: #fff; box-shadow: 0 8px 24px rgba(18, 53, 36, .035); }
+.platform-support-access-summary article { display: grid; align-content: start; gap: 7px; }
+.platform-support-access-summary span, .platform-support-access-summary small { color: #5f6f65; font-size: 10px; line-height: 1.45; }
+.platform-support-access-summary strong { overflow-wrap: anywhere; color: #173b2b; font-size: 17px; }
+.platform-support-access-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.platform-support-access-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.platform-support-access-card-heading h2 { margin: 3px 0 0; color: #173b2b; font-size: 17px; letter-spacing: -.025em; }
+.platform-support-access-card-heading .platform-svg-icon { width: 19px; height: 19px; color: #176d52; }
+.platform-support-access-domain-list, .platform-support-access-delivery-list { display: grid; gap: 10px; }
+.platform-support-access-domain-list > div, .platform-support-access-delivery-list > div { display: grid; gap: 4px; padding: 11px 0; border-top: 1px solid #edf2ee; }
+.platform-support-access-domain-list strong, .platform-support-access-delivery-list strong, .platform-support-access-module-list strong { overflow-wrap: anywhere; color: #294a39; font-size: 11px; }
+.platform-support-access-domain-list span, .platform-support-access-delivery-list span, .platform-support-access-domain-list small, .platform-support-access-delivery-list small, .platform-support-access-module-list span { color: #5f6f65; font-size: 10px; line-height: 1.45; }
+.platform-support-access-delivery-list ul { display: flex; flex-wrap: wrap; gap: 7px 14px; margin: 2px 0; padding: 0; list-style: none; color: #294a39; font-size: 10px; }
+.platform-support-access-metrics { display: grid; gap: 0; margin: 0; }
+.platform-support-access-metrics > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-top: 1px solid #edf2ee; }
+.platform-support-access-metrics dt { color: #5f6f65; font-size: 10px; }
+.platform-support-access-metrics dd { margin: 0; color: #294a39; font-size: 10px; font-weight: 750; text-align: right; overflow-wrap: anywhere; }
+.platform-support-access-module-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.platform-support-access-module-list li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid #edf2ee; }
+.platform-support-access-empty { margin: 12px 0 0; color: #5f6f65; font-size: 10px; line-height: 1.5; }
+.platform-tenant-support-access { display: grid; gap: 12px; margin: 0 0 18px; padding: 20px; border: 1px solid #dfece2; border-radius: 14px; background: #fbfefb; }
+.platform-tenant-support-access h2 { margin: 3px 0 6px; color: #173b2b; font-size: 17px; }
+.platform-tenant-support-access > div:first-child > p:last-child { max-width: 760px; margin: 0; color: #5f6f65; font-size: 11px; line-height: 1.55; }
+.platform-tenant-support-access-active { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: #41594b; font-size: 11px; }
+.platform-tenant-support-access-form { display: grid; gap: 8px; max-width: 640px; }
+.platform-tenant-support-access-form label { margin-top: 5px; color: #294a39; font-size: 11px; font-weight: 750; }
+.platform-tenant-support-access-form select, .platform-tenant-support-access-form textarea, .platform-tenant-support-access-form input[type="password"] { width: 100%; min-height: 42px; padding: 10px 12px; border: 1px solid #cbd9cf; border-radius: 9px; color: #173b2b; background: #fff; font: inherit; font-size: 12px; }
+.platform-tenant-support-access-form textarea { min-height: 82px; resize: vertical; }
+.platform-tenant-support-access-form select:focus-visible, .platform-tenant-support-access-form textarea:focus-visible, .platform-tenant-support-access-form input[type="password"]:focus-visible { outline: 3px solid #176d52; outline-offset: 2px; }
+.platform-tenant-support-access-form small { color: #5f6f65; font-size: 10px; line-height: 1.45; }
+.platform-tenant-support-access-form .platform-field-error { color: #9a392b; font-weight: 650; }
+.platform-tenant-support-access-form button { justify-self: start; display: inline-flex; align-items: center; gap: 7px; margin-top: 5px; }
+@media (max-width: 1000px) { .platform-support-access-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) {
+    .platform-support-access-heading { align-items: flex-start; flex-direction: column; }
+    .platform-support-access-notice { flex-wrap: wrap; padding: 14px; }
+    .platform-support-access-notice > div { flex-basis: calc(100% - 38px); }
+    .platform-support-access-notice button { margin-left: 36px; }
+    .platform-support-access-summary, .platform-support-access-grid { grid-template-columns: 1fr; }
+    .platform-support-access-summary article, .platform-support-access-card { padding: 15px; }
+    .platform-support-access-module-list li { flex-direction: column; gap: 4px; }
+    .platform-tenant-support-access { padding: 16px; }
+}

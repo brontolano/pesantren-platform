@@ -18,6 +18,7 @@ const quotaGb = ref(props.setting.quota_gb);
 const isSaving = ref(false);
 const localError = ref('');
 const usagePercent = computed(() => props.setting.usage_percent === null ? 0 : props.setting.usage_percent);
+const quotaError = computed(() => localError.value || page.props.errors?.quota_gb || '');
 
 function save() {
     if (isSaving.value) return;
@@ -72,8 +73,8 @@ function save() {
                 <div class="platform-panel-header"><div><p class="platform-eyebrow">Tier storage</p><h2 id="media-settings-form-title">Perbarui kuota pusat</h2><p>Nilai ini mengubah batas aplikasi saja. Upgrade server dan penambahan kapasitas harus disetujui serta dikerjakan melalui SOP kantor.</p></div></div>
                 <form @submit.prevent="save">
                     <label for="central-media-quota">Kuota media pusat (GB)<span class="platform-required">*</span></label>
-                    <div class="platform-media-settings-input-row"><input id="central-media-quota" v-model.number="quotaGb" type="number" min="1" max="100000" step="1" inputmode="numeric" required /><span>GB</span><button class="platform-primary-button" type="submit" :disabled="isSaving">{{ isSaving ? 'Menyimpan…' : 'Simpan kuota' }}</button></div>
-                    <p v-if="localError || page.props.errors?.quota_gb" class="platform-media-settings-error" role="alert">{{ localError || page.props.errors.quota_gb }}</p>
+                    <div class="platform-media-settings-input-row"><input id="central-media-quota" v-model.number="quotaGb" type="number" min="1" max="100000" step="1" inputmode="numeric" required :aria-invalid="Boolean(quotaError)" :aria-describedby="quotaError ? 'central-media-quota-error' : undefined" /><span>GB</span><button class="platform-primary-button" type="submit" :disabled="isSaving">{{ isSaving ? 'Menyimpan…' : 'Simpan kuota' }}</button></div>
+                    <p v-if="quotaError" id="central-media-quota-error" class="platform-media-settings-error" role="alert">{{ quotaError }}</p>
                     <p class="platform-media-settings-help"><PlatformIcon name="info" />Kapasitas penuh tidak memaksa upgrade otomatis. Sistem menolak upload yang melewati batas dan menampilkan arahan pengajuan upgrade tier.</p>
                 </form>
             </section>
