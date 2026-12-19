@@ -38,8 +38,6 @@ export default defineConfig({
                 "resources/css/platform-incidents.css",
                 "resources/css/platform-customer-service.css",
                 "resources/css/platform-response-statistics.css",
-                "resources/css/landing-v3.css",
-                "resources/js/landing-v3.js",
                 "resources/css/filament/pesantren/theme.css",
                 "resources/css/filament/pesantren/auth-login.css",
                 // Tema EKSTERNAL (multi-build): tiap tema = build CSS terpisah,

@@ -102,7 +102,7 @@ Paket ikon tematik berisi 300 ikon dalam enam tema dan tersedia di `brand-assets
 
 ### Mascot modul
 
-Setiap modul pada `ModuleRegistrySeeder::CATALOG` memiliki mascot di `public/assets/brand/icons/modules/`. Mascot memakai rangka brand yang sama dengan simbol fungsi di tengah. Gunakan `docs/brand/BRAND-MODULE-MASCOTS.md` untuk pemetaan key, format, dan aturan perubahan.
+Situs memakai mascot modul yang sudah live di `public/assets/brand/mascot-<key>.png`. Halaman `/brand` mengambil label dan path dari `public/assets/brand/mascot-manifest.json`. Gunakan `docs/brand/BRAND-MODULE-MASCOTS.md` untuk aturan penggunaan.
 
 ## 6. Ilustrasi dan imagery
 
@@ -126,7 +126,7 @@ pesantren.online berbicara dengan jelas, hangat, tenang, dan membantu. Gunakan b
 
 **Tagline kerja:** Ruang kerja digital untuk lembaga yang terus bertumbuh.
 
-**Status penerapan:** Token warna, Plus Jakarta Sans, Tabler Icons, logo resmi, header/footer publik, landing page, halaman platform, halaman modul, blog, kontak, registrasi, legal, dan `/brand` telah diarahkan ke sistem ini. Halaman `/v3` tetap merupakan preview legacy dengan stylesheet terpisah dan bukan acuan production.
+**Status penerapan:** Token warna, Plus Jakarta Sans, Tabler Icons, logo resmi, header/footer publik, landing page, halaman platform, halaman modul, blog, kontak, registrasi, legal, dan `/brand` telah diarahkan ke sistem ini. `/v3` dipensiunkan dengan redirect permanen ke `/`; perubahan source menerapkannya setelah rilis.
 
 ## 9. Penerapan digital
 

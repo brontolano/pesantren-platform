@@ -54,7 +54,7 @@ Untuk lembaga terdaftar: tiket dukungan, WhatsApp, atau janji temu langsung.
 
 Konteks ini sudah diterapkan pada halaman publik production yang memakai `public-home.css`: landing page, header/footer, halaman platform, eksplorasi platform, halaman modul, tentang, kontak, blog, registrasi, legal, dan `/brand`. Token visual memakai Emerald, Deep Teal, Knowledge Gold, Warm Ivory, Ink Navy, dan Mist. Tipografi publik memakai Plus Jakarta Sans dan ikon UI memakai Tabler Icons.
 
-`/v3` tetap tersedia sebagai preview legacy. Halaman itu tidak menjadi sumber desain production dan tidak boleh dipakai sebagai acuan baru tanpa keputusan pembaruan terpisah.
+`/v3` dipensiunkan dengan redirect permanen ke `/`; perubahan source menerapkannya setelah rilis. Preview tersebut bukan lagi acuan desain production.
 
 ## Status klaim
 

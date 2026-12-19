@@ -12,6 +12,7 @@
     <meta property="og:url" content="{{ route('public.blog.index') }}">
     <meta property="og:title" content="Blog · pesantren.online">
     <meta property="og:description" content="Catatan, pembaruan, dan wawasan dari pesantren.online.">
+    <meta property="og:image" content="{{ asset('images/landing/hero-workspace-social.jpg') }}">
     @include('partials.public-structured-data', ['name' => 'Blog · pesantren.online', 'description' => 'Catatan, pembaruan, dan wawasan dari pesantren.online.', 'url' => route('public.blog.index')])
     @vite(['resources/css/public-home.css'])
     <style>
@@ -98,7 +99,7 @@
                                 @endif
                                 <p class="central-blog-meta">{{ $article->published_at?->translatedFormat('d F Y') }}</p>
                                 <h2><a href="{{ route('public.blog.show', $article->slug) }}">{{ $article->title }}</a></h2>
-                                <p>{{ $article->excerpt ?: \Illuminate\Support\Str::limit($article->content, 160) }}</p>
+                                <p>{{ $article->excerpt ?: \Illuminate\Support\Str::limit(\Illuminate\Support\Str::squish(strip_tags($article->content)), 160) }}</p>
                             </div>
                         </article>
                     @endforeach

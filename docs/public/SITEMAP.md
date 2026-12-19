@@ -1,6 +1,6 @@
 # Sitemap Pesantren.online
 
-Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `tenancy.central_domains`. Sitemap berisi 31 URL pusat tetap di bawah ini dan URL artikel pusat yang berstatus terbit.
+Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `tenancy.central_domains`. Sitemap berisi 30 URL pusat tetap di bawah ini dan URL artikel pusat yang berstatus terbit.
 
 ## Halaman utama
 
@@ -39,7 +39,6 @@ Sitemap publik pusat tersedia otomatis di `/sitemap.xml` ketika host termasuk `t
 
 ## Konten
 
-- `/chat`
 - `/blog`
 - `/blog/{slug}` untuk artikel pusat yang sudah terbit
 

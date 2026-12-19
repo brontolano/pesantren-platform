@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Chat AI | pesantren.online</title>
     <meta name="description" content="Tanyakan layanan, modul, atau konsultasi melalui chat AI pesantren.online.">
+    <meta name="robots" content="{{ config('ai.central_chat.enabled', false) ? 'index, follow' : 'noindex, nofollow' }}">
+    <link rel="canonical" href="{{ route('public.chat.central.full') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ route('public.chat.central.full') }}">
+    <meta property="og:title" content="Chat AI | pesantren.online">
+    <meta property="og:description" content="Tanyakan layanan, modul, atau konsultasi melalui chat AI pesantren.online.">
+    <meta property="og:image" content="{{ asset('images/landing/hero-workspace-social.jpg') }}">
+    @include('partials.public-structured-data', ['name' => 'Chat AI · pesantren.online', 'description' => 'Tanyakan layanan, modul, atau konsultasi melalui chat AI pesantren.online.', 'url' => route('public.chat.central.full')])
     @vite(['resources/css/public-home.css'])
     <style>
         .central-chat-page{width:min(900px,calc(100% - 32px));margin:0 auto;padding:4rem 0 5rem}

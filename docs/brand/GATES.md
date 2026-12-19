@@ -1,17 +1,17 @@
 # Gates: raster icon system
 
-OWNS: public/assets/brand/icons/300/png/**, public/assets/brand/icons/modules/**, resources/views/brand/index.blade.php, tools/crop-theme-sheet.py, docs/brand/BRAND-MODULE-MASCOTS.md
+OWNS: public/assets/brand/icons/300/png/**, public/assets/brand/mascot-manifest.json, resources/views/brand/index.blade.php, tools/crop-theme-sheet.py, docs/brand/BRAND-MODULE-MASCOTS.md
 
-Scope: production PNG icon themes and mascot module assets are present and the brand page references raster theme icons.
+Scope: production PNG icon themes and live mascot assets are present and the brand page references them.
 
 - [x] G1: six theme directories each contain 50 PNG icons
   CHECK: node -e "const fs=require('fs'); const p='public/assets/brand/icons/300/png/256'; const themes=fs.readdirSync(p).filter(x=>fs.statSync(p+'/'+x).isDirectory()); if(themes.length!==6) process.exit(1); for(const t of themes){const n=fs.readdirSync(p+'/'+t).filter(x=>x.endsWith('.png')).length; if(n<50) process.exit(1)} console.log('theme PNG verification passed')"
   EXPECT: theme PNG verification passed
   EVIDENCE: automatic-evidence=v1; definition-sha256=e2d7fea1ce027836b48948b714336d701339fac16e1034fe37e53b70fc3259dd; exit=0; EXPECT=matched; output-sha256=8dd6e432caf9fbb4e51ddf2654d1ce54469a4b0a15d86cb68cc13f5db9026782; output-bytes=30; shell=C:\WINDOWS\system32\cmd.exe; cwd=C:\Users\User\Downloads\__AI AUTO\GitHub_Brontolano\pesantren-platform; path=7238db398fb9/43 entries
 
-- [ ] G2: module mascot PNG set and brand page raster references are valid
-  CHECK: node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('public/assets/brand/icons/modules/manifest.json')); if(m.length!==22) process.exit(1); for(const x of m){if(!fs.existsSync('public/assets/brand/icons/modules/'+x.key+'.png')) process.exit(1)} const v=fs.readFileSync('resources/views/brand/index.blade.php','utf8'); if(!v.includes('assets/brand/icons/300/png/256/')) process.exit(1); console.log('raster integration verification passed')"
-  EXPECT: raster integration verification passed
+- [ ] G2: brand mascot manifest resolves to the existing live PNG set
+  CHECK: node -e "const fs=require('fs'); const m=JSON.parse(fs.readFileSync('public/assets/brand/mascot-manifest.json')); if(m.length!==22) process.exit(1); for(const x of m){if(!x.src.startsWith('assets/brand/mascot-')||!fs.existsSync('public/'+x.src)) process.exit(1)} const v=fs.readFileSync('resources/views/brand/index.blade.php','utf8'); if(!v.includes('mascot-manifest.json')||!v.includes('asset($mascot[\'src\'])')) process.exit(1); console.log('live mascot verification passed')"
+  EXPECT: live mascot verification passed
   EVIDENCE: pending
 
 - [x] G3: brand route responds successfully

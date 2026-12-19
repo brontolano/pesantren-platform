@@ -110,7 +110,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $module['description'] }}">
     <meta name="robots" content="index, follow">
-    @php($moduleCanonicalUrl = route('public.module.catalog.'.$slug))
+    @php($moduleCanonicalUrl = route('public.module.'.$slug))
     <link rel="canonical" href="{{ $moduleCanonicalUrl }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ $moduleCanonicalUrl }}">
@@ -231,7 +231,7 @@
 <section class="module-sections" aria-label="Informasi {{ $module['label'] }}">
     <nav class="module-switcher" aria-label="Modul lain">
         @foreach($moduleKeys as $key)
-            <a href="{{ url('/modul/'.$key) }}" @if($key === $slug) aria-current="page" @endif>{{ $modules[$key]['label'] }}</a>
+            <a href="{{ route('public.module.'.$key) }}" @if($key === $slug) aria-current="page" @endif>{{ $modules[$key]['label'] }}</a>
         @endforeach
     </nav>
     <article class="module-detail" aria-labelledby="module-detail-title">
@@ -287,7 +287,7 @@
                     <ul class="module-related-list">
                         @foreach($moduleRelatedKeys as $relatedKey)
                             @if(isset($modules[$relatedKey]))
-                                <li><a href="{{ url('/modul/'.$relatedKey) }}"><strong>{{ $modules[$relatedKey]['label'] }}</strong><span>Lihat hubungan kerja dan kesiapan modul →</span></a></li>
+                                <li><a href="{{ route('public.module.'.$relatedKey) }}"><strong>{{ $modules[$relatedKey]['label'] }}</strong><span>Lihat hubungan kerja dan kesiapan modul →</span></a></li>
                             @endif
                         @endforeach
                     </ul>

@@ -113,6 +113,13 @@ class PublicPlatformLeadTest extends TestCase
         }
     }
 
+    public function test_live_legacy_v3_route_redirects_permanently_to_home(): void
+    {
+        $this->get('/v3')
+            ->assertStatus(301)
+            ->assertRedirect(url('/'));
+    }
+
     public function test_tenant_get_daftar_never_renders_the_platform_lead_form(): void
     {
         $tenant = $this->createRuntimeTenant('route-boundary', 'Tenant Route', 'route-boundary.localhost');
@@ -134,6 +141,7 @@ class PublicPlatformLeadTest extends TestCase
         $response->assertOk();
         $response->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
         $response->assertSee('/keamanan-privasi', false);
+        $response->assertDontSee('<loc>'.url('/chat').'</loc>', false);
         foreach (PublicModulePaths::SLUGS as $modulePath) {
             $canonicalPath = PublicModulePaths::canonicalPath($modulePath);
             $response->assertSee('<loc>'.url($canonicalPath).'</loc>', false);
@@ -176,6 +184,16 @@ class PublicPlatformLeadTest extends TestCase
                     ->assertStatus(301)
                     ->assertRedirect(url($canonicalPath));
             }
+        }
+
+        $modulePage = $this->get('/core')->assertOk();
+        $explorePage = $this->get('/jelajahi-platform')->assertOk();
+
+        foreach (PublicModulePaths::SLUGS as $modulePath) {
+            $canonicalLink = 'href="'.url(PublicModulePaths::canonicalPath($modulePath)).'"';
+
+            $modulePage->assertSee($canonicalLink, false);
+            $explorePage->assertSee($canonicalLink, false);
         }
     }
 

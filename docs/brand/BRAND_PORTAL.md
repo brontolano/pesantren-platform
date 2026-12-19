@@ -6,7 +6,7 @@ Gunakan `docs/brand/BRAND-CONTEXT.md` sebagai acuan positioning, audiens, arsite
 
 Brand production memakai `pesantren.online` sebagai nama resmi. Fokus utamanya pesantren, dengan cakupan terbuka untuk lembaga Islam dan sosial yang memiliki kebutuhan kerja serupa. Pesan utama menjual manfaat dan pendampingan, bukan daftar fitur.
 
-Seluruh halaman publik production yang memakai header/footer bersama menggunakan token brand, Plus Jakarta Sans, dan Tabler Icons. `/v3` hanya preview legacy dan tidak menjadi sumber desain production.
+Seluruh halaman publik production yang memakai header/footer bersama menggunakan token brand, Plus Jakarta Sans, dan Tabler Icons. Keputusan produk memensiunkan `/v3` dengan redirect permanen ke `/`; perubahan source menerapkannya setelah rilis.
 
 This package is organized like a public brand portal: each brand element has an approved asset, a usage rule, and a clear handoff for designers and developers.
 
@@ -33,7 +33,8 @@ This package is organized like a public brand portal: each brand element has an 
 | `docs/brand/BRAND_GUIDELINES.md` | Full rules and brand system |
 | `docs/brand/BRAND-ICON-SYSTEM.md` | Thematic icon rules and reuse contract |
 | `brand-assets/ikon-tematik-pesantren-online-300/` | 300 production icons, previews, and UGC style reference |
-| `public/assets/brand/icons/modules/` | Registry-keyed module mascot SVG and PNG assets |
+| `public/assets/brand/mascot-<key>.png` | Live module mascots used across the website |
+| `public/assets/brand/mascot-manifest.json` | Labels and paths for the `/brand` mascot gallery |
 
 ## Digital implementation
 

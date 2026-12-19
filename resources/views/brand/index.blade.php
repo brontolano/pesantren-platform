@@ -5,17 +5,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Panduan brand — pesantren.online</title>
+    <meta name="description" content="Panduan penggunaan identitas visual dan aset brand resmi pesantren.online.">
+    <link rel="canonical" href="{{ route('brand.guidelines') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ route('brand.guidelines') }}">
+    <meta property="og:title" content="Panduan brand — pesantren.online">
+    <meta property="og:description" content="Panduan penggunaan identitas visual dan aset brand resmi pesantren.online.">
+    <meta property="og:image" content="{{ asset('images/landing/hero-workspace-social.jpg') }}">
+    @include('partials.public-structured-data', ['name' => 'Panduan brand · pesantren.online', 'description' => 'Panduan penggunaan identitas visual dan aset brand resmi pesantren.online.', 'url' => route('brand.guidelines')])
     @vite(['resources/css/public-home.css'])
     @php
-        $moduleManifestPath = public_path('assets/brand/icons/modules/manifest.json');
-        $moduleManifest = is_file($moduleManifestPath)
-            ? (json_decode(file_get_contents($moduleManifestPath), true) ?: [])
-            : [];
-        $moduleMascots = collect($moduleManifest)
-            ->filter(fn (array $item): bool => ! empty($item['key'])
-                && is_file(public_path('assets/brand/icons/modules/'.$item['key'].'.png')))
-            ->values();
-
         $iconManifestPath = public_path('assets/brand/icons/300/manifest.json');
         $iconManifest = is_file($iconManifestPath)
             ? (json_decode(file_get_contents($iconManifestPath), true) ?: [])
@@ -53,8 +52,9 @@
     @endphp
 </head>
 <body class="site-public">
+<a class="skip-link" href="#main">Lewati ke isi utama</a>
 @include('partials.public-header')
-<main class="brand-page"><article class="brand-document brand-document--full">
+<main id="main" class="brand-page" tabindex="-1"><article class="brand-document brand-document--full">
     <header class="brand-hero">
         <p class="brand-eyebrow">Identitas pesantren.online</p>
         <h1>Panduan brand untuk komunikasi yang utuh.</h1>
@@ -87,16 +87,15 @@
     <p>Maskot resmi dipakai sebelum dokumentasi icon. Key harus mengikuti registry modul.</p>
     <div class="module-mascot-grid module-mascot-grid--featured">
         @php
-            $manifestPath = public_path('assets/brand/icons/modules/manifest.json');
+            $manifestPath = public_path('assets/brand/mascot-manifest.json');
             $allMascots = is_file($manifestPath)
                 ? (json_decode(file_get_contents($manifestPath), true) ?: [])
                 : [];
-            // Add main khadim mascot at the beginning
-            array_unshift($allMascots, ['key' => 'khadim', 'label' => 'Maskot utama']);
+            array_unshift($allMascots, ['key' => 'khadim', 'label' => 'Maskot utama', 'src' => 'assets/brand/mascot-khadim.png']);
         @endphp
         @foreach ($allMascots as $mascot)
             <div class="module-mascot-item">
-                <img src="{{ asset('assets/brand/mascot-'.$mascot['key'].'.png') }}" alt="Maskot {{ $mascot['label'] }}" loading="lazy">
+                <img src="{{ asset($mascot['src']) }}" alt="Maskot {{ $mascot['label'] }}" loading="lazy">
                 <span class="mascot-key">{{ $mascot['key'] }}</span>
             </div>
         @endforeach

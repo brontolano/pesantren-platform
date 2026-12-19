@@ -1,0 +1,112 @@
+[
+  {
+    "key": "core",
+    "label": "Inti Sistem",
+    "src": "assets/brand/mascot-core.png"
+  },
+  {
+    "key": "kesantrian",
+    "label": "Kesantrian",
+    "src": "assets/brand/mascot-kesantrian.png"
+  },
+  {
+    "key": "keuangan",
+    "label": "Keuangan",
+    "src": "assets/brand/mascot-keuangan.png"
+  },
+  {
+    "key": "notifikasi",
+    "label": "Notifikasi WA",
+    "src": "assets/brand/mascot-notifikasi.png"
+  },
+  {
+    "key": "cms",
+    "label": "Website & CMS",
+    "src": "assets/brand/mascot-cms.png"
+  },
+  {
+    "key": "ppdb",
+    "label": "PPDB",
+    "src": "assets/brand/mascot-ppdb.png"
+  },
+  {
+    "key": "portal_wali",
+    "label": "Portal Wali",
+    "src": "assets/brand/mascot-portal_wali.png"
+  },
+  {
+    "key": "ledger",
+    "label": "Buku Besar (Akuntansi)",
+    "src": "assets/brand/mascot-ledger.png"
+  },
+  {
+    "key": "pajak",
+    "label": "Pajak",
+    "src": "assets/brand/mascot-pajak.png"
+  },
+  {
+    "key": "payroll",
+    "label": "Payroll",
+    "src": "assets/brand/mascot-payroll.png"
+  },
+  {
+    "key": "pembiayaan",
+    "label": "Pembiayaan",
+    "src": "assets/brand/mascot-pembiayaan.png"
+  },
+  {
+    "key": "pengadaan",
+    "label": "Pengadaan",
+    "src": "assets/brand/mascot-pengadaan.png"
+  },
+  {
+    "key": "akademik",
+    "label": "Akademik",
+    "src": "assets/brand/mascot-akademik.png"
+  },
+  {
+    "key": "asrama",
+    "label": "Asrama",
+    "src": "assets/brand/mascot-asrama.png"
+  },
+  {
+    "key": "tahfidz",
+    "label": "Tahfidz",
+    "src": "assets/brand/mascot-tahfidz.png"
+  },
+  {
+    "key": "kesehatan",
+    "label": "Kesehatan & Konseling",
+    "src": "assets/brand/mascot-kesehatan.png"
+  },
+  {
+    "key": "kegiatan",
+    "label": "Kegiatan & Perizinan",
+    "src": "assets/brand/mascot-kegiatan.png"
+  },
+  {
+    "key": "mutu",
+    "label": "Mutu / SYAMIL",
+    "src": "assets/brand/mascot-mutu.png"
+  },
+  {
+    "key": "crm",
+    "label": "CRM & Penawaran",
+    "src": "assets/brand/mascot-crm.png"
+  },
+  {
+    "key": "koperasi",
+    "label": "Koperasi / POS",
+    "src": "assets/brand/mascot-koperasi.png"
+  },
+  {
+    "key": "file_storage",
+    "label": "File Storage",
+    "src": "assets/brand/mascot-file_storage.png"
+  },
+  {
+    "key": "ai",
+    "label": "AI Khadim Digital",
+    "src": "assets/brand/mascot-ai.png"
+  }
+]

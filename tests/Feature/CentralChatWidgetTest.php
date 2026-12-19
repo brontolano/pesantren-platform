@@ -59,7 +59,7 @@ class CentralChatWidgetTest extends TestCase
             ->assertSee('data-chat-mascot-status')
             ->assertSee('data-chat-typing')
             ->assertSee('data-greeting=')
-            ->assertSee('Daftar lembaga')
+            ->assertSee('Konsultasikan kebutuhan')
             ->assertSee('Lanjut bersama AI')
             ->assertSee('href="http://'.$host.'/daftar"', false)
             ->assertSee('/chat/central/session')

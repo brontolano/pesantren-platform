@@ -6,12 +6,12 @@
     <title>Tentang · pesantren.online</title>
     <meta name="description" content="Mengenal pesantren.online, platform dan pendamping digital untuk pesantren serta lembaga Islam dan sosial.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ route('public.about') }}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ route('public.about') }}">
     <meta property="og:title" content="Tentang · pesantren.online">
     <meta property="og:description" content="Mengenal pesantren.online, platform dan pendamping digital untuk pesantren serta lembaga Islam dan sosial.">
-    @include('partials.public-structured-data', ['name' => 'Tentang · pesantren.online', 'description' => 'Mengenal pesantren.online, platform dan pendamping digital untuk pesantren serta lembaga Islam dan sosial.', 'url' => url()->current()])
+    @include('partials.public-structured-data', ['name' => 'Tentang · pesantren.online', 'description' => 'Mengenal pesantren.online, platform dan pendamping digital untuk pesantren serta lembaga Islam dan sosial.', 'url' => route('public.about')])
     @vite(['resources/css/public-home.css'])
     <style>
         .about-page{max-width:1120px;margin:auto;padding:clamp(52px,8vw,104px) 20px 80px}.about-hero{max-width:820px}.about-kicker{display:flex;align-items:center;gap:12px;color:var(--gold);font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}.about-kicker i{font-size:2rem;color:var(--emerald)}.about-hero h1{font-family:var(--display);font-size:clamp(2.6rem,6.4vw,5.4rem);line-height:1;letter-spacing:-.045em;margin:22px 0}.about-hero p{font-size:clamp(1.08rem,2vw,1.3rem);color:var(--muted);max-width:680px}.about-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}.about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:58px}.about-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 35px rgba(16,42,34,.05)}.about-card i{font-size:2.25rem;color:var(--emerald)}.about-card h2{font-family:var(--display);font-size:1.2rem;margin:18px 0 8px}.about-card p{margin:0;color:var(--muted)}.about-cta{margin-top:70px;padding:32px;border-radius:24px;background:var(--cream);display:flex;align-items:center;justify-content:space-between;gap:22px}.about-cta h2{font-family:var(--display);margin:0;font-size:clamp(1.6rem,3vw,2.4rem)}.about-cta p{margin:8px 0 0;color:var(--muted)}.about-button{display:inline-flex;align-items:center;gap:10px;background:var(--emerald);color:#fff;padding:14px 18px;border-radius:10px;text-decoration:none;font-weight:800;white-space:nowrap}.about-button.secondary{background:var(--cream);color:var(--ink)}.about-button i{font-size:1.2rem}@media(max-width:760px){.about-grid{grid-template-columns:1fr}.about-cta{display:block}.about-button{margin-top:16px}}

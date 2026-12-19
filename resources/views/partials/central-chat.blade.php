@@ -46,7 +46,7 @@
             </header>
             <p class="central-chat-boundary">Jawaban berasal dari pengetahuan publik platform. Jangan kirim data santri atau rahasia lembaga. @if (! $centralChatFullPage)<a href="{{ route('public.chat.central.full') }}">Buka halaman penuh</a>@endif</p>
             <nav class="central-chat-quick-actions" aria-label="Pilihan bantuan">
-                <a class="central-chat-cta central-chat-cta-primary" href="{{ route('public.register') }}">Daftar lembaga</a>
+                <a class="central-chat-cta central-chat-cta-primary" href="{{ route('public.register') }}">Konsultasikan kebutuhan</a>
                 <button class="central-chat-cta central-chat-cta-secondary" type="button" data-chat-continue>Lanjut bersama AI</button>
             </nav>
             <div class="central-chat-messages" data-chat-messages aria-live="polite" aria-label="Percakapan">

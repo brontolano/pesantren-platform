@@ -611,7 +611,7 @@ Route::get('/gedung', function () {
 
 // Pertahankan tautan lama ke halaman pratinjau /v2.
 Route::get('/v2', fn () => redirect('/', 301))->name('home.v2-legacy');
-Route::get('/v3', fn () => view('landing-v3'))->name('home.v3-preview');
+Route::redirect('/v3', '/', 301)->name('home.v3-retired');
 
 // robots.txt & sitemap.xml — tenant-aware (host dinamis) untuk indeksasi mesin pencari.
 Route::get('/robots.txt', function () {
@@ -633,7 +633,7 @@ Route::get('/sitemap.xml', function () {
     $urls = [
         '/',
         '/jelajahi-platform', '/tentang', '/kontak', '/keamanan-privasi',
-        '/daftar', '/brand', '/chat',
+        '/daftar', '/brand',
         '/blog',
     ];
     $urls = array_merge($urls, PublicModulePaths::canonicalPaths());

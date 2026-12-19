@@ -21,7 +21,6 @@ PUBLIC_ROUTES = [
     "/privasi",
     "/ketentuan",
     "/daftar",
-    "/v3",
     *[f"/modul/{module}" for module in MODULES],
 ]
 VIEWPORTS = [(1440, 900), (390, 844)]
@@ -58,18 +57,6 @@ def main() -> int:
                 page.wait_for_timeout(900)
                 widget = page.locator("[data-central-chat]")
                 is_full_page = route == "/chat"
-                expects_widget = route != "/v3"
-
-                if not expects_widget:
-                    results.append({
-                        "route": route,
-                        "viewport": f"{width}x{height}",
-                        "status": "pass" if widget.count() == 0 and not console_errors else "fail",
-                        "widget_count": widget.count(),
-                        "console_errors": console_errors[:3],
-                    })
-                    continue
-
                 if widget.count() != 1:
                     results.append({
                         "route": route,
