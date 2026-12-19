@@ -72,7 +72,7 @@ Lalu buka domainnya + login panel dengan kredensial admin dari Langkah 1. Pastik
 
 ## Langkah 6 — (Opsional) Impor data awal
 
-Santri, wali, asrama, saldo tabungan dll bisa diimpor via fitur **Import** di tiap modul (Excel). Lihat [`PANDUAN-IMPORT-SANTRI.md`](PANDUAN-IMPORT-SANTRI.md) & [`PANDUAN-IMPORT-EXPORT-CETAK.md`](PANDUAN-IMPORT-EXPORT-CETAK.md).
+Santri, wali, asrama, saldo tabungan dll bisa diimpor via fitur **Import** di tiap modul (Excel). Panduan terpisah `PANDUAN-IMPORT-SANTRI.md` dan `PANDUAN-IMPORT-EXPORT-CETAK.md` belum tersedia di repository ini.
 
 ---
 

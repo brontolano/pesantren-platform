@@ -257,7 +257,7 @@ Pemeriksaan setelah resolusi: Broadcast **8 test**, renderer central embed **6 t
 - Collector token tenant sekarang membedakan token AI pusat dan AI mandiri berdasarkan sumber AI aktif per mitra. Detail modul tenant menampilkan tanggal aktivasi bila tersedia.
 - Bukti: target dashboard **4 test / 42 assertion lulus**, akses operator pusat **1 / 8**, insiden **1 / 7**, telemetry **1 / 9**, build Vite **802 module transformed**, browser smoke authenticated desktop + 390px lulus dengan `console_errors=[]` dan `page_errors=[]`.
 - Hardening lanjutan menambahkan `EnsureCentralPlatformHost` pada panel Filament pusat; request `/platform/login` dari host tenant kini 404. Tabel mitra mengelompokkan kendala menjadi Domain & Website, Tiket Sistem, dan Pendampingan serta menampilkan waktu pemeriksaan terakhir. Regresi console penuh terbaru lulus **24 test / 159 assertion**.
-- Handoff lengkap berada di [`docs/development/TEAM-CONTEXT.md`](docs/development/TEAM-CONTEXT.md). Compose production config belum dapat diverifikasi karena environment deployment lokal tidak lengkap; VPS, Asy-Syifaa, tenant lama, commit, push, dan deploy tidak disentuh.
+- Handoff lengkap berada di [`docs/development/TEAM-CONTEXT.md`](../TEAM-CONTEXT.md). Compose production config belum dapat diverifikasi karena environment deployment lokal tidak lengkap; VPS, Asy-Syifaa, tenant lama, commit, push, dan deploy tidak disentuh.
 
 ## 2026-12-13 — Loop audit tenancy, CSRF, dan fixture PostgreSQL — ISO-01/CHAT-01/REG-01
 

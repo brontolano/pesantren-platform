@@ -59,4 +59,4 @@ Gunakan [panduan pemeriksaan lokal](docs/operations/LOCAL-TESTING.md) untuk pras
 
 Workflow lint dan test berjalan pada push serta pull request ke main. Produksi mengikuti origin/main melalui cron VPS sekitar setiap lima menit. Workflow [deploy.yml](.github/workflows/deploy.yml) hanya menyediakan pemicu manual; push ke main tidak memulai deploy GitHub Actions.
 
-Sebelum rilis, ikuti [catatan deployment VPS](docs/DEPLOY-VPS.md) dan persyaratan rilis di [AGENTS.md](AGENTS.md).
+Sebelum rilis, ikuti [catatan deployment VPS](docs/operations/DEPLOY-VPS.md) dan persyaratan rilis di [AGENTS.md](AGENTS.md).

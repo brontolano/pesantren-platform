@@ -11,6 +11,7 @@ Dokumen:
 - [Brand portal](BRAND_PORTAL.md)
 - [Brand icon system](BRAND-ICON-SYSTEM.md)
 - [Brand module mascots](BRAND-MODULE-MASCOTS.md)
+- [Restyling ikon 2D](ICON-RESTYLE-2D.md)
 - [Tabler icon audit](BRAND-TABLER-ICON-AUDIT.md)
 - [Tabler icons](BRAND-TABLER-ICONS.md)
 - [Brand gates](GATES.md)

@@ -1,5 +1,13 @@
 # Progress log — Project MVP Pesantren.online
 
+## Perapian struktur repo dan sinkronisasi dokumentasi — 20 Desember 2026
+
+- Pada `main` (commit `0a6cb140`), berkas non-framework di root telah dirapikan: `GATES.md` dipindah ke `docs/brand/GATES.md`, `Pesantren.Online-Brand-Guidelines-v1.1.zip` ke `docs/brand/references/`, `findings.md`, `plan.md`, dan `task_plan.md` ke `docs/development/records/`, `testsprite_tests/` ke `tests/e2e/testsprite/`, serta `cj.txt` dihapus dari pelacakan Git dengan aturan `*.cookie`, `*.cookies`, dan `cj.txt` di `.gitignore`. Folder lokal rusak `vendor.broken.20261205153804/` juga dihapus.
+- Sebanyak 67 skrip sekali-pakai `scripts/install-icon-batch1.php` sampai `install-icon-batch67.php` diarsipkan ke `scripts/arsip/icon-batches/`; folder `scripts/` kini menyisakan 18 skrip operasional aktif.
+- Indeks dan tautan dokumentasi diselaraskan pada `README.md`, `docs/README.md`, `docs/architecture/README.md`, `docs/architecture/STRUKTUR-FOLDER.md`, `docs/brand/README.md`, `docs/content/README.md`, `docs/development/README.md`, `docs/operations/README.md`, `docs/product/README.md`, `docs/product/PLAN-CMS-PESANTREN-ONLINE.md`, `docs/product/PROJECT-MVP-PESANTREN-ONLINE.md`, `docs/onboarding/PANDUAN-TAMBAH-PESANTREN.md`, `docs/development/records/findings.md`, `docs/development/records/task_plan.md`, `docs/platform pesantren online/Dokumentasi proyek.md`, dan `docs/platform pesantren online/Second Brain/README.md`.
+- Bukti pemeriksaan: audit tautan dokumentasi lokal (`audit_docs.py`), `git diff --check`, dan `git status`. Suite PHP/JS, Vite, `docker compose config`, serta health check VPS/produksi belum dijalankan pada pembaruan dokumentasi ini.
+- Branch lokal `codex/release-ready-2026-12-14` (`2c6fa4f7`, remote berstatus `gone`) masih menyimpan perubahan kode/migrasi (`AppendOnlyAuditLogBuilder`, audit `SupportDesk`, `work.context`, dan 4 migrasi `Modules/Akademik/database/migrations/2026_12_16_*`) yang belum digabung ke `main` dan belum diuji dengan `php -l` atau PHPUnit.
+
 ## Inventaris source UI pusat — 19 Desember 2026 — ISO-01/TEN-01/SUP-02
 
 - Ada 31 halaman Vue di `resources/js/Pages/Platform`. Primitive `PlatformState` menyediakan varian `loading`, `empty`, `no-results`, `error`, `unauthorized`, dan `stale`. Pencarian source menemukan varian loading pada 13 halaman, empty 7, no-results 16, error 17, unauthorized 2, dan stale 15; halaman editor/pengaturan/detail memakai validasi atau feedback khusus sesuai alurnya.

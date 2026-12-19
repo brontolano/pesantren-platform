@@ -7,6 +7,7 @@ Folder ini memuat cara pemeriksaan lokal, topologi deployment, pemulihan, dan ca
 Dokumen:
 
 - [Local testing](LOCAL-TESTING.md)
+- [Panduan pengujian pemilik produk](OWNER-TESTING-GUIDE.md)
 - [Deployment VPS](DEPLOY-VPS.md)
 - [Deployment topology](DEPLOYMENT-TOPOLOGY.md)
 - [Runbook pemulihan bencana](RUNBOOK-PEMULIHAN-BENCANA.md)

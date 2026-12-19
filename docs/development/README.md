@@ -13,6 +13,10 @@ Dokumen di folder ini membantu tim memahami konteks sebelum menyentuh codebase. 
 7. [../operations/LOCAL-TESTING.md](../operations/LOCAL-TESTING.md) — pemeriksaan lokal dan urutan verifikasi.
 8. [Riset panel admin SaaS](RESEARCH-PANEL-ADMIN-SAAS.md) — benchmark navigasi, tabel, status, responsive shell, IA `/platform`, dan keputusan Filament/Vue/Next.js.
 9. [Tema 01 — Ruang Kendali](THEME-01-RUANG-KENDALI.md) — token visual, guardrail anti-AI-slop, kontrak komponen, dan arah tema masa depan.
+10. [Rencana implementasi DASH-01](DASH-01-IMPLEMENTATION-PLAN.md) — rencana dashboard pusat `/platform` (implementasi lokal parsial, menunggu keputusan metrik dan halaman Server/AI).
+11. [Opsi panel admin](PANEL-UI-OPTIONS.md) — pilihan arsitektur UI panel yang disetujui pemilik produk.
+12. [Panduan ikonografi platform](ICONOGRAPHY-GUIDELINES.md) — acuan ikon lembaga dan ikon navigasi.
+13. [Catatan kerja development (`records/`)](records/README.md) — indeks `plan.md`, `progress.md`, `task_plan.md`, dan `findings.md`.
 
 ## Status handoff terakhir
 
