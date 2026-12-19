@@ -9,14 +9,16 @@ use App\Models\PlatformBroadcast;
 use App\Models\PlatformBroadcastDelivery;
 use App\Models\PlatformMaintenanceWindow;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Services\PlatformBroadcastService;
 use App\Services\PlatformMaintenanceDeliveryService;
 use App\Services\PlatformMaintenanceService;
 use App\Support\PlatformBroadcastAccess;
 use App\Support\PlatformNavigation;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -122,7 +124,6 @@ final class PlatformNotificationController extends Controller
             ->with(['announcement' => fn ($query) => $query->withCount('reads')])
             ->withCount([
                 'deliveries',
-                'deliveries as delivery_queued_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_PROCESSING),
                 'deliveries as delivery_sent_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_SENT),
                 'deliveries as delivery_failed_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_FAILED),
                 'deliveries as delivery_skipped_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_SKIPPED),
@@ -139,7 +140,22 @@ final class PlatformNotificationController extends Controller
             ->latest('created_at')
             ->paginate(12)
             ->withQueryString();
-        $broadcasts->setCollection($broadcasts->getCollection()->map(fn (PlatformBroadcast $broadcast): array => $this->mapBroadcast($broadcast)));
+        $broadcastIds = $broadcasts->getCollection()->modelKeys();
+        $deliveryStats = $broadcastIds === []
+            ? collect()
+            : PlatformBroadcastDelivery::query()
+                ->select(['platform_broadcast_id', 'channel', 'status'])
+                ->selectRaw('COUNT(*) AS delivery_count')
+                ->whereIn('platform_broadcast_id', $broadcastIds)
+                ->groupBy('platform_broadcast_id', 'channel', 'status')
+                ->get()
+                ->groupBy('platform_broadcast_id');
+        $broadcasts->setCollection($broadcasts->getCollection()->map(
+            fn (PlatformBroadcast $broadcast): array => $this->mapBroadcast(
+                $broadcast,
+                $deliveryStats->get($broadcast->getKey(), collect()),
+            ),
+        ));
 
         return Inertia::render('Platform/Notifications', $this->shared($user, [
             'activeTab' => 'broadcasts',
@@ -206,7 +222,15 @@ final class PlatformNotificationController extends Controller
     public function retry(Request $request, PlatformBroadcast $broadcast): RedirectResponse
     {
         $user = $this->broadcastGuard($request);
-        $summary = app(PlatformBroadcastService::class)->retryFailed($broadcast, $user);
+        $service = app(PlatformBroadcastService::class);
+        if ($broadcast->delivery_dispatch_status === PlatformBroadcast::DISPATCH_FAILED) {
+            $service->retryDispatch($broadcast, $user);
+
+            return redirect()->to(url('/platform/platform-broadcasts'))
+                ->with('success', 'Pengiriman yang belum selesai masuk antrean ulang. Delivery yang sudah berhasil tidak dikirim ulang.');
+        }
+
+        $summary = $service->retryFailed($broadcast, $user);
 
         return redirect()->to(url('/platform/platform-broadcasts'))->with(
             'success',
@@ -257,7 +281,7 @@ final class PlatformNotificationController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function shared(\App\Models\User $user, array $props): array
+    private function shared(User $user, array $props): array
     {
         return [
             'operator' => PlatformNavigation::operator($user),
@@ -281,7 +305,7 @@ final class PlatformNotificationController extends Controller
         ];
     }
 
-    private function editor(Request $request, string $kind, PlatformBroadcast|PlatformMaintenanceWindow|null $record = null, ?\App\Models\User $user = null): Response
+    private function editor(Request $request, string $kind, PlatformBroadcast|PlatformMaintenanceWindow|null $record = null, ?User $user = null): Response
     {
         $user ??= $kind === 'broadcasts' ? $this->broadcastGuard($request) : $this->maintenanceGuard($request);
 
@@ -308,6 +332,7 @@ final class PlatformNotificationController extends Controller
             'impact_summary' => ['required_if:category,teknis', 'nullable', 'string', 'max:2000'],
             'action_required' => ['required_if:category,teknis', 'nullable', 'string', 'max:2000'],
             'support_note' => ['nullable', 'string', 'max:500'],
+            'internal_note' => ['nullable', 'string', 'max:5000'],
             'category' => ['required', 'in:informasi,teknis,pembaruan'],
             'priority' => ['required', 'in:normal,penting,mendesak'],
             'target_scope' => ['required', 'in:all,tenant'],
@@ -354,6 +379,7 @@ final class PlatformNotificationController extends Controller
                 'id' => $record->getKey(), 'title' => $record->title, 'body' => $record->body,
                 'impact_summary' => $record->impact_summary, 'action_required' => $record->action_required,
                 'support_note' => $record->support_note,
+                'internal_note' => $record->internal_note,
                 'category' => $record->category, 'priority' => $record->priority, 'target_scope' => $record->target_scope,
                 'tenant_id' => $record->tenant_id, 'channels' => $record->channels ?? [], 'status' => $record->status,
                 'ends_at' => $record->ends_at?->format('Y-m-d\\TH:i'),
@@ -371,18 +397,18 @@ final class PlatformNotificationController extends Controller
         return [];
     }
 
-    private function broadcastGuard(Request $request): \App\Models\User
+    private function broadcastGuard(Request $request): User
     {
         $user = $request->user();
-        abort_unless($user instanceof \App\Models\User && PlatformBroadcastAccess::can($user), 403);
+        abort_unless($user instanceof User && PlatformBroadcastAccess::can($user), 403);
 
         return $user;
     }
 
-    private function maintenanceGuard(Request $request): \App\Models\User
+    private function maintenanceGuard(Request $request): User
     {
         $user = $request->user();
-        abort_unless($user instanceof \App\Models\User && $user->isPlatformSuperAdmin(), 403);
+        abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
 
         return $user;
     }
@@ -424,33 +450,88 @@ final class PlatformNotificationController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function mapBroadcast(PlatformBroadcast $broadcast): array
+    /** @param Collection<int, PlatformBroadcastDelivery> $deliveryStats */
+    private function mapBroadcast(PlatformBroadcast $broadcast, Collection $deliveryStats): array
     {
+        $statusCountsByChannel = $deliveryStats
+            ->groupBy('channel')
+            ->map(fn (Collection $rows): Collection => $rows->keyBy('status'));
+        $deliveryChannels = collect($broadcast->channels ?? [])
+            ->map(fn ($channel): string => (string) $channel)
+            ->unique()
+            ->values()
+            ->map(function (string $channel) use ($broadcast, $statusCountsByChannel): array {
+                $statusCounts = $statusCountsByChannel->get($channel, collect());
+                $count = fn (string $status): int => (int) ($statusCounts->get($status)?->delivery_count ?? 0);
+
+                return [
+                    'channel' => $channel,
+                    'label' => match ($channel) {
+                        PlatformBroadcast::CHANNEL_INBOX => 'Kotak masuk',
+                        PlatformBroadcast::CHANNEL_WHATSAPP => 'WhatsApp',
+                        PlatformBroadcast::CHANNEL_PUSH => 'Push',
+                        default => $channel,
+                    },
+                    'delivery_count' => $statusCounts->sum(fn ($row): int => (int) $row->delivery_count),
+                    'processing_count' => $count(PlatformBroadcastDelivery::STATUS_PROCESSING),
+                    'sent_count' => $count(PlatformBroadcastDelivery::STATUS_SENT),
+                    'failed_count' => $count(PlatformBroadcastDelivery::STATUS_FAILED),
+                    'skipped_count' => $count(PlatformBroadcastDelivery::STATUS_SKIPPED),
+                    'not_configured_count' => $count(PlatformBroadcastDelivery::STATUS_NOT_CONFIGURED),
+                    'read_count' => $channel === PlatformBroadcast::CHANNEL_INBOX
+                        ? (int) ($broadcast->announcement?->reads_count ?? 0)
+                        : null,
+                ];
+            });
+        $processingCount = $deliveryChannels->sum('processing_count');
+        $dispatchStatus = $broadcast->delivery_dispatch_status;
+
         return [
             'id' => $broadcast->getKey(),
             'title' => $broadcast->title,
             'body' => $broadcast->body,
+            'internal_note' => $broadcast->internal_note,
             'target' => $broadcast->target_scope === PlatformBroadcast::TARGET_ALL ? 'Semua mitra aktif atau ditangguhkan' : ($broadcast->tenant?->name ?? 'Pesantren terpilih'),
             'channels' => collect($broadcast->channels ?? [])->map(fn (string $channel): string => match ($channel) {
                 'inbox' => 'Kotak masuk', 'whatsapp' => 'WhatsApp', 'push' => 'Push', default => $channel,
             })->values()->all(),
             'priority' => $broadcast->priority,
-            'priority_label' => match ($broadcast->priority) { 'mendesak' => 'Mendesak', 'penting' => 'Penting', default => 'Biasa' },
+            'priority_label' => match ($broadcast->priority) {
+                'mendesak' => 'Mendesak', 'penting' => 'Penting', default => 'Biasa'
+            },
             'status' => $broadcast->status,
-            'status_label' => match ($broadcast->status) { 'published' => 'Terbit', 'withdrawn' => 'Ditarik', default => 'Draf' },
+            'status_label' => match ($broadcast->status) {
+                'published' => 'Terbit', 'withdrawn' => 'Ditarik', default => 'Draf'
+            },
             'created_at' => $broadcast->created_at?->toIso8601String(),
             'published_at' => $broadcast->published_at?->toIso8601String(),
             'ends_at' => $broadcast->ends_at?->toIso8601String(),
+            'delivery_dispatch_status' => $dispatchStatus,
+            'delivery_dispatch_status_label' => match ($dispatchStatus) {
+                PlatformBroadcast::DISPATCH_QUEUED => 'Terantre',
+                PlatformBroadcast::DISPATCH_PROCESSING => 'Sedang diproses',
+                PlatformBroadcast::DISPATCH_COMPLETED => 'Selesai diproses',
+                PlatformBroadcast::DISPATCH_FAILED => 'Worker gagal',
+                PlatformBroadcast::DISPATCH_NOT_QUEUED => 'Belum masuk antrean',
+                default => 'Riwayat antrean belum tersedia',
+            },
+            'delivery_dispatch_queued_at' => $broadcast->delivery_dispatch_queued_at?->toIso8601String(),
+            'delivery_dispatch_started_at' => $broadcast->delivery_dispatch_started_at?->toIso8601String(),
+            'delivery_dispatch_completed_at' => $broadcast->delivery_dispatch_completed_at?->toIso8601String(),
             'delivery_count' => (int) ($broadcast->deliveries_count ?? 0),
-            'delivery_queued_count' => (int) ($broadcast->delivery_queued_count ?? 0),
+            'delivery_processing_count' => (int) $processingCount,
             'delivery_sent_count' => (int) ($broadcast->delivery_sent_count ?? 0),
             'delivery_failed_count' => (int) ($broadcast->delivery_failed_count ?? 0),
             'delivery_skipped_count' => (int) ($broadcast->delivery_skipped_count ?? 0),
             'delivery_not_configured_count' => (int) ($broadcast->delivery_not_configured_count ?? 0),
+            'delivery_channels' => $deliveryChannels->all(),
             'read_count' => (int) ($broadcast->announcement?->reads_count ?? 0),
             'retryable_failed_count' => $broadcast->ends_at !== null && $broadcast->ends_at->lessThanOrEqualTo(now())
                 ? 0
                 : (int) ($broadcast->retryable_failed_count ?? 0),
+            'retry_dispatch_available' => $dispatchStatus === PlatformBroadcast::DISPATCH_FAILED
+                && $processingCount === 0
+                && ! ($broadcast->ends_at !== null && $broadcast->ends_at->lessThanOrEqualTo(now())),
             'edit_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/edit'),
             'publish_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/publish'),
             'retry_url' => url('/platform/platform-broadcasts/'.$broadcast->getKey().'/retry'),

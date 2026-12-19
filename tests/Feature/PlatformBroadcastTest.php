@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\PlatformBroadcasts\PlatformBroadcastResource;
+use App\Jobs\DeliverPlatformBroadcastJob;
 use App\Models\PlatformAnnouncement;
 use App\Models\PlatformBroadcast;
 use App\Models\PlatformBroadcastDelivery;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -60,9 +61,12 @@ class PlatformBroadcastTest extends TestCase
             PlatformBroadcast::CHANNEL_INBOX,
             PlatformBroadcast::CHANNEL_WHATSAPP,
         ]);
+        $internalNote = 'Catatan internal pusat; jangan kirim ke mitra.';
+        $broadcast->forceFill(['internal_note' => $internalNote])->save();
         Http::fake(['https://broadcast-gateway.test/send' => Http::response(['sent' => true])]);
 
         $first = app(PlatformBroadcastService::class)->publish($broadcast, $operator, '0811 2223 3344', false, true);
+        $this->assertSame(PlatformBroadcast::DISPATCH_COMPLETED, $broadcast->fresh()->delivery_dispatch_status);
         $second = app(PlatformBroadcastService::class)->dispatch($broadcast->fresh(), '0811 2223 3344');
 
         $this->assertSame(3, $first['created']);
@@ -77,6 +81,10 @@ class PlatformBroadcastTest extends TestCase
             'action_required' => 'Tindakan uji broadcast.',
             'support_note' => 'Pusat Bantuan',
         ]);
+        $announcement = PlatformAnnouncement::query()->firstOrFail();
+        $this->assertArrayNotHasKey('internal_note', $announcement->getAttributes());
+        $this->assertStringNotContainsString($internalNote, json_encode($announcement->toArray(), JSON_THROW_ON_ERROR));
+        Http::assertSent(fn ($request): bool => ! str_contains($request->body(), $internalNote));
         $this->assertSame(1, Http::recorded()->count());
         $this->assertNotContains('628112223344', PlatformBroadcastDelivery::query()->pluck('recipient_key')->all());
         $this->assertSame('tenant:'.$tenant->id, PlatformBroadcastDelivery::query()->where('channel', 'inbox')->value('recipient_key'));
@@ -195,7 +203,8 @@ class PlatformBroadcastTest extends TestCase
 
         $this->assertSame(0, $summary['created']);
         $this->assertSame(PlatformBroadcast::STATUS_PUBLISHED, $broadcast->fresh()->status);
-        Queue::assertPushed(\App\Jobs\DeliverPlatformBroadcastJob::class, function ($job) use ($broadcast): bool {
+        $this->assertSame(PlatformBroadcast::DISPATCH_QUEUED, $broadcast->fresh()->delivery_dispatch_status);
+        Queue::assertPushed(DeliverPlatformBroadcastJob::class, function ($job) use ($broadcast): bool {
             return $job->broadcastId === $broadcast->id && $job->queue === 'broadcast';
         });
         $this->assertDatabaseCount('platform_broadcast_deliveries', 0);
@@ -210,7 +219,7 @@ class PlatformBroadcastTest extends TestCase
         try {
             app(PlatformBroadcastService::class)->publish($broadcast, $operator);
             $this->fail('Broadcast tanpa konfirmasi harus ditolak server-side.');
-        } catch (\Illuminate\Validation\ValidationException $exception) {
+        } catch (ValidationException $exception) {
             $this->assertStringContainsString('memerlukan konfirmasi', $exception->getMessage());
         }
 

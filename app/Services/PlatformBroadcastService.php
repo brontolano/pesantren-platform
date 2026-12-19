@@ -62,7 +62,7 @@ class PlatformBroadcastService
 
         $now = CarbonImmutable::now((string) config('app.timezone', 'UTC'));
 
-        DB::transaction(function () use ($broadcast, $operator, $channels, $now): void {
+        DB::transaction(function () use ($broadcast, $operator, $channels, $now, $queueDelivery): void {
             $broadcast->forceFill([
                 'status' => PlatformBroadcast::STATUS_PUBLISHED,
                 'channels' => $channels,
@@ -70,6 +70,12 @@ class PlatformBroadcastService
                 'confirmed_at' => $now,
                 'published_by_user_id' => $operator->getAuthIdentifier(),
                 'published_at' => $now,
+                'delivery_dispatch_status' => $queueDelivery
+                    ? PlatformBroadcast::DISPATCH_QUEUED
+                    : PlatformBroadcast::DISPATCH_NOT_QUEUED,
+                'delivery_dispatch_queued_at' => $queueDelivery ? $now : null,
+                'delivery_dispatch_started_at' => null,
+                'delivery_dispatch_completed_at' => null,
                 'updated_by_user_id' => $operator->getAuthIdentifier(),
             ])->save();
 
@@ -100,7 +106,13 @@ class PlatformBroadcastService
         });
 
         if ($queueDelivery) {
-            DeliverPlatformBroadcastJob::dispatch((int) $broadcast->getKey(), $manualWhatsapp);
+            try {
+                DeliverPlatformBroadcastJob::dispatch((int) $broadcast->getKey(), $manualWhatsapp);
+            } catch (Throwable $exception) {
+                $this->markDispatchFailed((int) $broadcast->getKey());
+
+                throw $exception;
+            }
 
             return $this->emptySummary();
         }
@@ -188,6 +200,72 @@ class PlatformBroadcastService
         return $summary;
     }
 
+    /** Queue another pass only after the previous attempt has no ambiguous in-flight deliveries. */
+    public function retryDispatch(PlatformBroadcast $broadcast, User $operator): void
+    {
+        $this->assertCanSend($operator);
+
+        if ($broadcast->status !== PlatformBroadcast::STATUS_PUBLISHED
+            || $broadcast->delivery_dispatch_status !== PlatformBroadcast::DISPATCH_FAILED) {
+            throw new LogicException('Hanya pengiriman broadcast yang gagal dapat dijalankan ulang.');
+        }
+
+        if ($this->isExpired($broadcast)) {
+            throw ValidationException::withMessages([
+                'broadcast' => 'Masa berlaku broadcast sudah berakhir; pengiriman tidak dapat dijalankan ulang.',
+            ]);
+        }
+
+        if (PlatformBroadcastDelivery::query()
+            ->where('platform_broadcast_id', $broadcast->getKey())
+            ->where('status', PlatformBroadcastDelivery::STATUS_PROCESSING)
+            ->exists()) {
+            throw ValidationException::withMessages([
+                'broadcast' => 'Masih ada delivery yang statusnya diproses. Periksa hasil provider sebelum menjalankan ulang agar pesan sukses tidak terkirim dua kali.',
+            ]);
+        }
+
+        $this->retryFailed($broadcast, $operator);
+
+        DB::transaction(function () use ($broadcast): void {
+            $current = PlatformBroadcast::query()->lockForUpdate()->findOrFail($broadcast->getKey());
+            if ($current->status !== PlatformBroadcast::STATUS_PUBLISHED
+                || $current->delivery_dispatch_status !== PlatformBroadcast::DISPATCH_FAILED) {
+                throw new LogicException('Status pengiriman berubah; muat ulang sebelum mencoba lagi.');
+            }
+
+            $current->forceFill([
+                'delivery_dispatch_status' => PlatformBroadcast::DISPATCH_QUEUED,
+                'delivery_dispatch_queued_at' => now(),
+                'delivery_dispatch_started_at' => null,
+                'delivery_dispatch_completed_at' => null,
+            ])->save();
+        });
+
+        try {
+            DeliverPlatformBroadcastJob::dispatch((int) $broadcast->getKey());
+        } catch (Throwable $exception) {
+            $this->markDispatchFailed((int) $broadcast->getKey());
+
+            throw $exception;
+        }
+    }
+
+    public function markDispatchFailed(int $broadcastId): void
+    {
+        PlatformBroadcast::query()
+            ->whereKey($broadcastId)
+            ->whereIn('delivery_dispatch_status', [
+                PlatformBroadcast::DISPATCH_QUEUED,
+                PlatformBroadcast::DISPATCH_PROCESSING,
+            ])
+            ->update([
+                'delivery_dispatch_status' => PlatformBroadcast::DISPATCH_FAILED,
+                'delivery_dispatch_completed_at' => now(),
+                'updated_at' => now(),
+            ]);
+    }
+
     /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
     public function dispatch(
         PlatformBroadcast $broadcast,
@@ -198,14 +276,38 @@ class PlatformBroadcastService
             throw new LogicException('Broadcast harus berstatus terbit sebelum dikirim.');
         }
 
+        $this->assertValidAudience($broadcast);
+        $manualWhatsapp = $this->normalizeManualWhatsapp($manualWhatsapp);
+        $now ??= CarbonImmutable::now((string) config('app.timezone', 'UTC'));
+        $this->markDispatchStarted((int) $broadcast->getKey(), $now);
+
+        try {
+            $summary = $this->dispatchToAudience($broadcast, $manualWhatsapp, $now);
+        } catch (Throwable $exception) {
+            $this->markDispatchFailed((int) $broadcast->getKey());
+
+            throw $exception;
+        }
+
+        PlatformBroadcast::query()->whereKey($broadcast->getKey())->update([
+            'delivery_dispatch_status' => PlatformBroadcast::DISPATCH_COMPLETED,
+            'delivery_dispatch_completed_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $summary;
+    }
+
+    /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
+    private function dispatchToAudience(
+        PlatformBroadcast $broadcast,
+        ?string $manualWhatsapp,
+        CarbonInterface $now,
+    ): array {
         if ($this->isExpired($broadcast)) {
             return $this->emptySummary();
         }
 
-        $this->assertValidAudience($broadcast);
-
-        $manualWhatsapp = $this->normalizeManualWhatsapp($manualWhatsapp);
-        $now ??= CarbonImmutable::now((string) config('app.timezone', 'UTC'));
         $summary = $this->emptySummary();
         $eventKey = 'published';
         $tenants = $this->audienceTenants($broadcast);
@@ -248,6 +350,16 @@ class PlatformBroadcastService
         }
 
         return $summary;
+    }
+
+    private function markDispatchStarted(int $broadcastId, CarbonInterface $startedAt): void
+    {
+        PlatformBroadcast::query()->whereKey($broadcastId)->update([
+            'delivery_dispatch_status' => PlatformBroadcast::DISPATCH_PROCESSING,
+            'delivery_dispatch_started_at' => $startedAt,
+            'delivery_dispatch_completed_at' => null,
+            'updated_at' => now(),
+        ]);
     }
 
     public function assertCanSend(User $operator): void
@@ -478,6 +590,7 @@ class PlatformBroadcastService
             if (trim((string) config('services.webpush.public_key', '')) === ''
                 || trim((string) config('services.webpush.private_key', '')) === '') {
                 $results[] = $this->finish($delivery, 'not_configured', 'VAPID push platform belum dikonfigurasi.', null);
+
                 continue;
             }
 
@@ -730,8 +843,7 @@ class PlatformBroadcastService
         ?string $reason,
         ?CarbonInterface $sentAt,
         bool $created = true,
-    ): array
-    {
+    ): array {
         $delivery->forceFill([
             'status' => $status,
             'failure_reason' => $reason,

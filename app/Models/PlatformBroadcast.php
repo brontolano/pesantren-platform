@@ -14,6 +14,16 @@ class PlatformBroadcast extends Model
 
     public const STATUS_WITHDRAWN = 'withdrawn';
 
+    public const DISPATCH_NOT_QUEUED = 'not_queued';
+
+    public const DISPATCH_QUEUED = 'queued';
+
+    public const DISPATCH_PROCESSING = 'processing';
+
+    public const DISPATCH_COMPLETED = 'completed';
+
+    public const DISPATCH_FAILED = 'failed';
+
     public const TARGET_ALL = 'all';
 
     public const TARGET_TENANT = 'tenant';
@@ -33,6 +43,7 @@ class PlatformBroadcast extends Model
         'impact_summary',
         'action_required',
         'support_note',
+        'internal_note',
         'category',
         'priority',
         'channels',
@@ -43,6 +54,10 @@ class PlatformBroadcast extends Model
         'confirmed_by_user_id',
         'confirmed_at',
         'published_at',
+        'delivery_dispatch_status',
+        'delivery_dispatch_queued_at',
+        'delivery_dispatch_started_at',
+        'delivery_dispatch_completed_at',
         'ends_at',
     ];
 
@@ -52,6 +67,9 @@ class PlatformBroadcast extends Model
             'channels' => 'array',
             'confirmed_at' => 'datetime',
             'published_at' => 'datetime',
+            'delivery_dispatch_queued_at' => 'datetime',
+            'delivery_dispatch_started_at' => 'datetime',
+            'delivery_dispatch_completed_at' => 'datetime',
             'ends_at' => 'datetime',
         ];
     }

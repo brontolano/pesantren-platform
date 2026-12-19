@@ -39,6 +39,7 @@
 .platform-notification-row:last-child { border-bottom: 0; }
 .platform-notification-row:hover { background: #fbfdfb; }
 .platform-notification-main { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.platform-notification-content { min-width: 0; }
 .platform-notification-icon { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; border-radius: 11px; }
 .platform-notification-icon.is-broadcast { background: #e5f3ec; color: var(--notify-green); }
 .platform-notification-icon.is-maintenance { background: #fff1df; color: #a8742d; }
@@ -47,6 +48,17 @@
 .platform-notification-title-line h3 { margin: 0; color: var(--notify-ink); font-size: 12px; letter-spacing: -.02em; }
 .platform-notification-service, .platform-notification-meta { margin: 4px 0 0; color: var(--notify-muted); font-size: 10px; line-height: 1.45; }
 .platform-notification-meta { color: #92a198; }
+.platform-notification-delivery { margin-top: 8px; color: #718078; font-size: 10px; line-height: 1.5; }
+.platform-notification-dispatch { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; color: #718078; }
+.platform-notification-dispatch.is-queued { color: #437b8d; }
+.platform-notification-dispatch.is-processing { color: #a8742d; }
+.platform-notification-dispatch.is-completed { color: #2d8c58; }
+.platform-notification-dispatch.is-failed { color: #a16860; }
+.platform-notification-channel-list { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; }
+.platform-notification-channel-list strong { color: #4a5c51; }
+.platform-notification-delivery-warning { display: block; margin-top: 4px; color: #9a5a37; }
+.platform-notification-internal-note { display: block; max-width: 620px; margin-top: 5px; color: #65766d; font-size: 10px; line-height: 1.45; white-space: pre-wrap; }
+.platform-notification-internal-note strong { color: #41584a; }
 .platform-notification-status { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 999px; background: #edf2ee; color: #75867c; font-size: 9px; font-weight: 800; }
 .platform-notification-status i { width: 6px; height: 6px; border-radius: 50%; background: #9baaa1; }
 .platform-notification-status.is-draft { background: #fff1df; color: #a8742d; }.platform-notification-status.is-draft i { background: #dca34d; }

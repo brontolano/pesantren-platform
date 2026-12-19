@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Throwable;
 
 class DeliverPlatformBroadcastJob implements ShouldQueue
 {
@@ -27,5 +28,10 @@ class DeliverPlatformBroadcastJob implements ShouldQueue
     {
         $broadcast = PlatformBroadcast::query()->findOrFail($this->broadcastId);
         $service->dispatch($broadcast, $this->manualWhatsapp);
+    }
+
+    public function failed(?Throwable $exception): void
+    {
+        app(PlatformBroadcastService::class)->markDispatchFailed($this->broadcastId);
     }
 }

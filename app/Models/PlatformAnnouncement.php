@@ -46,6 +46,7 @@ class PlatformAnnouncement extends Model
     {
         return $query->where('public_visible', true)
             ->where('target_scope', 'all')
+            ->whereNull('tenant_id')
             ->where('status', 'published')
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now());
