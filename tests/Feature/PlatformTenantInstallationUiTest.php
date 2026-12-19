@@ -109,12 +109,18 @@ class PlatformTenantInstallationUiTest extends TestCase
         $tenant->setAttribute('id', $slug);
         $tenant->setAttribute('name', 'Lembaga Uji');
 
-        $this->mock(PlatformTenantInstallationService::class, function ($mock) use ($tenant): void {
-            $mock->shouldReceive('install')->once()->andReturn([
-                'tenant' => $tenant,
-                'credentials' => ['email' => 'admin@lembaga.test', 'password' => 'synthetic-test-password'],
-                'checks' => [],
-            ]);
+        $this->app->instance(PlatformTenantInstallationService::class, new class($tenant)
+        {
+            public function __construct(private readonly Tenant $tenant) {}
+
+            public function install(array $data, User $actor): array
+            {
+                return [
+                    'tenant' => $this->tenant,
+                    'credentials' => ['email' => 'admin@lembaga.test', 'password' => 'synthetic-test-password'],
+                    'checks' => [],
+                ];
+            }
         });
 
         $this->withTestingCsrfToken()->actingAs($admin)
