@@ -3,9 +3,9 @@
 @section('content')
 
 <h1>Disclaimer</h1>
-<p class="updated">Terakhir diperbarui: 5 Juni 2026</p>
+<p class="updated">Terakhir diperbarui: 19 Desember 2026</p>
 
-<p>Informasi berikut menjelaskan batasan tanggung jawab terkait penggunaan website pesantren.online dan layanan Pesantren Platform yang disediakan oleh PT Rojo Bronto Lano.</p>
+<p>Informasi berikut menjelaskan batasan tanggung jawab terkait penggunaan website dan layanan pesantren.online yang disediakan oleh PT Rojo Bronto Lano.</p>
 
 <h2>1. Informasi Umum</h2>
 <p>Konten yang ditampilkan di website ini disediakan untuk tujuan informasi umum. Meskipun kami berupaya menjaga keakuratan informasi, kami tidak menjamin bahwa seluruh informasi selalu lengkap, akurat, atau terkini.</p>
@@ -14,7 +14,7 @@
 <p>Informasi di website ini tidak dimaksudkan sebagai pengganti nasihat hukum, keuangan, atau profesional lainnya. Untuk keputusan penting terkait lembaga pendidikan Anda, konsultasikan dengan profesional yang berkualifikasi.</p>
 
 <h2>3. Ketersediaan Layanan</h2>
-<p>Pesantren Platform disediakan sebagaimana adanya ("as is"). Meskipun kami berusaha menjaga ketersediaan layanan 24/7, kami tidak menjamin bahwa Platform akan selalu tersedia tanpa gangguan. Pemeliharaan terjadwal dan situasi di luar kendali kami dapat memengaruhi ketersediaan.</p>
+<p>Layanan pesantren.online disediakan sebagaimana adanya ("as is"). Ketersediaan dapat dipengaruhi pemeliharaan, jaringan, penyedia infrastruktur, atau keadaan lain di luar kendali kami. Website ini tidak menjanjikan angka uptime atau waktu layanan tertentu.</p>
 
 <h2>4. Tautan Eksternal</h2>
 <p>Website ini mungkin memuat tautan ke situs pihak ketiga. Kami tidak bertanggung jawab atas konten, kebijakan privasi, atau praktik situs tersebut. Penggunaan tautan eksternal sepenuhnya atas risiko Anda sendiri.</p>

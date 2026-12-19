@@ -11,7 +11,7 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="Jelajahi platform · pesantren.online">
     <meta property="og:description" content="Jelajahi ruang kerja digital pesantren.online untuk membantu lembaga menata pekerjaan dan mengembangkan layanan.">
-    <meta property="og:image" content="{{ asset('images/landing/jelajahi-platform-interface.png') }}">
+    <meta property="og:image" content="{{ asset('images/landing/hero-workspace-social.jpg') }}">
     @include('partials.public-structured-data', ['name' => 'Jelajahi platform · pesantren.online', 'description' => 'Jelajahi ruang kerja digital pesantren.online untuk membantu lembaga menata pekerjaan dan mengembangkan layanan.', 'url' => url()->current()])
     @include('partials.favicon')
     <title>Jelajahi platform · pesantren.online</title>
@@ -34,6 +34,7 @@
         .explore-hero-note { display:flex; gap:18px; flex-wrap:wrap; margin-top:32px; color:var(--explore-muted); font-size:11px; }
         .explore-hero-note b { color:var(--explore-gold); margin-right:5px; }
         .explore-art { position:relative; margin:0; }
+        .explore-art picture { position:relative; z-index:1; display:block; width:100%; }
         .explore-art:before { content:""; position:absolute; inset:8% -3% -5% 3%; background:var(--explore-cream); transform:rotate(2deg); z-index:0; }
         .explore-art img { position:relative; z-index:1; display:block; width:100%; height:auto; border:1px solid #12342b; box-shadow:12px 12px 0 var(--explore-gold); }
         .explore-art figcaption { margin-top:18px; color:var(--explore-muted); font-size:11px; }
@@ -52,19 +53,19 @@
         .explore-filters button.is-active { border-color:var(--explore-green); background:var(--explore-green); color:#fffdf6; }
         .explore-result { grid-column:1 / -1; margin:0; color:var(--explore-muted); font-size:11px; }
         .explore-group[hidden], .explore-module-card[hidden] { display:none; }
-        .explore-module-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px; }
-        .explore-group, .explore-app-grid { display:contents; }
-        .explore-group > h3 { display:none; }
-        .explore-app-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:18px; }
+        .explore-group-title { margin:0 0 16px; padding:0 0 10px; border-bottom:1px solid var(--explore-line); color:var(--explore-deep); font:800 13px/1.2 var(--display); letter-spacing:.06em; text-transform:uppercase; }
+        .explore-module-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:32px; }
+        .explore-group { min-width:0; }
+        .explore-app-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:18px; }
         .explore-module-card { position:relative; min-height:190px; padding:18px 12px 16px; background:#fffdf8; border:1px solid var(--explore-line); border-radius:20px; text-align:center; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-        .explore-group, .explore-app-grid { display:contents; }
         .explore-module-card:hover, .explore-module-card:focus-within { transform:translateY(-5px); border-color:var(--explore-green); box-shadow:8px 8px 0 var(--explore-gold); }
         .explore-module-index { color:var(--explore-gold); font:700 12px var(--body); }
         .explore-module-icon { display:grid; place-items:center; width:112px; height:112px; margin:12px auto 14px; padding:0; border-radius:0; background:transparent; }
+        .explore-module-icon picture { display:block; width:100%; height:100%; }
         .explore-module-icon img { display:block; width:100%; height:100%; object-fit:contain; }
-        .explore-module-card h3, .explore-module-card h4 { margin:0; font:700 15px/1.08 var(--display); letter-spacing:-.025em; }
-        .explore-module-card p { display:none; }
-        .explore-module-status { display:inline-block; margin-top:10px; color:var(--explore-muted); font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+        .explore-module-card h3, .explore-module-card h4 { margin:0; font:700 15px/1.15 var(--display); letter-spacing:-.025em; }
+        .explore-module-card p { margin:8px 0 0; color:var(--explore-muted); font-size:12px; line-height:1.45; }
+        .explore-module-status { display:inline-block; margin-top:10px; padding:3px 8px; border-radius:999px; background:var(--explore-cream); color:var(--explore-deep); font-size:9px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
         .explore-module-card a { display:inline-flex; min-height:24px; align-items:center; margin-top:9px; color:var(--explore-green); font-size:10px; font-weight:800; }
         .explore-module-index { display:block; text-align:left; }
         .explore-process { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
@@ -78,10 +79,10 @@
         .explore-footer { padding:26px 0 34px; border-top:1px solid var(--explore-line); color:var(--explore-muted); font-size:11px; }
         .explore-footer-inner { display:flex; justify-content:space-between; gap:24px; }
         .explore-footer a:hover { color:var(--explore-green); }
-        @media (max-width:1100px) { .explore-module-grid{grid-template-columns:repeat(4,1fr)} }
-        @media (max-width:1000px) { .explore-module-grid{grid-template-columns:repeat(3,1fr)} }
-        @media (max-width:800px) { .explore-wrap{width:min(100% - 40px,600px)} .explore-nav-links{display:none} .explore-hero{grid-template-columns:1fr; gap:42px; padding:56px 0 72px} .explore-hero h1{font-size:clamp(48px,14vw,76px)} .explore-section{padding:72px 0} .explore-section-heading,.explore-cta{display:block} .explore-section-heading>p,.explore-cta p{margin-top:20px} .explore-controls{grid-template-columns:1fr; gap:12px; margin-bottom:28px}.explore-result{grid-column:auto}.explore-module-grid,.explore-process{grid-template-columns:repeat(2,1fr)} .explore-module-card{min-height:180px} .explore-footer-inner{display:block}.explore-footer-inner span{display:block;margin-top:10px} }
-        @media (max-width:480px) { .explore-module-grid{grid-template-columns:repeat(2,1fr);gap:10px}.explore-module-card{min-height:170px;padding:14px;border-radius:18px}.explore-module-icon{width:84px;height:84px}.explore-module-card h3,.explore-module-card h4{font-size:14px}.explore-module-card a{font-size:10px} }
+        @media (max-width:1100px) { .explore-app-grid{grid-template-columns:repeat(4,minmax(0,1fr))} }
+        @media (max-width:1000px) { .explore-app-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
+        @media (max-width:800px) { .explore-wrap{width:min(100% - 40px,600px)} .explore-nav-links{display:none} .explore-hero{grid-template-columns:1fr; gap:42px; padding:56px 0 72px} .explore-hero h1{font-size:clamp(48px,14vw,76px)} .explore-section{padding:72px 0} .explore-section-heading,.explore-cta{display:block} .explore-section-heading>p,.explore-cta p{margin-top:20px} .explore-controls{grid-template-columns:1fr; gap:12px; margin-bottom:28px}.explore-result{grid-column:auto}.explore-app-grid,.explore-process{grid-template-columns:repeat(2,minmax(0,1fr))} .explore-module-card{min-height:180px} .explore-footer-inner{display:block}.explore-footer-inner span{display:block;margin-top:10px} }
+        @media (max-width:480px) { .explore-app-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.explore-module-card{min-height:170px;padding:14px;border-radius:18px}.explore-module-icon{width:84px;height:84px}.explore-module-card h3,.explore-module-card h4{font-size:14px}.explore-module-card a{font-size:10px} }
         @media (prefers-reduced-motion:reduce) { .explore-module-card{transition:none} }
     </style>
 </head>
@@ -98,7 +99,7 @@
                 <a class="explore-button" href="#ruang">Lihat ruang kerja <span aria-hidden="true">↓</span></a>
                 <div class="explore-hero-note"><span><b>01</b> Terarah</span><span><b>02</b> Bertahap</span><span><b>03</b> Terhubung</span></div>
             </div>
-            <figure class="explore-art"><img src="{{ asset('images/landing/jelajahi-platform-interface.png') }}" alt="Ilustrasi ruang kerja digital pesantren.online" width="1672" height="941" fetchpriority="high"><figcaption>Gambaran ruang kerja digital pesantren.online.</figcaption></figure>
+            <figure class="explore-art"><img src="{{ asset('images/landing/hero-workspace-collaboration.jpg') }}" alt="Ilustrasi pendidik dan pengelola bekerja bersama dalam ruang kerja digital" width="1672" height="941" fetchpriority="high"><figcaption>Ilustrasi ruang kerja digital pesantren.online.</figcaption></figure>
         </section>
         <section class="explore-section" id="ruang" aria-labelledby="ruang-title">
             <div class="explore-section-heading"><div><p class="explore-kicker">RUANG YANG BISA TUMBUH</p><h2 id="ruang-title">Mulai dari kebutuhan yang <em>paling nyata.</em></h2></div><p>Setiap lembaga punya ritme yang berbeda. Pilih ruang yang membantu pekerjaan hari ini, lalu kembangkan saat dibutuhkan.</p></div>
@@ -106,13 +107,13 @@
             <div class="explore-controls" aria-label="Filter ruang kerja">
                 <label class="explore-search"><i class="ti ti-search" aria-hidden="true"></i><span class="sr-only">Cari modul</span><input id="explore-search" type="search" placeholder="Cari modul atau pekerjaan…" autocomplete="off"></label>
                 <div class="explore-filters" role="group" aria-label="Filter kategori">
-                    <button class="is-active" type="button" data-explore-filter="all">Semua</button>
-                    <button type="button" data-explore-filter="Inti & Fondasi">Inti</button>
-                    <button type="button" data-explore-filter="Publik & Relasi">Publik</button>
-                    <button type="button" data-explore-filter="Pendidikan & Mutu">Pendidikan</button>
-                    <button type="button" data-explore-filter="Kesantrian & Asrama">Kesantrian</button>
-                    <button type="button" data-explore-filter="Keuangan & Akuntansi">Keuangan</button>
-                    <button type="button" data-explore-filter="Logistik & Usaha">Logistik</button>
+                    <button class="is-active" type="button" data-explore-filter="all" aria-pressed="true">Semua</button>
+                    <button type="button" data-explore-filter="Inti & Fondasi" aria-pressed="false">Inti</button>
+                    <button type="button" data-explore-filter="Publik & Relasi" aria-pressed="false">Publik</button>
+                    <button type="button" data-explore-filter="Pendidikan & Mutu" aria-pressed="false">Pendidikan</button>
+                    <button type="button" data-explore-filter="Kesantrian & Asrama" aria-pressed="false">Kesantrian</button>
+                    <button type="button" data-explore-filter="Keuangan & Akuntansi" aria-pressed="false">Keuangan</button>
+                    <button type="button" data-explore-filter="Logistik & Usaha" aria-pressed="false">Logistik</button>
                 </div>
                 <p class="explore-result" id="explore-result" aria-live="polite">22 ruang kerja dalam katalog</p>
             </div>
@@ -120,10 +121,10 @@
                 @php $exploreGroups = [['Inti & Fondasi', [['core','Inti Sistem','Fondasi akses dan kerja lintas unit'],['kesantrian','Kesantrian','Data dan layanan santri'],['keuangan','Keuangan','Pencatatan amanah'],['notifikasi','Notifikasi WA','Informasi yang sampai'],['cms','Website & CMS','Wajah publik lembaga']]], ['Publik & Relasi', [['ppdb','PPDB','Penerimaan peserta didik'],['portal_wali','Portal Wali','Jembatan lembaga dan keluarga'],['crm','CRM & Penawaran','Relasi mitra dan donatur']]], ['Pendidikan & Mutu', [['akademik','Akademik','Ruang belajar yang terarah'],['tahfidz','Tahfidz','Setoran dan murojaah'],['mutu','Mutu / SYAMIL','Kebiasaan mutu berbasis data']]], ['Kesantrian & Asrama', [['asrama','Asrama','Kehidupan asrama'],['kesehatan','Kesehatan & Konseling','Layanan kesehatan'],['kegiatan','Kegiatan & Perizinan','Agenda dan perizinan']]], ['Keuangan & Akuntansi', [['ledger','Buku Besar','Akuntansi yang tertelusur'],['pajak','Pajak','Kepatuhan administratif'],['payroll','Payroll','Penggajian tim'],['pembiayaan','Pembiayaan','Rencana cicilan']]], ['Logistik & Usaha', [['pengadaan','Pengadaan','Kebutuhan barang'],['koperasi','Koperasi / POS','Unit usaha'],['file_storage','File Storage','Arsip lembaga'],['ai','AI Khadim Digital','Bantuan digital ber-governance']]]]; @endphp
                 @php($moduleIndex = 0)
                 @foreach($exploreGroups as [$groupLabel, $items])
-                    <div class="explore-group" data-explore-group="{{ $groupLabel }}"><h3>{{ $groupLabel }}</h3><div class="explore-app-grid">
+                    <div class="explore-group" data-explore-group="{{ $groupLabel }}"><h3 class="explore-group-title">{{ $groupLabel }}</h3><div class="explore-app-grid">
                     @foreach($items as [$slug, $label, $description])
                         @php($moduleIndex++)
-                        <article class="explore-module-card"><span class="explore-module-index">{{ str_pad($moduleIndex, 2, '0', STR_PAD_LEFT) }}</span><div class="explore-module-icon"><img src="{{ asset('assets/brand/icons/ekosistem/modules-transparent-v2/'.str_replace('_', '-', $slug).'.png') }}" alt="" aria-hidden="true"></div><h4>{{ $label }}</h4><span class="explore-module-status">Roadmap — perlu validasi</span><p>{{ $description }}</p><a href="{{ route('public.module.'.$slug) }}">Lihat ruang kerja <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></article>
+                        <article class="explore-module-card"><span class="explore-module-index">{{ str_pad($moduleIndex, 2, '0', STR_PAD_LEFT) }}</span><div class="explore-module-icon"><picture><source srcset="{{ asset('assets/brand/icons/ekosistem/modules-transparent-v2/'.str_replace('_', '-', $slug).'.webp') }}" type="image/webp"><img src="{{ asset('assets/brand/icons/ekosistem/modules-transparent-v2/'.str_replace('_', '-', $slug).'.png') }}" alt="" aria-hidden="true" loading="lazy" decoding="async" width="224" height="224"></picture></div><h4>{{ $label }}</h4><span class="explore-module-status">Roadmap — perlu validasi</span><p>{{ $description }}</p><a href="{{ url('/modul/'.$slug) }}">Lihat ruang kerja <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a></article>
                     @endforeach
                     </div></div>
                 @endforeach
@@ -164,7 +165,15 @@
         if (result) result.textContent = `${visible} ruang kerja dalam katalog`;
     };
     search?.addEventListener('input', render);
-    buttons.forEach(button => button.addEventListener('click', () => { active = button.dataset.exploreFilter; buttons.forEach(item => item.classList.toggle('is-active', item === button)); render(); }));
+    buttons.forEach(button => button.addEventListener('click', () => {
+        active = button.dataset.exploreFilter;
+        buttons.forEach(item => {
+            const isActive = item === button;
+            item.classList.toggle('is-active', isActive);
+            item.setAttribute('aria-pressed', String(isActive));
+        });
+        render();
+    }));
 })();
 </script>
 </html>

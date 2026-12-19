@@ -10,6 +10,9 @@
         .activation-page{max-width:680px;margin:auto;padding:48px 20px 80px}
         .activation-page h1{font-size:clamp(2.4rem,7vw,4.4rem);line-height:1;margin:28px 0 12px}
         .activation-page p{color:var(--muted)}
+        .activation-page label{display:block;margin-top:16px;font-weight:700}
+        .activation-page input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit}
+        .activation-page .field-error{display:block;margin-top:5px;color:#a33030;font-size:.9rem}
         .activation-page .notice{padding:16px;background:var(--cream);border-left:4px solid var(--emerald);margin:20px 0}
         .activation-page .btn{margin-top:14px;background:var(--emerald);color:#fff;border:0;padding:13px 18px;font-weight:800;border-radius:10px;cursor:pointer}
         .activation-page a{color:var(--emerald)}
@@ -23,12 +26,21 @@
         @if($status === 'valid')
             <p>Aktivasi ruang kerja</p>
             <h1>{{ $state['lead']?->organization ?? 'Lembaga Anda' }}</h1>
-            <p>Pengajuan Anda telah diterima. Klik tombol berikut untuk membuat ruang kerja bersih dan akun Superadmin Mitra.</p>
+            <p>Pengajuan Anda telah diterima. Buat kata sandi akun pengelola untuk melanjutkan aktivasi ruang kerja.</p>
             <div class="notice">Tautan ini hanya dapat dipakai sampai {{ optional($state['token']?->expires_at)->translatedFormat('d F Y H:i') }}.</div>
+            @if ($errors->any())
+                <div class="notice" role="alert">Periksa kembali kata sandi. Gunakan minimal 12 karakter dan pastikan kedua isian sama.</div>
+            @endif
             <form method="post" action="{{ route('public.activation.activate') }}">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
-                <button class="btn" type="submit">Aktifkan ruang kerja</button>
+                <label for="activation-password">Kata sandi pengelola</label>
+                <input id="activation-password" type="password" name="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="activation-password-help @error('password')activation-password-error @enderror" @error('password')aria-invalid="true"@enderror>
+                <small id="activation-password-help">Minimal 12 karakter. Kata sandi ini tidak diminta pada formulir konsultasi.</small>
+                @error('password')<small id="activation-password-error" class="field-error">{{ $message }}</small>@enderror
+                <label for="activation-password-confirmation">Ulangi kata sandi</label>
+                <input id="activation-password-confirmation" type="password" name="password_confirmation" required minlength="12" maxlength="72" autocomplete="new-password">
+                <button class="btn" type="submit">Buat akun dan aktifkan</button>
             </form>
         @elseif($status === 'active')
             <p>Aktivasi selesai</p>

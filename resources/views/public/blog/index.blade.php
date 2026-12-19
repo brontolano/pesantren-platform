@@ -4,15 +4,15 @@
     @include('partials.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Blog Pesantren.online</title>
-    <meta name="description" content="Catatan, pembaruan, dan wawasan dari Pesantren.online.">
+    <title>Blog · pesantren.online</title>
+    <meta name="description" content="Catatan, pembaruan, dan wawasan dari pesantren.online.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="{{ route('public.blog.index') }}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ route('public.blog.index') }}">
-    <meta property="og:title" content="Blog Pesantren.online">
-    <meta property="og:description" content="Catatan, pembaruan, dan wawasan dari Pesantren.online.">
-    @include('partials.public-structured-data', ['name' => 'Blog Pesantren.online', 'description' => 'Catatan, pembaruan, dan wawasan dari Pesantren.online.', 'url' => route('public.blog.index')])
+    <meta property="og:title" content="Blog · pesantren.online">
+    <meta property="og:description" content="Catatan, pembaruan, dan wawasan dari pesantren.online.">
+    @include('partials.public-structured-data', ['name' => 'Blog · pesantren.online', 'description' => 'Catatan, pembaruan, dan wawasan dari pesantren.online.', 'url' => route('public.blog.index')])
     @vite(['resources/css/public-home.css'])
     <style>
         .central-blog{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:4rem 0 5rem}
@@ -21,19 +21,19 @@
         .central-blog-card-body{padding:1.4rem}
         .central-blog-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eef5ef}
         .central-blog-card h2{margin:.5rem 0;font-size:1.25rem}.central-blog-card p{color:#52665e}
-        .central-blog-meta{color:#087653;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-        .central-blog-category{display:inline-flex;margin:0 0 .5rem;padding:.3rem .65rem;border:1px solid #d8e4dc;border-radius:999px;background:#f4faf6;color:#087653;font-size:.78rem;font-weight:700}
+        .central-blog-meta{color:#087a58;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+        .central-blog-category{display:inline-flex;margin:0 0 .5rem;padding:.3rem .65rem;border:1px solid #d8e4dc;border-radius:999px;background:#f4faf6;color:#087a58;font-size:.78rem;font-weight:700}
         .central-blog-card a{color:inherit;text-decoration:none}.central-blog-card a:hover,.central-blog-card a:focus-visible{text-decoration:underline}
         .central-blog-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,.6fr) auto auto;align-items:end;gap:.75rem;margin:1.5rem 0 1.25rem;padding:1rem;border:1px solid #d8e4dc;border-radius:1rem;background:#f7faf8}
         .central-blog-control{display:grid;gap:.4rem;color:#18382c;font-size:.9rem;font-weight:650}
         .central-blog-control input,.central-blog-control select{width:100%;min-height:44px;border:1px solid #b9cfc1;border-radius:.65rem;background:#fff;padding:.65rem .75rem;color:#18382c;font:inherit}
-        .central-blog-control input:focus-visible,.central-blog-control select:focus-visible,.central-blog-filter-button:focus-visible,.central-blog-reset:focus-visible{outline:3px solid #087653;outline-offset:2px}
-        .central-blog-filter-button{min-height:44px;border:1px solid #087653;border-radius:.65rem;background:#087653;padding:.65rem 1rem;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-        .central-blog-reset{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.5rem .25rem;color:#087653;font-weight:700;text-underline-offset:3px}
+        .central-blog-control input:focus-visible,.central-blog-control select:focus-visible,.central-blog-filter-button:focus-visible,.central-blog-reset:focus-visible{outline:3px solid #087a58;outline-offset:2px}
+        .central-blog-filter-button{min-height:44px;border:1px solid #087a58;border-radius:.65rem;background:#087a58;padding:.65rem 1rem;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+        .central-blog-reset{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:.5rem .25rem;color:#087a58;font-weight:700;text-underline-offset:3px}
         .central-blog-results{margin:0 0 1rem;color:#52665e}
         .central-blog-empty{margin-top:1.5rem;padding:1.5rem;border:1px solid #d8e4dc;border-radius:1rem;background:#f7faf8}
         .central-blog-empty h2{margin:0 0 .5rem;font-size:1.25rem}.central-blog-empty p{margin:.25rem 0;color:#52665e}
-        .central-blog-empty a{display:inline-block;margin-top:.75rem;color:#087653;font-weight:700;text-underline-offset:3px}
+        .central-blog-empty a{display:inline-block;margin-top:.75rem;color:#087a58;font-weight:700;text-underline-offset:3px}
         .central-blog-pagination{margin-top:2rem}
         @media(max-width:700px){.central-blog-filters{grid-template-columns:1fr}.central-blog-filter-button,.central-blog-reset{width:100%}}
     </style>
@@ -85,10 +85,11 @@
             @else
                 <div class="central-blog-grid">
                     @foreach ($articles as $article)
+                        @php($publicCoverUrl = \App\Support\PublicBlogCover::url($article))
                         <article class="central-blog-card">
-                            @if ($article->featuredImageUrl())
+                            @if ($publicCoverUrl)
                                 <a href="{{ route('public.blog.show', $article->slug) }}" aria-label="Baca {{ $article->title }}">
-                                    <img class="central-blog-cover" src="{{ $article->featuredImageUrl() }}" alt="{{ $article->featuredImageAltText() }}" loading="lazy">
+                                    <img class="central-blog-cover" src="{{ $publicCoverUrl }}" alt="{{ \App\Support\PublicBlogCover::alt($article) }}" loading="lazy">
                                 </a>
                             @endif
                             <div class="central-blog-card-body">

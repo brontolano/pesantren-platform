@@ -5,7 +5,7 @@
 <h1>Cookie Policy</h1>
 <p class="updated">Terakhir diperbarui: 5 Juni 2026</p>
 
-<p>Halaman ini menjelaskan bagaimana Pesantren Platform menggunakan cookie dan teknologi serupa.</p>
+<p>Halaman ini menjelaskan bagaimana pesantren.online menggunakan cookie dan teknologi serupa.</p>
 
 <h2>1. Apa Itu Cookie?</h2>
 <p>Cookie adalah file teks kecil yang disimpan di perangkat Anda saat mengunjungi website. Cookie membantu website berfungsi dengan baik dan memberikan pengalaman pengguna yang lebih baik.</p>
