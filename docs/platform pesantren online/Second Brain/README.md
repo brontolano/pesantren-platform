@@ -7,7 +7,7 @@ Second Brain ini menyatukan catatan kerja, keputusan produk, referensi teknis, d
 - Development lokal menggunakan Docker Desktop Windows dari `C:\Users\User\AppData\Local\Programs\DockerDesktop`.
 - Stack utama yang diverifikasi adalah `app`, PostgreSQL, dan Redis; health check aplikasi tersedia di `http://localhost:8000/up`.
 - `n8n` dan `WAHA` belum diaktifkan. Keduanya tetap berada di profile Compose `notifikasi` dan hanya dijalankan setelah konfigurasi integrasi lokal disiapkan.
-- Dokumentasi operasional yang menjadi acuan: [[Resources/Documentation/operations/LOCAL-TESTING|LOCAL-TESTING]] dan [[Resources/Documentation/operations/DEPLOY-VPS|DEPLOY-VPS]].
+- Dokumentasi operasional yang menjadi acuan: [LOCAL-TESTING](../../operations/LOCAL-TESTING.md) dan [DEPLOY-VPS](../../operations/DEPLOY-VPS.md).
 - Pekerjaan fitur aktif tetap berada di repository dan tidak dipindahkan ke vault; vault menyimpan konteks, keputusan, dan runbook yang dibutuhkan untuk melanjutkan development.
 - Ringkasan handoff teknis lintas tim ada di [TEAM-CONTEXT](../../development/TEAM-CONTEXT.md); gunakan bersama PRD Dashboard saat memulai pekerjaan baru.
 

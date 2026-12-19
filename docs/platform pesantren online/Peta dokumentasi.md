@@ -2,25 +2,27 @@
 
 ## Alur utama
 
-1. [[Second Brain/Resources/Documentation/product/PRD-REDESIGN-PESANTREN-ONLINE|Pahami arah produk]] dan batas requirement.
-2. [[Second Brain/Resources/Documentation/architecture/BLUEPRINT-ARSITEKTUR|Cocokkan arsitektur]] dan batas tenancy.
-3. [[Second Brain/Resources/Documentation/onboarding/PANDUAN-ONBOARDING-TENANT|Onboard tenant]] serta [[Second Brain/Resources/Documentation/onboarding/DNS-ONBOARDING|siapkan domain]].
-4. [[Second Brain/Resources/Documentation/integrations/INTEGRASI-API|Hubungkan integrasi]] dan layanan eksternal.
-5. [[Second Brain/Resources/Documentation/operations/LOCAL-TESTING|Periksa secara lokal]] lalu ikuti [[Second Brain/Resources/Documentation/operations/DEPLOY-VPS|prosedur rilis]].
-6. Gunakan [[Second Brain/Resources/Documentation/operations/RUNBOOK-PEMULIHAN-BENCANA|runbook pemulihan]] bila terjadi insiden.
+1. [Pahami arah produk](../product/PRD-REDESIGN-PESANTREN-ONLINE.md) dan batas requirement.
+2. [Cocokkan arsitektur](../architecture/BLUEPRINT-ARSITEKTUR.md) dan batas tenancy.
+3. [Onboard tenant](../onboarding/PANDUAN-ONBOARDING-TENANT.md) serta [siapkan domain](../onboarding/DNS-ONBOARDING.md).
+4. [Hubungkan integrasi](../integrations/INTEGRASI-API.md) dan layanan eksternal.
+5. [Periksa secara lokal](../operations/LOCAL-TESTING.md) lalu ikuti [prosedur rilis](../operations/DEPLOY-VPS.md).
+6. Gunakan [runbook pemulihan](../operations/RUNBOOK-PEMULIHAN-BENCANA.md) bila terjadi insiden.
 
 ## Area dokumentasi
 
 | Area | Isi |
 | --- | --- |
-| [[Second Brain/Resources/Documentation/product/README|Produk]] | PRD lama dan baru, MVP, CMS, dan Vibe Coding |
-| [[Second Brain/Resources/Documentation/architecture/README|Arsitektur]] | Blueprint, struktur folder, dan inventaris kustomisasi tenant |
-| [[Second Brain/Resources/Documentation/operations/README|Operasional]] | Testing, deployment, topology, TWA, dan disaster recovery |
-| [[Second Brain/Resources/Documentation/onboarding/README|Onboarding]] | Pendaftaran pesantren, tenant, DNS, dan delegasi subdomain |
-| [[Second Brain/Resources/Documentation/integrations/README|Integrasi]] | API publik, n8n, website, dan Asy-Syifaa |
-| [[Second Brain/Resources/Documentation/public/README|Situs publik]] | Sitemap serta halaman Tentang dan Kontak |
-| [[Second Brain/Resources/Documentation/brand/README|Brand]] | Konteks, guideline, ikon, portal, dan mascot modul |
+| [Produk](../product/README.md) | PRD lama dan baru, MVP, CMS, rencana tenant/mitra, inventaris halaman, dan Vibe Coding |
+| [Arsitektur](../architecture/README.md) | Blueprint, struktur folder, inventaris kustomisasi, autentikasi, dan akses dukungan |
+| [Operasional](../operations/README.md) | Testing, panduan pemilik produk, deployment, topology, TWA, dan disaster recovery |
+| [Onboarding](../onboarding/README.md) | Pendaftaran pesantren, tenant, DNS, dan delegasi subdomain |
+| [Integrasi](../integrations/README.md) | API publik, n8n, website, dan Asy-Syifaa |
+| [Situs publik](../public/README.md) | Sitemap serta halaman Tentang dan Kontak |
+| [Brand](../brand/README.md) | Konteks, guideline, gates, arsip referensi, ikon, portal, dan mascot modul |
+| [Konten](../content/README.md) | Paket draf artikel blog pusat |
+| [Pengembangan](../development/README.md) | Handoff tim, rencana modul dashboard, tema, dan catatan kerja (`records/`) |
 
 ## Catatan penggunaan
 
-Dokumen di vault ini mengikuti struktur kategori repository supaya tautan relatif tetap mudah dipahami. Jika isi dokumen berubah, perbarui sumber di `docs/` terlebih dahulu lalu sinkronkan salinannya ke vault.
+Seluruh tautan di atas mengarah langsung ke dokumen kanonis di `docs/`. Salinan duplikat lama di `Second Brain/Resources/Documentation/` sudah dihapus agar hanya ada satu sumber kebenaran.
