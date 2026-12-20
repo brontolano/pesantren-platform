@@ -2245,3 +2245,11 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PrivasiFotoPutriPortalTest` lulus **12 tes / 47 assertion**, mencakup file orphan, metadata dokumen, bukti disiplin, shared photo, dan file dengan path sama di dua tenant. Regresi `PpdbFileSecurityTest`, `DocumentRepositoryTest`, `SertifikasiPegawaiTest`, dan `KelulusanTest` lulus **18 tes / 66 assertion**.
 - Empat 404 pada run regresi pertama berasal dari fixture PPDB/sertifikasi yang memakai tenant host `.localhost`; fixture diperbarui ke domain uji `*.pesantren.online`, lalu seluruh batch lulus. Ini memperbaiki validitas tes tanpa mengubah aturan domain produksi.
 - `php -l` pada route dan tiga file test terkait serta `git diff --check` lulus. Akses ke semua halaman/resource SIS dan seluruh matriks peran/tenant belum diaudit menyeluruh. Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi sensitif dan guard kelulusan SIS — SIS-02/SIS-03/ISO-01
+
+- `SantriService::ubahStatus()` kini menolak status `lulus`; kelulusan diarahkan ke `luluskan()` agar status, riwayat, dan record alumni disimpan atomik.
+- Ekspor penuh Santri dan aksi kredensial/status/mutasi memerlukan otorisasi aksi server `manage_santri`. Aksi kelulusan dan penerbitan syahadah memerlukan `manage_alumni`.
+- `SantriLifecycleMvpTest` lulus **4 tes / 20 assertion**. `SantriImportUiTest` dan `AlumniResourceAccessTest` lulus **6 tes / 39 assertion** bersama, dengan pemeriksaan role baca dan pengelola.
+- `php -l` pada delapan berkas PHP yang berubah dan `git diff --check` lulus. Akses langsung seluruh halaman/resource SIS, isolasi semua jenis lampiran, serta seluruh matriks tenant/peran belum diverifikasi menyeluruh.
+- Validasi workflow oleh pemilik proses/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.

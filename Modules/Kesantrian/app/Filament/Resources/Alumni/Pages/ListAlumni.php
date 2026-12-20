@@ -42,6 +42,7 @@ class ListAlumni extends ListRecords
             Action::make('proses_kelulusan')
                 ->label('Proses Kelulusan')
                 ->icon('heroicon-o-academic-cap')
+                ->authorize('manage_alumni')
                 ->visible(fn (): bool => auth()->user()?->can('manage_alumni') ?? false)
                 ->schema([
                     Select::make('periode_akademik_id')

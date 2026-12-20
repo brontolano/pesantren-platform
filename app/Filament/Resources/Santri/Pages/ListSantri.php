@@ -82,6 +82,8 @@ class ListSantri extends ListRecords
             Action::make('exportSantri')
                 ->label('Export Santri')
                 ->icon('heroicon-o-arrow-down-tray')
+                ->authorize('manage_santri')
+                ->visible(fn (): bool => auth()->user()?->can('manage_santri') ?? false)
                 ->action(function () {
                     $kolom = [
                         'nis', 'nama', 'tanggal_lahir', 'tempat_lahir', 'jenis_kelamin', 'agama', 'nik', 'nisn', 'asal_sekolah',
@@ -171,6 +173,7 @@ class ListSantri extends ListRecords
             ->label('Buat Akun Wali')
             ->icon('heroicon-o-user-plus')
             ->color('gray')
+            ->authorize('manage_santri')
             ->visible(fn (): bool => tenancy()->initialized && (auth()->user()?->can('manage_santri') ?? false))
             ->schema([
                 Placeholder::make('petunjuk')
@@ -225,6 +228,7 @@ class ListSantri extends ListRecords
             ->label('Unduh Kredensial Wali')
             ->icon('heroicon-o-key')
             ->color('gray')
+            ->authorize('manage_santri')
             ->visible(fn (): bool => tenancy()->initialized
                 && (auth()->user()?->can('manage_santri') ?? false)
                 && WaliImportService::lastCsvFile() !== null)

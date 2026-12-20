@@ -60,11 +60,18 @@ class SantriService
     }
 
     /**
-     * Ubah status santri (cuti, keluar, dikeluarkan).
+     * Ubah status non-kelulusan santri.
+     *
+     * Kelulusan harus memakai luluskan() supaya status, riwayat, dan record
+     * alumni tersimpan bersama dalam transaksi yang sama.
      */
     public function ubahStatus(Santri $santri, string $status, string $alasan, ?int $durasiCutiHari = null, ?int $createdBy = null): Santri
     {
-        if (! in_array($status, ['aktif', 'cuti', 'lulus', 'keluar', 'dikeluarkan'], true)) {
+        if ($status === 'lulus') {
+            throw new \InvalidArgumentException('Kelulusan harus melalui alur luluskan agar record alumni dibuat.');
+        }
+
+        if (! in_array($status, ['aktif', 'cuti', 'keluar', 'dikeluarkan'], true)) {
             throw new \InvalidArgumentException('Status santri tidak dikenal.');
         }
 

@@ -39,7 +39,7 @@ flowchart LR
 - `Modules\PPDB\Services\PpdbReregistrationService` mengunci calon, memeriksa status yang memenuhi syarat, membuat/mengaitkan santri, dan menyimpan `santri_id` dalam transaksi.
 - `Modules\Kesantrian\Models\Santri` memiliki relasi `statusHistory()` ke `StatusSantri` dan menerapkan tenant scope.
 - Form edit umum `SantriResource` kini menonaktifkan field status. Aksi terpisah menyediakan transisi aktif↔cuti dengan alasan dan durasi cuti; transisi lain tetap memakai alur khusus yang sudah tersedia.
-- `SantriService::create()`, `ubahStatus()`, dan `luluskan()` kini memakai transaksi sendiri. Kelulusan membuat catatan alumni secara idempoten. `update()` menolak perubahan status agar status tidak berubah tanpa riwayat.
+- `SantriService::create()`, `ubahStatus()`, dan `luluskan()` kini memakai transaksi sendiri. `ubahStatus()` menolak status `lulus`; kelulusan harus melalui `luluskan()` agar status, riwayat, dan catatan alumni tersimpan bersama. `update()` menolak perubahan status agar status tidak berubah tanpa riwayat.
 - `Modules\Akademik\Services\KelulusanService::prosesLulus()` sudah membentuk alumni dan memperbarui status secara atomik/idempoten. Alur ini harus tetap menjadi jalan utama kelulusan final.
 - `Modules\Payroll\Models\Khidmah` merujuk `employee_id` dan berada dalam domain payroll pegawai. PWA `/pengabdian` santri membaca data `Kegiatan`/`PresensiKegiatan`; tidak ada entitas penugasan santri atau lifecycle aktif/nonaktif yang disimpan.
 - `SantriImportService` kini mempertahankan nilai `pengabdian` agar validasi menolak pemetaan yang belum memiliki model/status kanonis; nilai itu tidak lagi diterjemahkan menjadi `lulus`.
@@ -47,11 +47,12 @@ flowchart LR
 ### Status implementasi lokal 20 Desember 2026
 
 - Pembuatan santri dan status awal, perubahan status dan riwayat, serta kelulusan dan catatan alumni dibuat atomik. Form umum tidak dapat mengubah status, dan aksi aktif↔cuti menulis alasan, pelaku, dan durasi cuti.
-- Tes lokal `SantriLifecycleMvpTest` lulus (3 tes, 16 assertion): rollback pembuatan santri bila status awal gagal, rollback perubahan status bila riwayat gagal, riwayat cuti/reaktivasi, rollback bila pencatatan alumni gagal, dan kelulusan idempoten.
+- Tes lokal `SantriLifecycleMvpTest` lulus (4 tes, 20 assertion): rollback pembuatan santri bila status awal gagal, rollback perubahan status bila riwayat gagal, riwayat cuti/reaktivasi, rollback bila pencatatan alumni gagal, kelulusan idempoten, dan penolakan status `lulus` melalui jalur generik.
 - Tes unit `SantriImportStatusTest` lulus (1 tes, 2 assertion): `pengabdian` tetap tidak dipetakan ke `lulus`.
 - Regresi terpilih Kesantrian/PPDB/MFA lulus (4 tes, 18 assertion), termasuk kelulusan legacy, handoff PPDB yang idempoten, konfigurasi login pusat tanpa MFA, dan step-up kata sandi.
 - Suite penuh `KesantrianTest` lulus (10 tes, 27 assertion), termasuk pemisahan data Santri dan Kelas antar-tenant. Tes handoff PPDB lintas-tenant lulus (1 tes, 1 assertion); tes ekspor CSV/cetak tagihan yang membawa data santri lulus (1 tes, 6 assertion) dan tidak mengeluarkan data tenant lain.
 - Tes penuh `PrivasiFotoPutriPortalTest` lulus (12 tes, 47 assertion). Cakupan terpilih membuktikan izin foto bersama mengikuti seluruh santri terkait; file orphan, mutasi, handwriting, enrollment, dokumen dan disiplin harus terhubung ke rekam yang sesuai; akses file sama-path terisolasi antar-tenant.
+- Ekspor penuh data Santri dan aksi kredensial/status/mutasi memerlukan otorisasi aksi server `manage_santri`; aksi proses kelulusan dan penerbitan nomor syahadah memerlukan `manage_alumni`. Tes role terbaru membedakan peran baca dan pengelola untuk aksi sensitif.
 - Regresi PPDB, repositori dokumen, sertifikasi pegawai, dan kelulusan lulus (18 tes, 66 assertion). Fixture tenant terkait kini memakai domain uji eksplisit `*.pesantren.online`, sesuai middleware domain tenant.
 - Temuan tes memperbaiki pemanggilan `Santri::urlFotoAman()` yang sebelumnya belum tersedia dan menghasilkan 500 pada layar gerbang. Fixture route tenant kini menggunakan subdomain platform uji agar pemeriksaan middleware domain berjalan sesuai kontrak.
 - Akses langsung pada kasus foto dan file yang disebut di atas sudah diuji, tetapi akses ke semua resource SIS, semua jenis lampiran, serta seluruh kombinasi tenant/peran belum diaudit menyeluruh.
@@ -94,6 +95,7 @@ erDiagram
 - [x] Hapus kemampuan mengubah status lewat form edit umum dan sediakan aksi aktif↔cuti yang mencatat riwayat.
 - [x] Verifikasi handoff PPDB→registrasi ulang→santri dan pengulangan/idempotensi pada tes layanan terpilih.
 - [x] Verifikasi query Santri/Kelas, handoff registrasi ulang PPDB, dan ekspor terpilih terhadap kebocoran antar-tenant.
+- [x] Tambahkan otorisasi server pada ekspor penuh Santri dan aksi sensitif status/kredensial/mutasi serta aksi kelulusan/alumni; uji peran baca dan kelola.
 - [ ] Lengkapi tes akses langsung untuk semua halaman/resource SIS dan isolasi tenant untuk lampiran.
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
@@ -112,3 +114,10 @@ erDiagram
 - [Frappe Education — Student Applicant](https://docs.frappe.io/education/student-applicant) dan [Student](https://docs.frappe.io/education/student): contoh alur applicant → approve/reject → enroll → student, beserta rekam guardian dan exit details. Ini pola pembanding ERP; status dan kebijakan Pesantren.online tetap mengikuti proses pesantren.
 
 Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum sistem, kesiapan integrasi pemerintah, atau persetujuan pilot. Validasi alur dan kebijakan data tetap diperlukan sebelum tenant nyata memakai modul.
+
+## Pembaruan otorisasi aksi SIS — 20 Desember 2026
+
+- Ekspor penuh data Santri serta aksi kredensial, perubahan status, dan mutasi keluar memerlukan otorisasi aksi server `manage_santri`. Aksi proses kelulusan dan penerbitan nomor syahadah memerlukan `manage_alumni`.
+- `SantriImportUiTest` dan `AlumniResourceAccessTest` lulus bersama (6 tes, 39 assertion); tes role membedakan peran baca dan pengelola. `SantriLifecycleMvpTest` lulus (4 tes, 20 assertion) setelah jalur generik menolak status `lulus` tanpa record alumni.
+- `php -l` untuk delapan berkas yang berubah dan `git diff --check` lulus. Akses langsung semua halaman/resource SIS, seluruh jenis lampiran, dan semua kombinasi tenant/peran belum diaudit menyeluruh.
+- Validasi workflow pemilik proses/pilot serta keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.

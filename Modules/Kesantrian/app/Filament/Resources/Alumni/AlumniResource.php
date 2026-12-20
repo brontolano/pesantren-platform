@@ -133,6 +133,7 @@ class AlumniResource extends Resource
                 Action::make('terbitkan_syahadah')
                     ->label('Terbitkan No. Syahadah')
                     ->icon('heroicon-o-document-check')
+                    ->authorize('manage_alumni')
                     ->requiresConfirmation()
                     ->visible(fn (Alumni $record): bool => $record->nomor_syahadah === null
                         && (auth()->user()?->can('manage_alumni') ?? false))

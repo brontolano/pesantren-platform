@@ -92,6 +92,31 @@ class SantriLifecycleMvpTest extends TestCase
         $this->assertSame(['aktif'], $santri->statusHistory()->orderBy('id')->pluck('status')->all());
     }
 
+    public function test_generic_status_change_cannot_mark_santri_graduated_without_alumni_record(): void
+    {
+        $santri = app(SantriService::class)->create([
+            'tenant_id' => $this->tenant->getKey(),
+            'nis' => 'SIS-NO-ORPHAN-ALUMNI',
+            'nama' => 'Santri Uji Jalur Lulus',
+            'tanggal_lahir' => '2012-01-01',
+            'jenis_kelamin' => 'L',
+        ]);
+
+        try {
+            app(SantriService::class)->ubahStatus($santri, 'lulus', 'Uji jalur generik');
+            $this->fail('Kelulusan harus memakai alur yang membuat status dan record alumni bersama.');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertSame(
+                'Kelulusan harus melalui alur luluskan agar record alumni dibuat.',
+                $exception->getMessage(),
+            );
+        }
+
+        $this->assertSame('aktif', $santri->fresh()->status);
+        $this->assertSame(['aktif'], $santri->statusHistory()->orderBy('id')->pluck('status')->all());
+        $this->assertDatabaseMissing('alumni', ['santri_id' => $santri->getKey()]);
+    }
+
     public function test_student_status_history_and_alumni_writes_are_atomic_and_idempotent(): void
     {
         $service = app(SantriService::class);
