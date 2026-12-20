@@ -95,6 +95,13 @@ class AlumniResourceAccessTest extends TestCase
         Livewire::test(ListAlumni::class)
             ->call('mountTableAction', 'terbitkan_syahadah', (string) $this->alumni->getKey())
             ->assertSet('mountedActions', []);
+
+        $indexPath = parse_url(AlumniResource::getUrl('index'), PHP_URL_PATH);
+        $editPath = parse_url(AlumniResource::getUrl('edit', ['record' => $this->alumni]), PHP_URL_PATH);
+        $this->assertIsString($indexPath);
+        $this->assertIsString($editPath);
+        $this->getTenantUrl($indexPath)->assertOk();
+        $this->getTenantUrl($editPath)->assertRedirect("http://{$this->host}/admin");
     }
 
     public function test_alumni_manager_can_run_graduation_and_certificate_actions(): void
@@ -116,6 +123,10 @@ class AlumniResourceAccessTest extends TestCase
         Livewire::test(ListAlumni::class)
             ->assertActionVisible('proses_kelulusan')
             ->assertActionVisible(TestAction::make('terbitkan_syahadah')->table($this->alumni));
+
+        $editPath = parse_url(AlumniResource::getUrl('edit', ['record' => $this->alumni]), PHP_URL_PATH);
+        $this->assertIsString($editPath);
+        $this->getTenantUrl($editPath)->assertOk();
     }
 
     public function test_alumni_document_routes_use_alumni_permissions(): void

@@ -21,6 +21,8 @@ class KelasResourceAccessTest extends TestCase
 
     private string $host;
 
+    private Kelas $kelas;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,6 +40,13 @@ class KelasResourceAccessTest extends TestCase
         $this->seedTenantRow($this->tenant);
         $this->seed(RolesAndPermissionsSeeder::class);
         Filament::setCurrentPanel(Filament::getPanel('tenant'));
+
+        $this->kelas = Kelas::create([
+            'tenant_id' => $this->tenant->id,
+            'nama_kelas' => 'VII-ACCESS',
+            'tingkat' => '7',
+            'capacity' => 30,
+        ]);
     }
 
     protected function tearDown(): void
@@ -66,6 +75,12 @@ class KelasResourceAccessTest extends TestCase
         $this->assertFalse(KelasResource::canEdit($kelas));
         $this->assertFalse(KelasResource::canDelete($kelas));
 
+        $this->getTenantUrl(parse_url(KelasResource::getUrl('index'), PHP_URL_PATH))->assertOk();
+        $this->getTenantUrl(parse_url(KelasResource::getUrl('create'), PHP_URL_PATH))
+            ->assertRedirect("http://{$this->host}/admin");
+        $this->getTenantUrl(parse_url(KelasResource::getUrl('edit', ['record' => $this->kelas]), PHP_URL_PATH))
+            ->assertRedirect("http://{$this->host}/admin");
+
         Livewire::test(ListKelas::class)
             ->call('mountAction', 'terapkanTemplateKesetaraan')
             ->assertSet('mountedActions', []);
@@ -87,5 +102,28 @@ class KelasResourceAccessTest extends TestCase
         $this->assertTrue(KelasResource::canCreate());
         $this->assertTrue(KelasResource::canEdit($kelas));
         $this->assertTrue(KelasResource::canDelete($kelas));
+
+        $this->getTenantUrl(parse_url(KelasResource::getUrl('create'), PHP_URL_PATH))->assertOk();
+        $this->getTenantUrl(parse_url(KelasResource::getUrl('edit', ['record' => $this->kelas]), PHP_URL_PATH))->assertOk();
+    }
+
+    private function getTenantUrl(string|false|null $path): \Illuminate\Testing\TestResponse
+    {
+        $this->assertIsString($path);
+
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        $response = $this->call('GET', "http://{$this->host}{$path}", [], [], [], [
+            'HTTP_HOST' => $this->host,
+            'SERVER_NAME' => $this->host,
+        ]);
+
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        return $response;
     }
 }

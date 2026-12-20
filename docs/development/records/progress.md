@@ -2328,3 +2328,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `SantriResource` kini memakai kelas Section yang benar. `SantriResourceAccessTest` memastikan role `view_santri` dapat membaca daftar/detail tetapi ditolak dari halaman create/edit; role `manage_santri` dapat membuka halaman create/edit.
 - Tes lokal `SantriResourceAccessTest` lulus **2 tes / 20 assertion**. `php -l` pada resource dan test lulus; `git diff --check` bersih; pencarian referensi namespace lama tidak menemukan pemakaian lain.
 - Cakupan ini membuktikan rute Santri yang diuji, bukan seluruh resource/lampiran/matriks tenant-peran. Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses langsung route Kelas dan Alumni — SIS-02/SIS-03/ISO-01
+
+- `KelasResourceAccessTest` kini meminta route indeks, create, dan edit pada host tenant. Role baca `view_akademik` memperoleh daftar tetapi dialihkan dari create/edit; pengelola akademik mendapat HTTP 200 pada create/edit. Suite lulus **2 tes / 21 assertion**.
+- `AlumniResourceAccessTest` kini menguji route daftar dan edit di luar pemeriksaan `canAccess` serta aksi Livewire. Role `view_alumni` dapat membaca daftar tetapi dialihkan dari edit; pengelola Alumni memperoleh HTTP 200. Suite lulus **4 tes / 31 assertion**, termasuk aksi dan cetak dokumen yang telah ada.
+- Pemeriksaan ini mencakup route Kelas dan Alumni yang disebut, bukan semua resource/lampiran atau seluruh matriks tenant/peran SIS. Validasi workflow/pilot dan keputusan pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.

@@ -195,3 +195,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Role `view_santri` dapat membuka daftar dan detail, tetapi tidak dapat membuka route create/edit secara langsung. Role `manage_santri` dapat membuka create/edit.
 - `SantriResourceAccessTest` lulus **2 tes / 20 assertion**. Tes ini memperbaiki dan menutup satu jalur 500 yang teramati; audit semua halaman/resource SIS, lampiran, dan matriks tenant/peran tetap belum selesai.
 - Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.
+
+## Pembaruan route Kelas dan Alumni — 20 Desember 2026
+
+- `KelasResourceAccessTest` menguji akses HTTP langsung: role baca Akademik dapat membuka daftar Kelas tetapi ditolak dari create/edit; pengelola dapat membuka create/edit. Tes lulus **2 tes / 21 assertion**.
+- `AlumniResourceAccessTest` menguji daftar dan edit Alumni secara langsung: role `view_alumni` dapat membaca daftar tetapi ditolak dari edit, sedangkan pengelola dapat membuka edit. Tes beserta aksi kelulusan/syahadah dan route cetak lulus **4 tes / 31 assertion**.
+- Tes ini memverifikasi route yang diuji dan bukan seluruh resource SIS, lampiran, atau kombinasi tenant/peran. Keputusan model pengabdian serta validasi alur oleh pemilik proses/pilot tetap terbuka.
