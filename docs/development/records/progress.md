@@ -2389,4 +2389,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Memperluas tes HTTP langsung ke resource PPDB yang aktif namun belum tercakup sebelumnya (Gelombang, Hasil Ujian, Paket Soal, Attempt, dan Laporan PPDB). Role `view_ppdb` hanya dapat membuka halaman baca yang diizinkan; role panitia dapat membuka route daftar/form yang tersedia. Jadwal PPDB tetap dilayani halaman khusus `/ppdb-panitia/jadwal-ujian`; `SoalUjianResource` lama tidak terdaftar pada panel aktif.
 - `PpdbMutationActionsAccessTest` penuh lulus **6 tes / 112 assertion**. `PpdbFileSecurityTest` penuh lulus **6 tes / 10 assertion**, termasuk akses bukti tagihan tenant A dari tenant B yang ditolak meski file uji tersedia. `PrivasiFotoPutriPortalTest` penuh lulus **13 tes / 52 assertion** dalam sekitar 24m 52s dan exit code 0; ini termasuk path lampiran SIS/disiplin yang sama dengan file uji di disk tenant B tetapi tanpa record terkait tenant B.
 - Pemeriksaan sintaks PHP pada tes yang berubah dan `git diff --check` lulus. Tidak memakai data santri nyata dan tidak melakukan deploy/DNS/demo publik.
-- Validasi seluruh transisi, role persetujuan, koreksi, pengecualian oleh pemilik proses/pilot serta keputusan model pengabdian tetap terbuka. URL signed PPDB yang valid dan seluruh kombinasi role belum diverifikasi.
+- Validasi seluruh transisi, role persetujuan, koreksi, pengecualian oleh pemilik proses/pilot serta keputusan model pengabdian tetap terbuka. Seluruh kombinasi role belum diverifikasi.
+
+## 2026-12-21 — Replay URL signed PPDB lintas tenant — SIS-03/TEN-01
+
+- Menambahkan tes URL signed PPDB yang benar-benar valid pada tenant A: unduhan berhasil di host A dan berubah menjadi HTTP 403 setelah host diganti ke tenant B.
+- Tes terarah `PpdbFileSecurityTest::test_signed_doc_valid_tenant_a_tidak_dapat_dipakai_di_tenant_b` lulus **1 tes / 2 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan menghapus database uji. PHP lint serta `git diff --check` lulus.
+- Bukti ini menutup pemeriksaan replay signed URL yang sebelumnya terbuka. Audit seluruh kombinasi role × tenant, validasi workflow/pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

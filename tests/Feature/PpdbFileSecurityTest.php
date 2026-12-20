@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\CalonSantriDokumen;
 use Modules\PPDB\Models\TagihanPpdb;
@@ -193,6 +194,48 @@ class PpdbFileSecurityTest extends TestCase
         // Tanpa signature → 403 (middleware signed).
         $this->get("http://{$domain}/ppdb/dok/{$calon->id}/kk?signature=palsu&expires=9999999999")
             ->assertForbidden();
+        tenancy()->end();
+    }
+
+    public function test_signed_doc_valid_tenant_a_tidak_dapat_dipakai_di_tenant_b(): void
+    {
+        [$tenantA, , , , $calonTenantA] = $this->boot('signed-a');
+        $domainTenantA = $tenantA->domains()->value('domain');
+        $buktiPath = 'ppdb-doc/signed-bukti-tenant-a.pdf';
+        Storage::disk(config('filesystems.default', 'local'))->put($buktiPath, '%PDF-signed-tenant-a');
+        TagihanPpdb::create([
+            'tenant_id' => $tenantA->id,
+            'calon_santri_id' => $calonTenantA->getKey(),
+            'tipe' => 'registrasi_ulang',
+            'nominal' => 100000,
+            'jatuh_tempo' => now()->toDateString(),
+            'status' => 'menunggu_verifikasi',
+            'bukti_transfer' => $buktiPath,
+        ]);
+
+        $urlGenerator = app('url');
+        $urlGenerator->forceRootUrl("http://{$domainTenantA}");
+        try {
+            $signedUrlTenantA = $urlGenerator->temporarySignedRoute(
+                'tenant.ppdb.signed-doc',
+                now()->addMinutes(5),
+                ['candidate' => $calonTenantA->getKey(), 'type' => 'bukti'],
+            );
+        } finally {
+            $urlGenerator->forceRootUrl(null);
+        }
+
+        $this->get($signedUrlTenantA)->assertOk();
+        tenancy()->end();
+
+        $domainTenantB = 'signed-b-'.str()->lower(str()->random(8)).'.pesantren.online';
+        $tenantB = $this->createRuntimeTenant('signed-b', 'Pesantren Signed B', $domainTenantB);
+        tenancy()->initialize($tenantB);
+        $this->seedTenantRow($tenantB);
+
+        $signedUrlTenantB = str_replace("http://{$domainTenantA}", "http://{$domainTenantB}", $signedUrlTenantA);
+        $this->get($signedUrlTenantB)->assertForbidden();
+
         tenancy()->end();
     }
 

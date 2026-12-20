@@ -83,7 +83,7 @@ erDiagram
 2. Perubahan status dan riwayat berjalan dalam satu transaksi dan menyimpan pelaku, waktu, serta alasan. Transaksi layanan dasar sudah diterapkan; kebijakan persetujuan/workflow penuh masih menunggu validasi pemilik proses.
 3. Form edit data santri tidak mengubah status secara langsung. Sudah diterapkan; jalur tindakan yang tersedia dan otorisasi server tetap harus diuji untuk semua status.
 4. Kelulusan final membentuk atau mempertahankan satu catatan alumni saat dipanggil ulang. Sudah diverifikasi pada tes lifecycle lokal.
-5. Query Santri/Kelas, handoff PPDB, ekspor terpilih, route resource SIS P0 yang terdaftar, dan beberapa jenis lampiran sudah diuji pada tenant sintetis. Cakupan tenant/peran ini bersifat terpilih; replay URL signed PPDB lintas tenant dan semua kombinasi role belum dibuktikan.
+5. Query Santri/Kelas, handoff PPDB, ekspor terpilih, route resource SIS P0 yang terdaftar, beberapa jenis lampiran, dan replay URL signed PPDB lintas tenant sudah diuji pada tenant sintetis. Cakupan tenant/peran tetap terpilih; seluruh kombinasi role belum dibuktikan.
 6. Import tidak menyamakan pengabdian dengan lulus. Sudah diverifikasi oleh tes unit; import yang belum dipetakan tetap ditolak oleh validasi.
 7. Demo hanya memakai data sintetis dan belum dipublikasikan atau dideploy. Batas ini tetap berlaku.
 8. Model penugasan pengabdian belum dianggap selesai sebelum keputusan pemilik produk menetapkan entitas, periode, status, dan hubungan dengan alumni.
@@ -104,7 +104,7 @@ erDiagram
 - [x] Uji ekspor per kelas terhadap tenant lain dan lindungi ekspor EMIS gabungan PII/keuangan dengan izin lintas-domain yang diperlukan.
 - [x] Selaraskan izin route cetak syahadah/ijazah dengan permission Alumni dan uji akses HTTP tenant.
 - [x] Uji akses langsung halaman/resource SIS P0 yang aktif: Calon Santri, Dokumen, Tagihan, Gelombang, Hasil Ujian, Paket Soal, Attempt, Laporan PPDB, Santri, Kelas, Penempatan Kelas, dan Alumni.
-- [x] Uji isolasi tenant pada dokumen/bukti PPDB, foto dengan path sama, serta enrollment, handwriting, mutasi, dokumen, dan bukti disiplin yang dilayani `/_tenant-storage`; uji akses tanpa record/izin tetap ditolak.
+- [x] Uji isolasi tenant pada dokumen/bukti PPDB, replay URL signed PPDB dari tenant lain, foto dengan path sama, serta enrollment, handwriting, mutasi, dokumen, dan bukti disiplin yang dilayani `/_tenant-storage`; uji akses tanpa record/izin tetap ditolak.
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
 
@@ -269,5 +269,11 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Uji route langsung kini mencakup resource SIS P0 yang terdaftar di panel tenant: PPDB (Calon Santri, Dokumen, Tagihan, Gelombang, Hasil Ujian, Paket Soal, Attempt, dan Laporan), Santri, Kelas, Penempatan Kelas, serta Alumni. Role baca hanya dapat membuka halaman baca yang diizinkan; role pengelola dapat membuka formulir yang tersedia. Aksi mutasi yang dicakup tes sebelumnya tetap memerlukan izin server.
 - `JadwalUjianResource` dan `SoalUjianResource` ada sebagai class tetapi tidak didaftarkan di panel tenant aktif. Jadwal dikelola melalui halaman khusus `/ppdb-panitia/jadwal-ujian` dalam route group `can:manage_ppdb`; `PpdbPanitiaModulTest` sudah menguji akses ditolak tanpa izin, akses halaman, dan penyimpanan jadwal. Resource soal lama tidak dihitung sebagai halaman SIS aktif; pemakaian ulangnya perlu keputusan scope.
 - `PpdbMutationActionsAccessTest` penuh lulus **6 tes / 112 assertion**. `PpdbFileSecurityTest` penuh lulus **6 tes / 10 assertion**, termasuk dokumen dan bukti tagihan tenant lain yang ditolak. `PrivasiFotoPutriPortalTest` penuh lulus **13 tes / 52 assertion** (sekitar 24m 52s), termasuk path enrollment, handwriting, mutasi, dokumen, dan disiplin yang ada pada disk tenant B tanpa record tenant B.
-- Bukti ini memakai tenant/database sintetis dan belum membuktikan seluruh kombinasi role atau replay URL signed PPDB yang valid lintas tenant. Validasi transisi, peran persetujuan, koreksi, dan pengecualian oleh pemilik proses/pilot tetap terbuka.
+- Bukti ini memakai tenant/database sintetis dan membuktikan URL signed PPDB tenant A bekerja pada tenant A tetapi ditolak pada host tenant B. Seluruh kombinasi role belum dicakup. Validasi transisi, peran persetujuan, koreksi, dan pengecualian oleh pemilik proses/pilot tetap terbuka.
 - `php -l` pada berkas tes yang berubah dan `git diff --check` lulus. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## Pembaruan replay URL signed PPDB lintas tenant — 21 Desember 2026
+
+- `PpdbFileSecurityTest::test_signed_doc_valid_tenant_a_tidak_dapat_dipakai_di_tenant_b` membuat URL signed sah pada host tenant A, membuktikan unduhan pada host A berhasil, lalu mengubah host menjadi tenant B dan memastikan server menolak request dengan HTTP 403.
+- Tes terarah lulus **1 tes / 2 assertion** melalui `scripts/test-local.ps1`; wrapper berakhir dengan exit code 0 dan membersihkan database uji. Bukti ini menutup pemeriksaan replay signed URL yang sebelumnya terbuka; matriks seluruh role × tenant tetap belum lengkap.
+- Tidak memakai data santri nyata dan tidak melakukan deploy, perubahan DNS, atau pembukaan demo publik.
