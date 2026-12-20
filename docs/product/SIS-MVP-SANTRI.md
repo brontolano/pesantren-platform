@@ -188,3 +188,10 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Tes terarah `test_penempatan_tenant_a_tidak_terlihat_di_tenant_b` lulus **1 tes / 6 assertion** menggunakan database tenant uji.
 - Bukti ini memperluas pemeriksaan isolasi query ke data penempatan kelas. Ini belum mengaudit semua halaman/resource SIS, direct record lintas tenant pada setiap resource, seluruh lampiran, atau seluruh kombinasi role/tenant.
 - Keputusan model pengabdian santri serta validasi alur oleh pemilik proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.
+
+## Pembaruan akses halaman Santri — 20 Desember 2026
+
+- Tes HTTP langsung untuk resource Santri menemukan halaman detail mengembalikan 500 karena infolist memakai namespace `Filament\Infolists\Components\Section` yang tidak ada pada dependensi terpasang. Resource kini memakai `Filament\Schemas\Components\Section`, sesuai schema infolist.
+- Role `view_santri` dapat membuka daftar dan detail, tetapi tidak dapat membuka route create/edit secara langsung. Role `manage_santri` dapat membuka create/edit.
+- `SantriResourceAccessTest` lulus **2 tes / 20 assertion**. Tes ini memperbaiki dan menutup satu jalur 500 yang teramati; audit semua halaman/resource SIS, lampiran, dan matriks tenant/peran tetap belum selesai.
+- Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.

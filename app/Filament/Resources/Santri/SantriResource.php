@@ -792,7 +792,7 @@ class SantriResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            \Filament\Infolists\Components\Section::make('Identitas')
+            Section::make('Identitas')
                 ->schema([
                     TextEntry::make('nis')->label('NIS'),
                     TextEntry::make('nama')->label('Nama Lengkap'),
@@ -803,7 +803,7 @@ class SantriResource extends Resource
                 ])
                 ->columns(2),
 
-            \Filament\Infolists\Components\Section::make('Data Tambahan')
+            Section::make('Data Tambahan')
                 ->visible(fn (): bool => CustomFieldRegistry::hasDefinitions(CustomFieldRegistry::ENTITY_SANTRI))
                 ->schema(CustomFieldRegistry::infolistEntries(CustomFieldRegistry::ENTITY_SANTRI))
                 ->columns(2),

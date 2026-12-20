@@ -2321,3 +2321,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Tes terarah `test_penempatan_tenant_a_tidak_terlihat_di_tenant_b` lulus **1 tes / 6 assertion** pada database tenant uji.
 - Bukti ini mencakup query dan eager-loaded relations Penempatan Kelas; tidak membuktikan isolasi seluruh resource, route, lampiran, dan kombinasi peran/tenant SIS.
 - `php -l tests/Feature/KesantrianTest.php` dan `git diff --check` dijalankan sebelum commit. Keputusan model pengabdian dan validasi proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses halaman Santri dan perbaikan 500 infolist — SIS-02/ISO-01
+
+- Tes HTTP tenant yang membuka halaman detail Santri menemukan 500 akibat referensi `Filament\Infolists\Components\Section`; dependensi project menggunakan Filament 5.6.6 dan API schema memakai `Filament\Schemas\Components\Section`.
+- `SantriResource` kini memakai kelas Section yang benar. `SantriResourceAccessTest` memastikan role `view_santri` dapat membaca daftar/detail tetapi ditolak dari halaman create/edit; role `manage_santri` dapat membuka halaman create/edit.
+- Tes lokal `SantriResourceAccessTest` lulus **2 tes / 20 assertion**. `php -l` pada resource dan test lulus; `git diff --check` bersih; pencarian referensi namespace lama tidak menemukan pemakaian lain.
+- Cakupan ini membuktikan rute Santri yang diuji, bukan seluruh resource/lampiran/matriks tenant-peran. Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
