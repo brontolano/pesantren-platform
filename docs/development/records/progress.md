@@ -2285,3 +2285,11 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PpdbFileSecurityTest` sebelumnya lulus **5 tes / 9 assertion** untuk pemilik, panitia PPDB, penolakan akses tanpa izin, URL bertanda tangan, record orphan, dan isolasi lintas tenant.
 - `php -l` untuk seluruh berkas PHP yang berubah dan `git diff --check` lulus. Aksi PPDB lain, semua resource SIS, seluruh matriks tenant/peran, dan semua jenis lampiran belum diaudit menyeluruh. Persetujuan alur/pilot serta keputusan model pengabdian masih terbuka.
 - Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Hardening aksi resource Kelas — SIS-02/TEN-01/ISO-01
+
+- `KelasResource` kini membatasi `canDelete()` ke `manage_akademik` atau `manage_santri`. Sebelumnya resource mengizinkan role baca membuka daftar tetapi tidak memiliki aturan delete eksplisit.
+- Aksi massal `terapkanTemplateKesetaraan` sekarang memiliki otorisasi server melalui `KelasResource::canCreate()`; pemeriksaan `visible()` tetap mengatur tampilan.
+- `KelasResourceAccessTest` lulus **2 tes / 9 assertion**: viewer `view_akademik` ditolak untuk create/edit/delete dan tidak dapat memasang aksi template; pengelola akademik diizinkan.
+- `php -l` pada `KelasResource`, `ListKelas`, dan test serta `git diff --check` lulus. Ini menutup satu celah resource yang ditemukan, bukan audit seluruh halaman/resource/lampiran SIS atau matriks lintas tenant/peran.
+- Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

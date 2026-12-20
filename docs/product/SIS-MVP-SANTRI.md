@@ -155,3 +155,11 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `PpdbMutationActionsAccessTest` lulus **1 tes / 6 assertion**, termasuk pemeriksaan bahwa aksi tidak terpasang dan status calon, dokumen, serta tagihan tidak berubah untuk role baca.
 - Otorisasi aksi notifikasi/penilaian dan seluruh matriks role/tenant PPDB belum diuji satu per satu. Audit langsung semua resource SIS dan lampiran juga tetap terbuka; validasi alur/pilot serta keputusan model pengabdian masih menunggu pemilik proses.
 - `php -l` pada seluruh berkas PHP yang berubah dan `git diff --check` lulus. Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.
+
+## Pembaruan otorisasi resource Kelas — 20 Desember 2026
+
+- Audit resource Kelas menemukan hak hapus standar tidak dibatasi eksplisit oleh `KelasResource`, sementara role `view_akademik` boleh membuka daftar. Resource kini membatasi hapus kelas ke `manage_akademik` atau `manage_santri`, sama dengan hak buat/edit.
+- Aksi server “Terapkan Template Kesetaraan” kini memakai otorisasi yang sama dengan operasi buat kelas. Role baca tidak dapat memasang aksi itu melalui request Livewire langsung.
+- `KelasResourceAccessTest` lulus **2 tes / 9 assertion**: role baca dapat melihat resource tetapi tidak dapat buat/edit/hapus atau memasang aksi template; pengelola akademik dapat mengelola kelas.
+- Query kelas tetap memakai query resource dan model tenant yang ada. Tes ini menguji izin kelas, bukan seluruh akses langsung per halaman, lampiran, atau kombinasi tenant/peran; audit luas itu masih terbuka.
+- `php -l` pada resource, halaman, dan test serta `git diff --check` lulus. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.

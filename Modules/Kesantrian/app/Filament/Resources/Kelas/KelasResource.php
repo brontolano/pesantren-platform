@@ -58,6 +58,11 @@ class KelasResource extends Resource
         return auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false;
     }
 
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
