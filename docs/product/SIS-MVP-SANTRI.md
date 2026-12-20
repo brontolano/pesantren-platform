@@ -181,3 +181,10 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Route indeks Penempatan Kelas diuji lewat host tenant. Role `view_santri` yang membuka URL secara langsung dialihkan kembali ke dasbor; role `manage_santri` mendapat halaman 200.
 - `PenempatanKelasResourceAccessTest` lulus **2 tes / 7 assertion**. Akses resource dan route sesuai keputusan lokal bahwa penempatan hanya dikelola oleh pengelola Santri.
 - Uji ini belum mencakup direct record lintas tenant atau seluruh kombinasi role/halaman; audit penuh SIS dan lampiran tetap terbuka.
+
+## Pembaruan isolasi data Penempatan Kelas — 20 Desember 2026
+
+- `KesantrianTest` kini menguji query `PenempatanKelas` beserta relasi santri dan kelas pada dua tenant. Masing-masing tenant hanya mendapat satu penempatan dan relasi yang dimiliki tenantnya sendiri.
+- Tes terarah `test_penempatan_tenant_a_tidak_terlihat_di_tenant_b` lulus **1 tes / 6 assertion** menggunakan database tenant uji.
+- Bukti ini memperluas pemeriksaan isolasi query ke data penempatan kelas. Ini belum mengaudit semua halaman/resource SIS, direct record lintas tenant pada setiap resource, seluruh lampiran, atau seluruh kombinasi role/tenant.
+- Keputusan model pengabdian santri serta validasi alur oleh pemilik proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.

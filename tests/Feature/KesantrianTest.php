@@ -315,6 +315,46 @@ class KesantrianTest extends TestCase
         $this->assertEquals('VII-ISO-B', $kelasTenantB->first()->nama_kelas);
     }
 
+    public function test_penempatan_tenant_a_tidak_terlihat_di_tenant_b(): void
+    {
+        tenancy()->initialize($this->tenantA);
+        $kelasA = Kelas::create([
+            'tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII-PLACEMENT-A', 'tingkat' => '7', 'capacity' => 30,
+        ]);
+        $santriA = Santri::create([
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'PLACEMENT-A-001', 'nama' => 'Santri Placement A',
+            'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L', 'status' => 'aktif',
+        ]);
+        PenempatanKelas::create([
+            'tenant_id' => $this->tenantA->getKey(), 'santri_id' => $santriA->getKey(), 'kelas_id' => $kelasA->getKey(),
+            'tahun_akademik' => '2026/2027', 'tanggal_penempatan' => '2026-07-01', 'is_current' => true,
+        ]);
+        $penempatanA = PenempatanKelas::query()->with(['santri', 'kelas'])->get();
+        tenancy()->end();
+
+        tenancy()->initialize($this->tenantB);
+        $kelasB = Kelas::create([
+            'tenant_id' => $this->tenantB->getKey(), 'nama_kelas' => 'VII-PLACEMENT-B', 'tingkat' => '7', 'capacity' => 30,
+        ]);
+        $santriB = Santri::create([
+            'tenant_id' => $this->tenantB->getKey(), 'nis' => 'PLACEMENT-B-001', 'nama' => 'Santri Placement B',
+            'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'P', 'status' => 'aktif',
+        ]);
+        PenempatanKelas::create([
+            'tenant_id' => $this->tenantB->getKey(), 'santri_id' => $santriB->getKey(), 'kelas_id' => $kelasB->getKey(),
+            'tahun_akademik' => '2026/2027', 'tanggal_penempatan' => '2026-07-01', 'is_current' => true,
+        ]);
+        $penempatanB = PenempatanKelas::query()->with(['santri', 'kelas'])->get();
+        tenancy()->end();
+
+        $this->assertCount(1, $penempatanA);
+        $this->assertSame('Santri Placement A', $penempatanA->first()->santri->nama);
+        $this->assertSame('VII-PLACEMENT-A', $penempatanA->first()->kelas->nama_kelas);
+        $this->assertCount(1, $penempatanB);
+        $this->assertSame('Santri Placement B', $penempatanB->first()->santri->nama);
+        $this->assertSame('VII-PLACEMENT-B', $penempatanB->first()->kelas->nama_kelas);
+    }
+
     // =====================================================
     // Test tambahan: SantriService flow lengkap
     // =====================================================

@@ -2314,3 +2314,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PenempatanKelasResourceAccessTest` lulus **2 tes / 7 assertion**, termasuk pengecekan `PenempatanKelasResource::canAccess()`.
 - Pemeriksaan ini mencakup batas route berdasarkan role, bukan direct record lintas tenant atau seluruh matriks akses. Validasi workflow/pilot dan keputusan model pengabdian masih terbuka.
 - Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Isolasi query Penempatan Kelas — SIS-02/TEN-01/ISO-01
+
+- `KesantrianTest` kini membuat penempatan, santri, dan kelas untuk tenant A dan B, lalu memverifikasi query beserta relasinya tetap terpisah.
+- Tes terarah `test_penempatan_tenant_a_tidak_terlihat_di_tenant_b` lulus **1 tes / 6 assertion** pada database tenant uji.
+- Bukti ini mencakup query dan eager-loaded relations Penempatan Kelas; tidak membuktikan isolasi seluruh resource, route, lampiran, dan kombinasi peran/tenant SIS.
+- `php -l tests/Feature/KesantrianTest.php` dan `git diff --check` dijalankan sebelum commit. Keputusan model pengabdian dan validasi proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
