@@ -86,6 +86,15 @@ class AlumniResourceAccessTest extends TestCase
         Livewire::test(ListAlumni::class)
             ->assertActionHidden('proses_kelulusan')
             ->assertActionHidden(TestAction::make('terbitkan_syahadah')->table($this->alumni));
+
+        // Uji request server langsung agar otorisasi tidak bergantung pada
+        // tombol yang disembunyikan di UI.
+        Livewire::test(ListAlumni::class)
+            ->call('mountAction', 'proses_kelulusan')
+            ->assertSet('mountedActions', []);
+        Livewire::test(ListAlumni::class)
+            ->call('mountTableAction', 'terbitkan_syahadah', (string) $this->alumni->getKey())
+            ->assertSet('mountedActions', []);
     }
 
     public function test_alumni_manager_can_run_graduation_and_certificate_actions(): void

@@ -169,3 +169,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `SantriImportUiTest` kini mencoba memanggil langsung aksi ekspor penuh, kirim kredensial, ubah status, dan mutasi keluar ketika hanya memiliki `view_santri`. Keempat aksi ditolak di sisi server; uji tetap memeriksa visibilitas UI untuk role baca dan pengelola.
 - `SantriImportUiTest` lulus **4 tes / 27 assertion**. Ini memperkuat bukti untuk aksi sensitif Santri, tetapi belum membuktikan semua halaman/resource, ekspor per kelas/EMIS, file, atau matriks tenant/peran.
 - `php -l` pada test dan `git diff --check` lulus. Validasi workflow/pilot serta keputusan model pengabdian tetap menunggu pemilik proses.
+
+## Pembaruan tes direct action Alumni — 20 Desember 2026
+
+- Tes akses role `view_alumni` kini memanggil langsung server action proses kelulusan dan terbitkan syahadah. Keduanya tidak terpasang untuk role baca; pembatas tidak bergantung pada `visible()`.
+- `AlumniResourceAccessTest` lulus **4 tes / 24 assertion**, mencakup izin resource, dua action langsung, serta akses route cetak syahadah/ijazah. Pengelola Alumni tetap dapat melihat action pengelolaan.
+- Akses semua halaman/resource dan matriks tenant/peran tetap belum diaudit menyeluruh. Validasi workflow/pilot dan keputusan model pengabdian tetap memerlukan pemilik proses.

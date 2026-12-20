@@ -2300,3 +2300,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Role `view_santri` tidak dapat memasang keempat aksi; pengelola tetap melihat aksi sesuai izin. `SantriImportUiTest` lulus **4 tes / 27 assertion**.
 - `php -l tests/Feature/SantriImportUiTest.php` dan `git diff --check` lulus. Hasil ini menguji empat aksi sensitif, belum mencakup semua direct route/action atau matriks tenant/peran.
 - Tidak ada deploy, DNS, demo publik, atau data santri nyata. Validasi proses/pilot dan keputusan model pengabdian masih terbuka.
+
+## 2026-12-20 — Tes direct action Alumni — SIS-03/SIS-04/ISO-01
+
+- `AlumniResourceAccessTest` kini mengirim request server langsung untuk `proses_kelulusan` dan `terbitkan_syahadah` sebagai role `view_alumni`; kedua action tidak terpasang tanpa `manage_alumni`.
+- Suite `AlumniResourceAccessTest` lulus **4 tes / 24 assertion**, termasuk akses route cetak syahadah/ijazah dengan role Alumni dan penolakan role Santri saja.
+- Perubahan test terverifikasi lewat PHPUnit. Audit seluruh route/resource SIS dan seluruh matriks tenant/peran belum selesai; keputusan workflow/pilot dan model pengabdian tetap terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
