@@ -78,7 +78,8 @@ class ListSantri extends ListRecords
             // Export SINKRON (streamDownload) — langsung unduh CSV, TANPA antrian/
             // worker/notifikasi (Filament ExportAction queued sempat 500: tabel
             // 'exports' + notifikasi 'layouts' di worker). 47 kolom = round-trip
-            // dgn template impor. Tergerbang sama dgn akses halaman (view_santri).
+            // dgn template impor. Karena memuat identitas dan kontak wali, aksi ini
+            // hanya tersedia untuk pengelola (manage_santri), bukan role baca.
             Action::make('exportSantri')
                 ->label('Export Santri')
                 ->icon('heroicon-o-arrow-down-tray')

@@ -53,6 +53,9 @@ flowchart LR
 - Suite penuh `KesantrianTest` lulus (10 tes, 27 assertion), termasuk pemisahan data Santri dan Kelas antar-tenant. Tes handoff PPDB lintas-tenant lulus (1 tes, 1 assertion); tes ekspor CSV/cetak tagihan yang membawa data santri lulus (1 tes, 6 assertion) dan tidak mengeluarkan data tenant lain.
 - Tes penuh `PrivasiFotoPutriPortalTest` lulus (12 tes, 47 assertion). Cakupan terpilih membuktikan izin foto bersama mengikuti seluruh santri terkait; file orphan, mutasi, handwriting, enrollment, dokumen dan disiplin harus terhubung ke rekam yang sesuai; akses file sama-path terisolasi antar-tenant.
 - Ekspor penuh data Santri dan aksi kredensial/status/mutasi memerlukan otorisasi aksi server `manage_santri`; aksi proses kelulusan dan penerbitan nomor syahadah memerlukan `manage_alumni`. Tes role terbaru membedakan peran baca dan pengelola untuk aksi sensitif.
+- Ekspor EMIS kategori santri memuat NIK/KK serta tunggakan; route-nya kini meminta `manage_santri` dan `view_keuangan`/`manage_keuangan` bersama-sama. Role baca Santri saja atau Keuangan saja ditolak.
+- `SantriExportAccessTest` lulus (2 tes / 17 assertion): ekspor per kelas hanya berisi data tenant aktif dan menolak kelas yang hanya ada di tenant lain; ekspor EMIS ditolak tanpa gabungan izin dan diterima dengan izin yang diperlukan.
+- Endpoint cetak syahadah dan ijazah mengikuti izin resource Alumni (`view_alumni`/`manage_alumni`); izin baca Santri saja tidak memberi akses ke dokumen Alumni.
 - Regresi PPDB, repositori dokumen, sertifikasi pegawai, dan kelulusan lulus (18 tes, 66 assertion). Fixture tenant terkait kini memakai domain uji eksplisit `*.pesantren.online`, sesuai middleware domain tenant.
 - Temuan tes memperbaiki pemanggilan `Santri::urlFotoAman()` yang sebelumnya belum tersedia dan menghasilkan 500 pada layar gerbang. Fixture route tenant kini menggunakan subdomain platform uji agar pemeriksaan middleware domain berjalan sesuai kontrak.
 - Akses langsung pada kasus foto dan file yang disebut di atas sudah diuji, tetapi akses ke semua resource SIS, semua jenis lampiran, serta seluruh kombinasi tenant/peran belum diaudit menyeluruh.
@@ -96,6 +99,8 @@ erDiagram
 - [x] Verifikasi handoff PPDB→registrasi ulang→santri dan pengulangan/idempotensi pada tes layanan terpilih.
 - [x] Verifikasi query Santri/Kelas, handoff registrasi ulang PPDB, dan ekspor terpilih terhadap kebocoran antar-tenant.
 - [x] Tambahkan otorisasi server pada ekspor penuh Santri dan aksi sensitif status/kredensial/mutasi serta aksi kelulusan/alumni; uji peran baca dan kelola.
+- [x] Uji ekspor per kelas terhadap tenant lain dan lindungi ekspor EMIS gabungan PII/keuangan dengan izin lintas-domain yang diperlukan.
+- [x] Selaraskan izin route cetak syahadah/ijazah dengan permission Alumni dan uji akses HTTP tenant.
 - [ ] Lengkapi tes akses langsung untuk semua halaman/resource SIS dan isolasi tenant untuk lampiran.
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
@@ -121,3 +126,16 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `SantriImportUiTest` dan `AlumniResourceAccessTest` lulus bersama (6 tes, 39 assertion); tes role membedakan peran baca dan pengelola. `SantriLifecycleMvpTest` lulus (4 tes, 20 assertion) setelah jalur generik menolak status `lulus` tanpa record alumni.
 - `php -l` untuk delapan berkas yang berubah dan `git diff --check` lulus. Akses langsung semua halaman/resource SIS, seluruh jenis lampiran, dan semua kombinasi tenant/peran belum diaudit menyeluruh.
 - Validasi workflow pemilik proses/pilot serta keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.
+
+## Pembaruan izin cetak Alumni — 20 Desember 2026
+
+- Route cetak syahadah/ijazah semula memeriksa `view_santri`, padahal resource Alumni mengizinkan `view_alumni`/`manage_alumni`. Controller kini memakai izin yang sama dengan resource, sehingga role Alumni yang sah dapat mencetak dan role Santri saja tidak memperoleh akses dokumen alumni.
+- `AlumniResourceAccessTest` lulus **4 tes / 22 assertion**. Tes HTTP tenant memverifikasi akses syahadah/ijazah dengan `view_alumni` dan redirect ke dasbor saat hanya memiliki `view_santri`. Redirect tersebut mengikuti penanganan 403 yang sudah ada untuk halaman `/admin/*`.
+- `php -l` pada controller, resource page, dan tes serta `git diff --check` lulus. Audit semua resource SIS, semua lampiran, dan seluruh kombinasi tenant/peran tetap terbuka.
+
+## Pembaruan batas ekspor Santri dan EMIS — 20 Desember 2026
+
+- Ekspor CSV per kelas tetap tersedia bagi role `view_santri` dan memakai query tenant aktif. Tes memakai kelas tenant B dengan ID yang berbeda, memastikan ID tersebut tidak dapat dipakai untuk membaca data kelas B melalui tenant A.
+- Ekspor EMIS santri menggabungkan NIK/KK dengan status tunggakan. Route kini mewajibkan `manage_santri` sekaligus `view_keuangan` atau `manage_keuangan`; izin dari salah satu domain saja tidak cukup.
+- `SantriExportAccessTest` lulus **2 tes / 17 assertion**, termasuk penolakan role baca Santri saja, penolakan role Keuangan saja, dan keberhasilan role dengan kedua izin. Test juga memastikan ekspor kelas tenant A tidak memuat identitas atau nomor wali tenant B.
+- `php -l` untuk controller dan test serta `git diff --check` lulus. Matriks akses semua resource SIS/lampiran serta validasi workflow/pilot oleh pemilik proses tetap terbuka.

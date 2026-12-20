@@ -2253,3 +2253,18 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `SantriLifecycleMvpTest` lulus **4 tes / 20 assertion**. `SantriImportUiTest` dan `AlumniResourceAccessTest` lulus **6 tes / 39 assertion** bersama, dengan pemeriksaan role baca dan pengelola.
 - `php -l` pada delapan berkas PHP yang berubah dan `git diff --check` lulus. Akses langsung seluruh halaman/resource SIS, isolasi semua jenis lampiran, serta seluruh matriks tenant/peran belum diverifikasi menyeluruh.
 - Validasi workflow oleh pemilik proses/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Sinkronisasi izin route cetak Alumni — SIS-02/SIS-04/ISO-01
+
+- Audit menemukan route cetak syahadah/ijazah memakai `view_santri`, sedangkan `AlumniResource` memakai `view_alumni`/`manage_alumni`. `AkademikExportController` kini menerapkan permission Alumni yang sama.
+- `AlumniResourceAccessTest` lulus **4 tes / 22 assertion**. Tes route HTTP tenant memastikan `view_alumni` dapat mencetak kedua dokumen dan `view_santri` saja ditolak; aplikasi menangani penolakan halaman `/admin/*` dengan redirect dasbor.
+- `php -l` pada controller, halaman/resource terkait, dan tes serta `git diff --check` lulus. Audit menyeluruh seluruh resource SIS/lampiran/matriks tenant-peran belum selesai.
+- Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Otorisasi ekspor EMIS Santri dan isolasi ekspor kelas — SIS-02/TEN-01
+
+- Audit menemukan ekspor EMIS kategori Santri menyatukan NIK/KK dengan tunggakan, tetapi sebelumnya mengizinkan `view_santri` atau hak Keuangan secara terpisah. Route kini membutuhkan `manage_santri` dan `view_keuangan`/`manage_keuangan` bersama-sama.
+- Test ekspor kelas memakai ID kelas tenant B yang tidak ada di tenant A, sehingga permintaan lintas tenant ditolak. Role tanpa `view_santri` juga ditolak.
+- `SantriExportAccessTest` lulus **2 tes / 17 assertion**: role baca Santri saja dan Keuangan saja tidak dapat menjalankan ekspor EMIS; role dengan kedua izin berhasil; CSV kelas tidak mencampur data tenant.
+- `php -l` untuk `EmisExportController.php` dan `SantriExportAccessTest.php` serta `git diff --check` lulus. Audit semua resource SIS/lampiran dan seluruh kombinasi tenant/peran masih terbuka.
+- Validasi workflow/pilot dan keputusan model pengabdian tetap memerlukan pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

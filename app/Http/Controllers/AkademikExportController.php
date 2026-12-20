@@ -52,7 +52,7 @@ class AkademikExportController extends Controller
     /** WP-08 — Cetak syahadah (sertifikat internal) dari template per lembaga. */
     public function syahadahPrint(Alumni $alumni, KelulusanService $service): Response
     {
-        abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']), 403);
+        abort_unless(auth()->user()?->canAny(['view_alumni', 'manage_alumni']), 403);
         // Dokumen resmi tanpa nomor seri tidak boleh tercetak/beredar.
         abort_unless(filled($alumni->nomor_syahadah), 404);
 
@@ -71,7 +71,7 @@ class AkademikExportController extends Controller
      */
     public function ijazahPrint(Request $request, Alumni $alumni): Response
     {
-        abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']), 403);
+        abort_unless(auth()->user()?->canAny(['view_alumni', 'manage_alumni']), 403);
         // Dokumen resmi tanpa nomor (ijazah negara ATAU syahadah) tidak boleh beredar.
         abort_unless(filled($alumni->nomor_ijazah) || filled($alumni->nomor_syahadah), 404);
 

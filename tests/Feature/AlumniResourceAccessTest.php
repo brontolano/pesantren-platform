@@ -21,6 +21,8 @@ class AlumniResourceAccessTest extends TestCase
 
     private Tenant $tenant;
 
+    private string $host;
+
     private Alumni $alumni;
 
     protected function setUp(): void
@@ -34,6 +36,8 @@ class AlumniResourceAccessTest extends TestCase
         $this->truncatePpdbTables(['domains', 'tenants']);
 
         $this->tenant = $this->createRuntimeTenant('alumni-access', 'Pesantren Alumni Akses');
+        $this->host = "{$this->tenant->id}.pesantren.online";
+        $this->tenant->domains()->update(['domain' => $this->host]);
         tenancy()->initialize($this->tenant);
         $this->seedTenantRow($this->tenant);
         $this->seed(RolesAndPermissionsSeeder::class);
@@ -103,5 +107,71 @@ class AlumniResourceAccessTest extends TestCase
         Livewire::test(ListAlumni::class)
             ->assertActionVisible('proses_kelulusan')
             ->assertActionVisible(TestAction::make('terbitkan_syahadah')->table($this->alumni));
+    }
+
+    public function test_alumni_document_routes_use_alumni_permissions(): void
+    {
+        $this->alumni->forceFill([
+            'nomor_syahadah' => 'SYH/2026/001',
+            'nomor_ijazah' => 'IJ/2026/001',
+        ])->save();
+
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Pembaca Dokumen Alumni',
+            'email' => 'viewer-docs@alumni-access.test',
+            'password' => 'x12345678',
+        ]);
+        $viewer->givePermissionTo('view_alumni');
+        $this->actingAs($viewer);
+
+        $syahadah = $this->getTenantUrl("/admin/akademik/export/syahadah/{$this->alumni->getKey()}/print");
+        $syahadah->assertOk();
+        $this->actingAs($viewer);
+        $ijazah = $this->getTenantUrl("/admin/akademik/export/ijazah/{$this->alumni->getKey()}/print?jenis=muadalah&jenjang=ula");
+
+        $ijazah->assertOk();
+    }
+
+    public function test_santri_view_permission_alone_cannot_print_alumni_documents(): void
+    {
+        $this->alumni->forceFill([
+            'nomor_syahadah' => 'SYH/2026/002',
+            'nomor_ijazah' => 'IJ/2026/002',
+        ])->save();
+
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Pembaca Santri Tanpa Izin Alumni',
+            'email' => 'viewer-santri@alumni-access.test',
+            'password' => 'x12345678',
+        ]);
+        $viewer->givePermissionTo('view_santri');
+        $this->actingAs($viewer);
+
+        $syahadah = $this->getTenantUrl("/admin/akademik/export/syahadah/{$this->alumni->getKey()}/print");
+        $syahadah->assertRedirect("http://{$this->host}/admin");
+        $this->actingAs($viewer);
+        $ijazah = $this->getTenantUrl("/admin/akademik/export/ijazah/{$this->alumni->getKey()}/print?jenis=muadalah&jenjang=ula");
+
+        $ijazah->assertRedirect("http://{$this->host}/admin");
+    }
+
+    private function getTenantUrl(string $path): \Illuminate\Testing\TestResponse
+    {
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        $response = $this->call('GET', "http://{$this->host}{$path}", [], [], [], [
+            'HTTP_HOST' => $this->host,
+            'SERVER_NAME' => $this->host,
+        ]);
+
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        return $response;
     }
 }
