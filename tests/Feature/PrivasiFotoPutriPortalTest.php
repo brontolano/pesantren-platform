@@ -557,6 +557,113 @@ class PrivasiFotoPutriPortalTest extends TestCase
         }
     }
 
+    public function test_path_lampiran_sis_tenant_lain_tidak_dapat_dibuka_tanpa_rekam_terkait(): void
+    {
+        $tenantA = $this->bootTenant('sis-file-record-a');
+        $hostA = $this->host;
+        $santriA = $this->buatSantri('GF014', 'L', 'santri/foto/cross-tenant-record.jpg');
+        $paths = [
+            "enrollment/{$santriA->id}/ttd-cross-tenant.svg",
+            "handwriting-samples/{$santriA->id}/latin-cross-tenant.jpg",
+            'mutasi/cross-tenant.pdf',
+            'documents/cross-tenant.pdf',
+            'disiplin/cross-tenant.jpg',
+        ];
+
+        SantriEnrollment::create([
+            'tenant_id' => $tenantA->id,
+            'santri_id' => $santriA->id,
+            'step' => 'ttd',
+            'status' => 'done',
+            'file_path' => $paths[0],
+        ]);
+        HandwritingSample::create([
+            'tenant_id' => $tenantA->id,
+            'santri_id' => $santriA->id,
+            'script' => 'latin',
+            'file_path' => $paths[1],
+        ]);
+        StatusSantri::create([
+            'tenant_id' => $tenantA->id,
+            'santri_id' => $santriA->id,
+            'status' => 'keluar',
+            'tanggal_status' => now()->toDateString(),
+            'alasan' => 'Mutasi sintetis lintas tenant',
+            'file_surat_path' => $paths[2],
+        ]);
+        Document::create([
+            'tenant_id' => $tenantA->id,
+            'documentable_type' => Santri::class,
+            'documentable_id' => $santriA->id,
+            'kategori' => 'ijazah',
+            'judul' => 'Dokumen sintetis lintas tenant',
+            'path' => $paths[3],
+        ]);
+        $jenis = JenisPelanggaran::create([
+            'tenant_id' => $tenantA->id,
+            'nama' => 'Jenis sintetis lintas tenant',
+            'kategori' => 'ringan',
+            'poin' => 1,
+            'aktif' => true,
+        ]);
+        $pencatat = User::withoutGlobalScopes()->create([
+            'name' => 'Pencatat sintetis lintas tenant',
+            'email' => 'pencatat-cross-tenant@'.tenant('id').'.test',
+            'password' => 'password',
+            'tenant_id' => $tenantA->id,
+        ]);
+        PelanggaranSantri::create([
+            'tenant_id' => $tenantA->id,
+            'santri_id' => $santriA->id,
+            'jenis_pelanggaran_id' => $jenis->id,
+            'waktu_kejadian' => now(),
+            'kronologi' => 'Bukti sintetis lintas tenant.',
+            'foto_bukti' => $paths[4],
+            'pencatat_id' => $pencatat->id,
+        ]);
+
+        foreach ($paths as $path) {
+            Storage::disk('public')->put($path, 'tenant-a-synthetic-private-file');
+        }
+
+        $tenantB = null;
+
+        try {
+            $tenantB = $this->bootTenant('sis-file-record-b');
+            $hostB = $this->host;
+            $viewerB = User::withoutGlobalScopes()->create([
+                'name' => 'Viewer SIS Tenant B',
+                'email' => 'viewer-cross-tenant@'.tenant('id').'.test',
+                'password' => 'password',
+                'tenant_id' => $tenantB->id,
+            ]);
+            $viewerB->givePermissionTo('view_santri');
+            $viewerB->givePermissionTo('view_kedisiplinan');
+            $viewerB->givePermissionTo('kelola_dokumen');
+
+            // Pastikan 404 berasal dari rekam yang hilang di tenant B, bukan
+            // berkas fisik yang tidak ada di disk tenant tersebut.
+            foreach ($paths as $path) {
+                Storage::disk('public')->put($path, 'tenant-b-unrelated-synthetic-file');
+            }
+
+            foreach ($paths as $path) {
+                $this->host = $hostB;
+                $this->assertSame(404, $this->bukaTenantStorage($viewerB, $path)->getStatusCode());
+            }
+        } finally {
+            Auth::logout();
+            $this->tenant = $tenantA;
+            $this->host = $hostA;
+            $this->hapusFileTenant($paths);
+
+            if ($tenantB !== null) {
+                $this->tenant = $tenantB;
+                $this->hapusFileTenant($paths);
+            }
+        }
+    }
+
     public function test_path_foto_yang_dipakai_bersama_mengikuti_semua_izin_santri_terkait(): void
     {
         $this->bootTenant('sis-shared-photo');

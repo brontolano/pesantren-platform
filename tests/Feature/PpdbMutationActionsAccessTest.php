@@ -15,12 +15,20 @@ use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\EditCalonSantriDoku
 use Modules\PPDB\Filament\Resources\CalonSantri\Pages\CreateCalonSantri;
 use Modules\PPDB\Filament\Resources\CalonSantri\Pages\EditCalonSantri;
 use Modules\PPDB\Filament\Resources\CalonSantriResource;
+use Modules\PPDB\Filament\Resources\GelombangPpdbResource;
+use Modules\PPDB\Filament\Resources\HasilUjianResource;
+use Modules\PPDB\Filament\Resources\PaketSoal\PaketSoalResource;
 use Modules\PPDB\Filament\Resources\TagihanPpdbResource;
+use Modules\PPDB\Filament\Resources\UjianAttempt\UjianAttemptResource;
+use Modules\PPDB\Filament\Pages\PpdbReport;
 use Modules\PPDB\Filament\Resources\CalonSantri\Pages\ListCalonSantri;
 use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\ListCalonSantriDokumen;
 use Modules\PPDB\Filament\Resources\TagihanPpdb\Pages\ListTagihanPpdb;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\CalonSantriDokumen;
+use Modules\PPDB\Models\GelombangPpdb;
+use Modules\PPDB\Models\HasilUjian;
+use Modules\PPDB\Models\PaketSoal;
 use Modules\PPDB\Models\TagihanPpdb;
 use Modules\PPDB\Policies\CalonSantriPolicy;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -40,6 +48,7 @@ class PpdbMutationActionsAccessTest extends TestCase
         $this->ensurePpdbTestingSchemaReady([
             'tenants', 'domains', 'users', 'roles', 'permissions', 'role_has_permissions', 'model_has_roles', 'model_has_permissions',
             'module_registry', 'tenant_modules', 'calon_santri', 'calon_santri_dokumen', 'tagihan_ppdb',
+            'hasil_ujian', 'gelombang_ppdb', 'jadwal_ujian', 'soal_ujian', 'paket_soal', 'soal', 'ujian_attempt',
         ]);
         $this->truncatePpdbTables(['tenant_modules', 'module_registry', 'domains', 'tenants']);
 
@@ -224,6 +233,117 @@ class PpdbMutationActionsAccessTest extends TestCase
             $this->getTenantUrl($createPath)->assertOk();
             $this->getTenantUrl($editPath)->assertOk();
         }
+    }
+
+    public function test_panitia_ppdb_can_open_remaining_registered_ppdb_resource_pages_directly(): void
+    {
+        $records = $this->createRemainingPpdbResourceRecords();
+        $manager = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Manager PPDB Resource Lengkap',
+            'email' => 'manager-resource-lengkap@ppdb-actions.test',
+            'password' => 'password',
+        ]);
+        $manager->assignRole('panitia_ppdb');
+        $this->actingAs($manager);
+
+        $reportPath = parse_url(PpdbReport::getUrl(panel: 'tenant'), PHP_URL_PATH);
+        $this->assertIsString($reportPath);
+        $this->getTenantUrl($reportPath)->assertOk();
+
+        foreach ([
+            GelombangPpdbResource::class,
+            HasilUjianResource::class,
+            PaketSoalResource::class,
+            UjianAttemptResource::class,
+        ] as $resourceClass) {
+            $indexPath = parse_url($resourceClass::getUrl('index', panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($indexPath);
+            $this->getTenantUrl($indexPath)->assertOk();
+        }
+
+        foreach ([
+            GelombangPpdbResource::class,
+            HasilUjianResource::class,
+            PaketSoalResource::class,
+        ] as $resourceClass) {
+            $createPath = parse_url($resourceClass::getUrl('create', panel: 'tenant'), PHP_URL_PATH);
+            $editPath = parse_url($resourceClass::getUrl('edit', ['record' => $records[$resourceClass]], panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($createPath);
+            $this->assertIsString($editPath);
+            $this->getTenantUrl($createPath)->assertOk();
+            $this->getTenantUrl($editPath)->assertOk();
+        }
+    }
+
+    public function test_ppdb_viewer_can_read_registered_resources_but_cannot_open_mutation_pages(): void
+    {
+        $records = $this->createRemainingPpdbResourceRecords();
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Viewer PPDB Resource Lengkap',
+            'email' => 'viewer-resource-lengkap@ppdb-actions.test',
+            'password' => 'password',
+        ]);
+        $viewer->givePermissionTo('view_ppdb');
+        $this->actingAs($viewer);
+
+        $reportPath = parse_url(PpdbReport::getUrl(panel: 'tenant'), PHP_URL_PATH);
+        $this->assertIsString($reportPath);
+        $this->getTenantUrl($reportPath)->assertOk();
+
+        foreach ([
+            GelombangPpdbResource::class,
+            HasilUjianResource::class,
+        ] as $resourceClass) {
+            $indexPath = parse_url($resourceClass::getUrl('index', panel: 'tenant'), PHP_URL_PATH);
+            $createPath = parse_url($resourceClass::getUrl('create', panel: 'tenant'), PHP_URL_PATH);
+            $editPath = parse_url($resourceClass::getUrl('edit', ['record' => $records[$resourceClass]], panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($indexPath);
+            $this->assertIsString($createPath);
+            $this->assertIsString($editPath);
+            $this->getTenantUrl($indexPath)->assertOk();
+            $this->getTenantUrl($createPath)->assertRedirect("http://{$this->host}/admin");
+            $this->getTenantUrl($editPath)->assertRedirect("http://{$this->host}/admin");
+        }
+
+        foreach ([PaketSoalResource::class, UjianAttemptResource::class] as $resourceClass) {
+            $indexPath = parse_url($resourceClass::getUrl('index', panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($indexPath);
+            $this->getTenantUrl($indexPath)->assertRedirect("http://{$this->host}/admin");
+        }
+    }
+
+    /** @return array<class-string, \Illuminate\Database\Eloquent\Model> */
+    private function createRemainingPpdbResourceRecords(): array
+    {
+        $calon = CalonSantri::create([
+            'tenant_id' => $this->tenant->id,
+            'nomor_pendaftaran' => 'AUTH-PPDB-RESOURCE-'.str()->random(8),
+            'nama' => 'Calon Uji Resource PPDB',
+            'tanggal_lahir' => '2012-03-01',
+            'jenis_kelamin' => 'L',
+            'status_pendaftaran' => 'menunggu_verifikasi',
+        ]);
+
+        return [
+            GelombangPpdbResource::class => GelombangPpdb::create([
+                'tenant_id' => $this->tenant->id,
+                'nama' => 'Gelombang Uji '.str()->random(6),
+                'tahun_ajaran' => '2026/2027',
+            ]),
+            HasilUjianResource::class => HasilUjian::create([
+                'tenant_id' => $this->tenant->id,
+                'calon_santri_id' => $calon->getKey(),
+                'kategori_ujian' => 'Tulis',
+                'nilai' => 80,
+            ]),
+            PaketSoalResource::class => PaketSoal::create([
+                'tenant_id' => $this->tenant->id,
+                'nama' => 'Paket Uji '.str()->random(6),
+                'kategori_ujian' => 'Tulis',
+            ]),
+        ];
     }
 
     public function test_viewer_is_denied_ppdb_create_edit_routes_while_manager_pages_are_authorized(): void

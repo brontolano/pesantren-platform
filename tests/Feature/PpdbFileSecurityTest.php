@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\CalonSantriDokumen;
+use Modules\PPDB\Models\TagihanPpdb;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
@@ -26,10 +27,10 @@ class PpdbFileSecurityTest extends TestCase
     {
         parent::setUp();
         $this->ensurePpdbTestingSchemaReady([
-            'tenants', 'domains', 'users', 'calon_santri', 'calon_santri_dokumen',
+            'tenants', 'domains', 'users', 'calon_santri', 'calon_santri_dokumen', 'tagihan_ppdb',
             'roles', 'permissions', 'role_has_permissions', 'model_has_roles', 'model_has_permissions',
         ]);
-        $this->truncatePpdbTables(['calon_santri_dokumen', 'calon_santri', 'domains', 'tenants']);
+        $this->truncatePpdbTables(['tagihan_ppdb', 'calon_santri_dokumen', 'calon_santri', 'domains', 'tenants']);
     }
 
     /** @return array{0:Tenant,1:User,2:User,3:User,4:CalonSantri,5:CalonSantriDokumen} */
@@ -129,6 +130,44 @@ class PpdbFileSecurityTest extends TestCase
 
         $this->actingAs($viewerTenantB)
             ->get("http://{$domainTenantB}/ppdb/file/dokumen/{$idDokumenTenantA}")
+            ->assertNotFound();
+
+        tenancy()->end();
+    }
+
+    public function test_bukti_tagihan_ppdb_tenant_lain_tidak_dapat_dibuka(): void
+    {
+        [$tenantA, , , , $calonTenantA] = $this->boot('proof-a');
+        $buktiPath = 'ppdb-doc/bukti-transfer.pdf';
+        Storage::disk(config('filesystems.default', 'local'))->put($buktiPath, '%PDF-bukti-tenant-a');
+        $tagihanTenantA = TagihanPpdb::create([
+            'tenant_id' => $tenantA->id,
+            'calon_santri_id' => $calonTenantA->getKey(),
+            'tipe' => 'registrasi_ulang',
+            'nominal' => 100000,
+            'jatuh_tempo' => now()->toDateString(),
+            'status' => 'menunggu_verifikasi',
+            'bukti_transfer' => $buktiPath,
+        ]);
+        $idTagihanTenantA = $tagihanTenantA->getKey();
+        tenancy()->end();
+
+        $domainTenantB = 'proof-b-'.str()->lower(str()->random(8)).'.pesantren.online';
+        $tenantB = $this->createRuntimeTenant('proof-b', 'Pesantren Proof B', $domainTenantB);
+        tenancy()->initialize($tenantB);
+        $this->seedTenantRow($tenantB);
+        (new RolesAndPermissionsSeeder)->run();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $viewerTenantB = User::withoutGlobalScopes()->create([
+            'name' => 'Viewer Proof Tenant B',
+            'email' => 'viewer-proof@tenant-b.test',
+            'password' => 'password',
+            'tenant_id' => $tenantB->id,
+        ]);
+        $viewerTenantB->givePermissionTo('view_ppdb');
+
+        $this->actingAs($viewerTenantB)
+            ->get("http://{$domainTenantB}/ppdb/file/bukti/{$idTagihanTenantA}")
             ->assertNotFound();
 
         tenancy()->end();

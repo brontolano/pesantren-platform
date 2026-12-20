@@ -2383,3 +2383,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Route daftar Calon Santri, Dokumen PPDB, dan Tagihan PPDB serta route create/edit Calon/Dokumen merespons HTTP 200 untuk panitia PPDB dalam sesi uji terpisah.
 - `PpdbMutationActionsAccessTest` lulus **4 tes / 66 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan membersihkan database khusus pengujian. PHP lint dan `git diff --check` lulus.
 - Cakupan route/izin ini tidak menutup audit seluruh resource/lampiran atau matriks tenant-peran. Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Audit route SIS aktif dan isolasi lampiran — SIS-01–SIS-04/TEN-01
+
+- Memperluas tes HTTP langsung ke resource PPDB yang aktif namun belum tercakup sebelumnya (Gelombang, Hasil Ujian, Paket Soal, Attempt, dan Laporan PPDB). Role `view_ppdb` hanya dapat membuka halaman baca yang diizinkan; role panitia dapat membuka route daftar/form yang tersedia. Jadwal PPDB tetap dilayani halaman khusus `/ppdb-panitia/jadwal-ujian`; `SoalUjianResource` lama tidak terdaftar pada panel aktif.
+- `PpdbMutationActionsAccessTest` penuh lulus **6 tes / 112 assertion**. `PpdbFileSecurityTest` penuh lulus **6 tes / 10 assertion**, termasuk akses bukti tagihan tenant A dari tenant B yang ditolak meski file uji tersedia. `PrivasiFotoPutriPortalTest` penuh lulus **13 tes / 52 assertion** dalam sekitar 24m 52s dan exit code 0; ini termasuk path lampiran SIS/disiplin yang sama dengan file uji di disk tenant B tetapi tanpa record terkait tenant B.
+- Pemeriksaan sintaks PHP pada tes yang berubah dan `git diff --check` lulus. Tidak memakai data santri nyata dan tidak melakukan deploy/DNS/demo publik.
+- Validasi seluruh transisi, role persetujuan, koreksi, pengecualian oleh pemilik proses/pilot serta keputusan model pengabdian tetap terbuka. URL signed PPDB yang valid dan seluruh kombinasi role belum diverifikasi.
