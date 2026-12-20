@@ -2229,3 +2229,11 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `SantriLifecycleMvpTest` diperluas dan lulus **3 tes / 16 assertion**. Tes membuktikan rollback rekam santri saat status awal gagal, rollback status saat pencatatan riwayat gagal, serta rollback/idempotensi kelulusan dan alumni.
 - Handoff registrasi ulang lintas tenant pada `PpdbReregistrationServiceTest` lulus **1 tes / 1 assertion**. Ekspor CSV dan cetak tagihan pada `PlatformExportIsolationTest` lulus **1 tes / 6 assertion**, dan tidak menyertakan data santri/tagihan tenant lain.
 - `php -l tests/Feature/SantriLifecycleMvpTest.php` dan `git diff --check` lulus. Tes terpilih ini belum membuktikan semua akses langsung ke resource SIS atau isolasi lampiran; persetujuan alur dan keputusan model pengabdian juga tetap terbuka.
+
+## 2026-12-20 — Proteksi URL foto dan lampiran SIS — SIS-02/SIS-04/TEN-07/ISO-01
+
+- Tes akses langsung menemukan `Santri::urlFotoAman()` dipanggil oleh dua layar gerbang tetapi belum tersedia pada model, sehingga request layar tersebut menghasilkan 500. Model sekarang menyediakan URL tenant untuk foto yang boleh dilihat dan avatar inisial untuk foto putri yang dibatasi.
+- Route `/_tenant-storage/{path}` kini mengamankan path foto yang tertaut ke `photo_url`, foto enrollment, sampel tulisan, dan dokumen santri. Foto putri mengikuti peran yang diizinkan; staf menerima akses sesuai permission yang digunakan layar gerbang; wali hanya dapat membuka foto santri yang tertaut ke akun mereka sendiri.
+- Fixture memakai subdomain platform khusus uji karena middleware login tenant menolak host `.localhost` yang belum terverifikasi. Fixture melakukan cleanup file pada disk tenant sebelum database uji dihapus.
+- `PrivasiFotoPutriPortalTest` penuh lulus: **8 tes / 25 assertion**. Cakupan menguji gerbang, wali, role foto putri, penolakan publik, dan direct file route. Ini belum menjadi audit menyeluruh semua resource SIS, format lampiran, atau matriks tenant/peran.
+- Belum ada demo publik, data santri nyata, perubahan DNS/production, atau deploy. Keputusan workflow pemilik proses, model pengabdian, dan gate pilot tetap terbuka.

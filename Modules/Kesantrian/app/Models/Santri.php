@@ -173,6 +173,16 @@ class Santri extends Model
         return auth()->user()?->hasRole(self::PERAN_LIHAT_FOTO_PUTRI) ?? false;
     }
 
+    /** URL gambar yang aman dipakai pada layar operasional santri. */
+    public function urlFotoAman(): string
+    {
+        if (! filled($this->photo_url) || ! $this->fotoDapatDilihat()) {
+            return $this->avatarInisialUrl();
+        }
+
+        return '/_tenant-storage/'.ltrim((string) $this->photo_url, '/');
+    }
+
     /**
      * URL avatar inisial nama (pengganti foto bila tak boleh dilihat / kosong).
      * Warna emerald (Banin/umum) atau rose (Banat) agar mudah dibedakan.

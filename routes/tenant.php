@@ -79,6 +79,7 @@ use App\Http\Controllers\SarprasController;
 use App\Http\Controllers\TahfidzExportController;
 use App\Http\Controllers\TuController;
 use App\Http\Controllers\UksController;
+use App\Models\AccessWali;
 use App\Support\TenantBranding;
 use App\Support\UiMode;
 use chillerlan\QRCode\QRCode;
@@ -88,6 +89,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\CMS\Http\Controllers\ArticleDetailController;
 use Modules\CMS\Http\Controllers\CommentController;
 use Modules\Keuangan\Models\Donasi;
+use Modules\Kesantrian\Models\Santri;
 use Modules\Payroll\Models\Employee;
 use Modules\Payroll\Models\KontrakKerja;
 use Modules\Payroll\Services\RaporUstadzService;
@@ -128,7 +130,10 @@ Route::middleware([
         // sisanya (logo, galeri landing) tetap publik.
         // 'donasi' = bukti transfer unggahan publik — hanya admin yang perlu
         // melihat balik (anti stored-XSS / anti enumerasi bukti orang lain).
-        $direktoriSensitif = ['kontrak-kerja', 'mutasi', 'disiplin', 'sertifikasi', 'donasi', 'kerusakan', 'pelamar'];
+        $direktoriSensitif = [
+            'kontrak-kerja', 'mutasi', 'disiplin', 'sertifikasi', 'donasi', 'kerusakan', 'pelamar',
+            'documents', 'enrollment', 'handwriting-samples', 'santri-photos',
+        ];
         $segmenPertama = explode('/', $path, 2)[0];
         if (in_array($segmenPertama, $direktoriSensitif, true)) {
             abort_unless(auth()->check(), 403);
@@ -141,6 +146,67 @@ Route::middleware([
                 auth()->user()?->canAny(['run_payroll', 'manage_keuangan']) ?? false,
                 403,
             );
+        }
+
+        // Berkas yang terkait dengan rekam santri memerlukan izin SIS di sisi
+        // server. Isolasi database dan disk tenant tetap mengikuti host aktif.
+        $santriPhotoDirectories = ['santri-photos', 'enrollment', 'santri'];
+        $santriFotos = in_array($segmenPertama, $santriPhotoDirectories, true)
+            ? Santri::query()->where('photo_url', $path)->get()
+            : collect();
+
+        // Cocokkan akses URL foto langsung dengan akses record SIS. Staf perlu
+        // izin lihat/kelola santri dan peran khusus untuk foto putri; wali hanya
+        // dapat membuka foto santri yang terhubung ke akun walinya sendiri.
+        $dapatMelihatFotoSantri = static function (Santri $santri): bool {
+            $pengguna = auth()->user();
+            if ($pengguna === null) {
+                return false;
+            }
+
+            $waliAnakSendiri = $pengguna->hasRole('wali')
+                && AccessWali::query()
+                    ->where('wali_id', $pengguna->getAuthIdentifier())
+                    ->where('santri_id', $santri->getKey())
+                    ->exists();
+            $stafBerizin = $pengguna->canAny([
+                'view_santri', 'manage_santri', 'view_kegiatan', 'akses_pwa_guru',
+            ]);
+
+            return ($waliAnakSendiri || $stafBerizin)
+                && ($waliAnakSendiri || $santri->fotoDapatDilihat());
+        };
+
+        // photo_url juga dapat menunjuk path lama/non-standar. Karena itu
+        // pemeriksaan memakai hubungan record, bukan hanya nama direktori.
+        if ($santriFotos->isNotEmpty()) {
+            abort_unless($santriFotos->contains($dapatMelihatFotoSantri), 403);
+        }
+
+        if (in_array($segmenPertama, ['mutasi', 'handwriting-samples'], true)) {
+            abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']) ?? false, 403);
+        }
+
+        if ($segmenPertama === 'santri-photos') {
+            abort_if($santriFotos->isEmpty(), 404);
+        }
+
+        if ($segmenPertama === 'enrollment' && $santriFotos->isEmpty()) {
+            abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']) ?? false, 403);
+
+            if (preg_match('/\\Aenrollment\\/([^\\/]+)\\/foto-[^\\/]+\\.(?:jpe?g|png)\\z/i', $path, $matches) === 1) {
+                $santri = Santri::query()->find($matches[1]);
+
+                abort_if($santri === null, 404);
+                abort_unless($santri->fotoDapatDilihat(), 403);
+            }
+        }
+
+        if ($segmenPertama === 'documents') {
+            $document = \Modules\Core\Models\Document::query()->where('path', $path)->first();
+            if ($document?->documentable_type === Santri::class) {
+                abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']) ?? false, 403);
+            }
         }
 
         abort_unless($disk->exists($path), 404);

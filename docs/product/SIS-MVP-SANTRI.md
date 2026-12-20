@@ -51,7 +51,9 @@ flowchart LR
 - Tes unit `SantriImportStatusTest` lulus (1 tes, 2 assertion): `pengabdian` tetap tidak dipetakan ke `lulus`.
 - Regresi terpilih Kesantrian/PPDB/MFA lulus (4 tes, 18 assertion), termasuk kelulusan legacy, handoff PPDB yang idempoten, konfigurasi login pusat tanpa MFA, dan step-up kata sandi.
 - Suite penuh `KesantrianTest` lulus (10 tes, 27 assertion), termasuk pemisahan data Santri dan Kelas antar-tenant. Tes handoff PPDB lintas-tenant lulus (1 tes, 1 assertion); tes ekspor CSV/cetak tagihan yang membawa data santri lulus (1 tes, 6 assertion) dan tidak mengeluarkan data tenant lain.
-- Fixture Kesantrian/PPDB/MFA memakai database tenant uji yang diprovisikan di luar transaksi `RefreshDatabase`. Cakupan akses langsung untuk semua halaman/resource SIS dan isolasi lampiran belum diverifikasi menyeluruh.
+- Tes penuh `PrivasiFotoPutriPortalTest` lulus (8 tes, 25 assertion). Cakupan terpilih membuktikan akses publik ke foto, foto enrollment, sampel tulisan, dan dokumen ditolak; akses foto langsung untuk staf PWA/staf SIS mengikuti izin serta peran foto putri; wali hanya dapat membuka foto santri yang tertaut ke akunnya.
+- Temuan tes memperbaiki pemanggilan `Santri::urlFotoAman()` yang sebelumnya belum tersedia dan menghasilkan 500 pada layar gerbang. Fixture route tenant kini menggunakan subdomain platform uji agar pemeriksaan middleware domain berjalan sesuai kontrak.
+- Akses langsung pada kasus foto dan file yang disebut di atas sudah diuji, tetapi akses ke semua resource SIS, semua jenis lampiran, serta seluruh kombinasi tenant/peran belum diaudit menyeluruh.
 - Perubahan berada di branch lokal pengembangan. Tidak ada demo publik, data nyata, perubahan DNS, atau deploy.
 
 ## Kandidat batas data
