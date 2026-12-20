@@ -2335,3 +2335,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `AlumniResourceAccessTest` kini menguji route daftar dan edit di luar pemeriksaan `canAccess` serta aksi Livewire. Role `view_alumni` dapat membaca daftar tetapi dialihkan dari edit; pengelola Alumni memperoleh HTTP 200. Suite lulus **4 tes / 31 assertion**, termasuk aksi dan cetak dokumen yang telah ada.
 - Pemeriksaan ini mencakup route Kelas dan Alumni yang disebut, bukan semua resource/lampiran atau seluruh matriks tenant/peran SIS. Validasi workflow/pilot dan keputusan pengabdian masih terbuka.
 - Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses route daftar inti PPDB — SIS-01/ISO-01
+
+- `PpdbMutationActionsAccessTest` kini meminta route daftar Calon Santri, Dokumen Calon Santri, dan Tagihan PPDB langsung lewat host tenant dengan role `view_ppdb`.
+- Ketiga resource merespons HTTP 200. Suite lulus **1 tes / 12 assertion** dan tetap membuktikan role baca tidak dapat memasang aksi keputusan calon, verifikasi dokumen, atau konfirmasi tagihan.
+- Ini memverifikasi route indeks tiga resource yang terkait handoff PPDB; seluruh halaman dan aksi lain tetap memerlukan audit lanjutan. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

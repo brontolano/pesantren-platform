@@ -9,6 +9,9 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use Modules\PPDB\Filament\Resources\CalonSantriDokumenResource;
+use Modules\PPDB\Filament\Resources\CalonSantriResource;
+use Modules\PPDB\Filament\Resources\TagihanPpdbResource;
 use Modules\PPDB\Filament\Resources\CalonSantri\Pages\ListCalonSantri;
 use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\ListCalonSantriDokumen;
 use Modules\PPDB\Filament\Resources\TagihanPpdb\Pages\ListTagihanPpdb;
@@ -111,6 +114,30 @@ class PpdbMutationActionsAccessTest extends TestCase
         $this->assertSame('menunggu_verifikasi', $calon->fresh()->status_pendaftaran);
         $this->assertSame(CalonSantriDokumen::STATUS_PENDING, $dokumen->fresh()->status);
         $this->assertSame('menunggu_verifikasi', $tagihan->fresh()->status);
+
+        foreach ([CalonSantriResource::class, CalonSantriDokumenResource::class, TagihanPpdbResource::class] as $resourceClass) {
+            $path = parse_url($resourceClass::getUrl('index', panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($path);
+            $this->getTenantUrl($path)->assertOk();
+        }
+    }
+
+    private function getTenantUrl(string $path): \Illuminate\Testing\TestResponse
+    {
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        $response = $this->call('GET', "http://{$this->host}{$path}", [], [], [], [
+            'HTTP_HOST' => $this->host,
+            'SERVER_NAME' => $this->host,
+        ]);
+
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        return $response;
     }
 
 }
