@@ -60,6 +60,10 @@ class PenempatanKelasResourceAccessTest extends TestCase
         $this->assertFalse(PenempatanKelasResource::canAccess());
         $response = $this->getTenantUrl(parse_url(PenempatanKelasResource::getUrl(), PHP_URL_PATH));
         $response->assertRedirect("http://{$this->host}/admin");
+
+        $createPath = parse_url(PenempatanKelasResource::getUrl('create'), PHP_URL_PATH);
+        $this->assertIsString($createPath);
+        $this->getTenantUrl($createPath)->assertRedirect("http://{$this->host}/admin");
     }
 
     public function test_santri_manager_can_open_penempatan_route(): void
@@ -76,6 +80,10 @@ class PenempatanKelasResourceAccessTest extends TestCase
         $this->assertTrue(PenempatanKelasResource::canAccess());
         $response = $this->getTenantUrl(parse_url(PenempatanKelasResource::getUrl(), PHP_URL_PATH));
         $response->assertOk();
+
+        $createPath = parse_url(PenempatanKelasResource::getUrl('create'), PHP_URL_PATH);
+        $this->assertIsString($createPath);
+        $this->getTenantUrl($createPath)->assertOk();
     }
 
     private function getTenantUrl(string|false|null $path): \Illuminate\Testing\TestResponse

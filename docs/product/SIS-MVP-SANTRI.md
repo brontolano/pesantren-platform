@@ -207,3 +207,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `PpdbMutationActionsAccessTest` kini membuka route daftar Calon Santri, dokumen calon, dan tagihan langsung pada host tenant sebagai role `view_ppdb`.
 - Ketiga route merespons HTTP 200; suite lulus **1 tes / 12 assertion**, termasuk bukti bahwa role baca tidak dapat menjalankan aksi mutasi luluskan calon, verifikasi dokumen, atau konfirmasi pembayaran.
 - Pemeriksaan ini memastikan route indeks inti tersedia bagi role baca PPDB. Audit route/aksi lain di PPDB dan seluruh resource SIS belum selesai.
+
+## Pembaruan route create Penempatan Kelas — 20 Desember 2026
+
+- `PenempatanKelasResourceAccessTest` kini menguji daftar dan form create secara langsung. Role baca Santri ditolak dari kedua route; role `manage_santri` dapat membuka keduanya.
+- Suite lulus **2 tes / 14 assertion**. Form create juga berhasil dirender dengan database tenant uji.
+- Pemeriksaan ini melengkapi cakupan route Penempatan Kelas yang diuji; audit seluruh resource, lampiran, dan matriks role/tenant belum selesai.
