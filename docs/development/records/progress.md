@@ -2361,3 +2361,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PpdbMutationActionsAccessTest`, `KelasResourceAccessTest`, dan `SantriImportUiTest` lulus bersama **7 tes / 72 assertion**. `AlumniResourceAccessTest` dan `JenisPelanggaranResourceAccessTest` lulus bersama **5 tes / 39 assertion**. Tes langsung role baca mencakup Santri, Kelas, Alumni, Jenis Pelanggaran, calon PPDB, dan dokumen calon; rekam yang diuji tetap ada.
 - `php -l` lulus pada seluruh berkas PHP yang berubah dan `git diff --check` bersih. Tidak semua resource PPDB diuji dengan request langsung; audit menyeluruh resource SIS, semua lampiran, dan seluruh matriks tenant/peran masih terbuka.
 - Validasi alur dengan pemilik proses/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi Catatan Kedisiplinan — SIS-02
+
+- Audit menemukan empat action `PelanggaranSantriResource` memakai `visible()` untuk izin, sedangkan service domain tidak memeriksa izin role. Penambahan `authorize('manage_kedisiplinan')` menjaga batas server untuk verifikasi, pencatatan sanksi, penyelesaian, dan pembatalan.
+- `PelanggaranSantriResourceAccessTest` lulus **1 tes / 9 assertion**. Role `view_kedisiplinan` gagal memasang empat action secara langsung; status catatan tidak berubah dan tidak ada sanksi tercipta.
+- `php -l` pada resource dan test serta `git diff --check` lulus. Audit seluruh resource/lampiran dan matriks tenant/peran masih terbuka; keputusan workflow pengabdian dan validasi pilot tetap menunggu pemilik proses.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.

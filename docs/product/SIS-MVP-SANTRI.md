@@ -100,6 +100,7 @@ erDiagram
 - [x] Verifikasi query Santri/Kelas, handoff registrasi ulang PPDB, dan ekspor terpilih terhadap kebocoran antar-tenant.
 - [x] Tambahkan otorisasi server pada ekspor penuh Santri dan aksi sensitif status/kredensial/mutasi serta aksi kelulusan/alumni; uji peran baca dan kelola.
 - [x] Tambahkan otorisasi aksi server untuk Edit/Delete bawaan pada Santri, Kelas, dan resource PPDB; uji pemanggilan langsung role baca pada Santri, Kelas, calon PPDB, dan dokumen calon.
+- [x] Tambahkan otorisasi server pada aksi verifikasi, sanksi, penyelesaian, dan pembatalan catatan kedisiplinan; uji request langsung dengan role baca.
 - [x] Uji ekspor per kelas terhadap tenant lain dan lindungi ekspor EMIS gabungan PII/keuangan dengan izin lintas-domain yang diperlukan.
 - [x] Selaraskan izin route cetak syahadah/ijazah dengan permission Alumni dan uji akses HTTP tenant.
 - [ ] Lengkapi tes akses langsung untuk semua halaman/resource SIS dan isolasi tenant untuk lampiran.
@@ -120,6 +121,14 @@ erDiagram
 - Tes langsung role baca mencakup Edit/Delete Santri, Kelas, Alumni, Jenis Pelanggaran, calon PPDB, dan dokumen calon. Suite `PpdbMutationActionsAccessTest`, `KelasResourceAccessTest`, dan `SantriImportUiTest` lulus **7 tes / 72 assertion**; `AlumniResourceAccessTest` dan `JenisPelanggaranResourceAccessTest` lulus **5 tes / 39 assertion**.
 - `php -l` pada seluruh berkas PHP yang berubah serta `git diff --check` lulus. Tes belum mencakup setiap resource PPDB secara langsung; audit seluruh halaman/resource SIS dan isolasi tenant untuk semua lampiran tetap terbuka.
 - Validasi seluruh transisi/peran persetujuan bersama pemilik proses serta keputusan model pengabdian masih terbuka. Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.
+
+## Pembaruan aksi Catatan Kedisiplinan — 20 Desember 2026
+
+- Audit menemukan empat aksi perubahan pada `PelanggaranSantriResource` hanya memeriksa izin melalui `visible()`. Service domain menjaga transisi dan larangan verifikasi diri sendiri, tetapi tidak mengecek izin role.
+- Aksi `verifikasi`, `catatSanksi`, `selesaikan`, dan `batalkan` kini mewajibkan `manage_kedisiplinan` pada server.
+- `PelanggaranSantriResourceAccessTest` lulus **1 tes / 9 assertion**. User sintetis dengan `view_kedisiplinan` tidak dapat memasang aksi secara langsung; status empat catatan tidak berubah dan tidak ada sanksi baru.
+- `php -l` pada resource dan test serta `git diff --check` lulus. Akses langsung seluruh resource SIS, seluruh format lampiran, dan kombinasi tenant/peran belum diaudit menyeluruh; keputusan workflow pengabdian dan validasi pilot tetap terbuka.
+- Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.
 
 ## Riset eksternal dan penerapannya
 
