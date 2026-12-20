@@ -18,6 +18,7 @@ use Modules\PPDB\Filament\Resources\TagihanPpdb\Pages\ListTagihanPpdb;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\CalonSantriDokumen;
 use Modules\PPDB\Models\TagihanPpdb;
+use Modules\PPDB\Policies\CalonSantriPolicy;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -133,6 +134,47 @@ class PpdbMutationActionsAccessTest extends TestCase
             $this->assertIsString($path);
             $this->getTenantUrl($path)->assertOk();
         }
+    }
+
+    public function test_ppdb_policy_uses_ppdb_permissions_for_staff_and_keeps_viewers_read_only(): void
+    {
+        $calon = CalonSantri::create([
+            'tenant_id' => $this->tenant->id,
+            'nomor_pendaftaran' => 'AUTH-PPDB-POLICY-001',
+            'nama' => 'Calon Uji Policy PPDB',
+            'tanggal_lahir' => '2012-04-01',
+            'jenis_kelamin' => 'L',
+            'status_pendaftaran' => 'menunggu_verifikasi',
+        ]);
+        $policy = new CalonSantriPolicy;
+
+        $manager = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Manager Policy PPDB',
+            'email' => 'manager-policy@ppdb-actions.test',
+            'password' => 'password',
+        ]);
+        $manager->assignRole('panitia_ppdb');
+
+        $this->assertTrue($policy->viewAny($manager));
+        $this->assertTrue($policy->view($manager, $calon));
+        $this->assertTrue($policy->create($manager));
+        $this->assertTrue($policy->update($manager, $calon));
+        $this->assertTrue($policy->delete($manager, $calon));
+
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Viewer Policy PPDB',
+            'email' => 'viewer-policy@ppdb-actions.test',
+            'password' => 'password',
+        ]);
+        $viewer->givePermissionTo('view_ppdb');
+
+        $this->assertTrue($policy->viewAny($viewer));
+        $this->assertTrue($policy->view($viewer, $calon));
+        $this->assertFalse($policy->create($viewer));
+        $this->assertFalse($policy->update($viewer, $calon));
+        $this->assertFalse($policy->delete($viewer, $calon));
     }
 
     private function getTenantUrl(string $path): \Illuminate\Testing\TestResponse

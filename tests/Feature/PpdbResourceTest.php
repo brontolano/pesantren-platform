@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ModuleRegistrySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Modules\PPDB\Filament\Pages\PpdbReport;
 use Modules\PPDB\Filament\Resources\CalonSantriDokumenResource;
@@ -28,6 +30,21 @@ class PpdbResourceTest extends TestCase
     {
         parent::setUp();
 
+        // Resource tests use createTestTenant() rows in the shared central
+        // schema; do not switch to an unprovisioned tenant database.
+        config([
+            'tenancy.bootstrappers' => array_values(array_filter(
+                config('tenancy.bootstrappers', []),
+                static fn (string $bootstrapper): bool => $bootstrapper
+                    !== \Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+            )),
+        ]);
+
+        $this->ensurePpdbTestingSchemaReady([
+            'tenants', 'domains', 'users', 'roles', 'permissions', 'role_has_permissions', 'model_has_roles', 'model_has_permissions',
+            'module_registry', 'tenant_modules', 'calon_santri', 'calon_santri_dokumen', 'hasil_ujian',
+        ]);
+
         $this->truncatePpdbTables([
             'calon_santri_dokumen',
             'hasil_ujian',
@@ -37,15 +54,25 @@ class PpdbResourceTest extends TestCase
             'role_has_permissions',
             'permissions',
             'roles',
+            'tenant_modules',
+            'module_registry',
             'domains',
             'tenants',
             'users',
         ]);
 
         $this->seed(RolesAndPermissionsSeeder::class);
+        $this->seed(ModuleRegistrySeeder::class);
 
         $this->tenantA = $this->createTestTenant('asy-syifaa', 'Asy-Syifaa', 'asy-syifaa');
         $this->tenantB = $this->createTestTenant('demo', 'Demo', 'demo');
+        DB::table('tenant_modules')->insert([
+            'tenant_id' => $this->tenantA->id,
+            'module_name' => 'ppdb',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     public function test_tu_can_access_ppdb_resources_and_report_routes(): void
@@ -66,10 +93,10 @@ class PpdbResourceTest extends TestCase
         $this->assertTrue(HasilUjianResource::canAccess());
         $this->assertTrue(PpdbReport::canAccess());
 
-        $this->assertTrue(Route::has('filament.admin.resources.ppdb.calon-santri.index'));
-        $this->assertTrue(Route::has('filament.admin.resources.ppdb.dokumen.index'));
-        $this->assertTrue(Route::has('filament.admin.resources.ppdb.hasil-ujian.index'));
-        $this->assertTrue(Route::has('filament.admin.pages.ppdb.report'));
+        $this->assertTrue(Route::has('filament.tenant.resources.ppdb.calon-santri.index'));
+        $this->assertTrue(Route::has('filament.tenant.resources.ppdb.dokumen.index'));
+        $this->assertTrue(Route::has('filament.tenant.resources.ppdb.hasil-ujian.index'));
+        $this->assertTrue(Route::has('filament.tenant.pages.ppdb.report'));
 
         tenancy()->end();
     }

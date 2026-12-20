@@ -10,8 +10,8 @@ use Modules\PPDB\Models\CalonSantri;
  * F1.1.6 — Policy akses data pendaftaran (`calon_santri`).
  *
  * Dua kelas pengguna pada DB tenant yang sama:
- *  - STAF ERP (panitia/TU/admin): permission `view_santri` / `manage_santri`
- *    — selaras gate existing di CalonSantriResource (Filament tetap jalan).
+ *  - STAF ERP (panitia/TU/admin): permission PPDB `view_ppdb` / `manage_ppdb`.
+ *    Izin `view_santri` / `manage_santri` tetap diterima untuk pemanggil lama.
  *  - PESERTA (role `peserta`): HANYA record miliknya sendiri
  *    (`calon_santri.user_id = users.id`) dengan permission self-service
  *    (`view_own_ppdb_status`, `complete_own_ppdb`) — PRD §11 Keamanan.
@@ -25,7 +25,7 @@ class CalonSantriPolicy
     public function viewAny(User $user): bool
     {
         return $this->isStaf($user)
-            && $user->canAny(['view_santri', 'manage_santri']);
+            && $user->canAny(['view_ppdb', 'manage_ppdb', 'view_santri', 'manage_santri']);
     }
 
     public function view(User $user, CalonSantri $calonSantri): bool
@@ -35,12 +35,12 @@ class CalonSantriPolicy
                 && $user->can('view_own_ppdb_status');
         }
 
-        return $user->canAny(['view_santri', 'manage_santri']);
+        return $user->canAny(['view_ppdb', 'manage_ppdb', 'view_santri', 'manage_santri']);
     }
 
     public function create(User $user): bool
     {
-        return $this->isStaf($user) && $user->can('manage_santri');
+        return $this->isStaf($user) && $user->canAny(['manage_ppdb', 'manage_santri']);
     }
 
     public function update(User $user, CalonSantri $calonSantri): bool
@@ -51,17 +51,17 @@ class CalonSantriPolicy
                 && $user->can('complete_own_ppdb');
         }
 
-        return $user->can('manage_santri');
+        return $user->canAny(['manage_ppdb', 'manage_santri']);
     }
 
     public function delete(User $user, CalonSantri $calonSantri): bool
     {
-        return $this->isStaf($user) && $user->can('manage_santri');
+        return $this->isStaf($user) && $user->canAny(['manage_ppdb', 'manage_santri']);
     }
 
     public function restore(User $user, CalonSantri $calonSantri): bool
     {
-        return $this->isStaf($user) && $user->can('manage_santri');
+        return $this->isStaf($user) && $user->canAny(['manage_ppdb', 'manage_santri']);
     }
 
     public function forceDelete(User $user, CalonSantri $calonSantri): bool
