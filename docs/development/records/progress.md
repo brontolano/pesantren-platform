@@ -2293,3 +2293,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `KelasResourceAccessTest` lulus **2 tes / 9 assertion**: viewer `view_akademik` ditolak untuk create/edit/delete dan tidak dapat memasang aksi template; pengelola akademik diizinkan.
 - `php -l` pada `KelasResource`, `ListKelas`, dan test serta `git diff --check` lulus. Ini menutup satu celah resource yang ditemukan, bukan audit seluruh halaman/resource/lampiran SIS atau matriks lintas tenant/peran.
 - Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Tes direct request untuk aksi sensitif Santri — SIS-02/ISO-01
+
+- `SantriImportUiTest` diperluas untuk memanggil method mount Livewire langsung, tanpa melewati pemeriksaan visibility UI, pada `exportSantri`, `kirim_kredensial`, `ubah_status_aktif_cuti`, dan `mutasi_keluar`.
+- Role `view_santri` tidak dapat memasang keempat aksi; pengelola tetap melihat aksi sesuai izin. `SantriImportUiTest` lulus **4 tes / 27 assertion**.
+- `php -l tests/Feature/SantriImportUiTest.php` dan `git diff --check` lulus. Hasil ini menguji empat aksi sensitif, belum mencakup semua direct route/action atau matriks tenant/peran.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata. Validasi proses/pilot dan keputusan model pengabdian masih terbuka.

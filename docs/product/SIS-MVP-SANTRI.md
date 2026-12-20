@@ -163,3 +163,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `KelasResourceAccessTest` lulus **2 tes / 9 assertion**: role baca dapat melihat resource tetapi tidak dapat buat/edit/hapus atau memasang aksi template; pengelola akademik dapat mengelola kelas.
 - Query kelas tetap memakai query resource dan model tenant yang ada. Tes ini menguji izin kelas, bukan seluruh akses langsung per halaman, lampiran, atau kombinasi tenant/peran; audit luas itu masih terbuka.
 - `php -l` pada resource, halaman, dan test serta `git diff --check` lulus. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## Pembaruan tes direct action Santri — 20 Desember 2026
+
+- `SantriImportUiTest` kini mencoba memanggil langsung aksi ekspor penuh, kirim kredensial, ubah status, dan mutasi keluar ketika hanya memiliki `view_santri`. Keempat aksi ditolak di sisi server; uji tetap memeriksa visibilitas UI untuk role baca dan pengelola.
+- `SantriImportUiTest` lulus **4 tes / 27 assertion**. Ini memperkuat bukti untuk aksi sensitif Santri, tetapi belum membuktikan semua halaman/resource, ekspor per kelas/EMIS, file, atau matriks tenant/peran.
+- `php -l` pada test dan `git diff --check` lulus. Validasi workflow/pilot serta keputusan model pengabdian tetap menunggu pemilik proses.

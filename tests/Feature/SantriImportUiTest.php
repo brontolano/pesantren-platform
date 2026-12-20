@@ -108,6 +108,16 @@ class SantriImportUiTest extends TestCase
             ->assertActionHidden(TestAction::make('ubah_status_aktif_cuti')->table($santri))
             ->assertActionHidden(TestAction::make('mutasi_keluar')->table($santri));
 
+        // Lewati visibility UI dan panggil method server secara langsung.
+        Livewire::test(ListSantri::class)
+            ->call('mountAction', 'exportSantri')
+            ->assertSet('mountedActions', []);
+        foreach (['kirim_kredensial', 'ubah_status_aktif_cuti', 'mutasi_keluar'] as $action) {
+            Livewire::test(ListSantri::class)
+                ->call('mountTableAction', $action, (string) $santri->getKey())
+                ->assertSet('mountedActions', []);
+        }
+
         $manager = User::withoutGlobalScopes()->create([
             'tenant_id' => $this->tenant->id,
             'name' => 'Pengelola Santri',
