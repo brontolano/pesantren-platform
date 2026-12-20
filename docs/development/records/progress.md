@@ -2237,3 +2237,11 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Fixture memakai subdomain platform khusus uji karena middleware login tenant menolak host `.localhost` yang belum terverifikasi. Fixture melakukan cleanup file pada disk tenant sebelum database uji dihapus.
 - `PrivasiFotoPutriPortalTest` penuh lulus: **8 tes / 25 assertion**. Cakupan menguji gerbang, wali, role foto putri, penolakan publik, dan direct file route. Ini belum menjadi audit menyeluruh semua resource SIS, format lampiran, atau matriks tenant/peran.
 - Belum ada demo publik, data santri nyata, perubahan DNS/production, atau deploy. Keputusan workflow pemilik proses, model pengabdian, dan gate pilot tetap terbuka.
+
+## 2026-12-20 — Hardening rute file tenant untuk SIS — SIS-02/SIS-04/TEN-07/ISO-01
+
+- `/_tenant-storage/{path}` kini menolak direct path PPDB yang semestinya lewat controller berizin; menolak file santri tanpa relasi rekam; memerlukan metadata `Document` untuk arsip/transkrip; dan memastikan mutasi, handwriting, serta bukti disiplin terhubung ke record yang benar.
+- Path foto bersama hanya terbuka bila izin berlaku untuk seluruh santri yang menggunakan path tersebut. Akses dokumen Santri memerlukan izin SIS, sedangkan dokumen umum memerlukan `kelola_dokumen`. Kontrol ini tetap dijalankan setelah tenancy dan otorisasi pengguna aktif.
+- `PrivasiFotoPutriPortalTest` lulus **12 tes / 47 assertion**, mencakup file orphan, metadata dokumen, bukti disiplin, shared photo, dan file dengan path sama di dua tenant. Regresi `PpdbFileSecurityTest`, `DocumentRepositoryTest`, `SertifikasiPegawaiTest`, dan `KelulusanTest` lulus **18 tes / 66 assertion**.
+- Empat 404 pada run regresi pertama berasal dari fixture PPDB/sertifikasi yang memakai tenant host `.localhost`; fixture diperbarui ke domain uji `*.pesantren.online`, lalu seluruh batch lulus. Ini memperbaiki validitas tes tanpa mengubah aturan domain produksi.
+- `php -l` pada route dan tiga file test terkait serta `git diff --check` lulus. Akses ke semua halaman/resource SIS dan seluruh matriks peran/tenant belum diaudit menyeluruh. Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.

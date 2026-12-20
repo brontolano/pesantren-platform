@@ -35,7 +35,8 @@ class PpdbFileSecurityTest extends TestCase
     /** @return array{0:Tenant,1:User,2:User,3:User,4:CalonSantri,5:CalonSantriDokumen} */
     private function boot(string $prefix): array
     {
-        $tenant = $this->createRuntimeTenant($prefix, 'Pesantren '.$prefix);
+        $domain = $prefix.'-'.str()->lower(str()->random(8)).'.pesantren.online';
+        $tenant = $this->createRuntimeTenant($prefix, 'Pesantren '.$prefix, $domain);
         tenancy()->initialize($tenant);
         $this->seedTenantRow($tenant);
         (new RolesAndPermissionsSeeder)->run();
@@ -70,7 +71,8 @@ class PpdbFileSecurityTest extends TestCase
     public function test_dokumen_hanya_pemilik_dan_staf_yang_boleh(): void
     {
         [$tenant, $pemilik, $penyusup, $staf, , $dok] = $this->boot('sec1');
-        $url = "http://{$tenant->id}.localhost/ppdb/file/dokumen/{$dok->id}";
+        $domain = $tenant->domains()->value('domain');
+        $url = "http://{$domain}/ppdb/file/dokumen/{$dok->id}";
 
         $this->actingAs($pemilik)->get($url)->assertOk();
         $this->actingAs($penyusup)->get($url)->assertForbidden();
@@ -82,9 +84,10 @@ class PpdbFileSecurityTest extends TestCase
     {
         [$tenant, , $penyusup, , $calon, $dok] = $this->boot('sec2');
         $calon->update(['user_id' => null]); // dokumen tanpa pemilik ter-link
+        $domain = $tenant->domains()->value('domain');
 
         $this->actingAs($penyusup)
-            ->get("http://{$tenant->id}.localhost/ppdb/file/dokumen/{$dok->id}")
+            ->get("http://{$domain}/ppdb/file/dokumen/{$dok->id}")
             ->assertForbidden();
         tenancy()->end();
     }
@@ -92,9 +95,10 @@ class PpdbFileSecurityTest extends TestCase
     public function test_signed_doc_menolak_tanda_tangan_tidak_sah(): void
     {
         [$tenant, , , , $calon] = $this->boot('sec3');
+        $domain = $tenant->domains()->value('domain');
 
         // Tanpa signature → 403 (middleware signed).
-        $this->get("http://{$tenant->id}.localhost/ppdb/dok/{$calon->id}/kk?signature=palsu&expires=9999999999")
+        $this->get("http://{$domain}/ppdb/dok/{$calon->id}/kk?signature=palsu&expires=9999999999")
             ->assertForbidden();
         tenancy()->end();
     }

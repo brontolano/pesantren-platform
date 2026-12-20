@@ -132,11 +132,17 @@ Route::middleware([
         // melihat balik (anti stored-XSS / anti enumerasi bukti orang lain).
         $direktoriSensitif = [
             'kontrak-kerja', 'mutasi', 'disiplin', 'sertifikasi', 'donasi', 'kerusakan', 'pelamar',
-            'documents', 'enrollment', 'handwriting-samples', 'santri-photos',
+            'documents', 'enrollment', 'handwriting-samples', 'santri-photos', 'santri', 'transkrip',
         ];
         $segmenPertama = explode('/', $path, 2)[0];
         if (in_array($segmenPertama, $direktoriSensitif, true)) {
             abort_unless(auth()->check(), 403);
+        }
+
+        // Dokumen PPDB memiliki endpoint unduh tersendiri yang memeriksa
+        // pemilik pendaftaran/panitia. Jangan izinkan bypass lewat disk publik.
+        if ($segmenPertama === 'ppdb-documents') {
+            abort(404);
         }
 
         // Berkas HR (CV/ijazah pelamar, kontrak/SK) lebih ketat: akun santri/
@@ -180,19 +186,51 @@ Route::middleware([
         // photo_url juga dapat menunjuk path lama/non-standar. Karena itu
         // pemeriksaan memakai hubungan record, bukan hanya nama direktori.
         if ($santriFotos->isNotEmpty()) {
-            abort_unless($santriFotos->contains($dapatMelihatFotoSantri), 403);
+            // Jika satu path terhubung ke beberapa santri, izin harus berlaku
+            // untuk semuanya; satu relasi yang boleh tidak boleh membuka foto lain.
+            abort_unless($santriFotos->every($dapatMelihatFotoSantri), 403);
+        }
+
+        if ($segmenPertama === 'santri') {
+            abort_if($santriFotos->isEmpty(), 404);
         }
 
         if (in_array($segmenPertama, ['mutasi', 'handwriting-samples'], true)) {
             abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']) ?? false, 403);
         }
 
+        if ($segmenPertama === 'mutasi') {
+            abort_unless(
+                \Modules\Kesantrian\Models\StatusSantri::query()->where('file_surat_path', $path)->exists(),
+                404,
+            );
+        }
+
+        if ($segmenPertama === 'handwriting-samples') {
+            abort_unless(
+                \Modules\Kesantrian\Models\HandwritingSample::query()->where('file_path', $path)->exists(),
+                404,
+            );
+        }
+
         if ($segmenPertama === 'santri-photos') {
             abort_if($santriFotos->isEmpty(), 404);
         }
 
-        if ($segmenPertama === 'enrollment' && $santriFotos->isEmpty()) {
-            abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']) ?? false, 403);
+        if ($segmenPertama === 'enrollment') {
+            $enrollmentTerhubung = \Modules\Kesantrian\Models\SantriEnrollment::query()
+                ->where('file_path', $path)
+                ->exists()
+                || Santri::query()->where(function ($query) use ($path): void {
+                    $query->where('signature_svg_path', $path)
+                        ->orWhere('signature_path', $path);
+                })->exists();
+
+            abort_if($santriFotos->isEmpty() && ! $enrollmentTerhubung, 404);
+
+            if ($santriFotos->isEmpty()) {
+                abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']) ?? false, 403);
+            }
 
             if (preg_match('/\\Aenrollment\\/([^\\/]+)\\/foto-[^\\/]+\\.(?:jpe?g|png)\\z/i', $path, $matches) === 1) {
                 $santri = Santri::query()->find($matches[1]);
@@ -202,11 +240,32 @@ Route::middleware([
             }
         }
 
-        if ($segmenPertama === 'documents') {
-            $document = \Modules\Core\Models\Document::query()->where('path', $path)->first();
-            if ($document?->documentable_type === Santri::class) {
-                abort_unless(auth()->user()?->canAny(['view_santri', 'manage_santri']) ?? false, 403);
-            }
+        if (in_array($segmenPertama, ['documents', 'transkrip'], true)) {
+            $documents = \Modules\Core\Models\Document::query()->where('path', $path)->get();
+            abort_if($documents->isEmpty(), 404);
+
+            $semuaDokumenMilikSantri = $documents->every(
+                fn (\Modules\Core\Models\Document $document): bool => $document->documentable_type === Santri::class,
+            );
+            $pengguna = auth()->user();
+            $dapatKelolaRepositori = $pengguna?->can('kelola_dokumen') ?? false;
+            $dapatLihatDokumenSantri = $semuaDokumenMilikSantri
+                && ($pengguna?->canAny(['view_santri', 'manage_santri']) ?? false);
+
+            abort_unless($dapatKelolaRepositori || $dapatLihatDokumenSantri, 403);
+        }
+
+        if ($segmenPertama === 'disiplin') {
+            abort_unless(auth()->user()?->canAny([
+                'view_kedisiplinan', 'manage_kedisiplinan', 'akses_pwa_guru',
+            ]) ?? false, 403);
+
+            $buktiTercatat = \Modules\Kesantrian\Models\PelanggaranSantri::query()
+                ->where('foto_bukti', $path)
+                ->exists()
+                || \Modules\Kesantrian\Models\SanksiSantri::query()->where('bukti', $path)->exists();
+
+            abort_unless($buktiTercatat, 404);
         }
 
         abort_unless($disk->exists($path), 404);

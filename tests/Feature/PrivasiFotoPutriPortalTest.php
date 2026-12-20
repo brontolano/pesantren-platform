@@ -10,7 +10,13 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Modules\Core\Models\Document;
+use Modules\Kesantrian\Models\HandwritingSample;
+use Modules\Kesantrian\Models\JenisPelanggaran;
+use Modules\Kesantrian\Models\PelanggaranSantri;
 use Modules\Kesantrian\Models\Santri;
+use Modules\Kesantrian\Models\SantriEnrollment;
+use Modules\Kesantrian\Models\StatusSantri;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -24,6 +30,9 @@ class PrivasiFotoPutriPortalTest extends TestCase
     use InteractsWithPpdbTestDatabase;
 
     private ?Tenant $tenant = null;
+
+    /** @var list<string> */
+    private array $tenantIdsForCleanup = [];
 
     private string $host = '';
 
@@ -44,8 +53,8 @@ class PrivasiFotoPutriPortalTest extends TestCase
             tenancy()->end();
         }
 
-        if ($this->tenant !== null) {
-            $this->cleanupProvisionedTenantDatabase($this->tenant->getKey());
+        foreach (array_unique($this->tenantIdsForCleanup) as $tenantId) {
+            $this->cleanupProvisionedTenantDatabase($tenantId);
         }
 
         parent::tearDown();
@@ -106,6 +115,7 @@ class PrivasiFotoPutriPortalTest extends TestCase
         $id = "{$slug}-{$suffix}";
         $this->host = "{$id}.pesantren.online";
         $this->tenant = $this->createProvisionedTenant($id, 'Pesantren '.$slug, $this->host);
+        $this->tenantIdsForCleanup[] = $this->tenant->getKey();
 
         tenancy()->initialize($this->tenant);
         $this->seedTenantRow($this->tenant);
@@ -269,6 +279,8 @@ class PrivasiFotoPutriPortalTest extends TestCase
             "enrollment/{$santri->id}/foto-private.jpg",
             "handwriting-samples/{$santri->id}/latin-private.jpg",
             'documents/arsip-santri-private.pdf',
+            'disiplin/bukti-private.jpg',
+            'santri/foto/orphan-private.jpg',
         ];
 
         foreach ($paths as $path) {
@@ -284,6 +296,8 @@ class PrivasiFotoPutriPortalTest extends TestCase
                     "Berkas santri {$path} tidak boleh terbuka tanpa login.",
                 );
             }
+
+            $this->assertSame(404, $this->bukaTenantStorage(null, 'ppdb-documents/1/ijazah/private.pdf')->getStatusCode());
         } finally {
             Auth::logout();
             $this->hapusFileTenant($paths);
@@ -297,6 +311,12 @@ class PrivasiFotoPutriPortalTest extends TestCase
         $pathPutra = 'santri-photos/foto-putra.jpg';
         $putri = $this->buatSantri('GF005', 'P', $pathPutri);
         $pathEnrollmentPutri = "enrollment/{$putri->id}/foto-putri-private.jpg";
+        $putri->enrollments()->create([
+            'tenant_id' => tenant('id'),
+            'step' => 'foto',
+            'status' => 'done',
+            'file_path' => $pathEnrollmentPutri,
+        ]);
         $this->buatSantri('GF006', 'L', $pathPutra);
         $viewer = User::withoutGlobalScopes()->create([
             'name' => 'Petugas Lihat Santri',
@@ -367,6 +387,246 @@ class PrivasiFotoPutriPortalTest extends TestCase
             $this->assertSame(403, $this->bukaTenantStorage($waliLain, $path)->getStatusCode());
         } finally {
             Auth::logout();
+            $this->hapusFileTenant([$path]);
+        }
+    }
+
+    public function test_berkas_santri_dan_disiplin_memerlukan_record_serta_izin_domain(): void
+    {
+        $tenant = $this->bootTenant('sis-file-permission');
+        $santri = $this->buatSantri('GF008', 'L', 'santri/foto/known.jpg');
+
+        $santriViewer = User::withoutGlobalScopes()->create([
+            'name' => 'Petugas SIS',
+            'email' => 'sis-viewer@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenant->id,
+        ]);
+        $santriViewer->givePermissionTo('view_santri');
+
+        $wali = User::withoutGlobalScopes()->create([
+            'name' => 'Wali tanpa izin disiplin',
+            'email' => 'wali-disiplin@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenant->id,
+        ]);
+        $wali->assignRole('wali');
+
+        $disciplineViewer = User::withoutGlobalScopes()->create([
+            'name' => 'Petugas disiplin',
+            'email' => 'disiplin-viewer@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenant->id,
+        ]);
+        $disciplineViewer->givePermissionTo('view_kedisiplinan');
+
+        $pwaGuru = User::withoutGlobalScopes()->create([
+            'name' => 'Guru PWA',
+            'email' => 'pwa-guru@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenant->id,
+        ]);
+        $pwaGuru->givePermissionTo('akses_pwa_guru');
+
+        $pathEnrollment = "enrollment/{$santri->id}/ttd-known.svg";
+        $pathHandwriting = "handwriting-samples/{$santri->id}/latin-known.jpg";
+        $pathMutasi = 'mutasi/surat-keluar-known.pdf';
+        $pathDisiplin = 'disiplin/bukti-known.jpg';
+        $pathFotoOrphan = 'santri/foto/orphan.jpg';
+        $pathEnrollmentOrphan = "enrollment/{$santri->id}/ttd-orphan.svg";
+        $pathHandwritingOrphan = "handwriting-samples/{$santri->id}/latin-orphan.jpg";
+        $pathMutasiOrphan = 'mutasi/surat-keluar-orphan.pdf';
+        $pathDisiplinOrphan = 'disiplin/bukti-orphan.jpg';
+
+        SantriEnrollment::create([
+            'tenant_id' => $tenant->id,
+            'santri_id' => $santri->id,
+            'step' => 'ttd',
+            'status' => 'done',
+            'file_path' => $pathEnrollment,
+        ]);
+        HandwritingSample::create([
+            'tenant_id' => $tenant->id,
+            'santri_id' => $santri->id,
+            'script' => 'latin',
+            'file_path' => $pathHandwriting,
+        ]);
+        StatusSantri::create([
+            'tenant_id' => $tenant->id,
+            'santri_id' => $santri->id,
+            'status' => 'keluar',
+            'tanggal_status' => now()->toDateString(),
+            'alasan' => 'Mutasi uji',
+            'file_surat_path' => $pathMutasi,
+        ]);
+        $jenis = JenisPelanggaran::create([
+            'tenant_id' => $tenant->id,
+            'nama' => 'Jenis uji',
+            'kategori' => 'ringan',
+            'poin' => 1,
+            'aktif' => true,
+        ]);
+        PelanggaranSantri::create([
+            'tenant_id' => $tenant->id,
+            'santri_id' => $santri->id,
+            'jenis_pelanggaran_id' => $jenis->id,
+            'waktu_kejadian' => now(),
+            'kronologi' => 'Bukti untuk uji akses file disiplin.',
+            'foto_bukti' => $pathDisiplin,
+            'pencatat_id' => $disciplineViewer->id,
+        ]);
+
+        $paths = [
+            $pathEnrollment, $pathHandwriting, $pathMutasi, $pathDisiplin, $pathFotoOrphan,
+            $pathEnrollmentOrphan, $pathHandwritingOrphan, $pathMutasiOrphan, $pathDisiplinOrphan,
+        ];
+        foreach ($paths as $path) {
+            Storage::disk('public')->put($path, 'fixture-private-file');
+        }
+
+        try {
+            $this->assertSame(200, $this->bukaTenantStorage($santriViewer, $pathEnrollment)->getStatusCode());
+            $this->assertSame(200, $this->bukaTenantStorage($santriViewer, $pathHandwriting)->getStatusCode());
+            $this->assertSame(200, $this->bukaTenantStorage($santriViewer, $pathMutasi)->getStatusCode());
+            $this->assertSame(404, $this->bukaTenantStorage($santriViewer, $pathFotoOrphan)->getStatusCode());
+            $this->assertSame(403, $this->bukaTenantStorage($wali, $pathDisiplin)->getStatusCode());
+            $this->assertSame(200, $this->bukaTenantStorage($disciplineViewer, $pathDisiplin)->getStatusCode());
+            $this->assertSame(200, $this->bukaTenantStorage($pwaGuru, $pathDisiplin)->getStatusCode());
+            $this->assertSame(404, $this->bukaTenantStorage($santriViewer, $pathEnrollmentOrphan)->getStatusCode());
+            $this->assertSame(404, $this->bukaTenantStorage($santriViewer, $pathHandwritingOrphan)->getStatusCode());
+            $this->assertSame(404, $this->bukaTenantStorage($santriViewer, $pathMutasiOrphan)->getStatusCode());
+            $this->assertSame(404, $this->bukaTenantStorage($disciplineViewer, $pathDisiplinOrphan)->getStatusCode());
+        } finally {
+            Auth::logout();
+            $this->hapusFileTenant($paths);
+        }
+    }
+
+    public function test_unduh_dokumen_memerlukan_metadata_dan_hak_akses_yang_cocok(): void
+    {
+        $tenant = $this->bootTenant('sis-document-permission');
+        $santri = $this->buatSantri('GF009', 'L', 'santri/foto/dokumen.jpg');
+
+        $santriViewer = User::withoutGlobalScopes()->create([
+            'name' => 'Petugas SIS Dokumen',
+            'email' => 'sis-document-viewer@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenant->id,
+        ]);
+        $santriViewer->givePermissionTo('view_santri');
+
+        $documentManager = User::withoutGlobalScopes()->create([
+            'name' => 'Pengelola Dokumen',
+            'email' => 'document-manager@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenant->id,
+        ]);
+        $documentManager->givePermissionTo('kelola_dokumen');
+
+        $pathSantri = 'transkrip/ijazah-known.html';
+        $pathStandalone = 'documents/arsip-known.pdf';
+        $pathOrphan = 'documents/arsip-orphan.pdf';
+        Document::create([
+            'tenant_id' => $tenant->id,
+            'documentable_type' => Santri::class,
+            'documentable_id' => $santri->id,
+            'kategori' => 'ijazah',
+            'judul' => 'Ijazah uji',
+            'path' => $pathSantri,
+        ]);
+        Document::create([
+            'tenant_id' => $tenant->id,
+            'kategori' => 'lainnya',
+            'judul' => 'Arsip uji',
+            'path' => $pathStandalone,
+        ]);
+
+        $paths = [$pathSantri, $pathStandalone, $pathOrphan];
+        foreach ($paths as $path) {
+            Storage::disk('public')->put($path, 'fixture-private-file');
+        }
+
+        try {
+            $this->assertSame(200, $this->bukaTenantStorage($santriViewer, $pathSantri)->getStatusCode());
+            $this->assertSame(403, $this->bukaTenantStorage($santriViewer, $pathStandalone)->getStatusCode());
+            $this->assertSame(200, $this->bukaTenantStorage($documentManager, $pathStandalone)->getStatusCode());
+            $this->assertSame(404, $this->bukaTenantStorage($documentManager, $pathOrphan)->getStatusCode());
+        } finally {
+            Auth::logout();
+            $this->hapusFileTenant($paths);
+        }
+    }
+
+    public function test_path_foto_yang_dipakai_bersama_mengikuti_semua_izin_santri_terkait(): void
+    {
+        $this->bootTenant('sis-shared-photo');
+        $path = 'santri-photos/foto-shared-putra-putri.jpg';
+        $this->buatSantri('GF010', 'L', $path);
+        $this->buatSantri('GF011', 'P', $path);
+
+        $viewer = User::withoutGlobalScopes()->create([
+            'name' => 'Petugas SIS Foto Bersama',
+            'email' => 'sis-shared-photo-viewer@test.local',
+            'password' => 'password',
+            'tenant_id' => tenant('id'),
+        ]);
+        $viewer->givePermissionTo('view_santri');
+
+        $kepala = User::withoutGlobalScopes()->create([
+            'name' => 'Kepala Foto Bersama',
+            'email' => 'kepala-shared-photo@test.local',
+            'password' => 'password',
+            'tenant_id' => tenant('id'),
+        ]);
+        $kepala->assignRole('kepala');
+        $kepala->givePermissionTo('view_santri');
+
+        Storage::disk('public')->put($path, 'fixture-photo-bytes');
+
+        try {
+            $this->assertSame(403, $this->bukaTenantStorage($viewer, $path)->getStatusCode());
+            $this->assertSame(200, $this->bukaTenantStorage($kepala, $path)->getStatusCode());
+        } finally {
+            Auth::logout();
+            $this->hapusFileTenant([$path]);
+        }
+    }
+
+    public function test_file_dengan_path_sama_tetap_terisolasi_antar_tenant(): void
+    {
+        $tenantA = $this->bootTenant('sis-file-tenant-a');
+        $hostA = $this->host;
+        $path = 'santri-photos/foto-antar-tenant.jpg';
+        $this->buatSantri('GF012', 'L', $path);
+        $viewerA = User::withoutGlobalScopes()->create([
+            'name' => 'Petugas Tenant A',
+            'email' => 'tenant-a-viewer@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenantA->id,
+        ]);
+        $viewerA->givePermissionTo('view_santri');
+        Storage::disk('public')->put($path, 'tenant-a-private-photo');
+
+        $tenantB = $this->bootTenant('sis-file-tenant-b');
+        $hostB = $this->host;
+        $this->buatSantri('GF013', 'L', $path);
+        $viewerB = User::withoutGlobalScopes()->create([
+            'name' => 'Petugas Tenant B',
+            'email' => 'tenant-b-viewer@test.local',
+            'password' => 'password',
+            'tenant_id' => $tenantB->id,
+        ]);
+        $viewerB->givePermissionTo('view_santri');
+
+        try {
+            $this->host = $hostA;
+            $this->assertSame(200, $this->bukaTenantStorage($viewerA, $path)->getStatusCode());
+
+            $this->host = $hostB;
+            $this->assertSame(404, $this->bukaTenantStorage($viewerB, $path)->getStatusCode());
+        } finally {
+            Auth::logout();
+            $this->tenant = $tenantA;
             $this->hapusFileTenant([$path]);
         }
     }
