@@ -2307,3 +2307,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Suite `AlumniResourceAccessTest` lulus **4 tes / 24 assertion**, termasuk akses route cetak syahadah/ijazah dengan role Alumni dan penolakan role Santri saja.
 - Perubahan test terverifikasi lewat PHPUnit. Audit seluruh route/resource SIS dan seluruh matriks tenant/peran belum selesai; keputusan workflow/pilot dan model pengabdian tetap terbuka.
 - Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses langsung route Penempatan Kelas — SIS-02/TEN-01/ISO-01
+
+- Route indeks Penempatan Kelas diuji pada host tenant. Role `view_santri` ditolak dan dialihkan ke `/admin`; role `manage_santri` memperoleh HTTP 200.
+- `PenempatanKelasResourceAccessTest` lulus **2 tes / 7 assertion**, termasuk pengecekan `PenempatanKelasResource::canAccess()`.
+- Pemeriksaan ini mencakup batas route berdasarkan role, bukan direct record lintas tenant atau seluruh matriks akses. Validasi workflow/pilot dan keputusan model pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.

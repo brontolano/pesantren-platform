@@ -175,3 +175,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Tes akses role `view_alumni` kini memanggil langsung server action proses kelulusan dan terbitkan syahadah. Keduanya tidak terpasang untuk role baca; pembatas tidak bergantung pada `visible()`.
 - `AlumniResourceAccessTest` lulus **4 tes / 24 assertion**, mencakup izin resource, dua action langsung, serta akses route cetak syahadah/ijazah. Pengelola Alumni tetap dapat melihat action pengelolaan.
 - Akses semua halaman/resource dan matriks tenant/peran tetap belum diaudit menyeluruh. Validasi workflow/pilot dan keputusan model pengabdian tetap memerlukan pemilik proses.
+
+## Pembaruan akses route Penempatan Kelas — 20 Desember 2026
+
+- Route indeks Penempatan Kelas diuji lewat host tenant. Role `view_santri` yang membuka URL secara langsung dialihkan kembali ke dasbor; role `manage_santri` mendapat halaman 200.
+- `PenempatanKelasResourceAccessTest` lulus **2 tes / 7 assertion**. Akses resource dan route sesuai keputusan lokal bahwa penempatan hanya dikelola oleh pengelola Santri.
+- Uji ini belum mencakup direct record lintas tenant atau seluruh kombinasi role/halaman; audit penuh SIS dan lampiran tetap terbuka.
