@@ -42,14 +42,14 @@ class PlatformInstitutionActivationService
      *
      * @return array{status:string, expires_at:Carbon, delivery_status:string}
      */
-    public function issue(PlatformInstitutionLead $lead, string $trigger = 'accepted'): array
+    public function issue(PlatformInstitutionLead $lead, string $trigger = 'accepted', ?User $actor = null): array
     {
         $now = now();
         $expiresAt = $now->copy()->addDays(self::TTL_DAYS);
         $plainToken = bin2hex(random_bytes(32));
 
         /** @var PlatformInstitutionActivationToken $token */
-        $token = DB::transaction(function () use ($lead, $now, $expiresAt, $plainToken, $trigger): PlatformInstitutionActivationToken {
+        $token = DB::connection($this->centralConnection())->transaction(function () use ($lead, $now, $expiresAt, $plainToken, $trigger, $actor): PlatformInstitutionActivationToken {
             $lockedLead = PlatformInstitutionLead::query()->lockForUpdate()->findOrFail($lead->getKey());
 
             if ($lockedLead->tenant_id !== null || $lockedLead->activation_activated_at !== null) {
@@ -74,6 +74,13 @@ class PlatformInstitutionActivationService
             ]);
 
             $lockedLead->forceFill(['activation_sent_at' => $now])->save();
+            app(AuditLogger::class)->log('institution_lead.activation_token_issued', $actor, $created, [
+                'lead_reference' => $lockedLead->reference,
+                'activation_token_id' => $created->getKey(),
+                'delivery_trigger' => $trigger,
+                'delivery_status' => 'pending',
+                'expires_at' => $expiresAt->toIso8601String(),
+            ]);
 
             return $created;
         });
@@ -353,5 +360,10 @@ class PlatformInstitutionActivationService
         }
 
         return trim(Str::limit($candidate, 63, ''), '-');
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 }

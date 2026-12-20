@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Carbon\Carbon;
 use DateTimeInterface;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use LogicException;
@@ -15,13 +16,20 @@ class PlatformMaintenanceService
 {
     public function createDraft(array $attributes, ?User $actor = null): PlatformMaintenanceWindow
     {
-        $attributes = $this->prepareDraftAttributes($attributes);
-        $attributes['status'] = PlatformMaintenanceWindow::STATUS_DRAFT;
-        $attributes['channels'] = $this->normalizeChannels($attributes['channels'] ?? null);
-        $attributes['created_by_user_id'] = $actor?->getKey() ?? ($attributes['created_by_user_id'] ?? null);
-        $attributes['updated_by_user_id'] = $actor?->getKey() ?? ($attributes['updated_by_user_id'] ?? null);
+        return DB::connection($this->centralConnection())->transaction(function () use ($attributes, $actor): PlatformMaintenanceWindow {
+            $attributes = $this->prepareDraftAttributes($attributes);
+            $attributes['status'] = PlatformMaintenanceWindow::STATUS_DRAFT;
+            $attributes['channels'] = $this->normalizeChannels($attributes['channels'] ?? null);
+            $attributes['created_by_user_id'] = $actor?->getKey() ?? ($attributes['created_by_user_id'] ?? null);
+            $attributes['updated_by_user_id'] = $actor?->getKey() ?? ($attributes['updated_by_user_id'] ?? null);
+            $window = PlatformMaintenanceWindow::query()->create($attributes);
+            $this->auditAction('platform.maintenance.draft_created', $actor, $window, [
+                'window_id' => $window->getKey(),
+                'status' => $window->status,
+            ]);
 
-        return PlatformMaintenanceWindow::query()->create($attributes);
+            return $window;
+        });
     }
 
     /** @return array<string, mixed> */
@@ -100,101 +108,117 @@ class PlatformMaintenanceService
 
     public function schedule(PlatformMaintenanceWindow $window, ?User $actor = null): PlatformMaintenanceWindow
     {
-        $window = $window->fresh() ?? $window;
+        return DB::connection($this->centralConnection())->transaction(function () use ($window, $actor): PlatformMaintenanceWindow {
+            $window = PlatformMaintenanceWindow::query()->whereKey($window->getKey())->lockForUpdate()->firstOrFail();
+            if ($window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED) {
+                return $window;
+            }
 
-        if ($window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED) {
-            return $window;
-        }
+            $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_DRAFT);
+            if (! $window->starts_at || ! $window->ends_at) {
+                throw ValidationException::withMessages([
+                    'starts_at' => 'Jadwal mulai dan selesai wajib diisi sebelum diumumkan.',
+                ]);
+            }
 
-        $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_DRAFT);
+            if ($window->starts_at->lessThanOrEqualTo(now())) {
+                throw ValidationException::withMessages([
+                    'starts_at' => 'Waktu mulai harus berada di masa depan sebelum jadwal diumumkan.',
+                ]);
+            }
 
-        if (! $window->starts_at || ! $window->ends_at) {
-            throw ValidationException::withMessages([
-                'starts_at' => 'Jadwal mulai dan selesai wajib diisi sebelum diumumkan.',
+            $window->forceFill([
+                'status' => PlatformMaintenanceWindow::STATUS_SCHEDULED,
+                'announced_at' => $window->announced_at ?? now(),
+                'updated_by_user_id' => $actor?->getKey(),
+            ])->save();
+            $this->auditAction('platform.maintenance.scheduled', $actor, $window, [
+                'window_id' => $window->getKey(),
+                'status' => $window->status,
             ]);
-        }
 
-        if ($window->starts_at->lessThanOrEqualTo(now())) {
-            throw ValidationException::withMessages([
-                'starts_at' => 'Waktu mulai harus berada di masa depan sebelum jadwal diumumkan.',
-            ]);
-        }
-
-        $window->forceFill([
-            'status' => PlatformMaintenanceWindow::STATUS_SCHEDULED,
-            'announced_at' => $window->announced_at ?? now(),
-            'updated_by_user_id' => $actor?->getKey(),
-        ])->save();
-
-        return $window->fresh();
+            return $window->fresh();
+        });
     }
 
     public function start(PlatformMaintenanceWindow $window, ?User $actor = null): PlatformMaintenanceWindow
     {
-        $window = $window->fresh() ?? $window;
+        return DB::connection($this->centralConnection())->transaction(function () use ($window, $actor): PlatformMaintenanceWindow {
+            $window = PlatformMaintenanceWindow::query()->whereKey($window->getKey())->lockForUpdate()->firstOrFail();
+            if ($window->status === PlatformMaintenanceWindow::STATUS_ACTIVE) {
+                return $window;
+            }
 
-        if ($window->status === PlatformMaintenanceWindow::STATUS_ACTIVE) {
-            return $window;
-        }
+            $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_SCHEDULED);
+            $window->forceFill([
+                'status' => PlatformMaintenanceWindow::STATUS_ACTIVE,
+                'started_at' => $window->started_at ?? now(),
+                'updated_by_user_id' => $actor?->getKey(),
+            ])->save();
+            $this->auditAction('platform.maintenance.started', $actor, $window, [
+                'window_id' => $window->getKey(),
+                'status' => $window->status,
+            ]);
 
-        $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_SCHEDULED);
-
-        $window->forceFill([
-            'status' => PlatformMaintenanceWindow::STATUS_ACTIVE,
-            'started_at' => $window->started_at ?? now(),
-            'updated_by_user_id' => $actor?->getKey(),
-        ])->save();
-
-        return $window->fresh();
+            return $window->fresh();
+        });
     }
 
     public function cancel(PlatformMaintenanceWindow $window, ?User $actor = null, string $reason = ''): PlatformMaintenanceWindow
     {
-        $window = $window->fresh() ?? $window;
+        return DB::connection($this->centralConnection())->transaction(function () use ($window, $actor, $reason): PlatformMaintenanceWindow {
+            $window = PlatformMaintenanceWindow::query()->whereKey($window->getKey())->lockForUpdate()->firstOrFail();
+            if ($window->status === PlatformMaintenanceWindow::STATUS_CANCELLED) {
+                return $window;
+            }
 
-        if ($window->status === PlatformMaintenanceWindow::STATUS_CANCELLED) {
-            return $window;
-        }
+            $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED, PlatformMaintenanceWindow::STATUS_ACTIVE);
+            $reason = trim($reason);
+            if ($reason === '') {
+                throw ValidationException::withMessages([
+                    'cancellation_reason' => 'Alasan pembatalan wajib diisi.',
+                ]);
+            }
 
-        $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED, PlatformMaintenanceWindow::STATUS_ACTIVE);
-
-        $reason = trim($reason);
-        if ($reason === '') {
-            throw ValidationException::withMessages([
-                'cancellation_reason' => 'Alasan pembatalan wajib diisi.',
+            $window->forceFill([
+                'status' => PlatformMaintenanceWindow::STATUS_CANCELLED,
+                'cancelled_at' => $window->cancelled_at ?? now(),
+                'cancellation_reason' => $window->cancellation_reason ?? $reason,
+                'cancelled_by_user_id' => $window->cancelled_by_user_id ?? $actor?->getKey(),
+                'updated_by_user_id' => $actor?->getKey(),
+            ])->save();
+            $this->auditAction('platform.maintenance.cancelled', $actor, $window, [
+                'window_id' => $window->getKey(),
+                'status' => $window->status,
             ]);
-        }
 
-        $window->forceFill([
-            'status' => PlatformMaintenanceWindow::STATUS_CANCELLED,
-            'cancelled_at' => $window->cancelled_at ?? now(),
-            'cancellation_reason' => $window->cancellation_reason ?? $reason,
-            'cancelled_by_user_id' => $window->cancelled_by_user_id ?? $actor?->getKey(),
-            'updated_by_user_id' => $actor?->getKey(),
-        ])->save();
-
-        return $window->fresh();
+            return $window->fresh();
+        });
     }
 
     public function recover(PlatformMaintenanceWindow $window, ?User $actor = null, string $note = ''): PlatformMaintenanceWindow
     {
-        $window = $window->fresh() ?? $window;
+        return DB::connection($this->centralConnection())->transaction(function () use ($window, $actor, $note): PlatformMaintenanceWindow {
+            $window = PlatformMaintenanceWindow::query()->whereKey($window->getKey())->lockForUpdate()->firstOrFail();
+            if ($window->status === PlatformMaintenanceWindow::STATUS_COMPLETED) {
+                return $window;
+            }
 
-        if ($window->status === PlatformMaintenanceWindow::STATUS_COMPLETED) {
-            return $window;
-        }
+            $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_ACTIVE);
+            $window->forceFill([
+                'status' => PlatformMaintenanceWindow::STATUS_COMPLETED,
+                'recovered_at' => $window->recovered_at ?? now(),
+                'recovery_note' => $window->recovery_note ?? trim($note),
+                'recovered_by_user_id' => $window->recovered_by_user_id ?? $actor?->getKey(),
+                'updated_by_user_id' => $actor?->getKey(),
+            ])->save();
+            $this->auditAction('platform.maintenance.recovered', $actor, $window, [
+                'window_id' => $window->getKey(),
+                'status' => $window->status,
+            ]);
 
-        $this->assertTransition($window, PlatformMaintenanceWindow::STATUS_ACTIVE);
-
-        $window->forceFill([
-            'status' => PlatformMaintenanceWindow::STATUS_COMPLETED,
-            'recovered_at' => $window->recovered_at ?? now(),
-            'recovery_note' => $window->recovery_note ?? trim($note),
-            'recovered_by_user_id' => $window->recovered_by_user_id ?? $actor?->getKey(),
-            'updated_by_user_id' => $actor?->getKey(),
-        ])->save();
-
-        return $window->fresh();
+            return $window->fresh();
+        });
     }
 
     /** @return array<string, mixed> */
@@ -239,6 +263,17 @@ class PlatformMaintenanceService
                 $window->status,
             ));
         }
+    }
+
+    /** @param array<string, int|string> $metadata */
+    private function auditAction(string $action, ?User $actor, PlatformMaintenanceWindow $window, array $metadata): void
+    {
+        app(AuditLogger::class)->log($action, $actor, $window, $metadata);
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 
     private function asCarbon(mixed $value): Carbon

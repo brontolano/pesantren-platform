@@ -3,6 +3,7 @@
 namespace Modules\Kesantrian\Services;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Modules\Kesantrian\Models\Alumni;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesantrian\Models\StatusSantri;
@@ -12,20 +13,23 @@ class SantriService
     /**
      * Buat santri baru.
      */
-    public function create(array $data): Santri
+    public function create(array $data, ?int $createdBy = null): Santri
     {
-        $santri = Santri::create($data);
+        return DB::transaction(function () use ($data, $createdBy): Santri {
+            $status = $data['status'] ?? 'aktif';
+            $santri = Santri::create($data);
 
-        // Catat status awal
-        StatusSantri::create([
-            'tenant_id' => $santri->tenant_id,
-            'santri_id' => $santri->id,
-            'status' => 'aktif',
-            'tanggal_status' => now(),
-            'alasan' => 'Pendaftaran baru',
-        ]);
+            StatusSantri::create([
+                'tenant_id' => $santri->tenant_id,
+                'santri_id' => $santri->id,
+                'status' => $status,
+                'tanggal_status' => now(),
+                'alasan' => $status === 'aktif' ? 'Pendaftaran baru' : 'Status awal saat rekam santri dibuat',
+                'created_by' => $createdBy,
+            ]);
 
-        return $santri;
+            return $santri;
+        });
     }
 
     /**
@@ -33,9 +37,18 @@ class SantriService
      */
     public function update(Santri $santri, array $data): Santri
     {
-        $santri->update($data);
+        if (array_key_exists('status', $data) && $data['status'] !== $santri->status) {
+            throw new \InvalidArgumentException('Perubahan status harus melalui alur perubahan status santri.');
+        }
 
-        return $santri->fresh();
+        unset($data['status']);
+
+        return DB::transaction(function () use ($santri, $data): Santri {
+            $record = Santri::query()->lockForUpdate()->findOrFail($santri->getKey());
+            $record->update($data);
+
+            return $record->fresh();
+        });
     }
 
     /**
@@ -51,25 +64,32 @@ class SantriService
      */
     public function ubahStatus(Santri $santri, string $status, string $alasan, ?int $durasiCutiHari = null, ?int $createdBy = null): Santri
     {
-        $santri->update(['status' => $status]);
-
-        $statusRecord = [
-            'tenant_id' => $santri->tenant_id,
-            'santri_id' => $santri->id,
-            'status' => $status,
-            'tanggal_status' => now(),
-            'alasan' => $alasan,
-            'created_by' => $createdBy,
-        ];
-
-        if ($status === 'cuti' && $durasiCutiHari) {
-            $statusRecord['durasi_cuti_hari'] = $durasiCutiHari;
-            $statusRecord['tanggal_kembali'] = now()->addDays($durasiCutiHari);
+        if (! in_array($status, ['aktif', 'cuti', 'lulus', 'keluar', 'dikeluarkan'], true)) {
+            throw new \InvalidArgumentException('Status santri tidak dikenal.');
         }
 
-        StatusSantri::create($statusRecord);
+        return DB::transaction(function () use ($santri, $status, $alasan, $durasiCutiHari, $createdBy): Santri {
+            $record = Santri::query()->lockForUpdate()->findOrFail($santri->getKey());
+            $record->update(['status' => $status]);
 
-        return $santri->fresh();
+            $statusRecord = [
+                'tenant_id' => $record->tenant_id,
+                'santri_id' => $record->id,
+                'status' => $status,
+                'tanggal_status' => now(),
+                'alasan' => $alasan,
+                'created_by' => $createdBy,
+            ];
+
+            if ($status === 'cuti' && $durasiCutiHari) {
+                $statusRecord['durasi_cuti_hari'] = $durasiCutiHari;
+                $statusRecord['tanggal_kembali'] = now()->addDays($durasiCutiHari);
+            }
+
+            StatusSantri::create($statusRecord);
+
+            return $record->fresh();
+        });
     }
 
     /**
@@ -85,17 +105,32 @@ class SantriService
      */
     public function luluskan(Santri $santri, string $tahunLulus, ?string $statusLanjutan = null, ?string $sekolahTujuan = null, ?int $createdBy = null): Santri
     {
-        $this->ubahStatus($santri, 'lulus', 'Kelulusan', null, $createdBy);
+        return DB::transaction(function () use ($santri, $tahunLulus, $statusLanjutan, $sekolahTujuan, $createdBy): Santri {
+            $record = Santri::query()->lockForUpdate()->findOrFail($santri->getKey());
 
-        Alumni::create([
-            'tenant_id' => $santri->tenant_id,
-            'santri_id' => $santri->id,
-            'tahun_lulus' => $tahunLulus,
-            'status_lanjutan' => $statusLanjutan,
-            'sekolah_tujuan' => $sekolahTujuan,
-        ]);
+            if ($record->status !== 'lulus') {
+                $record->update(['status' => 'lulus']);
+                StatusSantri::create([
+                    'tenant_id' => $record->tenant_id,
+                    'santri_id' => $record->id,
+                    'status' => 'lulus',
+                    'tanggal_status' => now(),
+                    'alasan' => 'Kelulusan',
+                    'created_by' => $createdBy,
+                ]);
+            }
 
-        return $santri->fresh();
+            Alumni::firstOrCreate(
+                ['tenant_id' => $record->tenant_id, 'santri_id' => $record->id],
+                [
+                    'tahun_lulus' => $tahunLulus,
+                    'status_lanjutan' => $statusLanjutan,
+                    'sekolah_tujuan' => $sekolahTujuan,
+                ],
+            );
+
+            return $record->fresh();
+        });
     }
 
     /**

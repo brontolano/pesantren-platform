@@ -108,7 +108,7 @@ class SantriImportCommandTest extends TestCase
         tenancy()->end();
     }
 
-    public function test_can_import_v1_style_rows_with_excel_serial_dates_and_status_mapping(): void
+    public function test_import_does_not_conflate_pengabdian_with_lulus_and_keeps_legacy_status_mapping(): void
     {
         $file = $this->makeCsv([
             ['Status', 'Tahun Masuk', 'Kelas', 'Kelas Detail', 'NIS', 'Nama lengkap', 'Tanggal Lahir', 'Jenis Kelamin', 'Nama Ayah Kandung', 'Nama Ibu Kandung', 'Nomor Telepon Wali'],
@@ -120,7 +120,7 @@ class SantriImportCommandTest extends TestCase
         $this->artisan('santri:import', [
             'tenant' => 'asy-syifaa',
             'file' => $file,
-        ])->assertExitCode(0);
+        ])->assertExitCode(1);
 
         tenancy()->initialize($this->tenant);
 
@@ -132,10 +132,9 @@ class SantriImportCommandTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $this->assertDatabaseHas('santri', [
+        $this->assertDatabaseMissing('santri', [
             'tenant_id' => 'asy-syifaa',
             'nis' => '22230052',
-            'status' => 'lulus',
         ]);
 
         $this->assertDatabaseHas('santri', [

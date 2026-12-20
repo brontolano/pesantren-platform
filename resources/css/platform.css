@@ -22,11 +22,8 @@
 .platform-avatar { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; background: #d9eee2; color: var(--platform-green-deep); font-size: 12px; font-weight: 800; }
 .platform-avatar--brand { background: var(--platform-green); color: #fff; }
 .platform-avatar--tenant { width: 29px; height: 29px; background: #eef1ed; color: #607169; }
-.platform-nav { min-height: 0; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 14px; scrollbar-color: #b9cfc1 transparent; scrollbar-width: thin; }
-.platform-nav::-webkit-scrollbar { width: 6px; }
-.platform-nav::-webkit-scrollbar-track { background: transparent; }
-.platform-nav::-webkit-scrollbar-thumb { border-radius: 999px; background: #b9cfc1; }
-.platform-nav::-webkit-scrollbar-thumb:hover { background: #8fae9b; }
+.platform-nav { min-height: 0; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 14px; scrollbar-width: none; }
+.platform-nav::-webkit-scrollbar { display: none; width: 0; }
 .platform-nav-group { margin-bottom: 22px; }
 .platform-nav-group p { margin: 0 12px 8px; color: #9aa8a1; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
 .platform-nav a { display: flex; align-items: center; gap: 11px; min-height: 42px; margin: 2px 0; padding: 8px 11px; border-radius: 11px; color: #5c6d65; font-size: 12px; font-weight: 600; text-decoration: none; transition: background .18s ease, color .18s ease, transform .18s ease; }
@@ -107,13 +104,13 @@
 .platform-app { background: #f7faf7; }
 .platform-panel--accent { background: #0b6e4f; }
 .platform-sidebar { width: 264px; flex-basis: 264px; padding-top: 22px; background: #fbfdfb; }
-.platform-brand { padding-bottom: 24px; }
+.platform-brand { padding-bottom: 16px; }
 .platform-brand img { width: 170px; }
-.platform-workspace-switcher { margin-bottom: 22px; background: #f4f8f5; border-color: #e0ebe3; }
+.platform-workspace-switcher { margin-bottom: 14px; background: #f4f8f5; border-color: #e0ebe3; }
 .platform-workspace-state { margin-left: auto; padding: 3px 7px; border-radius: 99px; background: #e2f2e8; color: var(--platform-green); font-size: 9px; font-weight: 800; }
-.platform-nav-group { margin-bottom: 18px; }
-.platform-nav-group p { margin-bottom: 7px; color: #81948a; font-size: 9px; letter-spacing: .11em; }
-.platform-nav a { min-height: 44px; color: #50665a; font-size: 12px; }
+.platform-nav-group { margin-bottom: 10px; }
+.platform-nav-group p { margin-bottom: 4px; color: #81948a; font-size: 9px; letter-spacing: .11em; }
+.platform-nav a { min-height: 38px; margin-top: 1px; margin-bottom: 1px; padding-top: 6px; padding-bottom: 6px; color: #50665a; font-size: 11px; }
 .platform-nav a:hover { transform: none; background: #edf6f0; }
 .platform-nav a.is-active { background: #0b6e4f; box-shadow: 0 9px 20px rgba(11, 110, 79, .13); }
 .platform-nav-icon { width: 24px; height: 24px; border: 0; border-radius: 8px; background: transparent; opacity: 1; }

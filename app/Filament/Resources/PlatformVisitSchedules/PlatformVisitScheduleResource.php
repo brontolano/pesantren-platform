@@ -158,7 +158,7 @@ class PlatformVisitScheduleResource extends Resource
                 Action::make('followUpTicket')
                     ->label('Buat Tiket Support')
                     ->icon('heroicon-o-lifebuoy')
-                    ->visible(fn (PlatformVisitSchedule $record): bool => $record->support_ticket_id === null)
+                    ->visible(fn (PlatformVisitSchedule $record): bool => $record->status === 'completed' && $record->support_ticket_id === null)
                     ->form([
                         Textarea::make('subject')->label('Ringkasan')->required()->maxLength(180),
                         Textarea::make('description')->label('Uraian tindak lanjut')->required()->maxLength(5000),

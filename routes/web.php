@@ -15,6 +15,7 @@ use App\Http\Controllers\HapusAkunController;
 use App\Http\Controllers\LauncherController;
 use App\Http\Controllers\PanelMasukController;
 use App\Http\Controllers\Platform\PlatformAccessController;
+use App\Http\Controllers\Platform\PlatformMenuSettingsController;
 use App\Http\Controllers\Platform\PlatformAiController;
 use App\Http\Controllers\Platform\PlatformAiProviderConfigController;
 use App\Http\Controllers\Platform\PlatformAuditController;
@@ -171,6 +172,8 @@ Route::delete('/platform/instalasi-tenant/draft', [PlatformTenantInstallationCon
 // data pengguna tenant atau mengandalkan penyembunyian menu.
 Route::get('/platform/users', [PlatformAccessController::class, 'users'])
     ->middleware('auth')->name('platform.users.index');
+Route::get('/platform/pengaturan-menu', [PlatformMenuSettingsController::class, 'index'])
+    ->middleware('auth')->name('platform.menu-settings');
 Route::get('/platform/users/create', [PlatformAccessController::class, 'createUser'])
     ->middleware('auth')->name('platform.users.create');
 Route::post('/platform/users', [PlatformAccessController::class, 'storeUser'])

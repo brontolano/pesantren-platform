@@ -558,34 +558,37 @@ final class PlatformSupportAccessService
         string $status,
         string $reason,
     ): void {
-        $updated = PlatformSupportAccessGrant::query()
-            ->whereKey($grant->getKey())
-            ->where('status', PlatformSupportAccessGrant::STATUS_ACTIVE)
-            ->update([
-                'status' => $status,
-                'ended_at' => now(),
-                'end_reason' => $reason,
-                'updated_at' => now(),
-            ]);
+        $central = (string) config('tenancy.database.central_connection', config('database.default'));
+        DB::connection($central)->transaction(function () use ($grant, $actor, $status, $reason): void {
+            $updated = PlatformSupportAccessGrant::query()
+                ->whereKey($grant->getKey())
+                ->where('status', PlatformSupportAccessGrant::STATUS_ACTIVE)
+                ->update([
+                    'status' => $status,
+                    'ended_at' => now(),
+                    'end_reason' => $reason,
+                    'updated_at' => now(),
+                ]);
 
-        if ($updated === 0) {
-            return;
-        }
+            if ($updated === 0) {
+                return;
+            }
 
-        $grant->refresh();
-        app(AuditLogger::class)->log(
-            $status === PlatformSupportAccessGrant::STATUS_EXPIRED ? 'support_access.expired' : 'support_access.ended',
-            $actor,
-            $grant,
-            [
-                'grant_id' => $grant->getKey(),
-                'operator_id' => (int) $grant->operator_id,
-                'tenant_id' => (string) $grant->tenant_id,
-                'ticket_id' => (int) $grant->ticket_id,
-                'ticket_number' => (string) $grant->ticket_number,
-                'scope' => $grant->scope ?: self::SCOPE_DIAGNOSTICS_READ_ONLY,
-                'end_reason' => $reason,
-            ],
-        );
+            $grant->refresh();
+            app(AuditLogger::class)->log(
+                $status === PlatformSupportAccessGrant::STATUS_EXPIRED ? 'support_access.expired' : 'support_access.ended',
+                $actor,
+                $grant,
+                [
+                    'grant_id' => $grant->getKey(),
+                    'operator_id' => (int) $grant->operator_id,
+                    'tenant_id' => (string) $grant->tenant_id,
+                    'ticket_id' => (int) $grant->ticket_id,
+                    'ticket_number' => (string) $grant->ticket_number,
+                    'scope' => $grant->scope ?: self::SCOPE_DIAGNOSTICS_READ_ONLY,
+                    'end_reason' => $reason,
+                ],
+            );
+        });
     }
 }

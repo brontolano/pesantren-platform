@@ -7,7 +7,6 @@ namespace App\Filament\Pages\Auth;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
-use Filament\Notifications\Notification;
 use Illuminate\Support\Str;
 
 class PlatformLogin extends BaseLogin
@@ -40,7 +39,7 @@ class PlatformLogin extends BaseLogin
 
         $response = parent::authenticate();
 
-        if (($response !== null) && ($email !== '')) {
+        if ($response !== null) {
             $authenticatedAt = now()->getTimestamp();
             request()->session()->put('platform.authenticated_at', $authenticatedAt);
             request()->session()->put('platform.last_activity_at', $authenticatedAt);

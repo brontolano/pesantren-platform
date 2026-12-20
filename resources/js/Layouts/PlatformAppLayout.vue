@@ -31,6 +31,7 @@ const commandTrigger = ref(null);
 const previousCommandFocus = ref(null);
 const previousCommandBodyOverflow = ref('');
 const commandShortcut = ref('Ctrl K');
+const menuPreferenceEvent = 'platform-menu-preferences-updated';
 let commandSearchTimer = null;
 let commandRequest = null;
 let commandRequestSequence = 0;
@@ -52,6 +53,22 @@ function writeSidebarPreference(collapsed) {
 }
 
 const sidebarCollapsed = ref(readSidebarPreference());
+function menuPreferenceKey(operatorId = props.operator.id) {
+    return `pesantren.platform.navigation-hidden.${encodeURIComponent(String(operatorId))}`;
+}
+
+function readHiddenNavigationHrefs(operatorId = props.operator.id) {
+    if (typeof window === 'undefined') return [];
+
+    try {
+        const value = JSON.parse(window.localStorage.getItem(menuPreferenceKey(operatorId)) || '[]');
+        return Array.isArray(value) ? value.filter((href) => typeof href === 'string') : [];
+    } catch (exception) {
+        return [];
+    }
+}
+
+const hiddenNavigationHrefs = ref(readHiddenNavigationHrefs());
 const page = usePage();
 const isLoggingOut = ref(false);
 const isEndingSupportAccess = ref(false);
@@ -63,6 +80,9 @@ const platformEnvironment = computed(() => page.props.platform?.environment || '
 const supportAccess = computed(() => page.props.supportAccess || null);
 const canAccessCustomerService = computed(() => props.navigation.some((item) => item.href?.includes('/platform/central-chat-conversations')));
 const sidebarToggleLabel = computed(() => sidebarCollapsed.value ? 'Lebarkan sidebar' : 'Ciutkan sidebar');
+const visibleNavigation = computed(() => props.navigation.filter((item) => item.active
+    || item.href?.split('?')[0].replace(/\/$/, '').endsWith('/platform/pengaturan-menu')
+    || !hiddenNavigationHrefs.value.includes(item.href)));
 
 const navGroups = computed(() => [
     { key: 'utama', label: 'Ruang kerja' },
@@ -72,16 +92,26 @@ const navGroups = computed(() => [
     { key: 'ai', label: 'AI Khadim Digital' },
     { key: 'keandalan', label: 'Keandalan platform' },
     { key: 'akses', label: 'Pengaturan & audit' },
-].filter((group) => props.navigation.some((item) => item.group === group.key)));
+].filter((group) => visibleNavigation.value.some((item) => item.group === group.key)));
 
 const commandNavigation = computed(() => {
     const query = commandTerm.value.trim().toLocaleLowerCase('id-ID');
-    const matches = props.navigation.filter((item) => !query
+    const matches = visibleNavigation.value.filter((item) => !query
         || item.label?.toLocaleLowerCase('id-ID').includes(query)
         || navGroups.value.find((group) => group.key === item.group)?.label.toLocaleLowerCase('id-ID').includes(query));
 
-    return (query ? matches : props.navigation).slice(0, 6);
+    return (query ? matches : visibleNavigation.value).slice(0, 6);
 });
+
+function refreshMenuPreferences(event) {
+    if (event?.detail?.operatorId && String(event.detail.operatorId) !== String(props.operator.id)) return;
+    if (Array.isArray(event?.detail?.hiddenHrefs)) {
+        hiddenNavigationHrefs.value = event.detail.hiddenHrefs.filter((href) => typeof href === 'string');
+        return;
+    }
+    if (event?.type === 'storage' && event.key !== null && event.key !== menuPreferenceKey()) return;
+    hiddenNavigationHrefs.value = readHiddenNavigationHrefs();
+}
 
 function commandGroupLabel(groupKey) {
     return navGroups.value.find((group) => group.key === groupKey)?.label || 'Navigasi';
@@ -380,12 +410,20 @@ onMounted(() => {
     sidebarCollapsed.value = readSidebarPreference();
     document.addEventListener('keydown', handleMobileNavKeydown);
     document.addEventListener('keydown', handleGlobalKeydown);
+    window.addEventListener(menuPreferenceEvent, refreshMenuPreferences);
+    window.addEventListener('storage', refreshMenuPreferences);
     commandShortcut.value = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent) ? '⌘ K' : 'Ctrl K';
+});
+
+watch(() => props.operator.id, (operatorId) => {
+    hiddenNavigationHrefs.value = readHiddenNavigationHrefs(operatorId);
 });
 
 onBeforeUnmount(() => {
     document.removeEventListener('keydown', handleMobileNavKeydown);
     document.removeEventListener('keydown', handleGlobalKeydown);
+    window.removeEventListener(menuPreferenceEvent, refreshMenuPreferences);
+    window.removeEventListener('storage', refreshMenuPreferences);
     clearCommandSearch();
     if (commandOpen.value) document.body.style.overflow = previousCommandBodyOverflow.value;
     else if (mobileNavOpen.value) document.body.style.overflow = previousBodyOverflow.value;
@@ -433,7 +471,7 @@ onBeforeUnmount(() => {
                 <div v-for="group in navGroups" :key="group.key" class="platform-nav-group">
                     <p>{{ group.label }}</p>
                     <Link
-                        v-for="item in navigation.filter((entry) => entry.group === group.key)"
+                        v-for="item in visibleNavigation.filter((entry) => entry.group === group.key)"
                         :key="item.label"
                         :href="item.href"
                         prefetch="hover"
@@ -451,7 +489,7 @@ onBeforeUnmount(() => {
             </nav>
 
             <div class="platform-sidebar-footer">
-                <a href="/platform/profile" class="platform-legacy-link">Keamanan akun &amp; MFA <span>↗</span></a>
+                <a href="/platform/profile" class="platform-legacy-link">Profil &amp; keamanan akun <span>↗</span></a>
                 <a v-if="legacyPanelUrl" :href="legacyPanelUrl" class="platform-legacy-link">Kelola modul lanjutan <span>↗</span></a>
                 <form method="post" action="/keluar" class="platform-logout-form" @submit.prevent="logout">
                     <input type="hidden" name="_token" :value="csrfToken" />

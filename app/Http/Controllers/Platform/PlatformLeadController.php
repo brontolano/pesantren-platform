@@ -12,6 +12,7 @@ use App\Services\PlatformInstitutionActivationService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
@@ -95,9 +96,13 @@ final class PlatformLeadController extends Controller
     public function process(Request $request, PlatformInstitutionLead $lead): RedirectResponse
     {
         $user = $this->guard($request->user());
-        abort_unless($lead->status === 'new', 422, 'Pengajuan ini sudah mulai diperiksa.');
-        $lead->forceFill(['status' => 'processing', 'processed_by_user_id' => $user->getKey(), 'processed_at' => now()])->save();
-        app(AuditLogger::class)->log('institution_lead.processing_started', $user, $lead, ['lead_reference' => $lead->reference, 'status' => 'processing']);
+        $central = (string) config('tenancy.database.central_connection', config('database.default'));
+        DB::connection($central)->transaction(function () use ($user, $lead): void {
+            $lead = PlatformInstitutionLead::query()->whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($lead->status === 'new', 422, 'Pengajuan ini sudah mulai diperiksa.');
+            $lead->forceFill(['status' => 'processing', 'processed_by_user_id' => $user->getKey(), 'processed_at' => now()])->save();
+            app(AuditLogger::class)->log('institution_lead.processing_started', $user, $lead, ['lead_reference' => $lead->reference, 'status' => 'processing']);
+        });
 
         return $this->backToLead($lead, 'Pemeriksaan pengajuan dimulai.');
     }
@@ -105,10 +110,23 @@ final class PlatformLeadController extends Controller
     public function accept(Request $request, PlatformInstitutionLead $lead): RedirectResponse
     {
         $user = $this->guard($request->user());
-        abort_unless(in_array($lead->status, ['new', 'processing'], true), 422, 'Pengajuan tidak dapat diterima pada status ini.');
-        $lead->forceFill(['status' => 'accepted', 'accepted_at' => now(), 'processed_by_user_id' => $user->getKey(), 'processed_at' => $lead->processed_at ?? now()])->save();
-        $delivery = app(PlatformInstitutionActivationService::class)->issue($lead, 'accepted');
-        app(AuditLogger::class)->log('institution_lead.accepted', $user, $lead, ['lead_reference' => $lead->reference, 'status' => 'accepted', 'activation_delivery_status' => $delivery['delivery_status'], 'activation_expires_at' => $delivery['expires_at']->toIso8601String()]);
+        $lead = DB::connection($this->centralConnection())->transaction(function () use ($lead, $user): PlatformInstitutionLead {
+            $lead = PlatformInstitutionLead::query()->whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless(in_array($lead->status, ['new', 'processing'], true), 422, 'Pengajuan tidak dapat diterima pada status ini.');
+            $lead->forceFill([
+                'status' => 'accepted',
+                'accepted_at' => now(),
+                'processed_by_user_id' => $user->getKey(),
+                'processed_at' => $lead->processed_at ?? now(),
+            ])->save();
+            app(AuditLogger::class)->log('institution_lead.accepted', $user, $lead, [
+                'lead_reference' => $lead->reference,
+                'status' => 'accepted',
+            ]);
+
+            return $lead->fresh();
+        });
+        $delivery = app(PlatformInstitutionActivationService::class)->issue($lead, 'accepted', $user);
 
         return $this->backToLead($lead, $delivery['delivery_status'] === 'sent' ? 'Pengajuan diterima dan tautan aktivasi dikirim.' : 'Pengajuan diterima, tetapi email aktivasi belum terkirim.');
     }
@@ -117,9 +135,23 @@ final class PlatformLeadController extends Controller
     {
         $user = $this->guard($request->user());
         $data = $request->validate(['rejection_reason' => ['required', 'string', 'max:2000']]);
-        abort_unless(in_array($lead->status, ['new', 'processing'], true), 422, 'Pengajuan tidak dapat ditolak pada status ini.');
+        $lead = DB::connection($this->centralConnection())->transaction(function () use ($lead, $user, $data): PlatformInstitutionLead {
+            $lead = PlatformInstitutionLead::query()->whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless(in_array($lead->status, ['new', 'processing'], true), 422, 'Pengajuan tidak dapat ditolak pada status ini.');
+            $lead->forceFill([
+                'status' => 'rejected',
+                'rejection_reason' => trim($data['rejection_reason']),
+                'rejected_at' => now(),
+                'processed_by_user_id' => $user->getKey(),
+                'processed_at' => $lead->processed_at ?? now(),
+            ])->save();
+            app(AuditLogger::class)->log('institution_lead.rejected', $user, $lead, [
+                'lead_reference' => $lead->reference,
+                'status' => 'rejected',
+            ]);
 
-        $lead->forceFill(['status' => 'rejected', 'rejection_reason' => trim($data['rejection_reason']), 'rejected_at' => now(), 'processed_by_user_id' => $user->getKey(), 'processed_at' => $lead->processed_at ?? now()])->save();
+            return $lead->fresh();
+        });
         $deliveryStatus = 'sent';
         try {
             Mail::to($lead->email)->send(new PlatformInstitutionRejectionMail($lead->fresh() ?? $lead, (string) $lead->rejection_reason));
@@ -127,7 +159,10 @@ final class PlatformLeadController extends Controller
             $deliveryStatus = 'failed';
             Log::warning('Pengiriman alasan penolakan lembaga gagal.', ['lead_reference' => $lead->reference, 'exception' => class_basename($exception)]);
         }
-        app(AuditLogger::class)->log('institution_lead.rejected', $user, $lead, ['lead_reference' => $lead->reference, 'status' => 'rejected', 'rejection_delivery_status' => $deliveryStatus]);
+        app(AuditLogger::class)->log('institution_lead.rejection_email_delivery', $user, $lead, [
+            'lead_reference' => $lead->reference,
+            'delivery_status' => $deliveryStatus,
+        ]);
 
         return $this->backToLead($lead, $deliveryStatus === 'sent' ? 'Pengajuan ditolak dan alasannya dikirim.' : 'Pengajuan ditolak, tetapi email gagal dikirim.');
     }
@@ -135,9 +170,22 @@ final class PlatformLeadController extends Controller
     public function resend(Request $request, PlatformInstitutionLead $lead): RedirectResponse
     {
         $user = $this->guard($request->user());
-        abort_unless($lead->status === 'accepted' && $lead->tenant_id === null, 422, 'Tautan aktivasi tidak dapat dikirim ulang pada status ini.');
-        $delivery = app(PlatformInstitutionActivationService::class)->issue($lead, 'manual_resend');
-        app(AuditLogger::class)->log('institution_lead.activation_resent', $user, $lead, ['lead_reference' => $lead->reference, 'activation_delivery_status' => $delivery['delivery_status'], 'activation_expires_at' => $delivery['expires_at']->toIso8601String()]);
+        $lead = DB::connection($this->centralConnection())->transaction(function () use ($lead, $user): PlatformInstitutionLead {
+            $lead = PlatformInstitutionLead::query()->whereKey($lead->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($lead->status === 'accepted' && $lead->tenant_id === null, 422, 'Tautan aktivasi tidak dapat dikirim ulang pada status ini.');
+            app(AuditLogger::class)->log('institution_lead.activation_resend_requested', $user, $lead, [
+                'lead_reference' => $lead->reference,
+                'status' => $lead->status,
+            ]);
+
+            return $lead;
+        });
+        $delivery = app(PlatformInstitutionActivationService::class)->issue($lead, 'manual_resend', $user);
+        app(AuditLogger::class)->log('institution_lead.activation_resent', $user, $lead, [
+            'lead_reference' => $lead->reference,
+            'activation_delivery_status' => $delivery['delivery_status'],
+            'activation_expires_at' => $delivery['expires_at']->toIso8601String(),
+        ]);
 
         return $this->backToLead($lead, $delivery['delivery_status'] === 'sent' ? 'Tautan aktivasi dikirim ulang.' : 'Email aktivasi gagal dikirim ulang.');
     }
@@ -192,6 +240,11 @@ final class PlatformLeadController extends Controller
     private function backToLead(PlatformInstitutionLead $lead, string $message): RedirectResponse
     {
         return redirect()->to(url('/platform/platform-institution-leads/'.$lead->getKey()))->with('success', $message);
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 
     private static function statusLabel(?string $status): string

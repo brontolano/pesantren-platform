@@ -1,0 +1,109 @@
+# Modul Sistem Informasi Santri (SIS) — MVP
+
+| Atribut | Nilai |
+|---|---|
+| Status | Draft discovery; irisan MVP lokal sudah diimplementasikan dan diverifikasi sebagian |
+| Keputusan scope | Pengembangan pada branch untuk target `demo.pesantren.online`; demo publik, data nyata, dan deploy production tetap tertutup |
+| Requirement | SIS-01–SIS-05; lintas modul WFL-01–WFL-06, PIL-01/PIL-02, TEN-01 |
+| Tanggal riset dan pembaruan | 20 Desember 2026 |
+
+## Tujuan
+
+Menyatukan pekerjaan penerimaan hingga pengelolaan riwayat santri dalam satu alur yang dapat ditelusuri: calon dari PPDB, keputusan penerimaan, registrasi ulang, rekam santri, perubahan status, kelulusan, lalu alumni. Dokumen ini memetakan apa yang sudah ada di repository, celah yang perlu dikerjakan, dan keputusan yang belum boleh diasumsikan.
+
+SIS bukan nama modul terpisah pada katalog aktivasi saat ini. Kapabilitasnya tersebar pada **PPDB**, **Kesantrian**, dan **Akademik**. UI “Pengabdian” santri dan tabel Khidmah pegawai juga ditemukan, tetapi keduanya tidak menyediakan rekam penugasan pengabdian santri.
+
+## Batas modul dan alur kerja
+
+| Tahap | Pemilik kapabilitas | Input | Hasil/output | Status atau pengecualian |
+|---|---|---|---|---|
+| Penerimaan | PPDB | Aplikasi calon, dokumen, hasil seleksi | Keputusan calon; yang memenuhi syarat dapat menjalani registrasi ulang | Keputusan lulus/tidak lulus berbeda dari santri aktif |
+| Registrasi ulang | PPDB → Kesantrian | Calon berstatus yang memenuhi syarat dan data registrasi | Rekam santri baru atau tautan ke rekam yang sudah ada | Harus idempoten: pengulangan tidak membuat santri ganda |
+| Pengelolaan santri | Kesantrian | Identitas, keluarga/wali, kelas, angkatan, data operasional yang diperlukan | Rekam santri tenant dan riwayat perubahan | Status yang terlihat di model: `aktif`, `cuti`, `lulus`, `keluar`, `dikeluarkan` |
+| Akademik dan kelulusan | Akademik → Kesantrian/Alumni | Keputusan kelulusan final dan periode | Status `lulus`, catatan alumni, penutupan penempatan kelas | `KelulusanService::prosesLulus()` sudah memiliki transaksi dan perilaku idempoten |
+| Pengabdian santri | Keputusan pemilik produk masih terbuka | Penugasan, unit, pembimbing, periode, status | Riwayat penugasan tertaut ke santri | Belum ada model penugasan santri. Jangan menyamakan dengan Khidmah pegawai |
+| Kegiatan santri | Kegiatan | Kegiatan dan presensi per santri | Jadwal/riwayat hadir, izin, sakit, alpha | Data ini bukan bukti bahwa santri memiliki penugasan pengabdian |
+
+```mermaid
+flowchart LR
+  A[Calon santri / PPDB] --> B{Keputusan penerimaan}
+  B -->|Tidak diterima| C[Riwayat calon]
+  B -->|Diterima dan registrasi ulang| D[Rekam santri aktif]
+  D --> E[Riwayat status santri]
+  D -. keputusan terbuka .-> F[Penugasan pengabdian]
+  E -->|Kelulusan final| G[Rekam alumni]
+```
+
+### Temuan pada kode saat ini
+
+- `Modules\PPDB\Services\PpdbReregistrationService` mengunci calon, memeriksa status yang memenuhi syarat, membuat/mengaitkan santri, dan menyimpan `santri_id` dalam transaksi.
+- `Modules\Kesantrian\Models\Santri` memiliki relasi `statusHistory()` ke `StatusSantri` dan menerapkan tenant scope.
+- Form edit umum `SantriResource` kini menonaktifkan field status. Aksi terpisah menyediakan transisi aktif↔cuti dengan alasan dan durasi cuti; transisi lain tetap memakai alur khusus yang sudah tersedia.
+- `SantriService::create()`, `ubahStatus()`, dan `luluskan()` kini memakai transaksi sendiri. Kelulusan membuat catatan alumni secara idempoten. `update()` menolak perubahan status agar status tidak berubah tanpa riwayat.
+- `Modules\Akademik\Services\KelulusanService::prosesLulus()` sudah membentuk alumni dan memperbarui status secara atomik/idempoten. Alur ini harus tetap menjadi jalan utama kelulusan final.
+- `Modules\Payroll\Models\Khidmah` merujuk `employee_id` dan berada dalam domain payroll pegawai. PWA `/pengabdian` santri membaca data `Kegiatan`/`PresensiKegiatan`; tidak ada entitas penugasan santri atau lifecycle aktif/nonaktif yang disimpan.
+- `SantriImportService` kini mempertahankan nilai `pengabdian` agar validasi menolak pemetaan yang belum memiliki model/status kanonis; nilai itu tidak lagi diterjemahkan menjadi `lulus`.
+
+### Status implementasi lokal 20 Desember 2026
+
+- Pembuatan santri dan status awal, perubahan status dan riwayat, serta kelulusan dan catatan alumni dibuat atomik. Form umum tidak dapat mengubah status, dan aksi aktif↔cuti menulis alasan, pelaku, dan durasi cuti.
+- Tes lokal `SantriLifecycleMvpTest` lulus (1 tes, 10 assertion): status awal, riwayat cuti/reaktivasi, rollback bila pencatatan alumni gagal, dan kelulusan idempoten.
+- Tes unit `SantriImportStatusTest` lulus (1 tes, 2 assertion): `pengabdian` tetap tidak dipetakan ke `lulus`.
+- Regresi terpilih Kesantrian/PPDB/MFA lulus (4 tes, 18 assertion), termasuk kelulusan legacy, handoff PPDB yang idempoten, konfigurasi login pusat tanpa MFA, dan step-up kata sandi.
+- Fixture Kesantrian/PPDB/MFA kini menggunakan database tenant uji yang diprovisikan di luar transaksi `RefreshDatabase`. Cakupan akses langsung/isolasi tenant untuk seluruh permukaan SIS, ekspor, dan lampiran tetap perlu verifikasi tersendiri.
+- Perubahan berada di branch lokal pengembangan. Tidak ada demo publik, data nyata, perubahan DNS, atau deploy.
+
+## Kandidat batas data
+
+Gunakan model yang sudah ada jika memenuhi kebutuhan. Rancangan konseptual berikut tidak mengusulkan database atau aplikasi terpisah.
+
+```mermaid
+erDiagram
+  TENANT ||--o{ CALON_SANTRI : memiliki
+  TENANT ||--o{ SANTRI : memiliki
+  CALON_SANTRI o|--o| SANTRI : registrasi_ulang_membuat_atau_mengaitkan
+  SANTRI ||--o{ STATUS_SANTRI : memiliki_riwayat
+  SANTRI ||--o| ALUMNI : menjadi
+  SANTRI ||--o{ PENUGASAN_PENGABDIAN : "opsional, menunggu keputusan"
+```
+
+**Prinsip data MVP:** simpan data minimum untuk identitas, proses, komunikasi wali yang diperlukan, kelas/angkatan, dan keluaran yang benar-benar dipakai. NIK/KK, kesehatan, biometrik, dan field sensitif tidak ditambahkan hanya karena ada di sistem lain. Tentukan kebutuhan, tujuan, peran yang boleh melihat, retensi, koreksi, dan persetujuan wali sebelum menambahkannya. Semua query, file, antrean, cache, notifikasi, ekspor, dan audit harus tetap berada di tenant yang benar.
+
+## Kriteria penerimaan MVP
+
+1. PPDB hanya menyerahkan calon santri melalui status registrasi ulang yang eligible; retry harus mengembalikan rekam yang sama. Kode handoff dan tes idempotensi terpilih sudah diverifikasi.
+2. Perubahan status dan riwayat berjalan dalam satu transaksi dan menyimpan pelaku, waktu, serta alasan. Transaksi layanan dasar sudah diterapkan; kebijakan persetujuan/workflow penuh masih menunggu validasi pemilik proses.
+3. Form edit data santri tidak mengubah status secara langsung. Sudah diterapkan; jalur tindakan yang tersedia dan otorisasi server tetap harus diuji untuk semua status.
+4. Kelulusan final membentuk atau mempertahankan satu catatan alumni saat dipanggil ulang. Sudah diverifikasi pada tes lifecycle lokal.
+5. Pengguna tenant lain tidak dapat membaca atau mengubah rekam dan lampiran melalui akses langsung. Belum diverifikasi tuntas untuk semua permukaan SIS.
+6. Import tidak menyamakan pengabdian dengan lulus. Sudah diverifikasi oleh tes unit; import yang belum dipetakan tetap ditolak oleh validasi.
+7. Demo hanya memakai data sintetis dan belum dipublikasikan atau dideploy. Batas ini tetap berlaku.
+8. Model penugasan pengabdian belum dianggap selesai sebelum keputusan pemilik produk menetapkan entitas, periode, status, dan hubungan dengan alumni.
+
+## To-do implementasi
+
+### P0 — irisan SIS lokal
+
+- [x] Buat santri dan riwayat status awal secara transaksional di `SantriService`.
+- [x] Buat perubahan status dan riwayat dalam satu transaksi; simpan alasan, tanggal, pelaku, dan durasi cuti bila ada.
+- [x] Buat jalur kelulusan legacy atomik dan idempoten; `KelulusanService::prosesLulus()` tetap menjadi alur utama kelulusan akademik.
+- [x] Hapus kemampuan mengubah status lewat form edit umum dan sediakan aksi aktif↔cuti yang mencatat riwayat.
+- [x] Verifikasi handoff PPDB→registrasi ulang→santri dan pengulangan/idempotensi pada tes layanan terpilih.
+- [ ] Lengkapi tes akses langsung dan isolasi tenant untuk halaman, query, ekspor, dan lampiran.
+- [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
+- [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
+
+### P1 — setelah keputusan pemilik produk
+
+- [ ] Putuskan apakah pengabdian dicatat sebagai penugasan terpisah yang tertaut ke santri, status langsung pada santri, atau ditunda.
+- [ ] Jika penugasan terpisah dipilih, tetapkan unit, pembimbing, periode, status aktif/nonaktif, dokumen, penyelesaian, dan hubungan dengan alumni.
+- [ ] Tentukan data minimum, hak akses wali/santri/petugas, retensi, dan format ekspor.
+- [ ] Rencanakan integrasi SIS dengan portal wali, akademik, keuangan, asrama, kegiatan, dan notifikasi hanya pada alur yang telah disepakati.
+
+## Riset eksternal dan penerapannya
+
+- [KMA Nomor 83 Tahun 2022 — Pengelolaan Data Pendidikan pada Kementerian Agama](https://jdih.kemenag.go.id/yzxkthpo/regulation/2022kmagama083.pdf): memberi acuan kategori data pendidikan dan menempatkan data pendidikan dalam tata kelola/EMIS Kemenag. Dokumen ini menjadi referensi pemetaan; tidak membuktikan integrasi EMIS atau mewajibkan seluruh field masuk MVP.
+- [UU Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi — JDIH Komdigi](https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undangundang%2Bnomor%2B27%2Btahun%2B2022): data anak, kesehatan, dan biometrik memerlukan penanganan khusus; prinsip pembatasan tujuan, transparansi, akurasi, dan pencatatan mendukung minimisasi data dan akses berbasis peran.
+- [Frappe Education — Student Applicant](https://docs.frappe.io/education/student-applicant) dan [Student](https://docs.frappe.io/education/student): contoh alur applicant → approve/reject → enroll → student, beserta rekam guardian dan exit details. Ini pola pembanding ERP; status dan kebijakan Pesantren.online tetap mengikuti proses pesantren.
+
+Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum sistem, kesiapan integrasi pemerintah, atau persetujuan pilot. Validasi alur dan kebijakan data tetap diperlukan sebelum tenant nyata memakai modul.

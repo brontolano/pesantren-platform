@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Services\AuditLogger;
 use App\Services\CentralMediaQuotaService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -55,7 +57,13 @@ final class PlatformMediaSettingsController extends Controller
         ]);
 
         try {
-            $quota->setQuotaGb((int) $data['quota_gb'], (int) $user->getKey());
+            $central = (string) config('tenancy.database.central_connection', config('database.default'));
+            DB::connection($central)->transaction(function () use ($quota, $data, $user): void {
+                $setting = $quota->setQuotaGb((int) $data['quota_gb'], (int) $user->getKey());
+                app(AuditLogger::class)->log('platform.media.quota_updated', $user, $setting, [
+                    'quota_gb' => (int) $setting->quota_gb,
+                ]);
+            });
         } catch (Throwable $exception) {
             Log::error('Platform media quota update failed.', [
                 'user_id' => $user->getKey(),

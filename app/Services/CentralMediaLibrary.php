@@ -6,7 +6,9 @@ use App\Models\CentralArticle;
 use App\Models\CentralArticleMedia;
 use App\Models\CentralMediaFile;
 use App\Models\CentralMediaUploadAttempt;
+use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -15,7 +17,7 @@ use Throwable;
 
 class CentralMediaLibrary
 {
-    public function storeUploadedFile(UploadedFile $file, ?int $userId = null): CentralMediaFile
+    public function storeUploadedFile(UploadedFile $file, ?int $userId = null, ?string $altText = null): CentralMediaFile
     {
         $scanner = app(CentralMediaScanner::class);
         $metadataExtractor = app(CentralMediaMetadataExtractor::class);
@@ -47,23 +49,29 @@ class CentralMediaLibrary
         }
 
         try {
-            $media = CentralMediaFile::query()->create([
-                'key' => $key,
-                'disk' => $diskName,
-                'path' => $path,
-                'original_name' => Str::limit($file->getClientOriginalName() ?: basename($path), 255, ''),
-                'mime_type' => $mimeType,
-                'size_bytes' => (int) $disk->size($path),
-                ...$this->imageDimensions($disk, $path, $mimeType),
-                'visibility' => 'private',
-                'status' => $this->requiresBackgroundProcessing($mimeType, $scanner, $metadataExtractor) ? 'scanning' : 'ready',
-                'uploaded_by_user_id' => $userId,
-            ]);
-            $this->dispatchProcessingIfNeeded($media, $scanner, $metadataExtractor);
-
-            return $media;
+            return $this->registerStoredPath(
+                $path,
+                $file->getClientOriginalName() ?: basename($path),
+                $userId,
+                $altText,
+            );
         } catch (Throwable $exception) {
-            $disk->delete($path);
+            // Pre-registration checks can fail before registerStoredPath() enters
+            // its transaction handler. Keep committed rows and their files when
+            // a post-commit queue dispatch fails, but remove unregistered uploads.
+            try {
+                $isRegistered = CentralMediaFile::withTrashed()
+                    ->where('disk', $diskName)
+                    ->where('path', $path)
+                    ->exists();
+            } catch (Throwable) {
+                $isRegistered = true;
+            }
+
+            if (! $isRegistered) {
+                $disk->delete($path);
+            }
+
             throw $exception;
         }
     }
@@ -117,22 +125,32 @@ class CentralMediaLibrary
         app(CentralMediaQuotaService::class)->ensureCapacity($size, $path);
 
         try {
-            $media = CentralMediaFile::query()->create([
-                'key' => (string) Str::uuid(),
-                'disk' => $diskName,
-                'path' => $path,
-                'original_name' => Str::limit($originalName ?: basename($path), 255, ''),
-                'mime_type' => $mimeType,
-                'size_bytes' => $size,
-                ...$this->imageDimensions($disk, $path, $mimeType),
-                'visibility' => 'private',
-                'status' => $this->requiresBackgroundProcessing($mimeType, $scanner, $metadataExtractor) ? 'scanning' : 'ready',
-                'alt_text' => $altText,
-                'uploaded_by_user_id' => $userId,
-            ]);
-            $this->dispatchProcessingIfNeeded($media, $scanner, $metadataExtractor);
+            $media = DB::connection($this->centralConnection())->transaction(function () use ($disk, $diskName, $path, $originalName, $userId, $altText, $mimeType, $size, $scanner, $metadataExtractor): CentralMediaFile {
+                $media = CentralMediaFile::query()->create([
+                    'key' => (string) Str::uuid(),
+                    'disk' => $diskName,
+                    'path' => $path,
+                    'original_name' => Str::limit($originalName ?: basename($path), 255, ''),
+                    'mime_type' => $mimeType,
+                    'size_bytes' => $size,
+                    ...$this->imageDimensions($disk, $path, $mimeType),
+                    'visibility' => 'private',
+                    'status' => $this->requiresBackgroundProcessing($mimeType, $scanner, $metadataExtractor) ? 'scanning' : 'ready',
+                    'alt_text' => $altText,
+                    'uploaded_by_user_id' => $userId,
+                ]);
+                $actor = $userId !== null
+                    ? User::on($this->centralConnection())->withoutGlobalScopes()->find($userId)
+                    : null;
+                app(AuditLogger::class)->log('platform.media.file_registered', $actor, $media, [
+                    'media_id' => $media->getKey(),
+                    'mime_type' => $media->mime_type,
+                    'size_bytes' => (int) $media->size_bytes,
+                    'status' => $media->status,
+                ]);
 
-            return $media;
+                return $media;
+            });
         } catch (Throwable $exception) {
             // A retry can race with another registration of the same temporary
             // path. Preserve the existing file/row instead of deleting it.
@@ -150,6 +168,12 @@ class CentralMediaLibrary
             }
             throw $exception;
         }
+
+        // A queue dispatch failure must not delete a file whose database row
+        // and audit record have already committed.
+        $this->dispatchProcessingIfNeeded($media, $scanner, $metadataExtractor);
+
+        return $media;
     }
 
     /**
@@ -618,5 +642,10 @@ class CentralMediaLibrary
         if ($this->requiresBackgroundProcessing($media->mime_type, $scanner, $metadataExtractor)) {
             \App\Jobs\ScanCentralMediaFile::dispatch($media->getKey());
         }
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 }

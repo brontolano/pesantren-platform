@@ -14,6 +14,7 @@ use App\Support\PlatformNavigation;
 use Illuminate\Support\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -104,13 +105,16 @@ final class PlatformIncidentController extends Controller
                 ->firstOrFail();
         }
 
-        $before = $incident->platform_announcement_id;
-        $incident->forceFill(['platform_announcement_id' => $announcement?->getKey()])->save();
-        app(AuditLogger::class)->log('platform_incident.announcement_linked', $user, $incident, [
-            'before_announcement_id' => $before,
-            'announcement_id' => $announcement?->getKey(),
-            'tenant_id' => $incident->tenant_id,
-        ]);
+        $centralConnection = (string) config('tenancy.database.central_connection', config('database.default'));
+        DB::connection($centralConnection)->transaction(function () use ($incident, $announcement, $user): void {
+            $before = $incident->platform_announcement_id;
+            $incident->forceFill(['platform_announcement_id' => $announcement?->getKey()])->save();
+            app(AuditLogger::class)->log('platform_incident.announcement_linked', $user, $incident, [
+                'before_announcement_id' => $before,
+                'announcement_id' => $announcement?->getKey(),
+                'tenant_id' => $incident->tenant_id,
+            ]);
+        });
 
         return redirect()->to(url('/platform/log-gangguan'))->with('success', $announcement
             ? 'Pengumuman berhasil ditautkan ke insiden.'
@@ -148,13 +152,16 @@ final class PlatformIncidentController extends Controller
                 ->firstOrFail();
         }
 
-        $before = $incident->platform_maintenance_window_id;
-        $incident->forceFill(['platform_maintenance_window_id' => $maintenanceWindow?->getKey()])->save();
-        app(AuditLogger::class)->log('platform_incident.maintenance_window_linked', $user, $incident, [
-            'before_maintenance_window_id' => $before,
-            'maintenance_window_id' => $maintenanceWindow?->getKey(),
-            'tenant_id' => $incident->tenant_id,
-        ]);
+        $centralConnection = (string) config('tenancy.database.central_connection', config('database.default'));
+        DB::connection($centralConnection)->transaction(function () use ($incident, $maintenanceWindow, $user): void {
+            $before = $incident->platform_maintenance_window_id;
+            $incident->forceFill(['platform_maintenance_window_id' => $maintenanceWindow?->getKey()])->save();
+            app(AuditLogger::class)->log('platform_incident.maintenance_window_linked', $user, $incident, [
+                'before_maintenance_window_id' => $before,
+                'maintenance_window_id' => $maintenanceWindow?->getKey(),
+                'tenant_id' => $incident->tenant_id,
+            ]);
+        });
 
         return redirect()->to(url('/platform/log-gangguan'))->with('success', $maintenanceWindow
             ? 'Jadwal pemeliharaan ditautkan ke insiden.'

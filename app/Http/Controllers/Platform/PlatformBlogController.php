@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\CentralArticle;
 use App\Models\CentralMediaFile;
+use App\Services\AuditLogger;
 use App\Services\CentralArticleConcurrencyGuard;
 use App\Services\CentralArticleRevisionService;
 use App\Services\CentralMediaLibrary;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -91,18 +93,26 @@ final class PlatformBlogController extends Controller
         $user = $this->guard($request, CentralBlogAccess::WRITE);
         $data = $this->validatedEditorData($request);
 
-        $article = CentralArticle::query()->create([
-            ...$this->editorFields($data),
-            'status' => 'draft',
-            'published_at' => null,
-            'created_by_user_id' => $user->getKey(),
-            'updated_by_user_id' => $user->getKey(),
-        ]);
+        $article = DB::connection($this->centralConnection())->transaction(function () use ($data, $user): CentralArticle {
+            $article = CentralArticle::query()->create([
+                ...$this->editorFields($data),
+                'status' => 'draft',
+                'published_at' => null,
+                'created_by_user_id' => $user->getKey(),
+                'updated_by_user_id' => $user->getKey(),
+            ]);
 
-        $library = app(CentralMediaLibrary::class);
-        $library->syncArticleReferences($article, 'draft', $article->content);
-        $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
-        app(CentralArticleRevisionService::class)->record($article, 'created');
+            $library = app(CentralMediaLibrary::class);
+            $library->syncArticleReferences($article, 'draft', $article->content);
+            $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
+            app(CentralArticleRevisionService::class)->record($article, 'created');
+            app(AuditLogger::class)->log('platform.article.draft_created', $user, $article, [
+                'status' => $article->status,
+                'revision' => (int) $article->editor_revision,
+            ]);
+
+            return $article->fresh();
+        });
 
         return redirect()->to($this->editorUrl($article))->with('success', 'Draf baru dibuat.');
     }
@@ -110,55 +120,65 @@ final class PlatformBlogController extends Controller
     public function update(Request $request, CentralArticle $article): RedirectResponse
     {
         $user = $this->guard($request, CentralBlogAccess::WRITE);
-        app(CentralArticleConcurrencyGuard::class)->assertUnchanged($article, $request->string('editor_loaded_at')->toString());
-        $data = $this->validatedEditorData($request, $article);
-        $fields = $this->editorFields($data);
+        $article = DB::connection($this->centralConnection())->transaction(function () use ($request, $user, $article): CentralArticle {
+            $article = CentralArticle::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
+            app(CentralArticleConcurrencyGuard::class)->assertUnchanged($article, $request->string('editor_loaded_at')->toString());
+            $data = $this->validatedEditorData($request, $article);
+            $fields = $this->editorFields($data);
 
-        if ($article->status === 'published') {
-            $article->forceFill([
-                'draft_title' => $fields['title'],
-                'draft_slug' => $fields['slug'],
-                'draft_excerpt' => $fields['excerpt'],
-                'draft_content' => $fields['content'],
-                'draft_featured_image_url' => $fields['featured_image_url'],
-                'draft_featured_alt_text' => $fields['featured_alt_text'],
-                'draft_featured_media_id' => $fields['featured_media_id'],
-                'draft_featured_media_cleared' => $fields['featured_media_id'] === null,
-                'draft_meta_title' => $fields['meta_title'],
-                'draft_meta_description' => $fields['meta_description'],
-                'draft_category' => $fields['category'],
-                'draft_category_cleared' => $fields['category'] === null,
-                'draft_tags' => $fields['tags'],
-                'draft_updated_at' => now(),
-                'draft_updated_by_user_id' => $user->getKey(),
-                'updated_by_user_id' => $user->getKey(),
-            ])->save();
+            if ($article->status === 'published') {
+                $article->forceFill([
+                    'draft_title' => $fields['title'],
+                    'draft_slug' => $fields['slug'],
+                    'draft_excerpt' => $fields['excerpt'],
+                    'draft_content' => $fields['content'],
+                    'draft_featured_image_url' => $fields['featured_image_url'],
+                    'draft_featured_alt_text' => $fields['featured_alt_text'],
+                    'draft_featured_media_id' => $fields['featured_media_id'],
+                    'draft_featured_media_cleared' => $fields['featured_media_id'] === null,
+                    'draft_meta_title' => $fields['meta_title'],
+                    'draft_meta_description' => $fields['meta_description'],
+                    'draft_category' => $fields['category'],
+                    'draft_category_cleared' => $fields['category'] === null,
+                    'draft_tags' => $fields['tags'],
+                    'draft_updated_at' => now(),
+                    'draft_updated_by_user_id' => $user->getKey(),
+                    'updated_by_user_id' => $user->getKey(),
+                ])->save();
 
-            $library = app(CentralMediaLibrary::class);
-            $library->syncArticleReferences($article, 'draft', $article->draft_content);
-            $library->syncFeaturedReference($article, 'draft', $article->draft_featured_media_cleared ? null : $article->draft_featured_media_id);
-        } else {
-            $status = $data['status'] ?? $article->status;
-            if ($status !== 'draft') {
-                abort_unless(CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH), 403);
+                $library = app(CentralMediaLibrary::class);
+                $library->syncArticleReferences($article, 'draft', $article->draft_content);
+                $library->syncFeaturedReference($article, 'draft', $article->draft_featured_media_cleared ? null : $article->draft_featured_media_id);
+            } else {
+                $status = $data['status'] ?? $article->status;
+                if ($status !== 'draft') {
+                    abort_unless(CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH), 403);
+                }
+                $this->assertPublicationData($data);
+                $article->forceFill([
+                    ...$fields,
+                    'status' => $status,
+                    'published_at' => $status === 'scheduled' ? $data['published_at'] : ($status === 'published' ? ($data['published_at'] ?: now()) : null),
+                    'published_by_user_id' => in_array($status, ['published', 'scheduled'], true) ? $user->getKey() : null,
+                    'updated_by_user_id' => $user->getKey(),
+                ])->save();
+
+                $library = app(CentralMediaLibrary::class);
+                $version = in_array($article->status, ['published', 'scheduled'], true) ? 'published' : 'draft';
+                $library->assertPublishableContent($article->content, $article->featured_media_id);
+                $library->syncArticleReferences($article, $version, $article->content);
+                $library->syncFeaturedReference($article, $version, $article->featured_media_id);
             }
-            $this->assertPublicationData($data);
-            $article->forceFill([
-                ...$fields,
-                'status' => $status,
-                'published_at' => $status === 'scheduled' ? $data['published_at'] : ($status === 'published' ? ($data['published_at'] ?: now()) : null),
-                'published_by_user_id' => in_array($status, ['published', 'scheduled'], true) ? $user->getKey() : null,
-                'updated_by_user_id' => $user->getKey(),
-            ])->save();
 
-            $library = app(CentralMediaLibrary::class);
-            $version = in_array($article->status, ['published', 'scheduled'], true) ? 'published' : 'draft';
-            $library->assertPublishableContent($article->content, $article->featured_media_id);
-            $library->syncArticleReferences($article, $version, $article->content);
-            $library->syncFeaturedReference($article, $version, $article->featured_media_id);
-        }
+            app(CentralArticleRevisionService::class)->record($article, 'saved');
+            app(AuditLogger::class)->log('platform.article.updated', $user, $article, [
+                'status' => $article->status,
+                'draft_overlay' => $article->status === 'published',
+                'revision' => (int) $article->editor_revision,
+            ]);
 
-        app(CentralArticleRevisionService::class)->record($article, 'saved');
+            return $article->fresh();
+        });
 
         return redirect()->to($this->editorUrl($article))->with('success', $article->status === 'published' ? 'Perubahan draf tersimpan.' : 'Draf tersimpan.');
     }
@@ -166,60 +186,69 @@ final class PlatformBlogController extends Controller
     public function publish(Request $request, CentralArticle $article): RedirectResponse
     {
         $user = $this->guard($request, CentralBlogAccess::PUBLISH);
-        $payload = $article->status === 'published' ? $article->draftPayload() : [
-            'title' => $article->title,
-            'slug' => $article->slug,
-            'excerpt' => $article->excerpt,
-            'content' => $article->content,
-            'featured_image_url' => $article->featured_image_url,
-            'featured_alt_text' => $article->featured_alt_text,
-            'featured_media_id' => $article->featured_media_id,
-            'meta_title' => $article->meta_title,
-            'meta_description' => $article->meta_description,
-            'category' => $article->category,
-            'tags' => $article->tags ?? [],
-        ];
-        $this->assertPublicationData([...$payload, 'status' => 'published']);
-        app(CentralMediaLibrary::class)->assertPublishableContent($payload['content'] ?? null, isset($payload['featured_media_id']) ? (int) $payload['featured_media_id'] : null);
+        $article = DB::connection($this->centralConnection())->transaction(function () use ($article, $user): CentralArticle {
+            $article = CentralArticle::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
+            $payload = $article->status === 'published' ? $article->draftPayload() : [
+                'title' => $article->title,
+                'slug' => $article->slug,
+                'excerpt' => $article->excerpt,
+                'content' => $article->content,
+                'featured_image_url' => $article->featured_image_url,
+                'featured_alt_text' => $article->featured_alt_text,
+                'featured_media_id' => $article->featured_media_id,
+                'meta_title' => $article->meta_title,
+                'meta_description' => $article->meta_description,
+                'category' => $article->category,
+                'tags' => $article->tags ?? [],
+            ];
+            $this->assertPublicationData([...$payload, 'status' => 'published']);
+            app(CentralMediaLibrary::class)->assertPublishableContent($payload['content'] ?? null, isset($payload['featured_media_id']) ? (int) $payload['featured_media_id'] : null);
 
-        $article->forceFill([
-            'title' => $payload['title'],
-            'excerpt' => $payload['excerpt'],
-            'content' => $payload['content'],
-            'featured_image_url' => $payload['featured_image_url'],
-            'featured_alt_text' => $payload['featured_alt_text'],
-            'featured_media_id' => $payload['featured_media_id'],
-            'meta_title' => $payload['meta_title'],
-            'meta_description' => $payload['meta_description'],
-            'category' => $payload['category'] ?? null,
-            'tags' => $payload['tags'] ?? [],
-            'status' => 'published',
-            'published_at' => $article->published_at ?: now(),
-            'published_by_user_id' => $user->getKey(),
-            'updated_by_user_id' => $user->getKey(),
-            'draft_title' => null,
-            'draft_slug' => null,
-            'draft_excerpt' => null,
-            'draft_content' => null,
-            'draft_featured_image_url' => null,
-            'draft_featured_alt_text' => null,
-            'draft_featured_media_id' => null,
-            'draft_featured_media_cleared' => false,
-            'draft_meta_title' => null,
-            'draft_meta_description' => null,
-            'draft_category' => null,
-            'draft_category_cleared' => false,
-            'draft_tags' => null,
-            'draft_updated_at' => null,
-            'draft_updated_by_user_id' => null,
-        ])->save();
+            $article->forceFill([
+                'title' => $payload['title'],
+                'excerpt' => $payload['excerpt'],
+                'content' => $payload['content'],
+                'featured_image_url' => $payload['featured_image_url'],
+                'featured_alt_text' => $payload['featured_alt_text'],
+                'featured_media_id' => $payload['featured_media_id'],
+                'meta_title' => $payload['meta_title'],
+                'meta_description' => $payload['meta_description'],
+                'category' => $payload['category'] ?? null,
+                'tags' => $payload['tags'] ?? [],
+                'status' => 'published',
+                'published_at' => $article->published_at ?: now(),
+                'published_by_user_id' => $user->getKey(),
+                'updated_by_user_id' => $user->getKey(),
+                'draft_title' => null,
+                'draft_slug' => null,
+                'draft_excerpt' => null,
+                'draft_content' => null,
+                'draft_featured_image_url' => null,
+                'draft_featured_alt_text' => null,
+                'draft_featured_media_id' => null,
+                'draft_featured_media_cleared' => false,
+                'draft_meta_title' => null,
+                'draft_meta_description' => null,
+                'draft_category' => null,
+                'draft_category_cleared' => false,
+                'draft_tags' => null,
+                'draft_updated_at' => null,
+                'draft_updated_by_user_id' => null,
+            ])->save();
 
-        $library = app(CentralMediaLibrary::class);
-        $library->syncArticleReferences($article, 'published', $article->content);
-        $library->syncArticleReferences($article, 'draft', null);
-        $library->syncFeaturedReference($article, 'published', $article->featured_media_id);
-        $library->syncFeaturedReference($article, 'draft', null);
-        app(CentralArticleRevisionService::class)->record($article, 'published');
+            $library = app(CentralMediaLibrary::class);
+            $library->syncArticleReferences($article, 'published', $article->content);
+            $library->syncArticleReferences($article, 'draft', null);
+            $library->syncFeaturedReference($article, 'published', $article->featured_media_id);
+            $library->syncFeaturedReference($article, 'draft', null);
+            app(CentralArticleRevisionService::class)->record($article, 'published');
+            app(AuditLogger::class)->log('platform.article.published', $user, $article, [
+                'status' => $article->status,
+                'revision' => (int) $article->editor_revision,
+            ]);
+
+            return $article->fresh();
+        });
 
         return redirect()->to($this->editorUrl($article))->with('success', 'Artikel diterbitkan.');
     }
@@ -227,20 +256,28 @@ final class PlatformBlogController extends Controller
     public function cancelSchedule(Request $request, CentralArticle $article): RedirectResponse
     {
         $user = $this->guard($request, CentralBlogAccess::PUBLISH);
-        abort_unless($article->status === 'scheduled', 409, 'Artikel ini tidak sedang terjadwal.');
+        $article = DB::connection($this->centralConnection())->transaction(function () use ($article, $user): CentralArticle {
+            $article = CentralArticle::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($article->status === 'scheduled', 409, 'Artikel ini tidak sedang terjadwal.');
+            $article->forceFill([
+                'status' => 'draft',
+                'published_at' => null,
+                'updated_by_user_id' => $user->getKey(),
+            ])->save();
 
-        $article->forceFill([
-            'status' => 'draft',
-            'published_at' => null,
-            'updated_by_user_id' => $user->getKey(),
-        ])->save();
+            $library = app(CentralMediaLibrary::class);
+            $library->syncArticleReferences($article, 'published', null);
+            $library->syncFeaturedReference($article, 'published', null);
+            $library->syncArticleReferences($article, 'draft', $article->content);
+            $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
+            app(CentralArticleRevisionService::class)->record($article, 'schedule_cancelled');
+            app(AuditLogger::class)->log('platform.article.schedule_cancelled', $user, $article, [
+                'status' => $article->status,
+                'revision' => (int) $article->editor_revision,
+            ]);
 
-        $library = app(CentralMediaLibrary::class);
-        $library->syncArticleReferences($article, 'published', null);
-        $library->syncFeaturedReference($article, 'published', null);
-        $library->syncArticleReferences($article, 'draft', $article->content);
-        $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
-        app(CentralArticleRevisionService::class)->record($article, 'schedule_cancelled');
+            return $article->fresh();
+        });
 
         return redirect()->to($this->editorUrl($article))->with('success', 'Jadwal artikel dibatalkan. Artikel kembali menjadi draf.');
     }
@@ -248,20 +285,28 @@ final class PlatformBlogController extends Controller
     public function withdraw(Request $request, CentralArticle $article): RedirectResponse
     {
         $user = $this->guard($request, CentralBlogAccess::PUBLISH);
-        abort_unless($article->status === 'published', 409, 'Artikel ini tidak sedang terbit.');
+        $article = DB::connection($this->centralConnection())->transaction(function () use ($article, $user): CentralArticle {
+            $article = CentralArticle::query()->whereKey($article->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($article->status === 'published', 409, 'Artikel ini tidak sedang terbit.');
+            $article->forceFill([
+                'status' => 'draft',
+                'published_at' => null,
+                'updated_by_user_id' => $user->getKey(),
+            ])->save();
 
-        $article->forceFill([
-            'status' => 'draft',
-            'published_at' => null,
-            'updated_by_user_id' => $user->getKey(),
-        ])->save();
+            $library = app(CentralMediaLibrary::class);
+            $library->syncArticleReferences($article, 'published', null);
+            $library->syncFeaturedReference($article, 'published', null);
+            $library->syncArticleReferences($article, 'draft', $article->content);
+            $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
+            app(CentralArticleRevisionService::class)->record($article, 'withdrawn');
+            app(AuditLogger::class)->log('platform.article.withdrawn', $user, $article, [
+                'status' => $article->status,
+                'revision' => (int) $article->editor_revision,
+            ]);
 
-        $library = app(CentralMediaLibrary::class);
-        $library->syncArticleReferences($article, 'published', null);
-        $library->syncFeaturedReference($article, 'published', null);
-        $library->syncArticleReferences($article, 'draft', $article->content);
-        $library->syncFeaturedReference($article, 'draft', $article->featured_media_id);
-        app(CentralArticleRevisionService::class)->record($article, 'withdrawn');
+            return $article->fresh();
+        });
 
         return redirect()->to($this->editorUrl($article))->with('success', 'Artikel ditarik dari publik dan kembali menjadi draf.');
     }
@@ -448,6 +493,11 @@ final class PlatformBlogController extends Controller
     private function editorUrl(CentralArticle $article): string
     {
         return url('/platform/central-articles/'.$article->getKey().'/edit');
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 
     private function guard(Request $request, string $permission): \App\Models\User

@@ -3,9 +3,9 @@
 | Atribut | Nilai |
 |---|---|
 | Produk | pesantren.online — platform dan pendamping digital untuk pesantren serta lembaga Islam dan sosial |
-| Versi | 0.4 — penetapan urutan website resmi, demo, platform, dan pilot |
-| Tanggal | 2026-12-16 |
-| Status | Draf aktif untuk keputusan pemilik produk; website resmi dan panel admin pusat menjadi irisan pembangunan saat ini, demo ditunda, dan modular tenant/mitra mengikuti gerbang bertahap |
+| Versi | 0.5 — penetapan urutan website resmi, panel pusat, dan irisan lokal SIS |
+| Tanggal | 2026-12-20 |
+| Status | Draf aktif; fondasi website pusat dan panel admin pusat tetap menjadi baseline, pengembangan lokal MVP SIS diizinkan untuk target lingkungan demo, sedangkan pembukaan publik dan deploy tenant tetap memerlukan gerbang terpisah |
 | Pemilik produk | Hamdan / tim Pesantren.online |
 | Cakupan | Situs pusat, ruang kerja superadmin, modul platform, ruang kerja tenant dan situs publik tenant |
 | Baseline repo | Aplikasi lama: `main` pada `cf87b257dc99663ea34714e85d340b3795de7960`; platform Laravel v2: `apps/platform-v2` ditinjau 29 November 2026, belum dianggap tervalidasi produksi |
@@ -60,15 +60,15 @@ Bagian ini berlaku sebagai konteks lintas tim. Requirement modul tetap harus men
 
 Untuk handoff implementasi harian, gunakan [Konteks lintas tim Pesantren.online](../development/TEAM-CONTEXT.md). Dokumen tersebut menerjemahkan konteks produk ini ke tanggung jawab Produk, Desain/UX, Frontend/Theme 1, Backend/tenancy, AI, QA, dan Operasi/Release, serta mencatat status kode lokal dan gate yang belum boleh dianggap selesai. PRD ini tetap menjadi sumber arah produk; keputusan owner dan acceptance pada PRD modul tetap mengikat.
 
-### 0.5 Keputusan urutan pembangunan saat ini — 16 Desember 2026
+### 0.5 Keputusan urutan pembangunan saat ini — 20 Desember 2026
 
 Pemilik produk menetapkan urutan kerja berikut sebagai arah awal, bukan persetujuan untuk membangun seluruh katalog sekaligus:
 
-1. **Website resmi Pesantren.online** dan **Panel admin pusat** menjadi fokus pembangunan aktif pada tahap ini. Website menjelaskan produk, membangun kepercayaan, dan menyediakan konsultasi; panel pusat mengelola lead, konten, registry tenant, domain, katalog/aktivasi modul, support, audit, dan monitoring.
-2. **Demo publik `demo.pesantren.online` ditunda.** Tidak ada target readiness, pembukaan akses, atau pengembangan guided tour/reset demo pada tahap ini. Keputusan membuka demo akan dibuat terpisah setelah website dan panel pusat memiliki kontrak yang disetujui.
-3. **Modular tenant/mitra** dikembangkan kemudian bersama pemilik produk. Pada tahap ini panel pusat hanya menyiapkan katalog, status kesiapan, prasyarat, dependensi, dan pagar aktivasi; implementasi aplikasi operasional tenant tidak menjadi target aktif.
-4. **Modul platform** tetap dikembangkan bertahap setelah kebutuhan modular dipilih. Tidak ada modul yang boleh diberi label “siap pilot” hanya karena tercantum di katalog; kesiapan memerlukan pemilik proses, kriteria penerimaan, data uji, dukungan, ekspor, dan bukti uji.
-5. **Tenant/mitra** menjadi tahap setelah fondasi pusat dan keputusan modular. Asy-Syifaa Wal Mahmuudiyyah adalah kandidat pilot awal, tetapi belum dianggap aktif, terhubung, atau menjadi studi kasus sampai eksekusi, persetujuan, dan bukti pilot selesai.
+1. **Website resmi Pesantren.online** dan **Panel admin pusat** tetap menjadi fondasi produk dan baseline kerja. Perubahan lanjutan pada kedua permukaan mengikuti requirement pusat yang sudah ada dan catatan implementasi.
+2. Pemilik produk mengizinkan pengembangan **lokal/branch fitur MVP Sistem Informasi Santri (SIS)** yang ditujukan untuk lingkungan `demo.pesantren.online`. Ini adalah irisan pengembangan tenant yang dipilih secara khusus, bukan persetujuan membangun seluruh katalog operasional.
+3. **Demo publik `demo.pesantren.online` tetap ditunda.** Tidak ada izin untuk membuka akses publik, memasukkan data nyata, mengubah DNS/production, atau melakukan deploy sebagai bagian dari pekerjaan SIS ini. `WEB-05` dan `PIL-02` tetap menjadi gerbang pembukaan demo.
+4. Alur pertama SIS menghubungkan PPDB, rekam santri, status dan riwayat, kelulusan, serta alumni. Model data penugasan pengabdian santri masih menunggu keputusan pemilik produk; modul Khidmah pegawai tidak dianggap sebagai sumber data santri.
+5. Modul tidak boleh diberi label “siap pilot” hanya karena tercantum di katalog. Asy-Syifaa Wal Mahmuudiyyah tetap kandidat pilot awal dan belum dianggap aktif, terhubung, atau menjadi studi kasus tanpa persetujuan, data uji, dan bukti pilot.
 
 Model harga belum diputuskan. Kandidat yang perlu divalidasi adalah SaaS berbayar berdasarkan lembaga/jumlah pengguna atau santri/modul, dan akses gratis dengan kontribusi infrastruktur yang benar-benar sukarela. Istilah “iuran wajib sukarela” tidak dipakai sebagai copy produk sebelum sifat wajib atau sukarelanya diputuskan secara eksplisit. Tidak ada halaman pembayaran, penagihan, atau kampanye kontribusi pada scope website awal.
 
@@ -178,7 +178,7 @@ Bagian ini menetapkan urutan pembangunan, bukan komitmen membangun seluruh SaaS 
 
 ### Batas tahap website resmi
 
-Tahap aktif mencakup beranda, penjelasan produk, katalog modular yang tidak melebih-lebihkan kesiapan, konsultasi, blog, legal, privasi, aksesibilitas, SEO, status konten, analitik dasar yang tidak memproses data santri, serta panel admin pusat. Demo publik ditunda dan tidak termasuk development step ini. Tahap ini **belum** mencakup pembayaran, kontribusi, penagihan, seluruh modul operasional tenant, tenant produksi, aplikasi santri/wali, klaim uptime 99%, atau SLA yang belum terukur.
+Fondasi aktif mencakup beranda, penjelasan produk, katalog modular yang tidak melebih-lebihkan kesiapan, konsultasi, blog, legal, privasi, aksesibilitas, SEO, status konten, analitik dasar yang tidak memproses data santri, serta panel admin pusat. Atas arahan pemilik produk pada 20 Desember, satu irisan lokal SIS dibangun pada branch kerja untuk target lingkungan demo. Demo publik tetap tertutup dan SIS belum menjadi tenant production/pilot. Tahap ini **belum** mencakup pembayaran, kontribusi, penagihan, seluruh modul operasional tenant, penggunaan data santri nyata, klaim uptime 99%, atau SLA yang belum terukur.
 
 ### Permukaan produk menurut tahap
 
@@ -214,7 +214,8 @@ Fase dapat berjalan tumpang tindih hanya setelah gerbang sebelumnya memiliki buk
 
 - [ ] Menetapkan copy pesantren-first dan CTA tunggal website resmi.
 - [ ] Menetapkan halaman minimum website pusat: beranda, cara kerja, modul, keamanan/privasi, FAQ, kontak, dan blog.
-- [ ] Menetapkan keputusan terpisah bila dan kapan `demo.pesantren.online` dibuka; development demo ditunda pada tahap ini.
+- [ ] Memisahkan pengembangan lokal SIS untuk target demo dari keputusan membuka `demo.pesantren.online`; demo tetap tertutup sampai `WEB-05`/`PIL-02` lulus.
+- [ ] Menyelesaikan irisan MVP SIS sesuai [dokumen SIS](SIS-MVP-SANTRI.md), termasuk gerbang keputusan penugasan pengabdian.
 - [ ] Menetapkan status publik modul: tersedia, pilot terbatas, dalam pengembangan, direncanakan, atau belum didukung.
 - [ ] Menetapkan model komersial sementara tanpa menampilkan pembayaran sebelum keputusan owner/legal.
 - [ ] Memvalidasi sitemap, metadata, structured data, performa, keyboard, ponsel, dan alternatif teks media yang disetujui untuk tiap aset.
@@ -273,7 +274,7 @@ Pesantren dapat memulai layanan digitalnya tanpa harus menjadi ahli sistem: paha
 
 ### A. Situs pusat Pesantren.online
 
-Tujuan tahap aktif: membuat produk mudah dipahami, membangun kepercayaan, dan membuka jalur awal yang jelas menuju konsultasi. Halaman minimum: Beranda, Cara Kerja, Fitur/Modul, Untuk Siapa, Keamanan dan privasi, Bantuan/FAQ, Hubungi/ajukan konsultasi, serta status layanan jika produk memilih mempublikasikannya. Demo publik `demo.pesantren.online` disimpan sebagai keputusan dan tahap terpisah; development demo tidak termasuk central-first.
+Tujuan tahap aktif: membuat produk mudah dipahami, membangun kepercayaan, dan membuka jalur awal yang jelas menuju konsultasi. Halaman minimum: Beranda, Cara Kerja, Fitur/Modul, Untuk Siapa, Keamanan dan privasi, Bantuan/FAQ, Hubungi/ajukan konsultasi, serta status layanan jika produk memilih mempublikasikannya. Pembukaan demo publik `demo.pesantren.online` tetap keputusan dan tahap terpisah. Pengembangan lokal SIS pada branch merupakan pengecualian yang disetujui pemilik produk pada 20 Desember 2026 dan tidak mengubah gerbang publik `WEB-05`/`PIL-02`.
 
 Ajakan utama harus tunggal dan konsisten: “Konsultasikan kebutuhan”. Situs tidak boleh mengklaim fitur, harga, kepatuhan, uptime, atau kisah pelanggan yang belum terverifikasi. Sebelum model harga atau pembukaan demo diputuskan, website hanya menyediakan konsultasi; tidak menampilkan checkout, tagihan, kontribusi, atau CTA demo.
 
@@ -347,6 +348,18 @@ Prioritas: **P0** = wajib untuk fondasi/versi pertama; **P1** = setelah alur das
 | MOD-04 | P1 | Superadmin mengelola status katalog, dependensi, versi/ketersediaan, dan tenant yang terdampak. | Perubahan status modul menghasilkan daftar tenant terdampak dan memerlukan konfirmasi/audit sebelum diterapkan. |
 | MOD-05 | P2 | Integrasi modul dengan situs eksternal melalui subdomain, embed, atau API disediakan per kebutuhan dan tahap. | Token, domain yang diizinkan, batas laju, hak akses tenant, dan dokumentasi telah ditetapkan serta diperiksa sebelum integrasi dibuka. |
 | MOD-06 | P1 | Katalog mencatat kelengkapan spesifikasi, dukungan per profil, prasyarat data/peran, dan keputusan build/buy/integrate untuk setiap modul. | Modul “sebagian/perlu validasi” tidak ditampilkan sebagai siap produksi; alasan memilih membangun fungsi khusus dibanding alat yang ada dapat ditelusuri. |
+
+#### Irisan MVP Sistem Informasi Santri (SIS)
+
+Requirement berikut disetujui untuk pengembangan lokal/branch pada 20 Desember 2026. Ini tidak membuka demo publik, tidak mengizinkan penggunaan data santri nyata, dan tidak menyatakan siap pilot. Detail temuan kode dan TODO ada di [SIS-MVP-SANTRI.md](SIS-MVP-SANTRI.md).
+
+| ID | Prioritas | Persyaratan | Kriteria penerimaan |
+|---|---|---|---|
+| SIS-01 | P0 | Data santri memakai rekam dan tenant yang sudah ada, dengan data minimum untuk identifikasi, wali/kontak yang relevan, kelas/angkatan, serta hubungan ke riwayat status. | Query dan tindakan dibatasi ke tenant aktif; penambahan data anak sensitif memerlukan tujuan, dasar, dan keputusan field yang jelas; koreksi tidak menghapus riwayat perubahan yang perlu dipertahankan. |
+| SIS-02 | P0 | Perubahan status santri dilakukan melalui alur domain yang menulis status terkini dan riwayat secara atomik. | Perubahan yang gagal tidak meninggalkan status tanpa riwayat; status tidak dapat diubah lewat field edit umum; tindakan sensitif memerlukan izin dan menyimpan pelaku, tanggal, serta alasan yang diwajibkan. |
+| SIS-03 | P0 | Hasil penerimaan PPDB hanya membuat/mengaitkan santri melalui registrasi ulang yang memenuhi syarat. | Handoff dapat diulang tanpa santri ganda; calon, keputusan, dan santri tetap dapat ditelusuri; data/riwayat tenant lain tidak terbaca atau berubah. |
+| SIS-04 | P0 | Kelulusan terfinal mengubah status santri dan membentuk rekam alumni tanpa menggandakan hasil. | Kelulusan/alumni idempoten dan atomik; penempatan kelas ditutup sesuai alur; rekam serta riwayat santri tetap tersedia bagi peran yang berhak. |
+| SIS-05 | P1, keputusan terbuka | Penugasan pengabdian santri harus punya pemilik, unit/periode, status aktif/nonaktif, dan hubungan ke santri bila pemilik produk menyetujui modelnya. | Tidak memakai tabel Khidmah pegawai sebagai data santri; transisi keluar dari pengabdian menuju alumni tidak menghapus riwayat penugasan. Pengembangan bagian ini menunggu keputusan pemilik produk. |
 
 ### 7.6 Situs publik tenant / CMS
 

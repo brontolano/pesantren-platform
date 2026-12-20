@@ -127,7 +127,7 @@
                         <span wire:loading wire:target="authenticate" role="status" aria-live="polite" aria-atomic="true">Memproses…</span>
                     </button>
                 </form>
-                <p class="platform-login-subtitle">Verifikasi tambahan melalui email atau aplikasi autentikator wajib bagi operator pusat. Sesi berakhir setelah 30 menit tanpa aktivitas atau 8 jam sejak masuk. Jika Anda memakai aplikasi autentikator, simpan recovery code di tempat aman. Keluar dari sesi setelah selesai menggunakan perangkat bersama.</p>
+                <p class="platform-login-subtitle">Masuk menggunakan email dan kata sandi operator pusat. Jika lupa kata sandi, gunakan tautan pemulihan untuk menerima tautan reset melalui email. Sesi berakhir setelah 30 menit tanpa aktivitas atau 8 jam sejak masuk. Keluar dari sesi setelah selesai menggunakan perangkat bersama.</p>
             @endif
         </section>
 

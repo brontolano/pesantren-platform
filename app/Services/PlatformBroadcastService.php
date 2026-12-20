@@ -62,7 +62,19 @@ class PlatformBroadcastService
 
         $now = CarbonImmutable::now((string) config('app.timezone', 'UTC'));
 
-        DB::transaction(function () use ($broadcast, $operator, $channels, $now, $queueDelivery): void {
+        $broadcast = DB::connection($this->centralConnection())->transaction(function () use ($broadcast, $operator, $manualWhatsapp, $now, $queueDelivery): PlatformBroadcast {
+            $broadcast = PlatformBroadcast::query()->whereKey($broadcast->getKey())->lockForUpdate()->firstOrFail();
+            if ($broadcast->status !== PlatformBroadcast::STATUS_DRAFT) {
+                throw new LogicException('Broadcast hanya dapat diterbitkan dari status draf.');
+            }
+            $this->assertValidAudience($broadcast);
+            $channels = $this->channels($broadcast);
+            if ($manualWhatsapp !== null && ! in_array(PlatformBroadcast::CHANNEL_WHATSAPP, $channels, true)) {
+                throw ValidationException::withMessages([
+                    'manual_whatsapp' => 'Nomor manual hanya dapat digunakan bersama kanal WhatsApp.',
+                ]);
+            }
+
             $broadcast->forceFill([
                 'status' => PlatformBroadcast::STATUS_PUBLISHED,
                 'channels' => $channels,
@@ -103,13 +115,21 @@ class PlatformBroadcastService
 
                 $broadcast->forceFill(['platform_announcement_id' => $announcement->getKey()])->save();
             }
+
+            app(AuditLogger::class)->log('platform.broadcast.published', $operator, $broadcast, [
+                'broadcast_id' => $broadcast->getKey(),
+                'status' => $broadcast->status,
+                'delivery_queued' => $queueDelivery,
+            ]);
+
+            return $broadcast->fresh();
         });
 
         if ($queueDelivery) {
             try {
                 DeliverPlatformBroadcastJob::dispatch((int) $broadcast->getKey(), $manualWhatsapp);
             } catch (Throwable $exception) {
-                $this->markDispatchFailed((int) $broadcast->getKey());
+                $this->markDispatchFailed((int) $broadcast->getKey(), $operator);
 
                 throw $exception;
             }
@@ -128,7 +148,11 @@ class PlatformBroadcastService
             throw new LogicException('Hanya broadcast terbit yang dapat ditarik.');
         }
 
-        DB::transaction(function () use ($broadcast, $operator): void {
+        DB::connection($this->centralConnection())->transaction(function () use ($broadcast, $operator): void {
+            $broadcast = PlatformBroadcast::query()->whereKey($broadcast->getKey())->lockForUpdate()->firstOrFail();
+            if ($broadcast->status !== PlatformBroadcast::STATUS_PUBLISHED) {
+                throw new LogicException('Hanya broadcast terbit yang dapat ditarik.');
+            }
             $broadcast->forceFill([
                 'status' => PlatformBroadcast::STATUS_WITHDRAWN,
                 'updated_by_user_id' => $operator->getAuthIdentifier(),
@@ -141,6 +165,10 @@ class PlatformBroadcastService
                     'updated_by_user_id' => $operator->getAuthIdentifier(),
                 ])->save();
             }
+            app(AuditLogger::class)->log('platform.broadcast.withdrawn', $operator, $broadcast, [
+                'broadcast_id' => $broadcast->getKey(),
+                'status' => $broadcast->status,
+            ]);
         });
     }
 
@@ -156,6 +184,16 @@ class PlatformBroadcastService
         if ($this->isExpired($broadcast)) {
             return $this->emptySummary();
         }
+
+        DB::connection($this->centralConnection())->transaction(function () use ($broadcast, $operator): void {
+            $current = PlatformBroadcast::query()->whereKey($broadcast->getKey())->lockForUpdate()->firstOrFail();
+            if ($current->status !== PlatformBroadcast::STATUS_PUBLISHED) {
+                throw new LogicException('Hanya broadcast terbit yang dapat dicoba ulang.');
+            }
+            app(AuditLogger::class)->log('platform.broadcast.delivery_retry_started', $operator, $current, [
+                'broadcast_id' => $current->getKey(),
+            ]);
+        });
 
         $summary = $this->emptySummary();
         $failedDeliveries = PlatformBroadcastDelivery::query()
@@ -227,7 +265,7 @@ class PlatformBroadcastService
 
         $this->retryFailed($broadcast, $operator);
 
-        DB::transaction(function () use ($broadcast): void {
+        DB::connection($this->centralConnection())->transaction(function () use ($broadcast, $operator): void {
             $current = PlatformBroadcast::query()->lockForUpdate()->findOrFail($broadcast->getKey());
             if ($current->status !== PlatformBroadcast::STATUS_PUBLISHED
                 || $current->delivery_dispatch_status !== PlatformBroadcast::DISPATCH_FAILED) {
@@ -240,30 +278,41 @@ class PlatformBroadcastService
                 'delivery_dispatch_started_at' => null,
                 'delivery_dispatch_completed_at' => null,
             ])->save();
+            app(AuditLogger::class)->log('platform.broadcast.dispatch_retry_queued', $operator, $current, [
+                'broadcast_id' => $current->getKey(),
+                'status' => $current->delivery_dispatch_status,
+            ]);
         });
 
         try {
             DeliverPlatformBroadcastJob::dispatch((int) $broadcast->getKey());
         } catch (Throwable $exception) {
-            $this->markDispatchFailed((int) $broadcast->getKey());
+            $this->markDispatchFailed((int) $broadcast->getKey(), $operator);
 
             throw $exception;
         }
     }
 
-    public function markDispatchFailed(int $broadcastId): void
+    public function markDispatchFailed(int $broadcastId, ?User $operator = null): void
     {
-        PlatformBroadcast::query()
-            ->whereKey($broadcastId)
-            ->whereIn('delivery_dispatch_status', [
+        DB::connection($this->centralConnection())->transaction(function () use ($broadcastId, $operator): void {
+            $broadcast = PlatformBroadcast::query()->whereKey($broadcastId)->lockForUpdate()->first();
+            if ($broadcast === null || ! in_array($broadcast->delivery_dispatch_status, [
                 PlatformBroadcast::DISPATCH_QUEUED,
                 PlatformBroadcast::DISPATCH_PROCESSING,
-            ])
-            ->update([
+            ], true)) {
+                return;
+            }
+
+            $broadcast->forceFill([
                 'delivery_dispatch_status' => PlatformBroadcast::DISPATCH_FAILED,
                 'delivery_dispatch_completed_at' => now(),
-                'updated_at' => now(),
+            ])->save();
+            app(AuditLogger::class)->log('platform.broadcast.dispatch_failed', $operator, $broadcast, [
+                'broadcast_id' => $broadcast->getKey(),
+                'status' => $broadcast->delivery_dispatch_status,
             ]);
+        });
     }
 
     /** @return array{created:int, sent:int, failed:int, skipped:int, not_configured:int} */
@@ -898,5 +947,10 @@ class PlatformBroadcastService
     private function emptySummary(): array
     {
         return ['created' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0, 'not_configured' => 0];
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 }

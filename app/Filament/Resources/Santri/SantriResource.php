@@ -44,6 +44,7 @@ use Modules\Core\Services\ReportExportService;
 use Modules\Kesantrian\Models\Kelas;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesantrian\Services\IdCardService;
+use Modules\Kesantrian\Services\SantriService;
 use Modules\Kesantrian\Services\SantriAccountService;
 use Modules\Notifikasi\Services\NotifDispatcher;
 use Torgodly\Html2Media\Actions\Html2MediaAction;
@@ -294,7 +295,8 @@ class SantriResource extends Resource
                         'dikeluarkan' => 'Dikeluarkan',
                     ])
                     ->default('aktif')
-                    ->required(),
+                    ->disabled()
+                    ->helperText('Status dicatat melalui alur perubahan status agar riwayat tetap tersimpan.'),
             ])->columns(2),
 
             // Data Tambahan (Custom Field per-tenant): field kustom yang
@@ -639,6 +641,42 @@ class SantriResource extends Resource
                             : 'PIN baru sudah dibuat. Aktifkan template KREDENSIAL_SANTRI / cek nomor WA.')
                         ->{$terkirim ? 'success' : 'warning'}()
                         ->send();
+                }),
+            Action::make('ubah_status_aktif_cuti')
+                ->label('Ubah Status')
+                ->icon('heroicon-o-arrow-path')
+                ->visible(fn (Santri $record): bool => in_array($record->status, ['aktif', 'cuti'], true)
+                    && (auth()->user()?->can('manage_santri') ?? false))
+                ->modalHeading('Ubah status santri')
+                ->modalDescription('Perubahan akan disimpan bersama riwayat status dan alasan.')
+                ->form([
+                    Select::make('status')
+                        ->label('Status berikutnya')
+                        ->options(fn (Santri $record): array => $record->status === 'cuti'
+                            ? ['aktif' => 'Aktif kembali']
+                            : ['cuti' => 'Cuti'])
+                        ->required(),
+                    Textarea::make('alasan')->label('Alasan')->rows(3)->required()->maxLength(1000),
+                    TextInput::make('durasi_cuti_hari')
+                        ->label('Durasi cuti (hari)')
+                        ->numeric()->integer()->minValue(1)
+                        ->visible(fn (Get $get): bool => $get('status') === 'cuti')
+                        ->required(fn (Get $get): bool => $get('status') === 'cuti'),
+                ])
+                ->action(function (Santri $record, array $data): void {
+                    try {
+                        app(SantriService::class)->ubahStatus(
+                            $record,
+                            (string) $data['status'],
+                            trim((string) $data['alasan']),
+                            isset($data['durasi_cuti_hari']) ? (int) $data['durasi_cuti_hari'] : null,
+                            auth()->id(),
+                        );
+                        Notification::make()->success()->title('Status santri diperbarui dan riwayat dicatat.')->send();
+                    } catch (\Throwable $e) {
+                        report($e);
+                        Notification::make()->danger()->title('Status santri tidak berubah')->body('Muat ulang data dan periksa isian sebelum mencoba kembali.')->send();
+                    }
                 }),
             Action::make('mutasi_keluar')
                 ->label('Mutasi Keluar')

@@ -79,20 +79,23 @@ class PlatformKnowledgeApprovalService
 
     public function submit(PlatformKnowledgeSource $source, ?User $actor): PlatformKnowledgeSource
     {
-        $from = $source->status;
-        $this->transition($source, [PlatformKnowledgeSource::STATUS_DRAFT, PlatformKnowledgeSource::STATUS_REJECTED], PlatformKnowledgeSource::STATUS_PENDING_APPROVAL);
+        return $this->database->connection($this->connection())->transaction(function () use ($source, $actor): PlatformKnowledgeSource {
+            $source = PlatformKnowledgeSource::query()->whereKey($source->getKey())->lockForUpdate()->firstOrFail();
+            $from = $source->status;
+            $this->transition($source, [PlatformKnowledgeSource::STATUS_DRAFT, PlatformKnowledgeSource::STATUS_REJECTED], PlatformKnowledgeSource::STATUS_PENDING_APPROVAL);
 
-        $source->forceFill([
-            'status' => PlatformKnowledgeSource::STATUS_PENDING_APPROVAL,
-            'submitted_by_user_id' => $actor?->getAuthIdentifier(),
-            'submitted_at' => now(),
-            'rejection_reason' => null,
-            'rejected_by_user_id' => null,
-            'rejected_at' => null,
-        ])->save();
-        $this->audit($source, 'submitted', $from, $source->status, $actor);
+            $source->forceFill([
+                'status' => PlatformKnowledgeSource::STATUS_PENDING_APPROVAL,
+                'submitted_by_user_id' => $actor?->getAuthIdentifier(),
+                'submitted_at' => now(),
+                'rejection_reason' => null,
+                'rejected_by_user_id' => null,
+                'rejected_at' => null,
+            ])->save();
+            $this->audit($source, 'submitted', $from, $source->status, $actor);
 
-        return $source->fresh();
+            return $source->fresh();
+        });
     }
 
     public function approve(PlatformKnowledgeSource $source, User $actor): PlatformKnowledgeSource
@@ -141,27 +144,33 @@ class PlatformKnowledgeApprovalService
             throw ValidationException::withMessages(['reason' => 'Alasan penolakan wajib diisi.']);
         }
 
-        $this->transition($source, [PlatformKnowledgeSource::STATUS_PENDING_APPROVAL], PlatformKnowledgeSource::STATUS_REJECTED);
-        $from = $source->status;
-        $source->forceFill([
-            'status' => PlatformKnowledgeSource::STATUS_REJECTED,
-            'rejected_by_user_id' => $actor->getAuthIdentifier(),
-            'rejected_at' => now(),
-            'rejection_reason' => $reason,
-        ])->save();
-        $this->audit($source, 'rejected', $from, $source->status, $actor, $reason);
+        return $this->database->connection($this->connection())->transaction(function () use ($source, $actor, $reason): PlatformKnowledgeSource {
+            $source = PlatformKnowledgeSource::query()->whereKey($source->getKey())->lockForUpdate()->firstOrFail();
+            $from = $source->status;
+            $this->transition($source, [PlatformKnowledgeSource::STATUS_PENDING_APPROVAL], PlatformKnowledgeSource::STATUS_REJECTED);
+            $source->forceFill([
+                'status' => PlatformKnowledgeSource::STATUS_REJECTED,
+                'rejected_by_user_id' => $actor->getAuthIdentifier(),
+                'rejected_at' => now(),
+                'rejection_reason' => $reason,
+            ])->save();
+            $this->audit($source, 'rejected', $from, $source->status, $actor, $reason);
 
-        return $source->fresh();
+            return $source->fresh();
+        });
     }
 
     public function revoke(PlatformKnowledgeSource $source, User $actor, string $reason): PlatformKnowledgeSource
     {
-        $this->transition($source, [PlatformKnowledgeSource::STATUS_APPROVED], PlatformKnowledgeSource::STATUS_REVOKED);
-        $from = $source->status;
-        $source->forceFill(['status' => PlatformKnowledgeSource::STATUS_REVOKED, 'revoked_at' => now()])->save();
-        $this->audit($source, 'revoked', $from, $source->status, $actor, trim($reason) ?: null);
+        return $this->database->connection($this->connection())->transaction(function () use ($source, $actor, $reason): PlatformKnowledgeSource {
+            $source = PlatformKnowledgeSource::query()->whereKey($source->getKey())->lockForUpdate()->firstOrFail();
+            $from = $source->status;
+            $this->transition($source, [PlatformKnowledgeSource::STATUS_APPROVED], PlatformKnowledgeSource::STATUS_REVOKED);
+            $source->forceFill(['status' => PlatformKnowledgeSource::STATUS_REVOKED, 'revoked_at' => now()])->save();
+            $this->audit($source, 'revoked', $from, $source->status, $actor, trim($reason) ?: null);
 
-        return $source->fresh();
+            return $source->fresh();
+        });
     }
 
     private function transition(PlatformKnowledgeSource $source, array $allowed, string $to): void

@@ -12,6 +12,7 @@ use App\Services\PlatformOperatorSessionService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -53,29 +54,44 @@ final class PlatformOperatorSessionController extends Controller
         ]);
     }
 
-    public function revoke(Request $request, PlatformOperatorSession $session, PlatformOperatorSessionService $sessions): RedirectResponse
+    public function revoke(
+        Request $request,
+        PlatformOperatorSession $session,
+        PlatformOperatorSessionService $sessions,
+        AuditLogger $auditLogger,
+    ): RedirectResponse
     {
         $operator = $this->guard($request);
         abort_unless($sessions->tableReady(), 503);
 
-        if ($sessions->revokeSession($operator, $session, $sessions->currentHash($request))) {
-            app(AuditLogger::class)->log('platform.session.revoked', $operator, $session, [
+        $centralConnection = (string) config('tenancy.database.central_connection', config('database.default'));
+        DB::connection($centralConnection)->transaction(function () use ($request, $operator, $session, $sessions, $auditLogger): void {
+            if (! $sessions->revokeSession($operator, $session, $sessions->currentHash($request))) {
+                return;
+            }
+
+            $auditLogger->log('platform.session.revoked', $operator, $session, [
                 'session_record_id' => $session->getKey(),
             ]);
-        }
+        });
 
         return redirect()->to(url('/platform/security/sessions'))->with('success', 'Sesi operator diproses untuk dicabut.');
     }
 
-    public function revokeOthers(Request $request, PlatformOperatorSessionService $sessions): RedirectResponse
+    public function revokeOthers(Request $request, PlatformOperatorSessionService $sessions, AuditLogger $auditLogger): RedirectResponse
     {
         $operator = $this->guard($request);
         abort_unless($sessions->tableReady(), 503);
 
-        $revokedCount = $sessions->revokeOtherSessions($operator, $sessions->currentHash($request));
-        app(AuditLogger::class)->log('platform.session.others_revoked', $operator, null, [
-            'revoked_count' => $revokedCount,
-        ]);
+        $centralConnection = (string) config('tenancy.database.central_connection', config('database.default'));
+        $revokedCount = DB::connection($centralConnection)->transaction(function () use ($request, $operator, $sessions, $auditLogger): int {
+            $revokedCount = $sessions->revokeOtherSessions($operator, $sessions->currentHash($request));
+            $auditLogger->log('platform.session.others_revoked', $operator, null, [
+                'revoked_count' => $revokedCount,
+            ]);
+
+            return $revokedCount;
+        });
 
         return redirect()->to(url('/platform/security/sessions'))
             ->with('success', $revokedCount > 0 ? "{$revokedCount} sesi operator lain dicabut." : 'Tidak ada sesi lain yang aktif.');

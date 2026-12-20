@@ -52,6 +52,7 @@ final class PlatformTenantManagementService
         $connection = (string) config('tenancy.database.central_connection', config('database.default'));
 
         return DB::connection($connection)->transaction(function () use ($tenant, $data, $actor): Tenant {
+            $tenant = Tenant::query()->whereKey($tenant->getKey())->lockForUpdate()->firstOrFail();
             $beforeSensitive = $this->sensitiveAuditValues($tenant);
             $before = $this->auditSnapshot($tenant);
             [$attributes, $domains] = $this->splitFormData($data, $tenant);

@@ -489,7 +489,10 @@ class SantriImportService
         return match ($normalized) {
             'aktif' => 'aktif',
             'cuti' => 'cuti',
-            'lulus', 'alumni', 'pengabdian' => 'lulus',
+            'lulus', 'alumni' => 'lulus',
+            // Pengabdian has no canonical santri status/model yet. Keep it
+            // distinct so validation reports the row instead of calling it lulus.
+            'pengabdian' => 'pengabdian',
             'keluar', 'dikeluarkan', 'waqof', 'tendik' => 'keluar',
             default => $normalized,
         };

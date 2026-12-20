@@ -7,12 +7,14 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\CentralMediaFile;
 use App\Models\CentralMediaUploadAttempt;
+use App\Services\AuditLogger;
 use App\Services\CentralMediaLibrary;
 use App\Support\CentralBlogAccess;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -75,19 +77,26 @@ final class PlatformMediaController extends Controller
     {
         $user = $this->guard($request, CentralBlogAccess::WRITE);
         $request->validate(['file' => ['required', 'file', 'max:1048576'], 'alt_text' => ['nullable', 'string', 'max:500']]);
-        $media = $library->storeUploadedFile($request->file('file'), $user->getKey());
-        if (filled($request->input('alt_text'))) {
-            $media->forceFill(['alt_text' => trim((string) $request->input('alt_text'))])->save();
-        }
+        $altText = filled($request->input('alt_text')) ? trim((string) $request->input('alt_text')) : null;
+        $media = $library->storeUploadedFile($request->file('file'), $user->getKey(), $altText);
 
         return response()->json($this->mapMedia($media), 201);
     }
 
     public function update(Request $request, CentralMediaFile $media): RedirectResponse
     {
-        $this->guard($request, CentralBlogAccess::WRITE);
+        $user = $this->guard($request, CentralBlogAccess::WRITE);
         $data = $request->validate(['alt_text' => ['nullable', 'string', 'max:500']]);
-        $media->forceFill(['alt_text' => filled($data['alt_text'] ?? null) ? trim((string) $data['alt_text']) : null])->save();
+        $altText = filled($data['alt_text'] ?? null) ? trim((string) $data['alt_text']) : null;
+        $central = (string) config('tenancy.database.central_connection', config('database.default'));
+        DB::connection($central)->transaction(function () use ($media, $altText, $user): void {
+            $media = CentralMediaFile::query()->whereKey($media->getKey())->lockForUpdate()->firstOrFail();
+            $changed = (string) $media->alt_text !== (string) $altText;
+            $media->forceFill(['alt_text' => $altText])->save();
+            app(AuditLogger::class)->log('platform.media.alt_text_updated', $user, $media, [
+                'changed' => $changed,
+            ]);
+        });
 
         return back()->with('success', 'Metadata media diperbarui.');
     }

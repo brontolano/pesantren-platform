@@ -18,6 +18,8 @@
 - `docs/architecture/BLUEPRINT-ARSITEKTUR.md` menjelaskan batas arsitektur. Cocokkan keputusan di sana dengan kode dan `composer.json` sebelum mengubah sistem.
 - `docs/operations/LOCAL-TESTING.md` berisi cara menjalankan aplikasi dan pemeriksaan lokal. Baca sebelum menyalakan proses atau memakai basis data uji.
 - `docs/product/VIBE-CODING-PRD.md` berisi cara kerja Codex bersama pemilik produk.
+- `docs/development/ALUR-RISET-TEKNIS.md` menjelaskan penggunaan Context7, Exa, dan `gh-grep` untuk referensi teknis dan pencarian kode.
+- Saat skill `pesantren-agent-routing` dipakai untuk koordinasi, profil kanonis Orchestrator adalah `Agents Orchestrator` dengan slug `agents-orchestrator`. Profil yang dimuat harus mengikuti `AGENTS.md` ini dan panduan riset teknis; profil lokal berada di `.codex/agents/` dan tidak otomatis dibagikan melalui Git.
 
 ## Batas produk yang harus dijaga
 
@@ -31,9 +33,11 @@
 
 - Periksa `git status` sebelum mengubah berkas. Pertahankan perubahan yang sudah ada dan tetap di branch yang sedang dipakai kecuali pemilik produk meminta hal lain.
 - Gunakan versi serta dependensi dari `composer.json`, `composer.lock`, `package.json`, dan `package-lock.json`. Blueprint dan README dapat tertinggal.
+- Untuk API/library/CLI yang dipakai atau dibahas, ambil dokumentasi versi terkini melalui Context7: resolve library ID lalu query konsep yang spesifik dengan versi dari lockfile. Gunakan Exa untuk mencari dan membaca referensi eksternal, utamakan sumber resmi. Gunakan `gh-grep` hanya untuk pencarian kode di GitHub dengan owner/repository serta `--include` yang dibatasi; pakai `rg` untuk checkout lokal.
 - Aplikasi ini satu codebase Laravel dengan panel Filament, modul di `Modules/`, tenancy, izin berbasis peran, serta Vue/Inertia. Ikuti pola di modul yang disentuh; jangan menambahkan aplikasi, autentikasi, atau basis data terpisah tanpa keputusan arsitektur.
 - Isolasi tenant adalah batas keamanan. Periksa konteks tenant dan otorisasi di server untuk halaman, query, ekspor, lampiran, antrean, cache, dan notifikasi. Menyembunyikan tombol saja tidak cukup.
 - Jangan membaca, menampilkan, atau menyalin rahasia dari `.env`, log autentikasi, atau basis data produksi. Jangan memasukkan kredensial atau data santri ke kode, fixture publik, keluaran terminal, atau Git.
+- Jangan mengirim rahasia, kredensial, data santri, atau isi produksi sensitif ke permintaan Context7/Exa atau pencarian GitHub.
 - Untuk perubahan UI, gunakan komponen dan gaya yang telah ada. Pastikan label, validasi, fokus keyboard, status kosong/gagal, dan tampilan ponsel masuk ke rancangan alur.
 - Jangan menyalakan Docker, build penuh, atau rangkaian test yang berat tanpa permintaan verifikasi. Bila diminta memeriksa, pilih pemeriksaan terkecil yang memberi bukti dan jelaskan kebutuhan resource sebelum menjalankan proses berat.
 

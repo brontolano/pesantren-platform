@@ -83,7 +83,7 @@ async function copyDomainChallenge() { if (!props.domainChallenge?.txt_value || 
                     <textarea id="support-access-reason" v-model="supportJustification" rows="3" minlength="20" maxlength="500" :disabled="startingSupportAccess" placeholder="Jelaskan pemeriksaan teknis. Jangan masukkan data pribadi tenant atau rahasia." :aria-invalid="Boolean(supportAccessErrorFor('reason'))" :aria-describedby="supportAccessErrorFor('reason') ? 'support-access-reason-error' : 'support-access-reason-help'"></textarea>
                     <small id="support-access-reason-help">Alasan disimpan terenkripsi. Grant berakhir dalam 30 menit dan dapat Anda akhiri lebih awal.</small>
                     <small v-if="supportAccessErrorFor('reason')" id="support-access-reason-error" class="platform-field-error">{{ supportAccessErrorFor('reason') }}</small>
-                    <small id="support-access-step-up-help">Saat diaktifkan, sistem akan meminta kata sandi dan kode aplikasi autentikator.</small>
+                    <small id="support-access-step-up-help">Saat diaktifkan, sistem akan meminta kata sandi saat ini.</small>
                     <button type="submit" class="platform-tenant-primary-action" :disabled="startingSupportAccess || !supportTicketId || supportJustification.trim().length < 20"><PlatformIcon name="shield" />{{ startingSupportAccess ? 'Mengaktifkan…' : 'Aktifkan akses 30 menit' }}</button>
                 </form>
             </section>
