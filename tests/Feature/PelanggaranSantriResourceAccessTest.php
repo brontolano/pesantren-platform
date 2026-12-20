@@ -20,6 +20,8 @@ class PelanggaranSantriResourceAccessTest extends TestCase
 
     private Tenant $tenant;
 
+    private string $host;
+
     /** @var array<string, PelanggaranSantri> */
     private array $pelanggaran = [];
 
@@ -34,6 +36,8 @@ class PelanggaranSantriResourceAccessTest extends TestCase
         $this->truncatePpdbTables(['domains', 'tenants']);
 
         $this->tenant = $this->createRuntimeTenant('pelanggaran-access', 'Pesantren Akses Catatan Kedisiplinan');
+        $this->host = "{$this->tenant->id}.pesantren.online";
+        $this->tenant->domains()->update(['domain' => $this->host]);
         tenancy()->initialize($this->tenant);
         $this->seedTenantRow($this->tenant);
         $this->seed(RolesAndPermissionsSeeder::class);
@@ -111,5 +115,61 @@ class PelanggaranSantriResourceAccessTest extends TestCase
         $this->assertSame('sanksi_dijalankan', $this->pelanggaran['selesaikan']->fresh()->status);
         $this->assertSame('dicatat', $this->pelanggaran['batalkan']->fresh()->status);
         $this->assertDatabaseCount('sanksi_santri', 0, 'tenant');
+    }
+
+    public function test_read_only_user_can_read_discipline_records_but_cannot_open_create_route(): void
+    {
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Viewer Kedisiplinan Route',
+            'email' => 'viewer-route@pelanggaran-access.test',
+            'password' => 'password',
+        ]);
+        $viewer->givePermissionTo('view_kedisiplinan');
+        $this->actingAs($viewer);
+
+        $this->getResourcePath('index')->assertOk();
+        $this->actingAs($viewer);
+        $this->getResourcePath('view', ['record' => $this->pelanggaran['verifikasi']])->assertOk();
+        $this->actingAs($viewer);
+        $this->getResourcePath('create')->assertRedirect("http://{$this->host}/admin");
+    }
+
+    public function test_discipline_manager_can_open_discipline_create_route(): void
+    {
+        $manager = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Pengelola Kedisiplinan Route',
+            'email' => 'manager-route@pelanggaran-access.test',
+            'password' => 'password',
+        ]);
+        $manager->givePermissionTo('manage_kedisiplinan');
+        $this->actingAs($manager);
+
+        $this->getResourcePath('index')->assertOk();
+        $this->actingAs($manager);
+        $this->getResourcePath('create')->assertOk();
+    }
+
+    /** @param array<string, mixed> $parameters */
+    private function getResourcePath(string $page, array $parameters = []): \Illuminate\Testing\TestResponse
+    {
+        $path = parse_url(\Modules\Kesantrian\Filament\Resources\PelanggaranSantri\PelanggaranSantriResource::getUrl($page, $parameters), PHP_URL_PATH);
+        $this->assertIsString($path);
+
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        $response = $this->call('GET', "http://{$this->host}{$path}", [], [], [], [
+            'HTTP_HOST' => $this->host,
+            'SERVER_NAME' => $this->host,
+        ]);
+
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        return $response;
     }
 }

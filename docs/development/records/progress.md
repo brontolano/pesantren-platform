@@ -2368,3 +2368,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PelanggaranSantriResourceAccessTest` lulus **1 tes / 9 assertion**. Role `view_kedisiplinan` gagal memasang empat action secara langsung; status catatan tidak berubah dan tidak ada sanksi tercipta.
 - `php -l` pada resource dan test serta `git diff --check` lulus. Audit seluruh resource/lampiran dan matriks tenant/peran masih terbuka; keputusan workflow pengabdian dan validasi pilot tetap menunggu pemilik proses.
 - Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Riset SIS dan akses route kedisiplinan — SIS-01/SIS-02/ISO-01
+
+- Memperbarui `docs/product/SIS-MVP-SANTRI.md` dengan riset KMA/EMIS, UU PDP, Frappe Education, dan OpenEMIS beserta implikasi pada batas PPDB, Kesantrian, Akademik, dan data anak. Riset tidak dianggap sebagai bukti integrasi EMIS, kepatuhan hukum, atau persetujuan pilot.
+- Menambah pemeriksaan HTTP route untuk `JenisPelanggaranResource` dan `PelanggaranSantriResource`: role baca hanya dapat membuka route baca yang diizinkan dan ditolak dari route mutasi yang diuji; role pengelola dapat membuka form yang menjadi tanggung jawabnya.
+- `.\scripts\test-local.ps1 tests/Feature/JenisPelanggaranResourceAccessTest.php tests/Feature/PelanggaranSantriResourceAccessTest.php` lulus **6 tes / 40 assertion**. Wrapper selesai dengan exit code 0 dan menghapus database uji.
+- Audit seluruh resource/lampiran serta matriks tenant/peran SIS, validasi pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

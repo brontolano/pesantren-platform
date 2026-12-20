@@ -5,7 +5,7 @@
 | Status | Draft discovery; irisan MVP lokal sudah diimplementasikan dan diverifikasi sebagian |
 | Keputusan scope | Pengembangan pada branch untuk target `demo.pesantren.online`; demo publik, data nyata, dan deploy production tetap tertutup |
 | Requirement | SIS-01–SIS-05; lintas modul WFL-01–WFL-06, PIL-01/PIL-02, TEN-01 |
-| Tanggal riset dan pembaruan | 20 Desember 2026 |
+| Tanggal riset dan pembaruan | 20–21 Desember 2026 |
 
 ## Tujuan
 
@@ -132,11 +132,22 @@ erDiagram
 
 ## Riset eksternal dan penerapannya
 
-- [KMA Nomor 83 Tahun 2022 — Pengelolaan Data Pendidikan pada Kementerian Agama](https://jdih.kemenag.go.id/yzxkthpo/regulation/2022kmagama083.pdf): memberi acuan kategori data pendidikan dan menempatkan data pendidikan dalam tata kelola/EMIS Kemenag. Dokumen ini menjadi referensi pemetaan; tidak membuktikan integrasi EMIS atau mewajibkan seluruh field masuk MVP.
-- [UU Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi — JDIH Komdigi](https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undangundang%2Bnomor%2B27%2Btahun%2B2022): data anak, kesehatan, dan biometrik memerlukan penanganan khusus; prinsip pembatasan tujuan, transparansi, akurasi, dan pencatatan mendukung minimisasi data dan akses berbasis peran.
-- [Frappe Education — Student Applicant](https://docs.frappe.io/education/student-applicant) dan [Student](https://docs.frappe.io/education/student): contoh alur applicant → approve/reject → enroll → student, beserta rekam guardian dan exit details. Ini pola pembanding ERP; status dan kebijakan Pesantren.online tetap mengikuti proses pesantren.
+- [KMA Nomor 83 Tahun 2022 — Pengelolaan Data Pendidikan pada Kementerian Agama](https://jdih.kemenag.go.id/yzxkthpo/regulation/2022kmagama083.pdf): menetapkan pengelola EMIS untuk madrasah, pesantren, dan satuan pendidikan keagamaan; lampirannya menugaskan pimpinan/lembaga mengisi, melengkapi, memutakhirkan, serta mengirim data secara berkala sekurang-kurangnya sekali per semester. Implikasi produk: petakan pemilik field, kelengkapan, periode, dan bentuk ekspor. Ini bukan bukti adanya API/integrasi otomatis dari Pesantren.online atau alasan untuk memasukkan semua atribut EMIS ke form harian.
+- [UU Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi — JDIH Komdigi](https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undangundang%2Bnomor%2B27%2Btahun%2B2022) dan [status peraturan di JDIH BPK](https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022): UU tercatat berlaku; Pasal 25 mengatur pemrosesan data pribadi anak secara khusus dan persetujuan orang tua/wali, sedangkan Pasal 27–30 mencakup pembatasan dan tujuan pemrosesan, akurasi/verifikasi, serta koreksi. Implikasi produk: inventaris data anak, wali, akses, tujuan, koreksi, retensi, dan bukti persetujuan sebelum menetapkan field/fitur. Ini catatan desain untuk ditinjau pemilik data dan penasihat hukum, bukan kesimpulan bahwa implementasi saat ini telah patuh.
+- [Frappe Education — Student Applicant](https://docs.frappe.io/education/student-applicant), [Program Enrollment](https://docs.frappe.io/education/program-enrollment), [Student](https://docs.frappe.io/education/student), dan [Guardian](https://docs.frappe.io/education/guardian): contoh pemisahan aplikasi calon, persetujuan/penolakan, enrollment program/term, master student, data keluar, dan relasi wali jamak. Pada Frappe, enrollment dari calon yang disetujui membuat Student dan mengubah status calon menjadi Admitted; status itu dikunci kecuali Student dihapus. Adaptasi lokal yang berguna adalah pemisahan tahap dan kontrak handoff. Jangan salin aturan penguncian tersebut; MVP lokal memakai registrasi ulang idempoten dan riwayat domain untuk mempertahankan koreksi/jejak.
+- [OpenEMIS Admissions](https://www.openemis.org/products/admissions/), [OpenEMIS School](https://www.openemis.org/products), dan [OpenEMIS Core](https://www.openemis.org/products/core): contoh portal admissions yang mengelola aplikasi dan status enrollment secara terpisah dari data operasional sekolah/core. Implikasi untuk rancangan modular: PPDB menangani keputusan penerimaan, Kesantrian menjadi rekam santri, dan Akademik memiliki enrollment/kelas sesuai kepemilikan data; sistem ini tetap satu platform multi-tenant dan bukan salinan arsitektur OpenEMIS.
+
+Pencocokan terhadap repository: alur calon→registrasi ulang→Santri, pembentukan Alumni, dan pemisahan akademik/asrama/kegiatan sudah memiliki pemilik kode yang berbeda. Pengabdian santri belum punya entitas penugasan; pola program/enrollment dari sumber pembanding tidak menjawab apakah pengabdian merupakan status atau penugasan di Pesantren.online. Keputusan tersebut tetap pada pemilik produk. Semua sumber di atas memberi pola dan konteks, bukan spesifikasi universal, persetujuan pilot, bukti integrasi, atau sertifikasi kepatuhan.
 
 Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum sistem, kesiapan integrasi pemerintah, atau persetujuan pilot. Validasi alur dan kebijakan data tetap diperlukan sebelum tenant nyata memakai modul.
+
+## Pembaruan riset dan akses route kedisiplinan — 21 Desember 2026
+
+- Riset diperluas ke sumber resmi KMA/EMIS dan UU PDP serta dokumentasi Frappe Education dan OpenEMIS. Hasil pemetaan dan batas klaim dicatat pada bagian [Riset eksternal dan penerapannya](#riset-eksternal-dan-penerapannya): pemisahan calon/enrollment/santri/wali, pemutakhiran data pendidikan, dan perlindungan data anak.
+- `JenisPelanggaranResourceAccessTest` membuktikan role `view_kedisiplinan` dapat membuka daftar tetapi ditolak dari route create/edit; role `manage_kedisiplinan` dapat membuka ketiga route. `PelanggaranSantriResourceAccessTest` membuktikan role baca dapat membuka daftar/detail tetapi ditolak dari create; pengelola dapat membuka create.
+- Dua suite tersebut lulus **6 tes / 40 assertion** lewat `.\scripts\test-local.ps1`. Database uji sudah dibersihkan oleh wrapper; tidak ada data santri nyata.
+- Ini mencakup route yang diuji saja. Audit semua resource SIS, lampiran, dan semua kombinasi tenant/peran masih terbuka. Bentuk model pengabdian dan validasi alur oleh pemilik proses/pilot juga belum diputuskan.
+- Tidak ada deploy, perubahan DNS, atau pembukaan demo publik.
 
 ## Pembaruan otorisasi aksi SIS — 20 Desember 2026
 

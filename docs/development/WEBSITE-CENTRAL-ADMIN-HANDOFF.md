@@ -61,3 +61,9 @@ Panel mengelompokkan pekerjaan tim pusat, termasuk lembaga/onboarding, dukungan/
 ## Bukti verifikasi
 
 Catat perintah dan hasil aktual di `docs/development/records/progress.md` setelah pemeriksaan berakhir. Tes lokal tidak menyatakan keberhasilan email, DNS/TLS, staging, data produksi, atau jalur deploy. Untuk release, ikuti `AGENTS.md`; jangan memakai project deployment lama dan jangan melakukan push ke `main` sebagai jalan samping.
+
+## Pembaruan discovery SIS — 21 Desember 2026
+
+Pemetaan lanjutan sistem informasi santri tersedia di [`SIS-MVP-SANTRI.md`](../product/SIS-MVP-SANTRI.md). Catatan tersebut memisahkan PPDB, rekam induk Kesantrian, enrollment Akademik, dan proses Alumni; ia juga mencatat bahwa model penugasan pengabdian belum diputuskan. Modul SIS belum menjadi satu key registry tersendiri.
+
+Riset KMA/EMIS, UU PDP, Frappe Education, dan OpenEMIS digunakan sebagai pembanding proses dan data, bukan dasar untuk mengklaim integrasi otomatis, kepatuhan hukum, atau kesiapan pilot. Uji route terbaru pada resource kedisiplinan lulus **6 tes / 40 assertion** dengan role baca/pengelola dan host tenant; hasil lengkap ada di progress log. Cakupan ini tidak menutup audit seluruh resource, lampiran, dan matriks tenant/peran.
