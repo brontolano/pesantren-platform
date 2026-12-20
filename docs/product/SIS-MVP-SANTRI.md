@@ -47,10 +47,11 @@ flowchart LR
 ### Status implementasi lokal 20 Desember 2026
 
 - Pembuatan santri dan status awal, perubahan status dan riwayat, serta kelulusan dan catatan alumni dibuat atomik. Form umum tidak dapat mengubah status, dan aksi aktif↔cuti menulis alasan, pelaku, dan durasi cuti.
-- Tes lokal `SantriLifecycleMvpTest` lulus (1 tes, 10 assertion): status awal, riwayat cuti/reaktivasi, rollback bila pencatatan alumni gagal, dan kelulusan idempoten.
+- Tes lokal `SantriLifecycleMvpTest` lulus (3 tes, 16 assertion): rollback pembuatan santri bila status awal gagal, rollback perubahan status bila riwayat gagal, riwayat cuti/reaktivasi, rollback bila pencatatan alumni gagal, dan kelulusan idempoten.
 - Tes unit `SantriImportStatusTest` lulus (1 tes, 2 assertion): `pengabdian` tetap tidak dipetakan ke `lulus`.
 - Regresi terpilih Kesantrian/PPDB/MFA lulus (4 tes, 18 assertion), termasuk kelulusan legacy, handoff PPDB yang idempoten, konfigurasi login pusat tanpa MFA, dan step-up kata sandi.
-- Fixture Kesantrian/PPDB/MFA kini menggunakan database tenant uji yang diprovisikan di luar transaksi `RefreshDatabase`. Cakupan akses langsung/isolasi tenant untuk seluruh permukaan SIS, ekspor, dan lampiran tetap perlu verifikasi tersendiri.
+- Suite penuh `KesantrianTest` lulus (10 tes, 27 assertion), termasuk pemisahan data Santri dan Kelas antar-tenant. Tes handoff PPDB lintas-tenant lulus (1 tes, 1 assertion); tes ekspor CSV/cetak tagihan yang membawa data santri lulus (1 tes, 6 assertion) dan tidak mengeluarkan data tenant lain.
+- Fixture Kesantrian/PPDB/MFA memakai database tenant uji yang diprovisikan di luar transaksi `RefreshDatabase`. Cakupan akses langsung untuk semua halaman/resource SIS dan isolasi lampiran belum diverifikasi menyeluruh.
 - Perubahan berada di branch lokal pengembangan. Tidak ada demo publik, data nyata, perubahan DNS, atau deploy.
 
 ## Kandidat batas data
@@ -75,7 +76,7 @@ erDiagram
 2. Perubahan status dan riwayat berjalan dalam satu transaksi dan menyimpan pelaku, waktu, serta alasan. Transaksi layanan dasar sudah diterapkan; kebijakan persetujuan/workflow penuh masih menunggu validasi pemilik proses.
 3. Form edit data santri tidak mengubah status secara langsung. Sudah diterapkan; jalur tindakan yang tersedia dan otorisasi server tetap harus diuji untuk semua status.
 4. Kelulusan final membentuk atau mempertahankan satu catatan alumni saat dipanggil ulang. Sudah diverifikasi pada tes lifecycle lokal.
-5. Pengguna tenant lain tidak dapat membaca atau mengubah rekam dan lampiran melalui akses langsung. Belum diverifikasi tuntas untuk semua permukaan SIS.
+5. Query Santri/Kelas, handoff PPDB, dan ekspor terpilih sudah diuji lintas tenant. Akses langsung pada semua halaman/resource SIS serta lampiran belum diverifikasi tuntas.
 6. Import tidak menyamakan pengabdian dengan lulus. Sudah diverifikasi oleh tes unit; import yang belum dipetakan tetap ditolak oleh validasi.
 7. Demo hanya memakai data sintetis dan belum dipublikasikan atau dideploy. Batas ini tetap berlaku.
 8. Model penugasan pengabdian belum dianggap selesai sebelum keputusan pemilik produk menetapkan entitas, periode, status, dan hubungan dengan alumni.
@@ -89,7 +90,8 @@ erDiagram
 - [x] Buat jalur kelulusan legacy atomik dan idempoten; `KelulusanService::prosesLulus()` tetap menjadi alur utama kelulusan akademik.
 - [x] Hapus kemampuan mengubah status lewat form edit umum dan sediakan aksi aktif↔cuti yang mencatat riwayat.
 - [x] Verifikasi handoff PPDB→registrasi ulang→santri dan pengulangan/idempotensi pada tes layanan terpilih.
-- [ ] Lengkapi tes akses langsung dan isolasi tenant untuk halaman, query, ekspor, dan lampiran.
+- [x] Verifikasi query Santri/Kelas, handoff registrasi ulang PPDB, dan ekspor terpilih terhadap kebocoran antar-tenant.
+- [ ] Lengkapi tes akses langsung untuk semua halaman/resource SIS dan isolasi tenant untuk lampiran.
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
 

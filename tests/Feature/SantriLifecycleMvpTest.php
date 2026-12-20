@@ -36,6 +36,62 @@ class SantriLifecycleMvpTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_new_student_and_initial_status_roll_back_together(): void
+    {
+        $failNextStatusWrite = true;
+        StatusSantri::creating(function () use (&$failNextStatusWrite): void {
+            if ($failNextStatusWrite) {
+                $failNextStatusWrite = false;
+                throw new RuntimeException('simulated initial status write failure');
+            }
+        });
+
+        try {
+            app(SantriService::class)->create([
+                'tenant_id' => $this->tenant->getKey(),
+                'nis' => 'SIS-ROLLBACK-CREATE',
+                'nama' => 'Santri Uji Rollback',
+                'tanggal_lahir' => '2012-01-01',
+                'jenis_kelamin' => 'L',
+            ]);
+            $this->fail('Student creation should fail when the initial status cannot be written.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('simulated initial status write failure', $exception->getMessage());
+        }
+
+        $this->assertSame(0, Santri::query()->where('nis', 'SIS-ROLLBACK-CREATE')->count());
+        $this->assertSame(0, StatusSantri::query()->where('tenant_id', $this->tenant->getKey())->count());
+    }
+
+    public function test_status_and_history_roll_back_together(): void
+    {
+        $santri = app(SantriService::class)->create([
+            'tenant_id' => $this->tenant->getKey(),
+            'nis' => 'SIS-ROLLBACK-STATUS',
+            'nama' => 'Santri Uji Status',
+            'tanggal_lahir' => '2012-01-01',
+            'jenis_kelamin' => 'L',
+        ]);
+
+        $failNextLeaveStatusWrite = true;
+        StatusSantri::creating(function (StatusSantri $status) use (&$failNextLeaveStatusWrite): void {
+            if ($failNextLeaveStatusWrite && $status->status === 'cuti') {
+                $failNextLeaveStatusWrite = false;
+                throw new RuntimeException('simulated status history write failure');
+            }
+        });
+
+        try {
+            app(SantriService::class)->ubahStatus($santri, 'cuti', 'Uji rollback');
+            $this->fail('Status change should fail when its history cannot be written.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('simulated status history write failure', $exception->getMessage());
+        }
+
+        $this->assertSame('aktif', $santri->fresh()->status);
+        $this->assertSame(['aktif'], $santri->statusHistory()->orderBy('id')->pluck('status')->all());
+    }
+
     public function test_student_status_history_and_alumni_writes_are_atomic_and_idempotent(): void
     {
         $service = app(SantriService::class);

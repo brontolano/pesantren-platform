@@ -2222,3 +2222,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Riset dan batas MVP dicatat pada `docs/product/SIS-MVP-SANTRI.md`, termasuk KMA 83/2022, UU PDP 27/2022, dan pola Frappe Education. Belum ada keputusan tentang model penugasan pengabdian santri; tidak ada deploy, DNS, pembukaan demo, atau data nyata.
 - Tes lulus: `PlatformAccessUiTest` (12 tes/181 assertion); `SantriLifecycleMvpTest` (1/10); `SantriImportStatusTest` (1/2); dan batch terpilih Kesantrian/PPDB/MFA (4/18). Batch terakhir mencakup kelulusan legacy, idempotensi handoff PPDB, aturan login pusat tanpa MFA, dan step-up kata sandi. Dua masalah awal pada fixture tenant PPDB dan nama route step-up diperbaiki sebelum rerun yang lulus.
 - Pemeriksaan final `php -l` lulus untuk 40 path PHP yang berubah dan `git diff --check` bersih. Suite luas sebelumnya dihentikan setelah 30 menit tanpa ringkasan PHPUnit dan tidak dinyatakan lulus. Build penuh, browser, Docker, DNS, email aktual, staging, dan production tidak diuji.
+
+## 2026-12-20 — Verifikasi tambahan alur SIS lintas tenant — SIS-01/SIS-02/SIS-03/SIS-04/SIS-05/ISO-01
+
+- `KesantrianTest` penuh lulus **10 tes / 27 assertion**, termasuk query Santri dan Kelas tenant A yang tidak terlihat dari tenant B.
+- `SantriLifecycleMvpTest` diperluas dan lulus **3 tes / 16 assertion**. Tes membuktikan rollback rekam santri saat status awal gagal, rollback status saat pencatatan riwayat gagal, serta rollback/idempotensi kelulusan dan alumni.
+- Handoff registrasi ulang lintas tenant pada `PpdbReregistrationServiceTest` lulus **1 tes / 1 assertion**. Ekspor CSV dan cetak tagihan pada `PlatformExportIsolationTest` lulus **1 tes / 6 assertion**, dan tidak menyertakan data santri/tagihan tenant lain.
+- `php -l tests/Feature/SantriLifecycleMvpTest.php` dan `git diff --check` lulus. Tes terpilih ini belum membuktikan semua akses langsung ke resource SIS atau isolasi lampiran; persetujuan alur dan keputusan model pengabdian juga tetap terbuka.
