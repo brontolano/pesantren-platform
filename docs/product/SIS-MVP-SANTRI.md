@@ -139,3 +139,19 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Ekspor EMIS santri menggabungkan NIK/KK dengan status tunggakan. Route kini mewajibkan `manage_santri` sekaligus `view_keuangan` atau `manage_keuangan`; izin dari salah satu domain saja tidak cukup.
 - `SantriExportAccessTest` lulus **2 tes / 17 assertion**, termasuk penolakan role baca Santri saja, penolakan role Keuangan saja, dan keberhasilan role dengan kedua izin. Test juga memastikan ekspor kelas tenant A tidak memuat identitas atau nomor wali tenant B.
 - `php -l` untuk controller dan test serta `git diff --check` lulus. Matriks akses semua resource SIS/lampiran serta validasi workflow/pilot oleh pemilik proses tetap terbuka.
+
+## Pembaruan izin berkas PPDB — 20 Desember 2026
+
+- Audit langsung menemukan panitia dengan izin `manage_ppdb` dapat membuka resource dokumen, tetapi endpoint file hanya mengizinkan `manage_santri` atau pemilik pendaftaran. Ini membuat pratinjau/unduhan panitia PPDB gagal.
+- `PpdbFileController` kini mengizinkan `view_ppdb`/`manage_ppdb` untuk membaca dokumen dan bukti; peserta tetap hanya dapat mengakses berkas pendaftaran sendiri. Izin `manage_santri` saja tidak lagi memberi akses ke file PPDB.
+- `PpdbFileSecurityTest` lulus **5 tes / 9 assertion**: akses pemilik, penolakan penyusup, akses viewer/pengelola PPDB, penolakan role Santri saja, URL signed palsu, orphan, dan akses dokumen dari tenant lain.
+- `php -l` pada controller dan tes serta `git diff --check` lulus. Audit seluruh resource SIS, seluruh format lampiran, dan semua kombinasi tenant/peran masih terbuka; validasi alur/pilot dan keputusan model pengabdian tetap menunggu pemilik proses.
+- Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.
+
+## Pembaruan otorisasi aksi dan route tagihan PPDB — 20 Desember 2026
+
+- Aksi keputusan calon santri, verifikasi dokumen, verifikasi pembayaran, notifikasi PPDB, dan penilaian esai kini memiliki izin aksi server `manage_ppdb`. Uji langsung membuktikan role `view_ppdb` tidak dapat memasang aksi keputusan calon, verifikasi dokumen, atau konfirmasi pembayaran.
+- Audit menemukan `TagihanPpdbResource` sudah didefinisikan dan dipakai oleh profil panel ringkas, tetapi belum terdaftar pada panel tenant umum. Resource kini dimasukkan ke daftar panel umum agar route indeks tagihan tersedia.
+- `PpdbMutationActionsAccessTest` lulus **1 tes / 6 assertion**, termasuk pemeriksaan bahwa aksi tidak terpasang dan status calon, dokumen, serta tagihan tidak berubah untuk role baca.
+- Otorisasi aksi notifikasi/penilaian dan seluruh matriks role/tenant PPDB belum diuji satu per satu. Audit langsung semua resource SIS dan lampiran juga tetap terbuka; validasi alur/pilot serta keputusan model pengabdian masih menunggu pemilik proses.
+- `php -l` pada seluruh berkas PHP yang berubah dan `git diff --check` lulus. Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.

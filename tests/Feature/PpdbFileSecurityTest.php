@@ -15,7 +15,7 @@ use Tests\TestCase;
 
 /**
  * F2 — keamanan akses berkas PPDB: hanya PEMILIK (user_id cocok) atau staf
- * manage_santri yang boleh membuka dokumen/bukti; penyusup ditolak 403;
+ * dengan izin PPDB yang boleh membuka dokumen/bukti; penyusup ditolak 403;
  * URL signed menolak tanda tangan tidak sah.
  */
 class PpdbFileSecurityTest extends TestCase
@@ -77,6 +77,60 @@ class PpdbFileSecurityTest extends TestCase
         $this->actingAs($pemilik)->get($url)->assertOk();
         $this->actingAs($penyusup)->get($url)->assertForbidden();
         $this->actingAs($staf)->get($url)->assertOk();
+        tenancy()->end();
+    }
+
+    public function test_izin_ppdb_membuka_dokumen_sedangkan_izin_santri_saja_tidak(): void
+    {
+        [$tenant, , , , , $dok] = $this->boot('sec4');
+        $domain = $tenant->domains()->value('domain');
+        $url = "http://{$domain}/ppdb/file/dokumen/{$dok->id}";
+
+        $buatPengguna = fn (string $name, string $email): User => User::withoutGlobalScopes()->create([
+            'name' => $name,
+            'email' => $email,
+            'password' => 'password',
+            'tenant_id' => $tenant->id,
+        ]);
+
+        $ppdbViewer = $buatPengguna('ppdb-viewer', 'ppdb-viewer@akses.test');
+        $ppdbViewer->givePermissionTo('view_ppdb');
+        $ppdbManager = $buatPengguna('ppdb-manager', 'ppdb-manager@akses.test');
+        $ppdbManager->givePermissionTo('manage_ppdb');
+        $santriManager = $buatPengguna('santri-manager', 'santri-manager@akses.test');
+        $santriManager->givePermissionTo('manage_santri');
+
+        $this->actingAs($ppdbViewer)->get($url)->assertOk();
+        $this->actingAs($ppdbManager)->get($url)->assertOk();
+        $this->actingAs($santriManager)->get($url)->assertForbidden();
+
+        tenancy()->end();
+    }
+
+    public function test_dokumen_ppdb_tenant_lain_tidak_dapat_dibuka(): void
+    {
+        [$tenantA, , , , , $dokumenTenantA] = $this->boot('sec5a');
+        $idDokumenTenantA = $dokumenTenantA->getKey();
+        tenancy()->end();
+
+        $domainTenantB = 'sec5b-'.str()->lower(str()->random(8)).'.pesantren.online';
+        $tenantB = $this->createRuntimeTenant('sec5b', 'Pesantren Sec5 B', $domainTenantB);
+        tenancy()->initialize($tenantB);
+        $this->seedTenantRow($tenantB);
+        (new RolesAndPermissionsSeeder)->run();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $viewerTenantB = User::withoutGlobalScopes()->create([
+            'name' => 'ppdb-viewer-tenant-b',
+            'email' => 'ppdb-viewer@tenant-b.test',
+            'password' => 'password',
+            'tenant_id' => $tenantB->id,
+        ]);
+        $viewerTenantB->givePermissionTo('view_ppdb');
+
+        $this->actingAs($viewerTenantB)
+            ->get("http://{$domainTenantB}/ppdb/file/dokumen/{$idDokumenTenantA}")
+            ->assertNotFound();
+
         tenancy()->end();
     }
 

@@ -2268,3 +2268,20 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `SantriExportAccessTest` lulus **2 tes / 17 assertion**: role baca Santri saja dan Keuangan saja tidak dapat menjalankan ekspor EMIS; role dengan kedua izin berhasil; CSV kelas tidak mencampur data tenant.
 - `php -l` untuk `EmisExportController.php` dan `SantriExportAccessTest.php` serta `git diff --check` lulus. Audit semua resource SIS/lampiran dan seluruh kombinasi tenant/peran masih terbuka.
 - Validasi workflow/pilot dan keputusan model pengabdian tetap memerlukan pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Izin baca berkas PPDB mengikuti batas modul — SIS-01/SIS-02/TEN-07/ISO-01
+
+- Audit route menemukan resource dokumen PPDB menggunakan `view_ppdb`/`manage_ppdb`, tetapi `PpdbFileController` hanya menerima `manage_santri` untuk staf. Panitia PPDB yang sah melihat action pratinjau tetapi mendapat 403 saat meminta berkas.
+- Controller diselaraskan dengan permission resource PPDB. Pemilik pendaftaran tetap dapat membaca berkasnya sendiri; izin `manage_santri` saja tidak membuka dokumen PPDB.
+- `PpdbFileSecurityTest` lulus **5 tes / 9 assertion**, termasuk role viewer/pengelola PPDB, role Santri saja, penolakan penyusup, URL bertanda tangan tidak sah, orphan tanpa pemilik, dan akses berkas lintas tenant yang mengembalikan 404.
+- `php -l` dan `git diff --check` lulus. Audit seluruh resource SIS serta seluruh matriks lampiran/tenant/peran belum selesai. Validasi workflow/pilot dan model pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi dan pendaftaran route Tagihan PPDB — SIS-01/SIS-02/ISO-01
+
+- Aksi mutasi calon, dokumen, tagihan, notifikasi PPDB, dan penilaian esai diberi otorisasi server `manage_ppdb` agar aturan akses tetap berlaku saat request aksi dikirim langsung.
+- `TagihanPpdbResource` ternyata belum masuk daftar resource panel tenant umum. Resource didaftarkan agar route indeks tagihan dapat dibentuk di panel tersebut.
+- `PpdbMutationActionsAccessTest` lulus **1 tes / 6 assertion**: role `view_ppdb` tidak dapat memasang aksi luluskan, verifikasi dokumen, atau konfirmasi lunas; status ketiga record tetap sama.
+- `PpdbFileSecurityTest` sebelumnya lulus **5 tes / 9 assertion** untuk pemilik, panitia PPDB, penolakan akses tanpa izin, URL bertanda tangan, record orphan, dan isolasi lintas tenant.
+- `php -l` untuk seluruh berkas PHP yang berubah dan `git diff --check` lulus. Aksi PPDB lain, semua resource SIS, seluruh matriks tenant/peran, dan semua jenis lampiran belum diaudit menyeluruh. Persetujuan alur/pilot serta keputusan model pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.

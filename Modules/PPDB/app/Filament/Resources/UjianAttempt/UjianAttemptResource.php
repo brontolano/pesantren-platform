@@ -75,6 +75,7 @@ class UjianAttemptResource extends Resource
                 Action::make('nilai_essay')
                     ->label('Nilai Essay')
                     ->icon('heroicon-o-pencil-square')
+                    ->authorize('manage_ppdb')
                     ->visible(fn (UjianAttempt $record): bool => $record->status === 'menunggu_nilai')
                     ->schema(function (UjianAttempt $record): array {
                         $jawaban = (array) $record->jawaban;

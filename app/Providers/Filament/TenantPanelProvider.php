@@ -632,6 +632,7 @@ class TenantPanelProvider extends PanelProvider
             LogNotifikasiResource::class,
             CalonSantriResource::class,
             CalonSantriDokumenResource::class,
+            TagihanPpdbResource::class,
             GelombangPpdbResource::class,
             HasilUjianResource::class,
             ArticleResource::class,
