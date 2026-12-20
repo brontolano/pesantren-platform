@@ -84,6 +84,10 @@ class KelasResourceAccessTest extends TestCase
         Livewire::test(ListKelas::class)
             ->call('mountAction', 'terapkanTemplateKesetaraan')
             ->assertSet('mountedActions', []);
+
+        Livewire::test(ListKelas::class)
+            ->call('mountTableAction', 'delete', (string) $this->kelas->getKey())
+            ->assertSet('mountedActions', []);
     }
 
     public function test_academic_manager_can_create_edit_and_delete_a_class(): void

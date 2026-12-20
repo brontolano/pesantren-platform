@@ -2347,3 +2347,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PenempatanKelasResourceAccessTest` memeriksa route indeks dan create pada host tenant. Role `view_santri` ditolak dari keduanya; role `manage_santri` memperoleh HTTP 200.
 - Suite lulus **2 tes / 14 assertion**, termasuk render form create dengan database tenant uji.
 - `php -l` dan `git diff --check` lulus. Cakupan ini hanya route Penempatan Kelas yang diuji, bukan audit menyeluruh semua resource/lampiran/peran. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Penolakan aksi hapus Kelas untuk role baca — SIS-02/ISO-01
+
+- `KelasResourceAccessTest` kini mencoba memasang langsung aksi tabel `delete` sebagai `view_akademik`; server menolak pemasangan. Aksi `terapkanTemplateKesetaraan` juga tetap ditolak.
+- Suite lulus **2 tes / 22 assertion**, termasuk route list/create/edit dan otorisasi pengelola. `php -l` dan `git diff --check` lulus.
+- Cakupan ini tidak membuktikan semua aksi/resource Akademik atau seluruh matriks tenant/peran. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

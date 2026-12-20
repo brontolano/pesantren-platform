@@ -213,3 +213,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `PenempatanKelasResourceAccessTest` kini menguji daftar dan form create secara langsung. Role baca Santri ditolak dari kedua route; role `manage_santri` dapat membuka keduanya.
 - Suite lulus **2 tes / 14 assertion**. Form create juga berhasil dirender dengan database tenant uji.
 - Pemeriksaan ini melengkapi cakupan route Penempatan Kelas yang diuji; audit seluruh resource, lampiran, dan matriks role/tenant belum selesai.
+
+## Pembaruan aksi hapus Kelas — 20 Desember 2026
+
+- `KelasResourceAccessTest` kini memanggil langsung aksi hapus tabel sebagai role `view_akademik`; server tidak memasang aksi tersebut. Aksi template kesetaraan untuk role baca tetap ditolak.
+- Suite lulus **2 tes / 22 assertion**, termasuk route daftar/create/edit Kelas dan akses pengelola.
+- Pemeriksaan ini mencakup aksi hapus dan template yang diuji, bukan setiap aksi/resource Akademik atau seluruh matriks role/tenant.
