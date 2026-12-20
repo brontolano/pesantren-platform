@@ -199,8 +199,8 @@ class CalonSantriDokumenResource extends Resource
                             );
                         }
                     }),
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

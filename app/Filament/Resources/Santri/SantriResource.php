@@ -718,8 +718,8 @@ class SantriResource extends Resource
                             ->title('Gagal mutasi keluar')->body($e->getMessage())->send();
                     }
                 }),
-            EditAction::make(),
-            DeleteAction::make(),
+            EditAction::make()->authorize('manage_santri'),
+            DeleteAction::make()->authorize('manage_santri'),
         ];
     }
 

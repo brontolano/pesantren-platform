@@ -112,11 +112,13 @@ class SantriImportUiTest extends TestCase
         Livewire::test(ListSantri::class)
             ->call('mountAction', 'exportSantri')
             ->assertSet('mountedActions', []);
-        foreach (['kirim_kredensial', 'ubah_status_aktif_cuti', 'mutasi_keluar'] as $action) {
+        foreach (['edit', 'delete', 'kirim_kredensial', 'ubah_status_aktif_cuti', 'mutasi_keluar'] as $action) {
             Livewire::test(ListSantri::class)
                 ->call('mountTableAction', $action, (string) $santri->getKey())
-                ->assertSet('mountedActions', []);
+                ->assertSet('mountedActions', [])
+                ->call('callMountedTableAction');
         }
+        $this->assertDatabaseHas('santri', ['id' => $santri->getKey()]);
 
         $manager = User::withoutGlobalScopes()->create([
             'tenant_id' => $this->tenant->id,

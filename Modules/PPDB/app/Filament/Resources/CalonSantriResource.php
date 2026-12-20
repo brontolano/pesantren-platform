@@ -289,7 +289,7 @@ class CalonSantriResource extends Resource
                     ->options($programFilterOptions),
             ])
             ->actions([
-                EditAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
                 // F1.1.7 — re-issue OTP & koreksi nomor WA (mitigasi R-1, R-2).
                 // Menggantikan aksi legacy "Kirim Kredensial": password TIDAK
                 // pernah dikirim — peserta membuat password sendiri via OTP.
@@ -454,7 +454,7 @@ class CalonSantriResource extends Resource
                             Notification::make()->title('Gagal menolak')->body($e->getMessage())->danger()->send();
                         }
                     }),
-                DeleteAction::make(),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

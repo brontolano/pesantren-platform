@@ -110,10 +110,23 @@ class PpdbMutationActionsAccessTest extends TestCase
         Livewire::test(ListTagihanPpdb::class)
             ->call('mountTableAction', 'konfirmasiLunas', (string) $tagihan->getKey())
             ->assertSet('mountedActions', []);
+        foreach ([
+            [ListCalonSantri::class, 'edit', $calon],
+            [ListCalonSantri::class, 'delete', $calon],
+            [ListCalonSantriDokumen::class, 'edit', $dokumen],
+            [ListCalonSantriDokumen::class, 'delete', $dokumen],
+        ] as [$page, $action, $record]) {
+            Livewire::test($page)
+                ->call('mountTableAction', $action, (string) $record->getKey())
+                ->assertSet('mountedActions', [])
+                ->call('callMountedTableAction');
+        }
 
         $this->assertSame('menunggu_verifikasi', $calon->fresh()->status_pendaftaran);
         $this->assertSame(CalonSantriDokumen::STATUS_PENDING, $dokumen->fresh()->status);
         $this->assertSame('menunggu_verifikasi', $tagihan->fresh()->status);
+        $this->assertDatabaseHas('calon_santri', ['id' => $calon->getKey()]);
+        $this->assertDatabaseHas('calon_santri_dokumen', ['id' => $dokumen->getKey()]);
 
         foreach ([CalonSantriResource::class, CalonSantriDokumenResource::class, TagihanPpdbResource::class] as $resourceClass) {
             $path = parse_url($resourceClass::getUrl('index', panel: 'tenant'), PHP_URL_PATH);

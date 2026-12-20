@@ -99,6 +99,7 @@ erDiagram
 - [x] Verifikasi handoff PPDB→registrasi ulang→santri dan pengulangan/idempotensi pada tes layanan terpilih.
 - [x] Verifikasi query Santri/Kelas, handoff registrasi ulang PPDB, dan ekspor terpilih terhadap kebocoran antar-tenant.
 - [x] Tambahkan otorisasi server pada ekspor penuh Santri dan aksi sensitif status/kredensial/mutasi serta aksi kelulusan/alumni; uji peran baca dan kelola.
+- [x] Tambahkan otorisasi aksi server untuk Edit/Delete bawaan pada Santri, Kelas, dan resource PPDB; uji pemanggilan langsung role baca pada Santri, Kelas, calon PPDB, dan dokumen calon.
 - [x] Uji ekspor per kelas terhadap tenant lain dan lindungi ekspor EMIS gabungan PII/keuangan dengan izin lintas-domain yang diperlukan.
 - [x] Selaraskan izin route cetak syahadah/ijazah dengan permission Alumni dan uji akses HTTP tenant.
 - [ ] Lengkapi tes akses langsung untuk semua halaman/resource SIS dan isolasi tenant untuk lampiran.
@@ -111,6 +112,14 @@ erDiagram
 - [ ] Jika penugasan terpisah dipilih, tetapkan unit, pembimbing, periode, status aktif/nonaktif, dokumen, penyelesaian, dan hubungan dengan alumni.
 - [ ] Tentukan data minimum, hak akses wali/santri/petugas, retensi, dan format ekspor.
 - [ ] Rencanakan integrasi SIS dengan portal wali, akademik, keuangan, asrama, kegiatan, dan notifikasi hanya pada alur yang telah disepakati.
+
+## Pembaruan otorisasi aksi Edit/Delete — 20 Desember 2026
+
+- Tes request langsung membuktikan aksi `DeleteAction` bawaan Filament dapat menghapus calon PPDB meski pengguna hanya memiliki `view_ppdb`; otorisasi resource saja tidak membatasi aksi tersebut.
+- Aksi Edit/Delete bawaan pada resource Santri, Kelas, Alumni, dan Jenis Pelanggaran kini meminta izin pengelola masing-masing. Aksi Edit/Delete pada resource PPDB diberi izin `manage_ppdb`, termasuk aksi hapus di halaman edit.
+- Tes langsung role baca mencakup Edit/Delete Santri, Kelas, Alumni, Jenis Pelanggaran, calon PPDB, dan dokumen calon. Suite `PpdbMutationActionsAccessTest`, `KelasResourceAccessTest`, dan `SantriImportUiTest` lulus **7 tes / 72 assertion**; `AlumniResourceAccessTest` dan `JenisPelanggaranResourceAccessTest` lulus **5 tes / 39 assertion**.
+- `php -l` pada seluruh berkas PHP yang berubah serta `git diff --check` lulus. Tes belum mencakup setiap resource PPDB secara langsung; audit seluruh halaman/resource SIS dan isolasi tenant untuk semua lampiran tetap terbuka.
+- Validasi seluruh transisi/peran persetujuan bersama pemilik proses serta keputusan model pengabdian masih terbuka. Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.
 
 ## Riset eksternal dan penerapannya
 

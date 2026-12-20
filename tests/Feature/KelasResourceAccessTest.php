@@ -81,13 +81,20 @@ class KelasResourceAccessTest extends TestCase
         $this->getTenantUrl(parse_url(KelasResource::getUrl('edit', ['record' => $this->kelas]), PHP_URL_PATH))
             ->assertRedirect("http://{$this->host}/admin");
 
+        tenancy()->initialize($this->tenant);
+
         Livewire::test(ListKelas::class)
             ->call('mountAction', 'terapkanTemplateKesetaraan')
             ->assertSet('mountedActions', []);
 
-        Livewire::test(ListKelas::class)
-            ->call('mountTableAction', 'delete', (string) $this->kelas->getKey())
-            ->assertSet('mountedActions', []);
+        foreach (['edit', 'delete'] as $action) {
+            Livewire::test(ListKelas::class)
+                ->call('mountTableAction', $action, (string) $this->kelas->getKey())
+                ->assertSet('mountedActions', [])
+                ->call('callMountedTableAction');
+        }
+
+        $this->assertDatabaseHas('kelas', ['id' => $this->kelas->getKey()], 'tenant');
     }
 
     public function test_academic_manager_can_create_edit_and_delete_a_class(): void

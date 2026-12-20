@@ -140,8 +140,8 @@ class SoalUjianResource extends Resource
             ])
             ->defaultSort('id', 'desc')
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

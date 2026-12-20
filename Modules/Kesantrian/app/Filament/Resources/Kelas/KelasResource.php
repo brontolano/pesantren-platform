@@ -160,8 +160,8 @@ class KelasResource extends Resource
             ])
             ->defaultSort('tingkat')
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize(fn (): bool => auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false),
+                DeleteAction::make()->authorize(fn (): bool => auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false),
             ]);
     }
 

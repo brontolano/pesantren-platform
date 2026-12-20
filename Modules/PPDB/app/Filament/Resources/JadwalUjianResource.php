@@ -119,8 +119,8 @@ class JadwalUjianResource extends Resource
             ])
             ->defaultSort('tanggal', 'desc')
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

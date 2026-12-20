@@ -2353,3 +2353,11 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `KelasResourceAccessTest` kini mencoba memasang langsung aksi tabel `delete` sebagai `view_akademik`; server menolak pemasangan. Aksi `terapkanTemplateKesetaraan` juga tetap ditolak.
 - Suite lulus **2 tes / 22 assertion**, termasuk route list/create/edit dan otorisasi pengelola. `php -l` dan `git diff --check` lulus.
 - Cakupan ini tidak membuktikan semua aksi/resource Akademik atau seluruh matriks tenant/peran. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi standar Edit/Delete — SIS-01/SIS-02/ISO-01
+
+- Request langsung menemukan celah: role `view_ppdb` dapat menjalankan aksi hapus bawaan Filament pada calon PPDB. Aksi bawaan tidak otomatis memakai izin `canDelete()` resource.
+- Aksi Edit/Delete pada Santri, Kelas, Alumni, dan Jenis Pelanggaran kini memeriksa izin pengelola di sisi server. Aksi Edit/Delete pada resource PPDB kini meminta `manage_ppdb`, termasuk header delete pada halaman edit.
+- `PpdbMutationActionsAccessTest`, `KelasResourceAccessTest`, dan `SantriImportUiTest` lulus bersama **7 tes / 72 assertion**. `AlumniResourceAccessTest` dan `JenisPelanggaranResourceAccessTest` lulus bersama **5 tes / 39 assertion**. Tes langsung role baca mencakup Santri, Kelas, Alumni, Jenis Pelanggaran, calon PPDB, dan dokumen calon; rekam yang diuji tetap ada.
+- `php -l` lulus pada seluruh berkas PHP yang berubah dan `git diff --check` bersih. Tidak semua resource PPDB diuji dengan request langsung; audit menyeluruh resource SIS, semua lampiran, dan seluruh matriks tenant/peran masih terbuka.
+- Validasi alur dengan pemilik proses/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.

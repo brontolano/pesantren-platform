@@ -137,8 +137,8 @@ class JenisPelanggaranResource extends Resource
                 SelectFilter::make('kategori')->options(self::KATEGORI_OPTIONS),
             ])
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize('manage_kedisiplinan'),
+                DeleteAction::make()->authorize('manage_kedisiplinan'),
             ]);
     }
 

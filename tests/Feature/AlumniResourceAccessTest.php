@@ -95,6 +95,11 @@ class AlumniResourceAccessTest extends TestCase
         Livewire::test(ListAlumni::class)
             ->call('mountTableAction', 'terbitkan_syahadah', (string) $this->alumni->getKey())
             ->assertSet('mountedActions', []);
+        Livewire::test(ListAlumni::class)
+            ->call('mountTableAction', 'edit', (string) $this->alumni->getKey())
+            ->assertSet('mountedActions', [])
+            ->call('callMountedTableAction');
+        $this->assertDatabaseHas('alumni', ['id' => $this->alumni->getKey()], 'tenant');
 
         $indexPath = parse_url(AlumniResource::getUrl('index'), PHP_URL_PATH);
         $editPath = parse_url(AlumniResource::getUrl('edit', ['record' => $this->alumni]), PHP_URL_PATH);
