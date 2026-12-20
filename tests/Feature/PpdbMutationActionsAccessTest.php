@@ -10,6 +10,10 @@ use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\PPDB\Filament\Resources\CalonSantriDokumenResource;
+use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\CreateCalonSantriDokumen;
+use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\EditCalonSantriDokumen;
+use Modules\PPDB\Filament\Resources\CalonSantri\Pages\CreateCalonSantri;
+use Modules\PPDB\Filament\Resources\CalonSantri\Pages\EditCalonSantri;
 use Modules\PPDB\Filament\Resources\CalonSantriResource;
 use Modules\PPDB\Filament\Resources\TagihanPpdbResource;
 use Modules\PPDB\Filament\Resources\CalonSantri\Pages\ListCalonSantri;
@@ -175,6 +179,115 @@ class PpdbMutationActionsAccessTest extends TestCase
         $this->assertFalse($policy->create($viewer));
         $this->assertFalse($policy->update($viewer, $calon));
         $this->assertFalse($policy->delete($viewer, $calon));
+    }
+
+    public function test_panitia_ppdb_can_open_resource_routes_with_a_fresh_session(): void
+    {
+        $calon = CalonSantri::create([
+            'tenant_id' => $this->tenant->id,
+            'nomor_pendaftaran' => 'AUTH-PPDB-MANAGER-ROUTE-001',
+            'nama' => 'Calon Uji Route Panitia',
+            'tanggal_lahir' => '2012-03-02',
+            'jenis_kelamin' => 'L',
+            'status_pendaftaran' => 'menunggu_verifikasi',
+        ]);
+        $dokumen = CalonSantriDokumen::create([
+            'tenant_id' => $this->tenant->id,
+            'calon_santri_id' => $calon->getKey(),
+            'jenis_dokumen' => 'akta',
+            'file_url' => 'ppdb-doc/akta-manager-route.pdf',
+            'status' => CalonSantriDokumen::STATUS_PENDING,
+        ]);
+        $manager = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Manager PPDB Route Terpisah',
+            'email' => 'manager-route-isolated@ppdb-actions.test',
+            'password' => 'password',
+        ]);
+        $manager->assignRole('panitia_ppdb');
+        $this->actingAs($manager);
+
+        foreach ([CalonSantriResource::class, CalonSantriDokumenResource::class, TagihanPpdbResource::class] as $resourceClass) {
+            $indexPath = parse_url($resourceClass::getUrl('index', panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($indexPath);
+            $this->getTenantUrl($indexPath)->assertOk();
+        }
+
+        foreach ([
+            [CalonSantriResource::class, $calon],
+            [CalonSantriDokumenResource::class, $dokumen],
+        ] as [$resourceClass, $record]) {
+            $createPath = parse_url($resourceClass::getUrl('create', panel: 'tenant'), PHP_URL_PATH);
+            $editPath = parse_url($resourceClass::getUrl('edit', ['record' => $record], panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($createPath);
+            $this->assertIsString($editPath);
+            $this->getTenantUrl($createPath)->assertOk();
+            $this->getTenantUrl($editPath)->assertOk();
+        }
+    }
+
+    public function test_viewer_is_denied_ppdb_create_edit_routes_while_manager_pages_are_authorized(): void
+    {
+        $calon = CalonSantri::create([
+            'tenant_id' => $this->tenant->id,
+            'nomor_pendaftaran' => 'AUTH-PPDB-ROUTE-001',
+            'nama' => 'Calon Uji Route PPDB',
+            'tanggal_lahir' => '2012-03-01',
+            'jenis_kelamin' => 'P',
+            'status_pendaftaran' => 'menunggu_verifikasi',
+        ]);
+        $dokumen = CalonSantriDokumen::create([
+            'tenant_id' => $this->tenant->id,
+            'calon_santri_id' => $calon->getKey(),
+            'jenis_dokumen' => 'akta',
+            'file_url' => 'ppdb-doc/akta-route.pdf',
+            'status' => CalonSantriDokumen::STATUS_PENDING,
+        ]);
+
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Viewer PPDB Route',
+            'email' => 'viewer-route@ppdb-actions.test',
+            'password' => 'password',
+        ]);
+        $viewer->givePermissionTo('view_ppdb');
+        $this->actingAs($viewer);
+
+        foreach ([
+            [CalonSantriResource::class, $calon],
+            [CalonSantriDokumenResource::class, $dokumen],
+        ] as [$resourceClass, $record]) {
+            $createPath = parse_url($resourceClass::getUrl('create', panel: 'tenant'), PHP_URL_PATH);
+            $editPath = parse_url($resourceClass::getUrl('edit', ['record' => $record], panel: 'tenant'), PHP_URL_PATH);
+            $this->assertIsString($createPath);
+            $this->assertIsString($editPath);
+            $this->getTenantUrl($createPath)->assertRedirect("http://{$this->host}/admin");
+            $this->getTenantUrl($editPath)->assertRedirect("http://{$this->host}/admin");
+        }
+
+        tenancy()->initialize($this->tenant);
+        $manager = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Manager PPDB Route',
+            'email' => 'manager-route@ppdb-actions.test',
+            'password' => 'password',
+        ]);
+        $manager->assignRole('panitia_ppdb');
+        $this->assertTrue($manager->can('manage_ppdb'));
+        $this->actingAs($manager);
+
+        $this->assertTrue(CalonSantriResource::canAccess());
+        $this->assertTrue(CalonSantriResource::canCreate());
+        $this->assertTrue(CalonSantriResource::canEdit($calon));
+        $this->assertTrue(CalonSantriDokumenResource::canAccess());
+        $this->assertTrue(CalonSantriDokumenResource::canCreate());
+        $this->assertTrue(CalonSantriDokumenResource::canEdit($dokumen));
+        $this->assertTrue(TagihanPpdbResource::canAccess());
+
+        Livewire::test(CreateCalonSantri::class)->assertOk();
+        Livewire::test(EditCalonSantri::class, ['record' => $calon->getKey()])->assertOk();
+        Livewire::test(CreateCalonSantriDokumen::class)->assertOk();
+        Livewire::test(EditCalonSantriDokumen::class, ['record' => $dokumen->getKey()])->assertOk();
     }
 
     private function getTenantUrl(string $path): \Illuminate\Testing\TestResponse

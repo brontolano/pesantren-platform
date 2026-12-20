@@ -2375,3 +2375,11 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Menambah pemeriksaan HTTP route untuk `JenisPelanggaranResource` dan `PelanggaranSantriResource`: role baca hanya dapat membuka route baca yang diizinkan dan ditolak dari route mutasi yang diuji; role pengelola dapat membuka form yang menjadi tanggung jawabnya.
 - `.\scripts\test-local.ps1 tests/Feature/JenisPelanggaranResourceAccessTest.php tests/Feature/PelanggaranSantriResourceAccessTest.php` lulus **6 tes / 40 assertion**. Wrapper selesai dengan exit code 0 dan menghapus database uji.
 - Audit seluruh resource/lampiran serta matriks tenant/peran SIS, validasi pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Riset Satu Data dan route PPDB — SIS-01/SIS-02/ISO-01
+
+- Dokumentasi SIS menambahkan PMA Nomor 7 Tahun 2026 tentang Satu Data Kementerian Agama dari JDIH BPK beserta implikasi terbatas pada ID stabil, definisi field/metadata, data referensi, dan format ekspor. Tidak diklaim integrasi EMIS otomatis atau kepatuhan menyeluruh.
+- `CalonSantriPolicy` menerima permission `view_ppdb`/`manage_ppdb` untuk staf PPDB sambil mempertahankan izin lama `view_santri`/`manage_santri`. Role `view_ppdb` ditolak dari route create/edit Calon Santri dan Dokumen Calon pada host tenant.
+- Route daftar Calon Santri, Dokumen PPDB, dan Tagihan PPDB serta route create/edit Calon/Dokumen merespons HTTP 200 untuk panitia PPDB dalam sesi uji terpisah.
+- `PpdbMutationActionsAccessTest` lulus **4 tes / 66 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan membersihkan database khusus pengujian. PHP lint dan `git diff --check` lulus.
+- Cakupan route/izin ini tidak menutup audit seluruh resource/lampiran atau matriks tenant-peran. Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
