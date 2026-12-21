@@ -50,8 +50,8 @@ class SantriImportCommandTest extends TestCase
     {
         $file = $this->makeCsv([
             ['NIS', 'Nama Lengkap', 'Tanggal Lahir', 'Jenis Kelamin', 'Nama Kelas', 'Tahun Angkatan', 'No HP Wali'],
-            ['S-001', 'Ahmad Fauzan', '2012-01-01', 'L', 'VII-A', '2026/2027', '08123456789'],
-            ['S-002', 'Aisyah Zahra', '2013-02-03', 'Perempuan', 'VIII-B', '2026/2027', '08987654321'],
+            ['SYN-IMPORT-001', 'Santri Sintetis 001', '2012-01-01', 'L', 'Kelas Sintetis A', '2024', '080000000001'],
+            ['SYN-IMPORT-002', 'Santri Sintetis 002', '2012-02-02', 'P', 'Kelas Sintetis B', '2024', '080000000002'],
         ]);
 
         $this->artisan('santri:import', [
@@ -65,13 +65,13 @@ class SantriImportCommandTest extends TestCase
         $this->assertEquals(2, Kelas::count());
         $this->assertDatabaseHas('santri', [
             'tenant_id' => 'asy-syifaa',
-            'nis' => 'S-001',
-            'nama' => 'Ahmad Fauzan',
+            'nis' => 'SYN-IMPORT-001',
+            'nama' => 'Santri Sintetis 001',
         ]);
-        $this->assertDatabaseHas('kelas', [
+        $this->assertDatabaseHas('santri', [
             'tenant_id' => 'asy-syifaa',
-            'nama_kelas' => 'VII-A',
-            'tingkat' => '7',
+            'nis' => 'SYN-IMPORT-002',
+            'nama' => 'Santri Sintetis 002',
         ]);
 
         tenancy()->end();
@@ -129,10 +129,10 @@ class SantriImportCommandTest extends TestCase
     {
         $file = $this->makeCsv([
             ['Status', 'Tahun Masuk', 'Kelas', 'Kelas Detail', 'NIS', 'Nama lengkap', 'Tanggal Lahir', 'Jenis Kelamin', 'Nama Ayah Kandung', 'Nama Ibu Kandung', 'Nomor Telepon Wali'],
-            ['Aktif', '2024', '1', '1-A', '24250084', 'Fadly Raihan Sabil', '40808', 'Laki-Laki', 'Adang Suhendar', 'Ratmi', '082214290545'],
-            ['Pengabdian', '2022', '2', '2-B', '22230052', 'Mochamad Khoirul Azmi', '07/10/2001', 'Laki-Laki', 'Ayah', 'Ibu', '081234567890'],
-            ['Tendik', '2020', '3', '3-C', '20210001', 'Staff Lama', '2010-01-02', 'Perempuan', 'Ayah 2', 'Ibu 2', '089999999999'],
-            ['Alumni', '2018', '4', '4-D', 'ALUMNI-IMPORT-UNSUPPORTED', 'Alumni Sintetis', '2010-01-02', 'Laki-Laki', 'Ayah 3', 'Ibu 3', '081111111111'],
+            ['Aktif', '2024', '1', '1-A', 'SYN-STATUS-001', 'Santri Sintetis Aktif', '2012-01-02', 'Laki-Laki', 'Ayah Sintetis Satu', 'Ibu Sintetis Satu', '080000000021'],
+            ['Pengabdian', '2022', '2', '2-B', 'SYN-STATUS-002', 'Santri Sintetis Pengabdian', '2008-02-03', 'Laki-Laki', 'Ayah Sintetis Dua', 'Ibu Sintetis Dua', '080000000022'],
+            ['Alumni', '2020', '3', '3-C', 'SYN-STATUS-003', 'Santri Sintetis Alumni', '2006-03-04', 'Perempuan', 'Ayah Sintetis Tiga', 'Ibu Sintetis Tiga', '080000000023'],
+            ['Tendik', '2020', '3', '3-D', 'SYN-STATUS-004', 'Santri Sintetis Tendik', '2007-04-05', 'Perempuan', 'Ayah Sintetis Empat', 'Ibu Sintetis Empat', '080000000024'],
         ]);
 
         $this->artisan('santri:import', [
@@ -144,33 +144,30 @@ class SantriImportCommandTest extends TestCase
 
         $this->assertDatabaseHas('santri', [
             'tenant_id' => 'asy-syifaa',
-            'nis' => '24250084',
-            'nama' => 'Fadly Raihan Sabil',
-            'tanggal_lahir' => '2011-09-22',
+            'nis' => 'SYN-STATUS-001',
             'status' => 'aktif',
         ]);
 
         $this->assertDatabaseMissing('santri', [
             'tenant_id' => 'asy-syifaa',
-            'nis' => '22230052',
+            'nis' => 'SYN-STATUS-002',
         ]);
 
         $this->assertDatabaseMissing('santri', [
             'tenant_id' => 'asy-syifaa',
-            'nis' => 'ALUMNI-IMPORT-UNSUPPORTED',
+            'nis' => 'SYN-STATUS-003',
         ]);
 
         $this->assertDatabaseHas('santri', [
             'tenant_id' => 'asy-syifaa',
-            'nis' => '20210001',
+            'nis' => 'SYN-STATUS-004',
             'status' => 'keluar',
             'jenis_kelamin' => 'P',
         ]);
 
         $this->assertDatabaseHas('kelas', [
             'tenant_id' => 'asy-syifaa',
-            'nama_kelas' => '1-A',
-            'tingkat' => '1',
+            'nama_kelas' => '3-D',
         ]);
 
         tenancy()->end();

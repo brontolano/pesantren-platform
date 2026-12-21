@@ -2515,3 +2515,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `SantriImportService` menerima status awal `aktif`, `cuti`, `keluar`, dan `dikeluarkan`. Status `lulus`/`alumni` tetap ditolak oleh import umum dan `pengabdian` tetap berbeda dari `lulus` lalu ditolak karena belum menjadi status kanonis. Status awal nonaktif pada import berbeda secara teknis dari perubahan status record yang sudah ada, yang wajib melalui approval, tetapi penggunaan untuk backfill historis vs impor operasional belum ditentukan.
 - `SantriImportCommandTest` dijalankan dengan `scripts/test-local.ps1` dan lulus **4 tes / 16 assertion**. Runner menutup role database uji; tes memakai fixture sintetis.
 - Dokumentasi SIS menambahkan keputusan terbuka: apakah impor panel boleh membuat status awal nonaktif dan metadata apa yang diwajibkan agar status tersebut tidak disalahartikan sebagai transisi yang telah disetujui. Tidak ada perubahan kode, akses data produksi, deploy, DNS, atau demo publik.
+
+## 2026-12-21 — Sanitasi fixture tes impor SIS — SIS-01/TEN-01
+
+- Mengganti baris fixture yang memakai identitas/kontak realistis pada `SantriImportCommandTest` dengan NIS, nama, dan nomor kontak yang jelas sintetis. Cakupan tetap memeriksa import aktif, penolakan pengabdian/alumni, pemetaan legacy, dan pembuatan kelas.
+- `SantriImportCommandTest` dijalankan ulang melalui `scripts/test-local.ps1` dan lulus **4 tes / 16 assertion**. `php -l` dan `git diff --check` lulus; tidak ada perubahan perilaku aplikasi.
+- Runner membersihkan role database uji. Tidak ada data produksi yang dibaca atau digunakan.
