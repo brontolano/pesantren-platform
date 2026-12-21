@@ -21,6 +21,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Auth;
 use Modules\Core\Models\ApprovalRule;
+use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Spatie\Permission\Models\Role;
 
 /**
@@ -62,20 +63,40 @@ class ApprovalRuleResource extends Resource
                     Select::make('approvable_type')->label('Jenis Transaksi')
                         ->options(ApprovalRule::APPROVABLE)->required()->native(false)
                         ->live()
-                        ->afterStateUpdated(fn (Set $set) => $set('field', null)),
+                        ->afterStateUpdated(function (Set $set, ?string $state): void {
+                            $set('field', null);
+                            $set('nilai', null);
+                            $set('operator', $state === PermintaanPerubahanStatusSantri::class ? '=' : '>=');
+                            $set('mode', 'wajib');
+                        }),
                     TextInput::make('nama')->label('Nama Aturan')->required()->maxLength(255),
                     Select::make('field')->label('Field Syarat')->native(false)
                         ->options(fn (Get $get): array => ApprovalRule::FIELD_OPTIONS[$get('approvable_type')] ?? [])
+                        ->required(fn (Get $get): bool => $get('approvable_type') === PermintaanPerubahanStatusSantri::class)
                         ->placeholder('(selalu — semua transaksi jenis ini)')
                         ->helperText('Kosongkan = semua transaksi jenis ini butuh approval. Hanya field valid yang dapat dipilih.'),
                     Select::make('operator')->label('Operator')->default('>=')->native(false)
-                        ->options(ApprovalRule::OPERATORS),
-                    TextInput::make('nilai')->label('Ambang (Rp)')->numeric()->default(0)->prefix('Rp'),
+                        ->options(fn (Get $get): array => $get('approvable_type') === PermintaanPerubahanStatusSantri::class
+                            ? ['=' => 'Transisi tepat sama']
+                            : ApprovalRule::OPERATORS)
+                        ->required(),
+                    TextInput::make('nilai')->label('Ambang (Rp)')->numeric()->default(0)->prefix('Rp')
+                        ->visible(fn (Get $get): bool => $get('approvable_type') !== PermintaanPerubahanStatusSantri::class),
+                    Select::make('nilai')
+                        ->label('Transisi status')
+                        ->options(fn (): array => collect(PermintaanPerubahanStatusSantri::transitionOptions())
+                            ->mapWithKeys(fn (string $label, int|string $code): array => [number_format((float) $code, 2, '.', '') => $label])
+                            ->all())
+                        ->visible(fn (Get $get): bool => $get('approvable_type') === PermintaanPerubahanStatusSantri::class)
+                        ->required(fn (Get $get): bool => $get('approvable_type') === PermintaanPerubahanStatusSantri::class)
+                        ->native(false),
                     Select::make('approver_role')->label('Disetujui oleh (peran)')
                         ->options(fn (): array => Role::query()->orderBy('name')->pluck('name', 'name')->all())
                         ->required()->searchable(),
                     Select::make('mode')->label('Mode')->default('wajib')
-                        ->options(['wajib' => 'Wajib (tahan sampai disetujui)', 'peringatan' => 'Peringatan (lolos, ditandai)']),
+                        ->options(fn (Get $get): array => $get('approvable_type') === PermintaanPerubahanStatusSantri::class
+                            ? ['wajib' => 'Wajib (status tetap sampai disetujui)']
+                            : ['wajib' => 'Wajib (tahan sampai disetujui)', 'peringatan' => 'Peringatan (lolos, ditandai)']),
                     TextInput::make('urutan')->label('Urutan Step')->numeric()->default(1)->minValue(1),
                     Toggle::make('aktif')->label('Aktif')->default(true)->inline(false),
                 ])->columns(2),

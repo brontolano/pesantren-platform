@@ -5,26 +5,27 @@ namespace Modules\Akademik\Services;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\StorageQuotaService;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 use Modules\Akademik\Models\KeputusanKenaikan;
 use Modules\Akademik\Models\PeriodeAkademik;
 use Modules\Kesantrian\Models\Alumni;
 use Modules\Kesantrian\Models\Kelas;
-use Modules\Kesantrian\Models\PenempatanKelas;
+use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Modules\Kesantrian\Models\Santri;
-use Modules\Kesantrian\Models\StatusSantri;
+use Modules\Kesantrian\Services\SantriStatusChangeService;
 use RuntimeException;
 
 /**
  * WP-08 — Kelulusan & Mutasi.
  *
- * prosesLulus: eksekusi keputusan 'lulus' yang SUDAH FINAL di sidang WP-07 →
- * baris alumni + santri.status='lulus' + jejak status_santri + penempatan
- * aktif DITUTUP langsung (query builder — TANPA penempatan baru, tidak lewat
- * observer create). Riwayat nilai & penempatan TIDAK disentuh. IDEMPOTEN.
+ * prosesLulus: ajukan keputusan 'lulus' yang SUDAH FINAL di sidang WP-07 ke
+ * mesin approval tenant. Status, alumni, jejak status_santri, dan penempatan
+ * baru berubah setelah disetujui. Riwayat nilai & penempatan tetap utuh.
  *
  * Catatan status: enum santri.status = aktif|cuti|lulus|keluar|dikeluarkan —
  * 'alumni' diwakili 'lulus' (+ baris tabel alumni), mutasi keluar diwakili
@@ -70,15 +71,17 @@ TXT;
     // ------------------------------------------------------------------
 
     /**
-     * Eksekusi semua keputusan 'lulus' FINAL pada satu periode (opsional satu
-     * kelas asal). Idempoten: santri yang sudah berstatus lulus + sudah punya
-     * baris alumni dilewati tanpa duplikasi.
+     * Ajukan permintaan kelulusan untuk keputusan 'lulus' FINAL pada satu
+     * periode (opsional satu kelas asal). Status dan alumni menunggu approval.
      *
-     * @return int jumlah santri yang baru diproses lulus
+     * @return int jumlah permintaan kelulusan baru
      */
     public function prosesLulus(PeriodeAkademik $periode, ?Kelas $kelasAsal = null, ?User $actor = null): int
     {
         $this->ensureTenantContext();
+        if ($actor === null || (string) $actor->tenant_id !== (string) tenancy()->tenant->getTenantKey()) {
+            throw new RuntimeException('Pengguna tenant yang berwenang wajib mengajukan permintaan kelulusan.');
+        }
 
         return DB::transaction(function () use ($periode, $kelasAsal, $actor): int {
             $keputusanLulus = KeputusanKenaikan::query()
@@ -99,38 +102,28 @@ TXT;
                     continue;
                 }
 
-                $sudahAlumni = Alumni::query()->where('santri_id', $santri->id)->exists();
-
-                if ($santri->status === 'lulus' && $sudahAlumni) {
-                    continue; // idempoten — sudah diproses sebelumnya
-                }
-
-                // Status terminal lain (keluar/dikeluarkan setelah sidang
-                // final) JANGAN ditimpa jadi lulus — butuh koreksi manual TU.
-                if (in_array($santri->status, ['keluar', 'dikeluarkan'], true)) {
+                if ($santri->status === 'lulus'
+                    || Alumni::query()->where('santri_id', $santri->id)->exists()
+                    || ! in_array($santri->status, ['aktif', 'cuti'], true)) {
                     continue;
                 }
 
-                if (! $sudahAlumni) {
-                    Alumni::create([
-                        'santri_id' => $santri->id,
-                        'tahun_lulus' => $tahunLulus,
-                        'tanggal_lulus' => now()->toDateString(),
-                        'lembaga_id' => Kelas::query()->find($keputusan->kelas_asal_id)?->lembaga_id,
-                    ]);
+                $sedangMenunggu = PermintaanPerubahanStatusSantri::query()
+                    ->where('santri_id', $santri->id)
+                    ->where('status_asal', $santri->status)
+                    ->where('status_tujuan', 'lulus')
+                    ->whereHas('approvalRequests', fn ($query) => $query->where('status', 'menunggu'))
+                    ->exists();
+                if ($sedangMenunggu) {
+                    continue;
                 }
 
-                if ($santri->status !== 'lulus') {
-                    StatusSantri::create([
-                        'santri_id' => $santri->id,
-                        'status' => 'lulus',
-                        'tanggal_status' => now()->toDateString(),
-                        'alasan' => 'Lulus — '.$periode->nama.' ('.$periode->tahun_akademik.')',
-                        'created_by' => $actor?->getKey(),
-                    ]);
-                }
-
-                $this->tutupPenempatanAktif($santri, 'lulus');
+                app(SantriStatusChangeService::class)->ajukan($santri, 'lulus', [
+                    'tanggal_status' => now()->toDateString(),
+                    'alasan' => 'Lulus — '.$periode->nama.' ('.$periode->tahun_akademik.')',
+                    'tahun_lulus' => $tahunLulus,
+                    'lembaga_id' => Kelas::query()->find($keputusan->kelas_asal_id)?->lembaga_id,
+                ], $actor);
 
                 $jumlah++;
             }
@@ -242,22 +235,24 @@ TXT;
     // ------------------------------------------------------------------
 
     /**
-     * Mutasi keluar: status 'keluar' (nilai enum existing — tidak ada ALTER),
-     * jejak status_santri beralasan + arsip surat (disk tenant, serve via
-     * /_tenant-storage), penempatan aktif ditutup. Riwayat utuh.
+     * Ajukan mutasi keluar. Status, riwayat, dan penempatan hanya berubah
+     * sesudah permintaan disetujui oleh role tenant yang dikonfigurasi.
      *
      * $fileSurat: UploadedFile (disimpan service) ATAU string path yang sudah
      * tersimpan di disk tenant (mis. hasil FileUpload Filament).
      */
-    public function mutasiKeluar(Santri $santri, string $tanggal, string $alasan, UploadedFile|string|null $fileSurat = null, ?User $actor = null): Santri
+    public function mutasiKeluar(Santri $santri, string $tanggal, string $alasan, UploadedFile|string|null $fileSurat = null, ?User $actor = null): PermintaanPerubahanStatusSantri
     {
         $this->ensureTenantContext();
-
-        if ($santri->status === 'keluar') {
-            throw new RuntimeException('Santri sudah berstatus keluar/mutasi.');
+        if ($actor === null) {
+            throw new RuntimeException('Pengguna tenant yang berwenang wajib mengajukan mutasi keluar.');
+        }
+        if ((string) $actor->tenant_id !== (string) tenancy()->tenant->getTenantKey() || ! $actor->can('manage_santri')) {
+            throw new AuthorizationException('Pengguna tenant tidak berwenang mengajukan mutasi keluar.');
         }
 
         $path = is_string($fileSurat) ? ($fileSurat ?: null) : null;
+        $pathDisimpanDiService = false;
         if ($fileSurat instanceof UploadedFile) {
             // Hanya pdf/jpg/png — html/svg via /_tenant-storage = stored XSS.
             $ekstensi = strtolower($fileSurat->getClientOriginalExtension());
@@ -266,46 +261,31 @@ TXT;
             }
             $disimpan = Storage::disk(StorageQuotaService::diskName())
                 ->putFile('mutasi', $fileSurat);
-            $path = $disimpan === false ? null : $disimpan;
+            if ($disimpan === false) {
+                throw new RuntimeException('Arsip surat mutasi tidak dapat disimpan.');
+            }
+            $path = $disimpan;
+            $pathDisimpanDiService = true;
         }
 
-        return DB::transaction(function () use ($santri, $tanggal, $alasan, $path, $actor): Santri {
-            StatusSantri::create([
-                'santri_id' => $santri->id,
-                'status' => 'keluar',
+        try {
+            return app(SantriStatusChangeService::class)->ajukan($santri, 'keluar', [
                 'tanggal_status' => $tanggal,
-                'alasan' => 'Mutasi keluar — '.$alasan,
+                'alasan' => $alasan,
                 'file_surat_path' => $path,
-                'created_by' => $actor?->getKey(),
-            ]);
+            ], $actor);
+        } catch (Throwable $exception) {
+            if ($pathDisimpanDiService && $path !== null) {
+                Storage::disk(StorageQuotaService::diskName())->delete($path);
+            }
 
-            $this->tutupPenempatanAktif($santri, 'keluar');
-
-            return $santri->fresh();
-        });
+            throw $exception;
+        }
     }
 
     // ------------------------------------------------------------------
     // Internal
     // ------------------------------------------------------------------
-
-    /**
-     * Tutup penempatan aktif + set status santri — LANGSUNG via query builder
-     * (tanpa event model): tidak ada penempatan baru, observer WP-05 tidak
-     * dipicu, baris riwayat penempatan tetap utuh.
-     */
-    private function tutupPenempatanAktif(Santri $santri, string $statusBaru): void
-    {
-        PenempatanKelas::query()
-            ->where('santri_id', $santri->id)
-            ->where('is_current', true)
-            ->update(['is_current' => false]);
-
-        Santri::query()->whereKey($santri->id)->update([
-            'status' => $statusBaru,
-            'kelas_id' => null, // tanpa penempatan aktif: keluar dari roster kelas
-        ]);
-    }
 
     private function ensureTenantContext(): void
     {

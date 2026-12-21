@@ -38,7 +38,7 @@ class ListAlumni extends ListRecords
                 'ability' => 'manage_alumni',
                 'petunjuk' => 'Unggah .xlsx/.csv/.ods kolom: nis (wajib, santri harus sudah ada), tahun_lulus (wajib), status_lanjutan, sekolah_tujuan, catatan. 1 alumni per santri (yang sudah ada dilewati). Dry-run dulu.',
             ]),
-            // WP-08 — eksekusi keputusan 'lulus' FINAL hasil sidang WP-07.
+            // WP-08 — ajukan keputusan 'lulus' FINAL hasil sidang WP-07 untuk approval.
             Action::make('proses_kelulusan')
                 ->label('Proses Kelulusan')
                 ->icon('heroicon-o-academic-cap')
@@ -55,7 +55,7 @@ class ListAlumni extends ListRecords
                         ->nullable(),
                 ])
                 ->requiresConfirmation()
-                ->modalDescription('Hanya keputusan LULUS yang sudah FINAL di sidang kenaikan yang diproses. Aman dijalankan ulang (idempoten).')
+                ->modalDescription('Hanya keputusan LULUS yang sudah FINAL diajukan untuk persetujuan. Status dan record alumni belum berubah sampai disetujui. Permintaan yang masih menunggu tidak dibuat ulang; permintaan yang ditolak atau dibatalkan dapat diajukan kembali.')
                 ->action(function (array $data): void {
                     try {
                         $periode = PeriodeAkademik::query()->findOrFail($data['periode_akademik_id']);
@@ -64,7 +64,9 @@ class ListAlumni extends ListRecords
                         $jumlah = app(KelulusanService::class)->prosesLulus($periode, $kelas, auth()->user());
 
                         Notification::make()->success()
-                            ->title($jumlah.' santri diproses lulus menjadi alumni.')->send();
+                            ->title($jumlah.' permintaan kelulusan diajukan untuk persetujuan.')
+                            ->body('Status santri dan data alumni berubah setelah disetujui oleh role yang dikonfigurasi lembaga.')
+                            ->send();
                     } catch (Throwable $e) {
                         Notification::make()->danger()->title('Gagal memproses kelulusan')->body($e->getMessage())->send();
                     }

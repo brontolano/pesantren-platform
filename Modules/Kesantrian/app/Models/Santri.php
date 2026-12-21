@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use LogicException;
 use Modules\Asrama\Models\BiayaAsrama;
 use Modules\Asrama\Models\PenempatanAsrama;
 use Modules\Core\Concerns\HasDocuments;
@@ -21,6 +22,15 @@ class Santri extends Model
     use BelongsToTenant, HasDocuments, SoftDeletes;
 
     protected $table = 'santri';
+
+    protected static function booted(): void
+    {
+        static::updating(function (Santri $santri): void {
+            if ($santri->isDirty('status')) {
+                throw new LogicException('Perubahan status santri harus melalui alur persetujuan status.');
+            }
+        });
+    }
 
     protected $fillable = [
         'tenant_id',
@@ -261,6 +271,18 @@ class Santri extends Model
         return $this->hasMany(StatusSantri::class, 'santri_id')->orderByDesc('tanggal_status');
     }
 
+    public function statusChangeRequests(): HasMany
+    {
+        return $this->hasMany(PermintaanPerubahanStatusSantri::class, 'santri_id')->latest('id');
+    }
+
+    public function statusChangePending(): HasOne
+    {
+        return $this->hasOne(PermintaanPerubahanStatusSantri::class, 'santri_id')
+            ->whereHas('approvalRequests', fn ($query) => $query->where('status', 'menunggu'))
+            ->latestOfMany('id');
+    }
+
     public function alumni(): HasOne
     {
         return $this->hasOne(Alumni::class, 'santri_id');
@@ -275,4 +297,5 @@ class Santri extends Model
     {
         return $this->status === 'aktif';
     }
+
 }

@@ -11,11 +11,17 @@ use Modules\Akademik\Models\Nilai;
 use Modules\Akademik\Models\PeriodeAkademik;
 use Modules\Akademik\Services\KelulusanService;
 use Modules\Akademik\Services\KenaikanKelasService;
+use Modules\Core\Models\ApprovalRequest;
+use Modules\Core\Models\ApprovalRule;
 use Modules\Kesantrian\Models\Alumni;
 use Modules\Kesantrian\Models\Kelas;
+use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Modules\Kesantrian\Models\PenempatanKelas;
 use Modules\Kesantrian\Models\Santri;
+use Modules\Kesantrian\Services\SantriStatusChangeService;
 use Modules\Keuangan\Services\TagihanService;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -40,7 +46,9 @@ class KelulusanTest extends TestCase
         $this->ensurePpdbTestingSchemaReady([
             'tenants', 'domains', 'users', 'settings', 'santri', 'kelas',
             'lembaga', 'periode_akademik', 'nilai', 'penempatan_kelas',
-            'keputusan_kenaikan', 'alumni', 'status_santri', 'tagihan',
+            'keputusan_kenaikan', 'alumni', 'status_santri', 'tagihan', 'approval_rule',
+            'approval_request', 'permintaan_perubahan_status_santri', 'roles', 'permissions',
+            'model_has_roles', 'model_has_permissions', 'role_has_permissions',
         ]);
         $this->truncatePpdbTables(['domains', 'tenants']);
     }
@@ -81,6 +89,10 @@ class KelulusanTest extends TestCase
             'tenant_id' => tenant()->getTenantKey(), 'name' => 'Mudir '.$suffix,
             'email' => 'mudir-'.strtolower($suffix).'@wp08.test', 'password' => 'password123',
         ]);
+        foreach (['manage_alumni', 'manage_santri'] as $permission) {
+            Permission::findOrCreate($permission, 'web');
+            $user->givePermissionTo($permission);
+        }
 
         return compact('lembaga', 'kelas', 'periode', 'user');
     }
@@ -131,6 +143,49 @@ class KelulusanTest extends TestCase
         $kenaikan->finalisasi($periode, $kelas, $user);
     }
 
+    private function approvalRule(string $from, string $to, string $role): void
+    {
+        ApprovalRule::create([
+            'tenant_id' => tenant()->getTenantKey(),
+            'approvable_type' => PermintaanPerubahanStatusSantri::class,
+            'nama' => "{$from} ke {$to}",
+            'field' => 'transition_code',
+            'operator' => '=',
+            'nilai' => PermintaanPerubahanStatusSantri::transitionCode($from, $to),
+            'approver_role' => $role,
+            'mode' => 'wajib',
+            'urutan' => 1,
+            'aktif' => true,
+        ]);
+    }
+
+    private function approver(string $roleName): User
+    {
+        $role = Role::findOrCreate($roleName, 'web');
+        $user = User::create([
+            'tenant_id' => tenant()->getTenantKey(),
+            'name' => $roleName,
+            'email' => $roleName.'-'.str()->random(8).'@wp08.test',
+            'password' => 'password123',
+        ]);
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    private function approvePending(string $roleName, User $approver): void
+    {
+        $requests = ApprovalRequest::query()
+            ->where('approvable_type', PermintaanPerubahanStatusSantri::class)
+            ->where('status', 'menunggu')
+            ->where('approver_role', $roleName)
+            ->get();
+
+        foreach ($requests as $request) {
+            app(SantriStatusChangeService::class)->setujui($request, $approver);
+        }
+    }
+
     // ---------------------------------------------------------------
     // (a) prosesLulus: alumni + status + penempatan tertutup, riwayat utuh
     // ---------------------------------------------------------------
@@ -143,8 +198,15 @@ class KelulusanTest extends TestCase
         $this->beriNilai($santri, $d['kelas'], $d['periode'], 90);
         $this->finalkanLulus($santri, $d['kelas'], $d['periode'], $d['user']);
 
+        $this->approvalRule('aktif', 'lulus', 'pimpinan-lulus');
+        $approver = $this->approver('pimpinan-lulus');
         $jumlah = $this->svc()->prosesLulus($d['periode'], null, $d['user']);
         $this->assertSame(1, $jumlah);
+
+        $santri->refresh();
+        $this->assertSame('aktif', $santri->status);
+        $this->assertDatabaseMissing('alumni', ['santri_id' => $santri->getKey()]);
+        $this->approvePending('pimpinan-lulus', $approver);
 
         $santri->refresh();
         $this->assertSame('lulus', $santri->status);
@@ -180,8 +242,11 @@ class KelulusanTest extends TestCase
         $santri = $this->santriDiKelas('LB1', $d['kelas']);
         $this->finalkanLulus($santri, $d['kelas'], $d['periode'], $d['user']);
 
+        $this->approvalRule('aktif', 'lulus', 'pimpinan-lulus');
+        $approver = $this->approver('pimpinan-lulus');
         $this->assertSame(1, $this->svc()->prosesLulus($d['periode'], null, $d['user']));
         $this->assertSame(0, $this->svc()->prosesLulus($d['periode'], null, $d['user']));
+        $this->approvePending('pimpinan-lulus', $approver);
 
         $this->assertSame(1, Alumni::query()->where('santri_id', $santri->id)->count());
         $this->assertSame(1, DB::connection('tenant')->table('status_santri')
@@ -201,7 +266,10 @@ class KelulusanTest extends TestCase
         $aktif = $this->santriDiKelas('LC2', $d['kelas']);
 
         $this->finalkanLulus($lulusan, $d['kelas'], $d['periode'], $d['user']);
+        $this->approvalRule('aktif', 'lulus', 'pimpinan-lulus');
+        $approver = $this->approver('pimpinan-lulus');
         $this->svc()->prosesLulus($d['periode'], null, $d['user']);
+        $this->approvePending('pimpinan-lulus', $approver);
 
         // Generator tagihan per kelas: hanya santri status 'aktif' di kelas.
         $records = (new TagihanService)->buatTagihanPerKelas($d['kelas'], [
@@ -231,7 +299,10 @@ class KelulusanTest extends TestCase
             $santri = $this->santriDiKelas('LD'.$i, $d['kelas']);
             $this->finalkanLulus($santri, $d['kelas'], $d['periode'], $d['user']);
         }
+        $this->approvalRule('aktif', 'lulus', 'pimpinan-lulus');
+        $approver = $this->approver('pimpinan-lulus');
         $this->svc()->prosesLulus($d['periode'], null, $d['user']);
+        $this->approvePending('pimpinan-lulus', $approver);
 
         $semua = Alumni::query()->orderBy('id')->get();
         $this->assertCount(5, $semua);
@@ -260,6 +331,7 @@ class KelulusanTest extends TestCase
         $santri6 = $this->santriDiKelas('LD6', $d['kelas']);
         $this->finalkanLulus($santri6, $d['kelas'], $d['periode'], $d['user']);
         $this->svc()->prosesLulus($d['periode'], null, $d['user']);
+        $this->approvePending('pimpinan-lulus', $approver);
         $a6 = Alumni::query()->where('santri_id', $santri6->id)->firstOrFail();
         $this->svc()->generateNomorSyahadah($a6);
         $this->assertSame('SYH-2027-006', $a6->fresh()->nomor_syahadah);
@@ -282,9 +354,16 @@ class KelulusanTest extends TestCase
         $santri = $this->santriDiKelas('LE1', $d['kelas']);
         $this->beriNilai($santri, $d['kelas'], $d['periode'], 75);
 
-        $hasil = $this->svc()->mutasiKeluar(
+        $this->approvalRule('aktif', 'keluar', 'pimpinan-mutasi');
+        $approver = $this->approver('pimpinan-mutasi');
+        $proposal = $this->svc()->mutasiKeluar(
             $santri, '2027-03-01', 'Pindah ke PP Al-Hikmah', 'mutasi/surat-le1.pdf', $d['user'],
         );
+
+        $this->assertSame('aktif', $santri->fresh()->status);
+        $this->assertSame('menunggu', $proposal->approvalMenunggu()?->status);
+        $this->approvePending('pimpinan-mutasi', $approver);
+        $hasil = $santri->fresh();
 
         $this->assertSame('keluar', $hasil->status);
         $this->assertNull($hasil->kelas_id);
@@ -304,7 +383,7 @@ class KelulusanTest extends TestCase
 
         // Tidak jadi alumni; mutasi 2× ditolak.
         $this->assertSame(0, Alumni::query()->where('santri_id', $santri->id)->count());
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(\InvalidArgumentException::class);
         $this->svc()->mutasiKeluar($santri->fresh(), '2027-03-02', 'dobel', null, $d['user']);
     }
 }

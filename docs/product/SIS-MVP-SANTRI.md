@@ -20,8 +20,8 @@ SIS bukan nama modul terpisah pada katalog aktivasi saat ini. Kapabilitasnya ter
 | Penerimaan | PPDB | Aplikasi calon, dokumen, hasil seleksi | Keputusan calon; yang memenuhi syarat dapat menjalani registrasi ulang | Keputusan lulus/tidak lulus berbeda dari santri aktif |
 | Registrasi ulang | PPDB → Kesantrian | Calon berstatus yang memenuhi syarat dan data registrasi | Rekam santri baru atau tautan ke rekam yang sudah ada | Harus idempoten: pengulangan tidak membuat santri ganda |
 | Pengelolaan santri | Kesantrian | Identitas, keluarga/wali, kelas, angkatan, data operasional yang diperlukan | Rekam santri tenant dan riwayat perubahan | Status yang terlihat di model: `aktif`, `cuti`, `lulus`, `keluar`, `dikeluarkan` |
-| Akademik dan kelulusan | Akademik → Kesantrian/Alumni | Keputusan kelulusan final dan periode | Status `lulus`, catatan alumni, penutupan penempatan kelas | `KelulusanService::prosesLulus()` sudah memiliki transaksi dan perilaku idempoten |
-| Pengabdian santri | Keputusan pemilik produk masih terbuka | Penugasan, unit, pembimbing, periode, status | Riwayat penugasan tertaut ke santri | Belum ada model penugasan santri. Jangan menyamakan dengan Khidmah pegawai |
+| Akademik dan kelulusan | Akademik → Kesantrian/Alumni | Keputusan kelulusan final dan periode | Setelah approval: status `lulus`, catatan alumni, penutupan penempatan kelas | `KelulusanService::prosesLulus()` mengajukan permintaan idempoten; status/alumni belum berubah saat menunggu |
+| Pengabdian santri | Target: Kesantrian ↔ unit pondok | Penugasan layanan, unit/peran, pembimbing, periode | Riwayat tugas layanan tertaut ke master Santri | Umumnya satu tahun, tanpa pembelajaran akademik; model penugasan belum ada dan transisi akhir masa tugas masih perlu dirinci |
 | Kegiatan santri | Kegiatan | Kegiatan dan presensi per santri | Jadwal/riwayat hadir, izin, sakit, alpha | Data ini bukan bukti bahwa santri memiliki penugasan pengabdian |
 
 ```mermaid
@@ -29,19 +29,20 @@ flowchart LR
   A[Calon santri / PPDB] --> B{Keputusan penerimaan}
   B -->|Tidak diterima| C[Riwayat calon]
   B -->|Diterima dan registrasi ulang| D[Rekam santri aktif]
-  D --> E[Riwayat status santri]
-  D -. keputusan terbuka .-> F[Penugasan pengabdian]
-  E -->|Kelulusan final| G[Rekam alumni]
+  D --> E[Ajukan perubahan status]
+  E -->|Aturan dan role tenant disetujui| F[Status + riwayat diterapkan]
+  D -. model penugasan belum ada .-> H[Pengabdian layanan]
+  F -->|Lulus| G[Rekam alumni]
 ```
 
 ### Temuan pada kode saat ini
 
 - `Modules\PPDB\Services\PpdbReregistrationService` mengunci calon, memeriksa status yang memenuhi syarat, membuat/mengaitkan santri, dan menyimpan `santri_id` dalam transaksi.
 - `Modules\Kesantrian\Models\Santri` memiliki relasi `statusHistory()` ke `StatusSantri` dan menerapkan tenant scope.
-- Form edit umum `SantriResource` kini menonaktifkan field status. Aksi terpisah menyediakan transisi aktif↔cuti dengan alasan dan durasi cuti; transisi lain tetap memakai alur khusus yang sudah tersedia.
-- `SantriService::create()`, `ubahStatus()`, dan `luluskan()` kini memakai transaksi sendiri. `ubahStatus()` menolak status `lulus`; kelulusan harus melalui `luluskan()` agar status, riwayat, dan catatan alumni tersimpan bersama. `update()` menolak perubahan status agar status tidak berubah tanpa riwayat.
+- Form edit umum `SantriResource` tidak menerima perubahan status. Aksi status, mutasi keluar, dan kelulusan membuat permintaan; status dan riwayat baru diterapkan oleh layanan setelah approval sesuai aturan tenant.
+- `SantriService::create()` membuat status awal dan riwayat bersama. `update()` menolak perubahan status; metode legacy `ubahStatus()`/`luluskan()` kini menolak pemanggilan langsung agar perubahan status memakai `SantriStatusChangeService`.
 - Status awal pada `SantriService::create()` hanya menerima `aktif`, `cuti`, `keluar`, atau `dikeluarkan`. Status `lulus` harus melalui alur kelulusan yang membuat catatan Alumni dalam transaksi yang sama; import juga menolak baris `Alumni` agar tidak tercipta rekam santri tanpa alumni.
-- `Modules\Akademik\Services\KelulusanService::prosesLulus()` sudah membentuk alumni dan memperbarui status secara atomik/idempoten. Alur ini harus tetap menjadi jalan utama kelulusan final.
+- `Modules\Akademik\Services\KelulusanService::prosesLulus()` kini mengajukan approval bagi keputusan akademik final. Setelah disetujui, layanan status membentuk Alumni, riwayat status, dan perubahan status dalam transaksi yang sama.
 - `Modules\Payroll\Models\Khidmah` merujuk `employee_id` dan berada dalam domain payroll pegawai. PWA `/pengabdian` santri membaca data `Kegiatan`/`PresensiKegiatan`; tidak ada entitas penugasan santri atau lifecycle aktif/nonaktif yang disimpan.
 - `SantriImportService` kini mempertahankan nilai `pengabdian` agar validasi menolak pemetaan yang belum memiliki model/status kanonis; nilai itu tidak lagi diterjemahkan menjadi `lulus`.
 
@@ -81,9 +82,9 @@ erDiagram
 ## Kriteria penerimaan MVP
 
 1. PPDB hanya menyerahkan calon santri melalui status registrasi ulang yang eligible; retry harus mengembalikan rekam yang sama. Kode handoff dan tes idempotensi terpilih sudah diverifikasi.
-2. Perubahan status dan riwayat berjalan dalam satu transaksi dan menyimpan pelaku, waktu, serta alasan. Transaksi layanan dasar sudah diterapkan; kebijakan persetujuan/workflow penuh masih menunggu validasi pemilik proses.
+2. Permintaan status tidak mengubah status atau riwayat sebelum disetujui. Aturan approval tenant-scoped harus cocok dengan satu transisi dan hanya role penyetuju terkait yang boleh memutus; bila aturan belum ada, permintaan ditolak. Saat disetujui, status dan riwayat diterapkan bersama dengan pelaku pemohon, tanggal, dan alasan.
 3. Form edit data santri tidak mengubah status secara langsung. Sudah diterapkan; jalur tindakan yang tersedia dan otorisasi server tetap harus diuji untuk semua status.
-4. Kelulusan final membentuk atau mempertahankan satu catatan alumni saat dipanggil ulang. Sudah diverifikasi pada tes lifecycle lokal.
+4. Keputusan kelulusan final menjadi permintaan approval; status, catatan alumni, dan penempatan baru berubah setelah approval. Permintaan yang sama tidak digandakan saat masih menunggu.
 5. Query Santri/Kelas, handoff PPDB, ekspor terpilih, route resource SIS P0 yang terdaftar, beberapa jenis lampiran, dan replay URL signed PPDB lintas tenant sudah diuji pada tenant sintetis. Cakupan tenant/peran tetap terpilih; seluruh kombinasi role belum dibuktikan.
 6. Import tidak menyamakan pengabdian dengan lulus. Sudah diverifikasi oleh tes unit; import yang belum dipetakan tetap ditolak oleh validasi.
 7. Demo hanya memakai data sintetis dan belum dipublikasikan atau dideploy. Batas ini tetap berlaku.
@@ -97,7 +98,7 @@ erDiagram
 
 - [x] Buat santri dan riwayat status awal secara transaksional di `SantriService`.
 - [x] Buat perubahan status dan riwayat dalam satu transaksi; simpan alasan, tanggal, pelaku, dan durasi cuti bila ada.
-- [x] Buat jalur kelulusan legacy atomik dan idempoten; `KelulusanService::prosesLulus()` tetap menjadi alur utama kelulusan akademik.
+- [x] Tutup jalur legacy yang dapat langsung meluluskan; `KelulusanService::prosesLulus()` mengajukan approval untuk keputusan akademik final dan mencegah permintaan ganda saat masih menunggu.
 - [x] Hapus kemampuan mengubah status lewat form edit umum dan sediakan aksi aktif↔cuti yang mencatat riwayat.
 - [x] Verifikasi handoff PPDB→registrasi ulang→santri dan pengulangan/idempotensi pada tes layanan terpilih.
 - [x] Verifikasi query Santri/Kelas, handoff registrasi ulang PPDB, dan ekspor terpilih terhadap kebocoran antar-tenant.
@@ -117,7 +118,10 @@ erDiagram
 - [x] Konfirmasi cakupan master mencakup santri non-mukim; `santri.is_mukim` dan penempatan/okupansi Asrama diperlakukan sebagai fakta terpisah.
 - [x] Konfirmasi karakter pengabdian: masa tugas layanan, umumnya satu tahun, tidak mengikuti pembelajaran akademik, dengan peran seperti pengajar, pengurus, atau pengasuh.
 - [x] Tetapkan kewenangan approval sebagai konfigurasi masing-masing lembaga oleh superadmin lembaga.
-- [ ] Rancang dan implementasikan konfigurasi approval tenant-scoped per transisi, termasuk koreksi/pembatalan; seluruh pemeriksaan harus ditegakkan di server dan gagal tertutup jika aturan belum ditetapkan.
+- [x] Implementasikan konfigurasi approval tenant-scoped per transisi status; pemeriksaan tenant, role, penolakan self-approval, dan kegagalan tertutup saat aturan belum ada dilakukan di server.
+- [x] Tambahkan pembatalan permintaan status yang masih menunggu oleh pemohon atau pengelola approval tenant; status Santri tetap tidak berubah.
+- [ ] Validasi apakah koreksi/pembatalan perubahan yang sudah disetujui memerlukan approval tersendiri dan tetapkan haknya per lembaga; saat ini koreksi status yang telah diterapkan dan pembatalan pasca-persetujuan belum tersedia.
+- [ ] Validasi matriks transisi dan role penyetuju bersama pemilik proses/pilot. Aturan demo masih harus dikonfigurasi di tenant sebelum workflow dapat dipakai.
 - [ ] Rinci model periode/penugasan pengabdian, perpanjangan, akhir masa tugas, tugas/unit, dokumen, dan pilihan status santri setelah masa pengabdian.
 - [ ] Tentukan data minimum, hak akses wali/santri/petugas, retensi, dan format ekspor.
 - [ ] Rencanakan integrasi SIS dengan portal wali, akademik, keuangan, asrama, kegiatan, dan notifikasi hanya pada alur yang telah disepakati.
@@ -310,11 +314,22 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 
 - Santri non-mukim tetap masuk master SIS. Implementasi lokal sudah memiliki penanda `santri.is_mukim`; okupansi berada pada histori/record `PenempatanAsrama`, jadi informasi ini tidak dijadikan status keanggotaan.
 - Pengabdian adalah masa tugas layanan di pondok yang biasanya satu tahun, bukan masa mengikuti pembelajaran akademik. Contoh tugas yang disebut pemilik produk: pengajar, pengurus, dan pengasuh. Karena kolom/status saat ini hanya mengatur `aktif`, `cuti`, `lulus`, `keluar`, dan `dikeluarkan`, pengabdian belum boleh dipaksakan menjadi status akademik atau status utama tersebut sebelum model penugasan dan transisinya dirinci.
-- Superadmin pada tiap lembaga menentukan kewenangan persetujuan status, koreksi, dan pembatalan sesuai aturan pondok. Kode saat ini belum memiliki matriks approval SIS tenant-scoped; perlu ada konfigurasi dan enforcement server per transisi. Perubahan sensitif harus ditolak ketika aturan belum tersedia.
-- Keputusan produk ini menutup pertanyaan discovery tentang cakupan non-mukim dan siapa yang mengatur kewenangan. Detail model masa pengabdian dan implementasi matriks approval tetap menjadi backlog; tidak ada status MVP yang dinaikkan hanya berdasarkan keputusan ini.
+- Superadmin pada tiap lembaga menentukan kewenangan persetujuan status, koreksi, dan pembatalan sesuai aturan pondok. Implementasi approval status per transisi yang dijelaskan pada bagian terbaru sudah tersedia; alur koreksi/pembatalan setelah keputusan diterapkan masih menjadi backlog.
+- Keputusan produk ini menutup pertanyaan discovery tentang cakupan non-mukim dan siapa yang mengatur kewenangan. Model masa pengabdian serta koreksi status yang sudah disetujui masih menunggu rincian; keputusan ini tidak menyatakan seluruh penerimaan MVP sudah lulus.
 
 ## Pembaruan akses langsung record PPDB lintas tenant — 21 Desember 2026
 
 - `PpdbResourceTest::test_direct_calon_santri_edit_route_rejects_another_tenants_record_id` meminta route Edit dengan ID CalonSantri tenant B menggunakan pengelola PPDB tenant A; response menolak request dengan HTTP 404.
 - Suite `PpdbResourceTest` lulus **5 tes / 26 assertion** melalui `scripts/test-local.ps1`, wrapper exit code 0 dan membersihkan role database test.
 - Ini menambah satu bukti route langsung untuk record PPDB. Audit keseluruhan role × tenant tetap belum lengkap; tidak ada data santri nyata atau deploy.
+
+## Implementasi workflow perubahan status santri — 21 Desember 2026 — SIS-02/SIS-04/WFL-01/TEN-01
+
+- Penambahan model permintaan status menyimpan status asal/tujuan, alasan, tanggal, pengusul, dan data kelulusan/mutasi. Permintaan terikat tenant dan memakai mesin approval yang sudah ada; status master dan riwayat tetap sama selama menunggu.
+- Superadmin/pengelola approval tenant dapat mengatur role penyetuju untuk tiap transisi yang valid. Layanan memerlukan aturan aktif yang cocok persis dengan kode transisi; jika tidak ada, permintaan gagal tertutup. Role penyetuju lintas tenant dan pengusul sendiri tidak dapat memutus permintaan.
+- Setelah disetujui, layanan mengunci permintaan dan rekam Santri, memeriksa status asal, lalu menulis perubahan status, riwayat, catatan Alumni bila lulus, dan penutupan penempatan kelas dalam satu transaksi. Status yang sudah berubah menyebabkan permintaan ditolak otomatis.
+- Jalur pengajuan, approval, penolakan, dan pembatalan mengunci Santri → permintaan → record approval dalam urutan yang sama untuk menghindari deadlock saat tindakan serentak.
+- UI Santri memakai aksi permintaan, bukan edit status langsung. Keputusan mutasi keluar menunggu approval; lampiran dan penempatan baru diterapkan pada persetujuan. Pembatalan permintaan yang masih menunggu saat ini dibatasi pada pemohon atau pengelola approval tenant.
+- `KelulusanService::prosesLulus()` kini menjadi pengaju approval untuk keputusan akademik final. Metode layanan legacy langsung yang dapat mengubah status telah ditutup, dan model Santri menolak update status langsung melalui Eloquent.
+- Santri pengabdian belum menjadi status atau model penugasan. Keterangan pemilik produk—umumnya satu tahun, tugas pelayanan seperti pengajar/pengurus/pengasuh, tanpa pembelajaran akademik—sudah dicatat; penempatan tugas, perpanjangan, akhir masa tugas, dan status sesudahnya tetap perlu keputusan.
+- Koreksi atau pembatalan setelah status disetujui belum diimplementasikan. Belum ada validasi matriks role × tenant penuh atau uji visual UI. Bukti tes terarah dan suite akan dicatat di progress log.

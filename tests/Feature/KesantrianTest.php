@@ -370,14 +370,19 @@ class KesantrianTest extends TestCase
 
         $service = new SantriService;
 
-        // Cuti
-        $service->ubahStatus($santri, 'cuti', 'Sakit', 30);
-        $this->assertEquals('cuti', $santri->fresh()->status);
-        $this->assertEquals(1, StatusSantri::where('santri_id', $santri->id)->where('status', 'cuti')->count());
+        try {
+            $service->ubahStatus($santri, 'cuti', 'Sakit', 30);
+            $this->fail('Direct status changes must use the tenant approval workflow.');
+        } catch (\LogicException) {
+            $this->assertEquals('aktif', $santri->fresh()->status);
+        }
 
-        // Reaktivasi
-        $service->reaktivasi($santri);
-        $this->assertEquals('aktif', $santri->fresh()->status);
+        try {
+            $service->reaktivasi($santri);
+            $this->fail('Direct reactivation must use the tenant approval workflow.');
+        } catch (\LogicException) {
+            $this->assertEquals(0, StatusSantri::where('santri_id', $santri->id)->where('status', 'cuti')->count());
+        }
 
         tenancy()->end();
     }
@@ -392,13 +397,13 @@ class KesantrianTest extends TestCase
         ]);
 
         $service = new SantriService;
-        $service->luluskan($santri, '2026', 'Kuliah', 'UIN Bandung');
-
-        $this->assertEquals('lulus', $santri->fresh()->status);
-        $alumni = Alumni::where('santri_id', $santri->id)->first();
-        $this->assertNotNull($alumni);
-        $this->assertEquals('2026', $alumni->tahun_lulus);
-        $this->assertEquals('UIN Bandung', $alumni->sekolah_tujuan);
+        try {
+            $service->luluskan($santri, '2026', 'Kuliah', 'UIN Bandung');
+            $this->fail('Direct graduation must use the tenant approval workflow.');
+        } catch (\LogicException) {
+            $this->assertEquals('aktif', $santri->fresh()->status);
+            $this->assertNull(Alumni::where('santri_id', $santri->id)->first());
+        }
 
         tenancy()->end();
     }
