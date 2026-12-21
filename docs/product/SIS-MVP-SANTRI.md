@@ -126,6 +126,7 @@ erDiagram
 - [ ] Validasi apakah koreksi/pembatalan perubahan yang sudah disetujui memerlukan approval tersendiri dan tetapkan haknya per lembaga; saat ini koreksi status yang telah diterapkan dan pembatalan pasca-persetujuan belum tersedia.
 - [ ] Validasi matriks transisi dan role penyetuju bersama pemilik proses/pilot. Aturan demo masih harus dikonfigurasi di tenant sebelum workflow dapat dipakai.
 - [ ] Validasi aturan persetujuan/koreksi penugasan, pembimbing, perpanjangan, penutupan periode, dokumen, dan kebutuhan perubahan status Santri setelah masa pengabdian.
+- [ ] Tentukan apakah satu Santri boleh memiliki beberapa penugasan aktif dengan periode yang tumpang tindih, serta aturan arsip/retensi lampiran permintaan mutasi yang ditolak atau dibatalkan. Implementasi v1 belum membatasi tumpang tindih dan lampiran yang tidak terhubung ke status final tidak bisa dibuka melalui route tenant, tetapi berkasnya tetap tersimpan.
 - [ ] Tentukan data minimum, hak akses wali/santri/petugas, retensi, dan format ekspor.
 - [ ] Rencanakan integrasi SIS dengan portal wali, akademik, keuangan, asrama, kegiatan, dan notifikasi hanya pada alur yang telah disepakati.
 

@@ -2489,3 +2489,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Uji lintas tenant memperhitungkan bahwa database tenant terpisah dapat memakai angka ID yang sama: route host tenant A menampilkan record A saja pada ID bentrok, tidak menampilkan isi aturan tenant B, dan mengembalikan 404 untuk ID tenant B yang tidak ada pada database A.
 - `ApprovalRuleTenantAccessTest` lulus **2 tes / 13 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. PHP lint dan `git diff --check` lulus.
 - Bukti ini menutup akses konfigurator yang diuji saja; verifikasi lengkap matriks role × tenant, transisi, koreksi/pembatalan setelah keputusan, dan persetujuan workflow/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Audit batas tenant dan kebijakan arsip SIS — SIS-01/SIS-02/TEN-01
+
+- Audit baca-saja pada model/resource penugasan dan workflow status mengonfirmasi query beroperasi dalam konteks tenant aktif; route edit penugasan tenant lain sebelumnya sudah diuji 404. Lampiran mutasi dilayani lewat route tenant yang memerlukan izin SIS dan rekam status yang cocok.
+- Model penugasan v1 tidak melarang periode aktif yang tumpang tindih. Ini memberi keluwesan untuk pola tugas bergilir/bersamaan, tetapi aturan per pondok belum dikonfirmasi; tidak ditambahkan constraint bisnis baru.
+- Saat permintaan mutasi ditolak atau dibatalkan, route tidak membuka lampirannya karena belum ada rekam status final, sementara file yang sudah diunggah tetap tersimpan. Aturan retensi/penghapusan perlu keputusan pemilik produk sebelum perilaku arsip diubah.
+- Dokumen SIS mencatat kedua hal tersebut sebagai keputusan P1. Tidak ada perubahan kode, migrasi, akses data produksi, deploy, DNS, atau demo publik.
