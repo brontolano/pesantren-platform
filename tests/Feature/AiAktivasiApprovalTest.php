@@ -83,6 +83,7 @@ class AiAktivasiApprovalTest extends TestCase
     private function siapkanTenant(string $prefix): Tenant
     {
         $tenant = $this->createRuntimeTenant($prefix, 'Pesantren '.$prefix);
+        $tenant->domains()->update(['domain' => $tenant->id.'.pesantren.online']);
         tenancy()->initialize($tenant);
 
         $this->seedTenantRow($tenant);
@@ -133,10 +134,10 @@ class AiAktivasiApprovalTest extends TestCase
             ->firstOrFail();
     }
 
-    /** Tautan signed dengan host domain tenant (konteks CLI test). */
+    /** Tautan signed dengan subdomain tenant yang dikelola platform. */
     private function tautanSigned(Tenant $tenant, AiApproval $approval, int $menit = 60): string
     {
-        URL::forceRootUrl('http://'.$tenant->id.'.localhost');
+        URL::forceRootUrl('http://'.$tenant->id.'.pesantren.online');
 
         $url = URL::temporarySignedRoute(
             'ai.ringkasan.signed',
@@ -258,7 +259,7 @@ class AiAktivasiApprovalTest extends TestCase
         $tenant = $this->siapkanTenant('aiakt');
         $approval = $this->ajukanSensitif($this->admin());
 
-        $polos = 'http://'.$tenant->id.'.localhost/ai/ringkasan-kebijakan/'.$approval->getKey();
+        $polos = 'http://'.$tenant->id.'.pesantren.online/ai/ringkasan-kebijakan/'.$approval->getKey();
 
         $this->get($polos)->assertForbidden();
     }

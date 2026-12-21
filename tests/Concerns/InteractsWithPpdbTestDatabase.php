@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
 
 trait InteractsWithPpdbTestDatabase
 {
@@ -20,6 +21,9 @@ trait InteractsWithPpdbTestDatabase
     protected function truncatePpdbTables(array $tables): void
     {
         $this->configurePpdbTestingDatabase();
+        if (! $this->allTablesExist($tables)) {
+            $this->ensurePpdbTestingSchemaReady($tables);
+        }
         DB::disconnect('pgsql');
         DB::purge('pgsql');
         DB::reconnect('pgsql');
@@ -88,6 +92,13 @@ trait InteractsWithPpdbTestDatabase
 
     protected function createTestTenant(string $id, string $name, ?string $domain = null): Tenant
     {
+        // Fixture ini hanya menyemai tabel pusat. Uji database tenant fisik
+        // memakai createProvisionedTenant atau createRuntimeTenant.
+        Config::set('tenancy.bootstrappers', array_values(array_filter(
+            (array) Config::get('tenancy.bootstrappers', []),
+            static fn (string $bootstrapper): bool => $bootstrapper !== DatabaseTenancyBootstrapper::class,
+        )));
+
         $timestamp = CarbonImmutable::now();
 
         DB::table('tenants')->insert([
@@ -103,6 +114,7 @@ trait InteractsWithPpdbTestDatabase
             DB::table('domains')->insert([
                 'domain' => $domain,
                 'tenant_id' => $id,
+                'verified_at' => $timestamp,
                 'created_at' => $timestamp,
                 'updated_at' => $timestamp,
             ]);
@@ -123,6 +135,7 @@ trait InteractsWithPpdbTestDatabase
 
         $tenant->domains()->create([
             'domain' => $domain ?? "{$id}.localhost",
+            'verified_at' => $domain === null ? now() : null,
         ]);
 
         return $tenant;
@@ -186,7 +199,7 @@ trait InteractsWithPpdbTestDatabase
 
         $tenant = Tenant::withoutGlobalScopes()->find($id);
         if ($tenant === null) {
-            $tenant = new Tenant();
+            $tenant = new Tenant;
             $tenant->id = $id;
         }
 

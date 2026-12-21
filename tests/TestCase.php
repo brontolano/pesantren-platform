@@ -4,9 +4,13 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Modules\AI\Services\Gateway\CentralCache;
+use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
 use Stancl\Tenancy\Events\TenancyEnded;
+use Stancl\Tenancy\Events\TenantCreated;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -20,6 +24,18 @@ abstract class TestCase extends BaseTestCase
 
         $this->configureTestingDatabaseEndpoint();
         parent::setUp();
+
+        // RefreshDatabase dan DatabaseTransactions membungkus tabel pusat
+        // dalam transaksi. PostgreSQL tidak mengizinkan CREATE DATABASE di
+        // dalamnya. Tes yang membutuhkan database tenant fisik memakai fixture
+        // provisioned tanpa transaksi pusat.
+        if (DB::connection('pgsql')->transactionLevel() > 0) {
+            Event::forget(TenantCreated::class);
+            Config::set('tenancy.bootstrappers', array_values(array_filter(
+                (array) Config::get('tenancy.bootstrappers', []),
+                static fn (string $bootstrapper): bool => $bootstrapper !== DatabaseTenancyBootstrapper::class,
+            )));
+        }
 
         $isAiFeatureTest = str_starts_with(class_basename(static::class), 'Ai');
 
@@ -122,7 +138,7 @@ abstract class TestCase extends BaseTestCase
         // `csrf_token()` belum tentu memiliki session aktif sebelum request
         // pertama pada HTTP test. Buat token fixture eksplisit lalu pasang pada
         // session dan header yang sama.
-        $token = \Illuminate\Support\Str::random(40);
+        $token = Str::random(40);
 
         return $this
             ->withSession(['_token' => $token])
