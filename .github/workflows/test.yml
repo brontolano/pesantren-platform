@@ -13,7 +13,39 @@ concurrency:
 
 jobs:
   test:
+    name: test (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: unit
+            suite: Unit
+            shard: 0
+          - name: feature-0
+            suite: Feature
+            shard: 0
+          - name: feature-1
+            suite: Feature
+            shard: 1
+          - name: feature-2
+            suite: Feature
+            shard: 2
+          - name: feature-3
+            suite: Feature
+            shard: 3
+          - name: feature-4
+            suite: Feature
+            shard: 4
+          - name: feature-5
+            suite: Feature
+            shard: 5
+          - name: feature-6
+            suite: Feature
+            shard: 6
+          - name: feature-7
+            suite: Feature
+            shard: 7
 
     services:
       postgres:
@@ -25,7 +57,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --shm-size=256m
+          --shm-size=1g
           --health-cmd="pg_isready -U postgres"
           --health-interval=10s
           --health-timeout=5s
@@ -62,6 +94,8 @@ jobs:
 
       - name: Run tests
         env:
+          TEST_SUITE: ${{ matrix.suite }}
+          TEST_SHARD: ${{ matrix.shard }}
           APP_ENV: testing
           DB_CONNECTION: pgsql
           DB_HOST: 127.0.0.1
@@ -74,4 +108,19 @@ jobs:
           SESSION_DRIVER: array
           QUEUE_CONNECTION: sync
           REDIS_HOST: 127.0.0.1
-        run: php -d memory_limit=3G vendor/bin/phpunit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$TEST_SUITE" == Unit ]]; then
+            php -d memory_limit=3G vendor/bin/phpunit --testsuite Unit
+            exit
+          fi
+          mapfile -d '' test_files < <(find tests/Feature -type f -name '*Test.php' -print0 | sort -z)
+          selected=()
+          for ((index = 0; index < ${#test_files[@]}; index++)); do
+            if (( index % 8 == TEST_SHARD )); then
+              selected+=("${test_files[index]}")
+            fi
+          done
+          printf 'Running %s feature files in shard %s\n' "${#selected[@]}" "$TEST_SHARD"
+          php -d memory_limit=3G vendor/bin/phpunit "${selected[@]}"

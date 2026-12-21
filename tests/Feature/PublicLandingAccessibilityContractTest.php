@@ -26,8 +26,13 @@ class PublicLandingAccessibilityContractTest extends TestCase
         $dashboard = (string) file_get_contents(base_path('resources/js/Pages/Platform/Dashboard.vue'));
 
         $this->assertStringContainsString('class="skip-link" href="#konten"', $landing);
-        $this->assertStringContainsString("@include('partials.public-header')", $landing);
-        $this->assertStringNotContainsString("@include('partials.central-chat')", $landing);
+        $this->assertStringContainsString("@include('partials.public-header', ['renderCentralChat' => false])", $landing);
+        $this->assertSame(1, substr_count($landing, "@include('partials.central-chat')"));
+        $this->assertLessThan(
+            strpos($landing, "@include('partials.central-chat')"),
+            strpos($landing, '</main>'),
+            'The chat widget must follow the main content in keyboard and reading order.',
+        );
         $this->assertStringContainsString('<main id="konten"', $landing);
         $this->assertStringContainsString('tabindex="-1"', $landing);
         $this->assertStringContainsString('Bertumbuh sesuai kesiapan', $landing);
@@ -142,8 +147,8 @@ class PublicLandingAccessibilityContractTest extends TestCase
         $this->assertStringNotContainsString('Dalam pengembangan', $platform);
         $this->assertStringContainsString('rel="canonical"', $platform);
         $this->assertStringContainsString('property="og:type"', $platform);
-        $this->assertStringContainsString('Website pusat + Panel Admin Pusat', $dashboard);
-        $this->assertStringContainsString('Demo publik ditunda', $dashboard);
+        $this->assertStringContainsString('Website pusat &amp; Panel Admin Pusat', $dashboard);
+        $this->assertStringContainsString('demo publik ditunda', $dashboard);
         $this->assertStringContainsString('/platform/katalog-modul', $dashboard);
 
         $this->assertStringContainsString('class="skip-link" href="#main"', $module);

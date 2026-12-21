@@ -8,12 +8,13 @@ use App\Models\User;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
+use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
 class AuditLogTest extends TestCase
 {
-    use DatabaseTransactions;
+    use InteractsWithPpdbTestDatabase;
 
     private Tenant $tenantA;
 
@@ -27,8 +28,20 @@ class AuditLogTest extends TestCase
     {
         parent::setUp();
 
-        $this->tenantA = Tenant::create(['id' => 'tenant-a', 'name' => 'Tenant A', 'is_active' => true]);
-        $this->tenantB = Tenant::create(['id' => 'tenant-b', 'name' => 'Tenant B', 'is_active' => true]);
+        // Kedua tenant berbagi tabel agar TenantScope benar-benar diuji
+        // terhadap log tenant lain pada koneksi yang sama.
+        config([
+            'tenancy.bootstrappers' => array_values(array_filter(
+                config('tenancy.bootstrappers', []),
+                static fn (string $bootstrapper): bool => $bootstrapper !== DatabaseTenancyBootstrapper::class,
+            )),
+        ]);
+
+        $this->ensurePpdbTestingSchemaReady(['tenants', 'users', 'audit_logs']);
+        $this->truncatePpdbTables(['audit_logs', 'users', 'tenants']);
+
+        $this->tenantA = $this->createTestTenant('tenant-a', 'Tenant A');
+        $this->tenantB = $this->createTestTenant('tenant-b', 'Tenant B');
 
         $this->userA = User::withoutGlobalScopes()->create([
             'name' => 'User A',
