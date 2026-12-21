@@ -3,14 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\Tenant;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Kesantrian\Models\Kelas;
 use Modules\Kesantrian\Models\Santri;
+use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
 class SantriImportCommandTest extends TestCase
 {
-    use RefreshDatabase;
+    use InteractsWithPpdbTestDatabase;
 
     private Tenant $tenant;
 
@@ -18,15 +18,32 @@ class SantriImportCommandTest extends TestCase
     {
         parent::setUp();
 
-        $this->tenant = Tenant::create([
-            'id' => 'asy-syifaa',
-            'name' => 'Asy-Syifaa',
-            'is_active' => true,
+        // Import berjalan dengan koneksi tenant yang dipetakan ke database uji
+        // bersama. Jangan membuat database fisik saat RefreshDatabase membuka
+        // transaksi PostgreSQL.
+        config([
+            'tenancy.bootstrappers' => array_values(array_filter(
+                config('tenancy.bootstrappers', []),
+                static fn (string $bootstrapper): bool => $bootstrapper
+                    !== \Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+            )),
         ]);
 
-        $this->tenant->domains()->create([
-            'domain' => 'asy-syifaa',
+        $this->ensurePpdbTestingSchemaReady([
+            'tenants', 'domains', 'santri', 'kelas', 'status_santri',
         ]);
+        $this->truncatePpdbTables(['status_santri', 'santri', 'kelas', 'domains', 'tenants']);
+
+        $this->tenant = $this->createTestTenant('asy-syifaa', 'Asy-Syifaa', 'asy-syifaa');
+    }
+
+    protected function tearDown(): void
+    {
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        parent::tearDown();
     }
 
     public function test_can_import_santri_from_csv_and_auto_create_kelas(): void
@@ -115,6 +132,7 @@ class SantriImportCommandTest extends TestCase
             ['Aktif', '2024', '1', '1-A', '24250084', 'Fadly Raihan Sabil', '40808', 'Laki-Laki', 'Adang Suhendar', 'Ratmi', '082214290545'],
             ['Pengabdian', '2022', '2', '2-B', '22230052', 'Mochamad Khoirul Azmi', '07/10/2001', 'Laki-Laki', 'Ayah', 'Ibu', '081234567890'],
             ['Tendik', '2020', '3', '3-C', '20210001', 'Staff Lama', '2010-01-02', 'Perempuan', 'Ayah 2', 'Ibu 2', '089999999999'],
+            ['Alumni', '2018', '4', '4-D', 'ALUMNI-IMPORT-UNSUPPORTED', 'Alumni Sintetis', '2010-01-02', 'Laki-Laki', 'Ayah 3', 'Ibu 3', '081111111111'],
         ]);
 
         $this->artisan('santri:import', [
@@ -135,6 +153,11 @@ class SantriImportCommandTest extends TestCase
         $this->assertDatabaseMissing('santri', [
             'tenant_id' => 'asy-syifaa',
             'nis' => '22230052',
+        ]);
+
+        $this->assertDatabaseMissing('santri', [
+            'tenant_id' => 'asy-syifaa',
+            'nis' => 'ALUMNI-IMPORT-UNSUPPORTED',
         ]);
 
         $this->assertDatabaseHas('santri', [

@@ -177,7 +177,7 @@ class SantriImportService
                         'nama' => ['required', 'string', 'max:255'],
                         'tanggal_lahir' => ['required', 'date'],
                         'jenis_kelamin' => ['required', 'in:L,P'],
-                        'status' => ['nullable', 'in:aktif,cuti,lulus,keluar,dikeluarkan'],
+                        'status' => ['nullable', 'in:aktif,cuti,keluar,dikeluarkan'],
                         'tahun_angkatan' => ['nullable', 'string', 'max:9'],
                         'email_wali' => ['nullable', 'email', 'max:255'],
                     ], [
@@ -190,7 +190,7 @@ class SantriImportService
                         'tanggal_lahir.date' => 'Kolom "tanggal_lahir" bukan tanggal yang valid (format: YYYY-MM-DD).',
                         'jenis_kelamin.required' => 'Kolom "jenis_kelamin" wajib diisi (L atau P).',
                         'jenis_kelamin.in' => 'Kolom "jenis_kelamin" harus L atau P.',
-                        'status.in' => 'Kolom "status" tidak dikenal (aktif/cuti/lulus/keluar/dikeluarkan).',
+                        'status.in' => 'Kolom "status" tidak dikenal atau memerlukan alur kelulusan resmi (aktif/cuti/keluar/dikeluarkan).',
                         'email_wali.email' => 'Kolom "email_wali" bukan email yang valid.',
                     ]);
 

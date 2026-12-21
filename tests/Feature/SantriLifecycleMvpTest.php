@@ -92,6 +92,30 @@ class SantriLifecycleMvpTest extends TestCase
         $this->assertSame(['aktif'], $santri->statusHistory()->orderBy('id')->pluck('status')->all());
     }
 
+    public function test_create_cannot_set_lulus_without_alumni_lifecycle(): void
+    {
+        try {
+            app(SantriService::class)->create([
+                'tenant_id' => $this->tenant->getKey(),
+                'nis' => 'SIS-NO-ORPHAN-ALUMNI-CREATE',
+                'nama' => 'Santri Uji Alumni Create',
+                'tanggal_lahir' => '2012-01-01',
+                'jenis_kelamin' => 'L',
+                'status' => 'lulus',
+            ]);
+            $this->fail('Santri berstatus lulus harus melewati alur yang membuat record alumni.');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertSame(
+                'Status awal tidak valid; kelulusan harus melalui alur luluskan agar record alumni dibuat.',
+                $exception->getMessage(),
+            );
+        }
+
+        $this->assertDatabaseCount('santri', 0);
+        $this->assertDatabaseCount('status_santri', 0);
+        $this->assertDatabaseCount('alumni', 0);
+    }
+
     public function test_generic_status_change_cannot_mark_santri_graduated_without_alumni_record(): void
     {
         $santri = app(SantriService::class)->create([

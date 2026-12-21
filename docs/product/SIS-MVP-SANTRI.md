@@ -40,6 +40,7 @@ flowchart LR
 - `Modules\Kesantrian\Models\Santri` memiliki relasi `statusHistory()` ke `StatusSantri` dan menerapkan tenant scope.
 - Form edit umum `SantriResource` kini menonaktifkan field status. Aksi terpisah menyediakan transisi aktif↔cuti dengan alasan dan durasi cuti; transisi lain tetap memakai alur khusus yang sudah tersedia.
 - `SantriService::create()`, `ubahStatus()`, dan `luluskan()` kini memakai transaksi sendiri. `ubahStatus()` menolak status `lulus`; kelulusan harus melalui `luluskan()` agar status, riwayat, dan catatan alumni tersimpan bersama. `update()` menolak perubahan status agar status tidak berubah tanpa riwayat.
+- Status awal pada `SantriService::create()` hanya menerima `aktif`, `cuti`, `keluar`, atau `dikeluarkan`. Status `lulus` harus melalui alur kelulusan yang membuat catatan Alumni dalam transaksi yang sama; import juga menolak baris `Alumni` agar tidak tercipta rekam santri tanpa alumni.
 - `Modules\Akademik\Services\KelulusanService::prosesLulus()` sudah membentuk alumni dan memperbarui status secara atomik/idempoten. Alur ini harus tetap menjadi jalan utama kelulusan final.
 - `Modules\Payroll\Models\Khidmah` merujuk `employee_id` dan berada dalam domain payroll pegawai. PWA `/pengabdian` santri membaca data `Kegiatan`/`PresensiKegiatan`; tidak ada entitas penugasan santri atau lifecycle aktif/nonaktif yang disimpan.
 - `SantriImportService` kini mempertahankan nilai `pengabdian` agar validasi menolak pemetaan yang belum memiliki model/status kanonis; nilai itu tidak lagi diterjemahkan menjadi `lulus`.
@@ -106,6 +107,7 @@ erDiagram
 - [x] Uji akses langsung halaman/resource SIS P0 yang aktif: Calon Santri, Dokumen, Tagihan, Gelombang, Hasil Ujian, Paket Soal, Attempt, Laporan PPDB, Santri, Kelas, Penempatan Kelas, dan Alumni.
 - [x] Uji isolasi tenant pada dokumen/bukti PPDB, replay URL signed PPDB dari tenant lain, foto dengan path sama, serta enrollment, handwriting, mutasi, dokumen, dan bukti disiplin yang dilayani `/_tenant-storage`; uji akses tanpa record/izin tetap ditolak.
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
+- [x] Tolak status awal `lulus` pada pembuatan santri generik dan tolak import `Alumni`; kelulusan hanya lewat jalur yang mencatat Alumni secara atomik.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
 
 ### P1 — setelah keputusan pemilik produk
@@ -277,3 +279,10 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `PpdbFileSecurityTest::test_signed_doc_valid_tenant_a_tidak_dapat_dipakai_di_tenant_b` membuat URL signed sah pada host tenant A, membuktikan unduhan pada host A berhasil, lalu mengubah host menjadi tenant B dan memastikan server menolak request dengan HTTP 403.
 - Tes terarah lulus **1 tes / 2 assertion** melalui `scripts/test-local.ps1`; wrapper berakhir dengan exit code 0 dan membersihkan database uji. Bukti ini menutup pemeriksaan replay signed URL yang sebelumnya terbuka; matriks seluruh role × tenant tetap belum lengkap.
 - Tidak memakai data santri nyata dan tidak melakukan deploy, perubahan DNS, atau pembukaan demo publik.
+
+## Pembaruan integritas status awal dan import Alumni — 21 Desember 2026
+
+- Audit menemukan jalur `SantriService::create()` dapat menerima `status=lulus` tanpa menjalankan proses pembentukan Alumni. Sekarang layanan menolak status awal di luar `aktif`, `cuti`, `keluar`, dan `dikeluarkan`; kelulusan tetap harus melalui alur resmi yang mengikat status, riwayat, dan Alumni secara atomik.
+- `SantriImportService` tidak lagi menerima `lulus`. Nilai legacy `Alumni` yang dinormalisasi menjadi `lulus` sekarang masuk laporan validasi gagal dan tidak membuat rekam Santri tanpa Alumni.
+- Tes regresi lifecycle dan import lulus **2 tes / 10 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. Fixture import juga dipindah dari `RefreshDatabase` ke database tenant uji bersama supaya tidak mencoba `CREATE DATABASE` di dalam transaksi PostgreSQL.
+- Perubahan ini memperkuat SIS-04. Audit seluruh kombinasi role × tenant, validasi persetujuan oleh pemilik proses/pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

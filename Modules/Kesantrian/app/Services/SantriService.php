@@ -17,6 +17,10 @@ class SantriService
     {
         return DB::transaction(function () use ($data, $createdBy): Santri {
             $status = $data['status'] ?? 'aktif';
+            if (! in_array($status, ['aktif', 'cuti', 'keluar', 'dikeluarkan'], true)) {
+                throw new \InvalidArgumentException('Status awal tidak valid; kelulusan harus melalui alur luluskan agar record alumni dibuat.');
+            }
+
             $santri = Santri::create($data);
 
             StatusSantri::create([

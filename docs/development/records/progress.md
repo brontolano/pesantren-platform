@@ -2396,3 +2396,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Menambahkan tes URL signed PPDB yang benar-benar valid pada tenant A: unduhan berhasil di host A dan berubah menjadi HTTP 403 setelah host diganti ke tenant B.
 - Tes terarah `PpdbFileSecurityTest::test_signed_doc_valid_tenant_a_tidak_dapat_dipakai_di_tenant_b` lulus **1 tes / 2 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan menghapus database uji. PHP lint serta `git diff --check` lulus.
 - Bukti ini menutup pemeriksaan replay signed URL yang sebelumnya terbuka. Audit seluruh kombinasi role × tenant, validasi workflow/pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Integritas status awal dan import Alumni — SIS-04
+
+- `SantriService::create()` kini menolak `status=lulus` agar pembuatan rekam generik tidak melewati alur yang membentuk Alumni. Status awal yang diterima: `aktif`, `cuti`, `keluar`, dan `dikeluarkan`.
+- Import menolak `lulus` termasuk nilai legacy `Alumni`; baris tersebut dilaporkan gagal validasi dan tidak menghasilkan Santri tanpa catatan Alumni. `pengabdian` tetap tidak dipetakan menjadi `lulus`.
+- Tes regresi lifecycle/import lulus **2 tes / 10 assertion**, wrapper `scripts/test-local.ps1` exit code 0. Fixture `SantriImportCommandTest` dipindah ke database uji tenant bersama karena fixture `RefreshDatabase` sebelumnya bentrok dengan `CREATE DATABASE` PostgreSQL.
+- `php -l` dan `git diff --check` lulus. Seluruh kombinasi role × tenant, validasi transisi/persetujuan oleh pemilik proses/pilot, dan keputusan model pengabdian masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
