@@ -351,3 +351,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Semua query dibatasi tenant. Simpanan mensyaratkan tenant aktif dan Santri dalam tenant aktif; pengguna dengan `view_santri` dapat melihat, sedangkan `manage_santri` dapat membuat/mengubah. UI tidak menyediakan hard delete.
 - `PenugasanPengabdianSantriTest` penuh lulus **5 tes / 32 assertion**, mencakup beberapa periode rotasi, tanggal invalid, batas tenant, izin lihat/kelola, render route, submit form create/edit melalui Livewire, dan larangan hard delete.
 - Kebijakan approval/perubahan, pembimbing, penutupan/perpanjangan penugasan, pemetaan jabatan/qism lama, dan pilihan status setelah pengabdian masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## Regresi lintas alur PPDB dan SIS — 21 Desember 2026
+
+- Suite gabungan `PpdbReregistrationServiceTest`, `SantriLifecycleMvpTest`, dan `SantriExportAccessTest` lulus **20 tes / 95 assertion** melalui `scripts/test-local.ps1`.
+- Cakupan yang diuji meliputi handoff PPDB→Santri, approval dan transaksi status/alumni, serta ekspor dan isolasi tenant. Ini bukan validasi seluruh matriks role × tenant atau persetujuan workflow/pilot.
+- Tes memakai data sintetis dan database test khusus; tidak ada deploy, DNS, demo publik, atau data santri nyata.

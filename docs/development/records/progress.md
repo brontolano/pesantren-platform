@@ -2469,3 +2469,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PenugasanPengabdianSantriTest` penuh lulus **5 tes / 32 assertion** dalam 169 detik. Selain rotasi beberapa periode, validasi tanggal, batas tenant, izin dan larangan hard delete, pengujian membuat serta mengubah penugasan melalui formulir Livewire. Fixture menginisialisasi kembali tenant setelah helper request HTTP mengakhiri tenancy.
 - `php -l` seluruh model/resource/page/migration/test baru dan `git diff --check` lulus. Runner lokal memakai database PostgreSQL khusus test dan membersihkan database/role melalui wrapper.
 - Tidak ada deploy/DNS/demo publik/data santri nyata. Status utama, approval dan koreksi penugasan, pembimbing, perpanjangan/penutupan, serta pemetaan dari `PengurusSantri` lama masih perlu kebijakan per lembaga/pilot.
+
+## 2026-12-21 — Regresi silang PPDB → SIS → status/alumni — SIS-02/SIS-03/SIS-04/TEN-01
+
+- `PpdbReregistrationServiceTest`, `SantriLifecycleMvpTest`, dan `SantriExportAccessTest` dijalankan bersama melalui `scripts/test-local.ps1`; semuanya lulus **20 tes / 95 assertion** dalam 854 detik.
+- Verifikasi ini mencakup idempotensi handoff PPDB→Santri, alur status/approval dan kelulusan/alumni, serta ekspor dengan batas tenant. Seluruh data/tenant sintetis; wrapper membersihkan basis data dan role test.
+- Hasil ini tidak membuktikan seluruh resource/lampiran atau setiap kombinasi role × tenant; validasi oleh pemilik proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
