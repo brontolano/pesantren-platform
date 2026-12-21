@@ -85,47 +85,54 @@ function selectSection(section) {
         :handoff-count="chat.handoff_count ?? 0"
     >
         <div class="platform-content">
-                <section class="platform-page-heading">
-                    <div>
-                        <p class="platform-eyebrow">Ringkasan hari ini · ruang kendali pusat</p>
-                        <h1>Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
-                        <p>Pantau kondisi mitra dan lanjutkan pekerjaan paling penting hari ini.</p>
-                    </div>
-                    <div class="platform-heading-meta">
-                        <span class="platform-live-dot"></span>
-                        <span>Diperbarui {{ checkedAt }}</span>
-                    </div>
-                </section>
-
-                <section class="platform-scope-strip" aria-label="Tahap aktif">
-                    <PlatformIcon name="layers" />
-                    <span><strong>Tahap aktif:</strong> Website pusat &amp; Panel Admin Pusat — demo publik ditunda.</span>
-                    <Link class="platform-scope-strip-link" href="/platform/katalog-modul" prefetch="hover">Katalog modul <PlatformIcon name="arrow" /></Link>
-                </section>
-
                 <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
                     <span class="platform-alert-mark">!</span>
                     <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
                         <Link href="/platform/log-gangguan" prefetch="hover">Buka log gangguan <PlatformIcon name="arrow" /></Link>
                 </section>
 
-                <section class="platform-stats-grid" aria-label="Ringkasan utama">
-                    <Link href="/platform/tenants" class="platform-stat-card platform-stat-card--green" prefetch="hover">
-                        <span class="platform-stat-icon"><PlatformIcon name="users" /></span><span class="platform-stat-label">Mitra aktif</span>
-                        <strong>{{ tenants.enabled ?? '—' }}</strong><small>{{ tenants.total ?? '—' }} total terdaftar</small>
-                    </Link>
-                    <Link href="/platform/platform-institution-leads" class="platform-stat-card platform-stat-card--cream" prefetch="hover">
-                        <span class="platform-stat-icon"><PlatformIcon name="clipboard" /></span><span class="platform-stat-label">Pendaftaran baru</span>
-                        <strong>{{ registration.new ?? '—' }}</strong><small>{{ registration.processing ?? 0 }} sedang diproses</small>
-                    </Link>
-                    <Link href="/platform/platform-visit-schedules" class="platform-stat-card platform-stat-card--blue" prefetch="hover">
-                        <span class="platform-stat-icon"><PlatformIcon name="calendar" /></span><span class="platform-stat-label">Pendampingan</span>
-                        <strong>{{ mentoring.scheduled ?? '—' }}</strong><small>{{ mentoring.waiting_contact ?? 0 }} menunggu dihubungi</small>
-                    </Link>
-                    <Link href="/platform/central-chat-conversations" class="platform-stat-card platform-stat-card--orange" prefetch="hover">
-                        <span class="platform-stat-icon"><PlatformIcon name="chat" /></span><span class="platform-stat-label">Antrean petugas</span>
-                        <strong>{{ chat.handoff_count ?? 0 }}</strong><small>percakapan menunggu respons</small>
-                    </Link>
+                <div class="platform-dashboard-overview">
+                    <section class="platform-page-heading">
+                        <div>
+                            <p class="platform-eyebrow">Ruang kendali pusat</p>
+                            <h1>Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
+                            <p>Pantau kondisi mitra dan lanjutkan pekerjaan paling penting hari ini.</p>
+                        </div>
+                        <div class="platform-welcome-detail">
+                            <span class="platform-welcome-count">{{ totalAttention }}</span>
+                            <span><strong>Peringatan &amp; insiden</strong><small>yang tercatat saat ini</small></span>
+                            <Link href="/platform/log-gangguan" prefetch="hover" aria-label="Buka log gangguan">Buka log</Link>
+                        </div>
+                        <div class="platform-heading-meta">
+                            <span class="platform-live-dot"></span>
+                            <span>Diperbarui {{ checkedAt }}</span>
+                        </div>
+                    </section>
+
+                    <section class="platform-stats-grid" aria-label="Ringkasan utama">
+                        <Link href="/platform/tenants" class="platform-stat-card platform-stat-card--green" prefetch="hover">
+                            <span class="platform-stat-icon"><PlatformIcon name="users" /></span><span class="platform-stat-label">Mitra aktif</span>
+                            <strong>{{ tenants.enabled ?? '—' }}</strong><small>{{ tenants.total ?? '—' }} total terdaftar</small>
+                        </Link>
+                        <Link href="/platform/platform-institution-leads" class="platform-stat-card platform-stat-card--cream" prefetch="hover">
+                            <span class="platform-stat-icon"><PlatformIcon name="clipboard" /></span><span class="platform-stat-label">Pendaftaran baru</span>
+                            <strong>{{ registration.new ?? '—' }}</strong><small>{{ registration.processing ?? 0 }} sedang diproses</small>
+                        </Link>
+                        <Link href="/platform/platform-visit-schedules" class="platform-stat-card platform-stat-card--blue" prefetch="hover">
+                            <span class="platform-stat-icon"><PlatformIcon name="calendar" /></span><span class="platform-stat-label">Pendampingan</span>
+                            <strong>{{ mentoring.scheduled ?? '—' }}</strong><small>{{ mentoring.waiting_contact ?? 0 }} menunggu dihubungi</small>
+                        </Link>
+                        <Link href="/platform/central-chat-conversations" class="platform-stat-card platform-stat-card--orange" prefetch="hover">
+                            <span class="platform-stat-icon"><PlatformIcon name="chat" /></span><span class="platform-stat-label">Antrean petugas</span>
+                            <strong>{{ chat.handoff_count ?? 0 }}</strong><small>percakapan menunggu respons</small>
+                        </Link>
+                    </section>
+                </div>
+
+                <section class="platform-scope-strip" aria-label="Tahap aktif">
+                    <PlatformIcon name="layers" />
+                    <span><strong>Tahap aktif:</strong> Website pusat &amp; Panel Admin Pusat — demo publik ditunda.</span>
+                    <Link class="platform-scope-strip-link" href="/platform/katalog-modul" prefetch="hover">Katalog modul <PlatformIcon name="arrow" /></Link>
                 </section>
 
                 <section class="platform-content-grid">

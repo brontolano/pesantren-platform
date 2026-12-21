@@ -45,15 +45,15 @@ class PanelTheme
      */
     public const THEMES = [
         'bawaan' => [
-            'label' => 'Tema 01 — Ruang Kendali Pesantren.online',
-            'desc' => 'Ruang kerja operasional dengan hierarki jelas, antrean kerja yang mudah dipindai, dan identitas Pesantren.online.',
+            'label' => 'Bawaan — Ruang Kerja Pesantren.online',
+            'desc' => 'Ruang kerja ringkas dengan navigasi gelap, permukaan terang, dan status operasional yang mudah dipindai.',
             'topNav' => false,
             'bodyClass' => null,
             'category' => 'sidebar',
             'icon' => 'heroicon-o-rectangle-group',
             'thumbnail' => '/images/theme-thumbnails/bawaan.svg',
             'recommended_roles' => ['admin_pesantren', 'tu', 'operator_divisi'],
-            'features' => ['Hirarki kerja yang jelas', 'Navigasi mudah dipindai', 'Nyaman di layar kecil', 'Fondasi untuk tema berikutnya'],
+            'features' => ['Sidebar gelap yang jelas', 'Kartu dan tabel ringkas', 'Nyaman di layar kecil', 'Warna khas Pesantren.online'],
             'efficiency' => 'normal',
             'typography' => 'Plus Jakarta Sans',
         ],

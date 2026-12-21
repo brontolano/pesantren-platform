@@ -512,7 +512,7 @@ onBeforeUnmount(() => {
         >
             <div class="platform-brand">
                 <a href="/" aria-label="pesantren.online beranda">
-                    <img src="/assets/brand/pesantren-online-logo-primary.png" alt="pesantren.online" />
+                    <img src="/assets/brand/pesantren-online-logo-reverse.png" alt="pesantren.online" />
                     <span class="platform-brand-mark" aria-hidden="true">P</span>
                 </a>
                 <button ref="mobileCloseButton" class="platform-sidebar-close" type="button" aria-label="Tutup navigasi" @click="closeMobileNav">
@@ -599,25 +599,25 @@ onBeforeUnmount(() => {
                 <button ref="mobileMenuButton" class="platform-menu-button" type="button" aria-label="Buka navigasi" aria-controls="platform-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNav">
                     <PlatformIcon name="menu" />
                 </button>
+                <button
+                    ref="commandTrigger"
+                    class="platform-command-trigger"
+                    type="button"
+                    aria-label="Buka pencarian dan perintah"
+                    aria-haspopup="dialog"
+                    :aria-controls="commandOpen ? 'platform-command-dialog' : undefined"
+                    :aria-expanded="commandOpen"
+                    aria-keyshortcuts="Control+K Meta+K"
+                    @click="openCommandPalette"
+                >
+                    <PlatformIcon name="search" />
+                    <span>Cari halaman atau perintah</span>
+                    <kbd>{{ commandShortcut }}</kbd>
+                </button>
                 <div class="platform-breadcrumb"><span>{{ breadcrumbGroup }}</span><b>/</b><strong>{{ breadcrumbPage }}</strong></div>
                 <div class="platform-topbar-actions">
                     <span class="platform-topbar-context">Pusat</span>
                     <span class="platform-environment-badge"><span class="platform-sr-only">Lingkungan server: </span>{{ platformEnvironment }}</span>
-                    <button
-                        ref="commandTrigger"
-                        class="platform-command-trigger"
-                        type="button"
-                        aria-label="Buka pencarian dan perintah"
-                        aria-haspopup="dialog"
-                        :aria-controls="commandOpen ? 'platform-command-dialog' : undefined"
-                        :aria-expanded="commandOpen"
-                        aria-keyshortcuts="Control+K Meta+K"
-                        @click="openCommandPalette"
-                    >
-                        <PlatformIcon name="search" />
-                        <span>Cari</span>
-                        <kbd>{{ commandShortcut }}</kbd>
-                    </button>
                     <Link v-if="canAccessCustomerService" href="/platform/central-chat-conversations" prefetch="hover" class="platform-icon-button platform-notification" aria-label="Customer Service">
                         <PlatformIcon name="chat" /><span v-if="topbarHandoffCount">{{ topbarHandoffCount }}</span>
                     </Link>
