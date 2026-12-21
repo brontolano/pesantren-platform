@@ -2476,3 +2476,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Verifikasi ini mencakup idempotensi handoff PPDB→Santri, alur status/approval dan kelulusan/alumni, serta ekspor dengan batas tenant. Seluruh data/tenant sintetis; wrapper membersihkan basis data dan role test.
 - Persyaratan SIS-05 di PRD aktif kini mencatat input pemilik produk tentang tugas layanan dan rotasi, serta batas bahwa implementasi lokal tidak mengubah status utama otomatis. Prioritas P1 dan gate validasi pilot tetap dipertahankan.
 - Hasil ini tidak membuktikan seluruh resource/lampiran atau setiap kombinasi role × tenant; validasi oleh pemilik proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Route edit penugasan pengabdian lintas tenant — SIS-01/TEN-01
+
+- Menambahkan tes HTTP langsung dengan pengelola Santri tenant A yang meminta halaman edit memakai ID penugasan yang dimiliki tenant B. Resource menolak permintaan dengan HTTP 404; record tenant B tidak dapat dibuka melalui route tenant A.
+- `PenugasanPengabdianSantriTest` penuh lulus **6 tes / 34 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. Cakupannya mencakup create/edit Livewire, validasi periode, beberapa periode/rotasi, batas tenant pada simpanan, izin lihat/kelola, larangan hard delete, dan route edit tenant silang.
+- PHP lint dan `git diff --check` lulus. Tes memakai record sintetis; audit seluruh permukaan role × tenant dan validasi workflow/pilot masih terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.

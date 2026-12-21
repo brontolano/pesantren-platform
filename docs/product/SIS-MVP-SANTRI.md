@@ -75,7 +75,7 @@ erDiagram
   CALON_SANTRI o|--o| SANTRI : registrasi_ulang_membuat_atau_mengaitkan
   SANTRI ||--o{ STATUS_SANTRI : memiliki_riwayat
   SANTRI ||--o| ALUMNI : menjadi
-  SANTRI ||--o{ PENUGASAN_PENGABDIAN : "opsional, menunggu keputusan"
+  SANTRI ||--o{ PENUGASAN_PENGABDIAN : "opsional, rekam tugas layanan berulang"
 ```
 
 **Prinsip data MVP:** simpan data minimum untuk identitas, proses, komunikasi wali yang diperlukan, kelas/angkatan, dan keluaran yang benar-benar dipakai. NIK/KK, kesehatan, biometrik, dan field sensitif tidak ditambahkan hanya karena ada di sistem lain. Tentukan kebutuhan, tujuan, peran yang boleh melihat, retensi, koreksi, dan persetujuan wali sebelum menambahkannya. Semua query, file, antrean, cache, notifikasi, ekspor, dan audit harus tetap berada di tenant yang benar.
@@ -112,7 +112,7 @@ erDiagram
 - [x] Uji isolasi tenant pada dokumen/bukti PPDB, replay URL signed PPDB dari tenant lain, foto dengan path sama, serta enrollment, handwriting, mutasi, dokumen, dan bukti disiplin yang dilayani `/_tenant-storage`; uji akses tanpa record/izin tetap ditolak.
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
 - [x] Tolak status awal `lulus` pada pembuatan santri generik dan tolak import `Alumni`; kelulusan hanya lewat jalur yang mencatat Alumni secara atomik.
-- [x] Tambahkan rekam penugasan pengabdian berulang per Santri dengan periode fleksibel, isolasi tenant, izin lihat/kelola, dan tanpa perubahan otomatis pada status utama.
+- [x] Tambahkan rekam penugasan pengabdian berulang per Santri dengan periode fleksibel, isolasi tenant, izin lihat/kelola, tanpa perubahan otomatis pada status utama, serta penolakan route edit langsung lintas tenant.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
 
 ### P1 — setelah keputusan pemilik produk
@@ -349,7 +349,7 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Menambahkan tabel dan model `PenugasanPengabdianSantri`, relasi dari `Santri`, serta resource Filament tenant untuk daftar, tambah, dan ubah penugasan. Kolom tugas/peran dan unit berupa teks fleksibel agar tidak menetapkan taksonomi atau pola rotasi yang belum disepakati.
 - Satu Santri dapat memiliki beberapa rekam dengan tanggal mulai/selesai, flag aktif per penugasan, dan pembuat/pengubah. Tanggal selesai tidak boleh mendahului tanggal mulai. Akhir periode atau perubahan flag penugasan tidak mengubah status utama Santri.
 - Semua query dibatasi tenant. Simpanan mensyaratkan tenant aktif dan Santri dalam tenant aktif; pengguna dengan `view_santri` dapat melihat, sedangkan `manage_santri` dapat membuat/mengubah. UI tidak menyediakan hard delete.
-- `PenugasanPengabdianSantriTest` penuh lulus **5 tes / 32 assertion**, mencakup beberapa periode rotasi, tanggal invalid, batas tenant, izin lihat/kelola, render route, submit form create/edit melalui Livewire, dan larangan hard delete.
+- `PenugasanPengabdianSantriTest` penuh lulus **6 tes / 34 assertion**, mencakup beberapa periode rotasi, tanggal invalid, batas tenant, izin lihat/kelola, render route, submit form create/edit melalui Livewire, larangan hard delete, serta route edit langsung dengan ID penugasan tenant lain yang ditolak HTTP 404.
 - Kebijakan approval/perubahan, pembimbing, penutupan/perpanjangan penugasan, pemetaan jabatan/qism lama, dan pilihan status setelah pengabdian masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
 
 ## Regresi lintas alur PPDB dan SIS — 21 Desember 2026

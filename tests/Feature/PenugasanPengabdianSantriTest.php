@@ -166,6 +166,44 @@ class PenugasanPengabdianSantriTest extends TestCase
         $this->getResourcePath('create')->assertRedirect("http://{$this->host}/admin");
     }
 
+    public function test_route_edit_menolak_id_penugasan_milik_tenant_lain(): void
+    {
+        tenancy()->end();
+
+        $tenantB = $this->createRuntimeTenant('pengabdian-route-tenant-b', 'Tenant B Route Pengabdian');
+        $tenantB->domains()->update(['domain' => $tenantB->id.'.pesantren.online']);
+        tenancy()->initialize($tenantB);
+        $this->seedTenantRow($tenantB);
+
+        $santriTenantB = Santri::create([
+            'nis' => 'PGD-ROUTE-B-001',
+            'nama' => 'Santri Route Tenant B',
+            'tanggal_lahir' => '2010-01-01',
+            'jenis_kelamin' => 'L',
+            'status' => 'aktif',
+        ]);
+        $penugasanTenantB = PenugasanPengabdianSantri::create([
+            'santri_id' => $santriTenantB->getKey(),
+            'jenis_tugas' => 'Pengasuh',
+            'periode_mulai' => now()->toDateString(),
+            'aktif' => true,
+        ]);
+
+        tenancy()->end();
+        tenancy()->initialize($this->tenant);
+
+        $managerTenantA = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Pengelola Tenant A',
+            'email' => 'manager-a-route@pengabdian.test',
+            'password' => 'password',
+        ]);
+        $managerTenantA->givePermissionTo('manage_santri');
+        $this->actingAs($managerTenantA);
+
+        $this->getResourcePath('edit', ['record' => $penugasanTenantB->getKey()])->assertNotFound();
+    }
+
     public function test_pengelola_santri_dapat_membuat_mengubah_dan_tidak_menghapus_hard(): void
     {
         $manager = User::withoutGlobalScopes()->create([
