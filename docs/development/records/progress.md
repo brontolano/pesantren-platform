@@ -2422,3 +2422,16 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Menambahkan pemeriksaan HTTP route record Santri, Kelas, dan Alumni. Pengelola tenant A dengan izin yang sesuai mencoba membuka ID sintetis tenant B pada route detail/edit; ketiga request ditolak HTTP 404.
 - Suite penuh `SantriExportAccessTest` lulus **3 tes / 23 assertion** via `scripts/test-local.ps1`, exit code 0; mencakup route record lintas tenant, ekspor kelas tenant-scoped, serta role gabungan untuk ekspor EMIS.
 - `php -l tests/Feature/SantriExportAccessTest.php` dan `git diff --check` lulus. Bukti ini memperluas pemeriksaan route record, tetapi audit seluruh resource/lampiran dan matriks role × tenant belum lengkap. Validasi workflow/pilot dan keputusan model pengabdian tetap menunggu pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Keputusan produk SIS dan inspeksi model lokal — SIS-01/SIS-03/WFL-01
+
+- Pemilik produk mengonfirmasi santri non-mukim tetap berada di master SIS. Pencocokan kode menemukan `santri.is_mukim` dan histori penempatan terpisah melalui `PenempatanAsrama`; hasil ini mendukung pemisahan keanggotaan santri dari okupansi Asrama.
+- Pengabdian dimaknai sebagai masa tugas layanan di pondok yang biasanya satu tahun, tanpa pembelajaran akademik, misalnya mengajar, menjadi pengurus, atau pengasuh. Model `Santri` dan enum status saat ini belum mencakup masa penugasan tersebut; durasi/renewal, periode tugas, akhir masa tugas, dan transisi status setelahnya masih harus dirinci sebelum migrasi atau kode dibuat.
+- Pemilik produk menetapkan bahwa superadmin tiap lembaga mengatur siapa berwenang menyetujui perubahan status, koreksi, dan pembatalan. `Setting` mendukung nilai per tenant dan izin berbasis role sudah tersedia, tetapi belum ditemukan matriks approval SIS yang dapat dikonfigurasi dan diperiksa oleh layanan server. Rancang konfigurasi per transisi dengan penolakan default ketika tidak diatur.
+- Keputusan ini diperbarui pada `docs/product/SIS-MVP-SANTRI.md`. Belum ada implementasi skema atau UI approval; status backlog mencerminkan pekerjaan yang masih diperlukan. Tidak ada akses data santri nyata, perubahan produksi, atau deploy.
+
+## 2026-12-21 — Route Edit calon PPDB langsung lintas tenant — SIS-03/TEN-01
+
+- Menambah regresi untuk pengelola PPDB tenant A yang mengakses ID rekam calon santri tenant B pada route Edit; request langsung ditolak HTTP 404.
+- Suite `PpdbResourceTest` lulus **5 tes / 26 assertion** melalui `scripts/test-local.ps1`, wrapper exit code 0, dan role database test dibersihkan.
+- PHP lint dan `git diff --check` lulus. Pengujian memakai data sintetis; tidak ada deploy, DNS, atau data santri nyata. Cakupan seluruh resource/peran/tenant tetap belum selesai.

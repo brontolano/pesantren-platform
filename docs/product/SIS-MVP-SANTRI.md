@@ -87,7 +87,9 @@ erDiagram
 5. Query Santri/Kelas, handoff PPDB, ekspor terpilih, route resource SIS P0 yang terdaftar, beberapa jenis lampiran, dan replay URL signed PPDB lintas tenant sudah diuji pada tenant sintetis. Cakupan tenant/peran tetap terpilih; seluruh kombinasi role belum dibuktikan.
 6. Import tidak menyamakan pengabdian dengan lulus. Sudah diverifikasi oleh tes unit; import yang belum dipetakan tetap ditolak oleh validasi.
 7. Demo hanya memakai data sintetis dan belum dipublikasikan atau dideploy. Batas ini tetap berlaku.
-8. Model penugasan pengabdian belum dianggap selesai sebelum keputusan pemilik produk menetapkan entitas, periode, status, dan hubungan dengan alumni.
+8. Pengabdian dicatat sebagai fase penugasan layanan santri yang biasanya berlangsung satu tahun dan tidak mengikuti pembelajaran akademik; jenis tugas dapat berupa pengajar, pengurus, pengasuh, atau tugas pondok lain. Durasi tepat, perpanjangan, akhir penugasan, dan hubungannya dengan status santri/alumni masih perlu dirinci.
+9. Santri non-mukim termasuk master SIS. Status mukim dan penempatan/okupansi Asrama adalah data berbeda.
+10. Kewenangan persetujuan perubahan status, koreksi, dan pembatalan ditetapkan per lembaga oleh superadmin lembaga; platform tidak mengunci satu pejabat/role yang sama untuk semua tenant.
 
 ## To-do implementasi
 
@@ -112,9 +114,11 @@ erDiagram
 
 ### P1 — setelah keputusan pemilik produk
 
-- [ ] Putuskan apakah pengabdian dicatat sebagai penugasan terpisah yang tertaut ke santri, status langsung pada santri, atau ditunda.
-- [ ] Jika penugasan terpisah dipilih, tetapkan unit, pembimbing, periode, status aktif/nonaktif, dokumen, penyelesaian, dan hubungan dengan alumni.
-- [ ] Putuskan apakah cakupan master santri juga mencakup santri non-mukim; pisahkan keanggotaan sebagai santri dari penempatan/tinggal di Asrama.
+- [x] Konfirmasi cakupan master mencakup santri non-mukim; `santri.is_mukim` dan penempatan/okupansi Asrama diperlakukan sebagai fakta terpisah.
+- [x] Konfirmasi karakter pengabdian: masa tugas layanan, umumnya satu tahun, tidak mengikuti pembelajaran akademik, dengan peran seperti pengajar, pengurus, atau pengasuh.
+- [x] Tetapkan kewenangan approval sebagai konfigurasi masing-masing lembaga oleh superadmin lembaga.
+- [ ] Rancang dan implementasikan konfigurasi approval tenant-scoped per transisi, termasuk koreksi/pembatalan; seluruh pemeriksaan harus ditegakkan di server dan gagal tertutup jika aturan belum ditetapkan.
+- [ ] Rinci model periode/penugasan pengabdian, perpanjangan, akhir masa tugas, tugas/unit, dokumen, dan pilihan status santri setelah masa pengabdian.
 - [ ] Tentukan data minimum, hak akses wali/santri/petugas, retensi, dan format ekspor.
 - [ ] Rencanakan integrasi SIS dengan portal wali, akademik, keuangan, asrama, kegiatan, dan notifikasi hanya pada alur yang telah disepakati.
 
@@ -301,3 +305,16 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Suite penuh `SantriExportAccessTest` lulus **3 tes / 23 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan membersihkan database uji. Suite juga mencakup ekspor kelas tenant-scoped dan gabungan izin ekspor EMIS.
 - Bukti ini menambah pemeriksaan route record untuk tiga resource SIS. Ini bukan audit menyeluruh seluruh kombinasi role × tenant, resource, atau lampiran; keputusan workflow, model pengabdian, dan validasi pemilik proses/pilot tetap terbuka.
 - Pemeriksaan PHP lint dan `git diff --check` lulus. Tes hanya memakai tenant dan data sintetis; tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## Keputusan pemilik produk tentang SIS — 21 Desember 2026
+
+- Santri non-mukim tetap masuk master SIS. Implementasi lokal sudah memiliki penanda `santri.is_mukim`; okupansi berada pada histori/record `PenempatanAsrama`, jadi informasi ini tidak dijadikan status keanggotaan.
+- Pengabdian adalah masa tugas layanan di pondok yang biasanya satu tahun, bukan masa mengikuti pembelajaran akademik. Contoh tugas yang disebut pemilik produk: pengajar, pengurus, dan pengasuh. Karena kolom/status saat ini hanya mengatur `aktif`, `cuti`, `lulus`, `keluar`, dan `dikeluarkan`, pengabdian belum boleh dipaksakan menjadi status akademik atau status utama tersebut sebelum model penugasan dan transisinya dirinci.
+- Superadmin pada tiap lembaga menentukan kewenangan persetujuan status, koreksi, dan pembatalan sesuai aturan pondok. Kode saat ini belum memiliki matriks approval SIS tenant-scoped; perlu ada konfigurasi dan enforcement server per transisi. Perubahan sensitif harus ditolak ketika aturan belum tersedia.
+- Keputusan produk ini menutup pertanyaan discovery tentang cakupan non-mukim dan siapa yang mengatur kewenangan. Detail model masa pengabdian dan implementasi matriks approval tetap menjadi backlog; tidak ada status MVP yang dinaikkan hanya berdasarkan keputusan ini.
+
+## Pembaruan akses langsung record PPDB lintas tenant — 21 Desember 2026
+
+- `PpdbResourceTest::test_direct_calon_santri_edit_route_rejects_another_tenants_record_id` meminta route Edit dengan ID CalonSantri tenant B menggunakan pengelola PPDB tenant A; response menolak request dengan HTTP 404.
+- Suite `PpdbResourceTest` lulus **5 tes / 26 assertion** melalui `scripts/test-local.ps1`, wrapper exit code 0 dan membersihkan role database test.
+- Ini menambah satu bukti route langsung untuk record PPDB. Audit keseluruhan role × tenant tetap belum lengkap; tidak ada data santri nyata atau deploy.

@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\ModuleRegistrySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Modules\PPDB\Filament\Pages\PpdbReport;
@@ -25,6 +26,8 @@ class PpdbResourceTest extends TestCase
     private Tenant $tenantA;
 
     private Tenant $tenantB;
+
+    private string $hostA;
 
     protected function setUp(): void
     {
@@ -66,6 +69,7 @@ class PpdbResourceTest extends TestCase
 
         $this->tenantA = $this->createTestTenant('asy-syifaa', 'Asy-Syifaa', 'asy-syifaa');
         $this->tenantB = $this->createTestTenant('demo', 'Demo', 'demo');
+        $this->hostA = (string) $this->tenantA->domains()->value('domain');
         DB::table('tenant_modules')->insert([
             'tenant_id' => $this->tenantA->id,
             'module_name' => 'ppdb',
@@ -161,6 +165,47 @@ class PpdbResourceTest extends TestCase
         $this->assertSame('wawancara', HasilUjianResource::getEloquentQuery()->first()->kategori_ujian);
 
         tenancy()->end();
+    }
+
+    public function test_direct_calon_santri_edit_route_rejects_another_tenants_record_id(): void
+    {
+        tenancy()->initialize($this->tenantB);
+        $calonB = CalonSantri::create([
+            'nomor_pendaftaran' => 'PPDB-CROSS-TENANT-B-001',
+            'nama' => 'Calon Tenant B',
+            'tanggal_lahir' => '2012-01-01',
+            'jenis_kelamin' => 'P',
+            'no_hp_wali' => '081234567890',
+            'program_diminati' => 'Reguler',
+            'status_pendaftaran' => 'pending',
+        ]);
+        tenancy()->end();
+
+        tenancy()->initialize($this->tenantA);
+        $manager = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenantA->id,
+            'name' => 'Panitia Route PPDB Tenant A',
+            'email' => 'manager-route-ppdb-tenant-a@local.test',
+            'password' => 'password',
+        ]);
+        $manager->assignRole('panitia_ppdb');
+        $this->assertTrue($manager->can('manage_ppdb'));
+        Filament::setCurrentPanel(Filament::getPanel('tenant'));
+
+        $path = parse_url(CalonSantriResource::getUrl('edit', ['record' => $calonB->getKey()], panel: 'tenant'), PHP_URL_PATH);
+        $this->assertIsString($path);
+        tenancy()->end();
+
+        $response = $this->actingAs($manager)->call('GET', "http://{$this->hostA}{$path}", [], [], [], [
+            'HTTP_HOST' => $this->hostA,
+            'SERVER_NAME' => $this->hostA,
+        ]);
+
+        $response->assertNotFound();
+
+        if (tenancy()->initialized) {
+            tenancy()->end();
+        }
     }
 
     public function test_user_without_santri_permissions_cannot_access_ppdb_resources_or_report(): void
