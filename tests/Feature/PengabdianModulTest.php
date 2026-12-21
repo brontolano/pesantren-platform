@@ -39,6 +39,7 @@ class PengabdianModulTest extends TestCase
         $this->truncatePpdbTables(['domains', 'tenants']);
 
         $this->tenant = $this->createRuntimeTenant('f4pengabdian', 'Pesantren F4 Pengabdian');
+        $this->tenant->domains()->firstOrFail()->update(['domain' => $this->tenant->id.'.pesantren.online']);
         tenancy()->initialize($this->tenant);
         $this->seedTenantRow($this->tenant);
         Artisan::call('db:seed', ['--class' => 'Database\\Seeders\\RolesAndPermissionsSeeder', '--force' => true]);
@@ -53,7 +54,7 @@ class PengabdianModulTest extends TestCase
     public function test_guest_ditolak_dan_diarahkan_ke_login(): void
     {
         tenancy()->initialize($this->tenant);
-        $host = $this->tenant->id.'.localhost';
+        $host = $this->tenant->id.'.pesantren.online';
         tenancy()->end();
 
         $response = $this->get("http://{$host}/pengabdian", $this->headers($host));
@@ -71,7 +72,7 @@ class PengabdianModulTest extends TestCase
         ]);
         $user->assignRole('santri');
 
-        $host = $this->tenant->id.'.localhost';
+        $host = $this->tenant->id.'.pesantren.online';
         tenancy()->end();
 
         $response = $this->actingAs($user)->get("http://{$host}/pengabdian", $this->headers($host));
@@ -114,7 +115,7 @@ class PengabdianModulTest extends TestCase
             'keterangan' => 'Hadir tepat waktu',
         ]);
 
-        $host = $this->tenant->id.'.localhost';
+        $host = $this->tenant->id.'.pesantren.online';
         tenancy()->end();
 
         $response = $this->actingAs($user)->get("http://{$host}/pengabdian", $this->headers($host));

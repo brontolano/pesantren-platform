@@ -70,14 +70,19 @@ class ApprovalService
         return $this->putuskan($request, $userId, false, $alasan);
     }
 
-    private function putuskan(ApprovalRequest $request, int $userId, bool $disetujui, ?string $alasan): ApprovalRequest
+    public function batalkan(ApprovalRequest $request, int $userId, string $alasan): ApprovalRequest
+    {
+        return $this->putuskan($request, $userId, false, $alasan, 'dibatalkan');
+    }
+
+    private function putuskan(ApprovalRequest $request, int $userId, bool $disetujui, ?string $alasan, ?string $statusOverride = null): ApprovalRequest
     {
         if (! $request->isMenunggu()) {
             throw new RuntimeException('Permintaan persetujuan sudah diputuskan.');
         }
 
         $request->update([
-            'status' => $disetujui ? 'disetujui' : 'ditolak',
+            'status' => $statusOverride ?? ($disetujui ? 'disetujui' : 'ditolak'),
             'diputus_oleh' => $userId,
             'diputus_pada' => now(),
             'alasan' => $alasan,

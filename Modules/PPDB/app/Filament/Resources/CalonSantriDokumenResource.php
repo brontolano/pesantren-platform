@@ -149,6 +149,7 @@ class CalonSantriDokumenResource extends Resource
                     ->label('Verifikasi')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
+                    ->authorize('manage_ppdb')
                     ->requiresConfirmation()
                     ->visible(fn (CalonSantriDokumen $record): bool => ! $record->isVerified() && (Auth::user()?->can('manage_ppdb') ?? false))
                     ->action(function (CalonSantriDokumen $record): void {
@@ -172,6 +173,7 @@ class CalonSantriDokumenResource extends Resource
                     ->label('Tolak')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
+                    ->authorize('manage_ppdb')
                     ->visible(fn (CalonSantriDokumen $record): bool => ! $record->isRejected() && (Auth::user()?->can('manage_ppdb') ?? false))
                     ->schema([
                         Textarea::make('catatan_verifikasi')
@@ -197,8 +199,8 @@ class CalonSantriDokumenResource extends Resource
                             );
                         }
                     }),
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

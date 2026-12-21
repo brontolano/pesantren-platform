@@ -50,7 +50,8 @@ class SertifikasiPegawaiTest extends TestCase
 
     private function boot(string $prefix): Tenant
     {
-        $tenant = $this->createRuntimeTenant($prefix, 'Pesantren '.$prefix);
+        $domain = $prefix.'-'.str()->lower(str()->random(8)).'.pesantren.online';
+        $tenant = $this->createRuntimeTenant($prefix, 'Pesantren '.$prefix, $domain);
         tenancy()->initialize($tenant);
         $this->seedTenantRow($tenant);
 

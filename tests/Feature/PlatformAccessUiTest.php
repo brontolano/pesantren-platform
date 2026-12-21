@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Auth\PlatformEditProfile;
 use App\Models\AuditLog;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -41,10 +45,61 @@ class PlatformAccessUiTest extends TestCase
             ->component('Platform/RoleEditor')->where('mode', 'create')->has('permissions'));
     }
 
+    public function test_pengaturan_menu_memakai_gerbang_akses_panel_pusat_di_server(): void
+    {
+        $admin = $this->makeUser('menu-settings-admin-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+
+        $this->actingAs($admin)->get('/platform/pengaturan-menu')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Platform/MenuSettings')->where('operator.id', $admin->getKey()));
+
+        $this->flushSession();
+        $centralUserWithoutPanelAccess = $this->makeUser('menu-settings-denied-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
+        $this->actingAs($centralUserWithoutPanelAccess)->get('/platform/pengaturan-menu')->assertForbidden();
+
+        $this->flushSession();
+        $tenant = $this->createTestTenant('menu-settings-'.bin2hex(random_bytes(3)), 'Tenant Menu');
+        $tenantUser = User::withoutGlobalScopes()->create([
+            'tenant_id' => $tenant->getKey(),
+            'name' => 'Staf Tenant',
+            'email' => 'menu-settings-tenant-'.bin2hex(random_bytes(3)).'@pesantren.test',
+            'password' => 'kata-sandi-uji',
+        ]);
+        $this->actingAs($tenantUser)->get('/platform/pengaturan-menu')->assertForbidden();
+    }
+
+    public function test_email_change_request_is_recorded_before_filament_preserves_old_email(): void
+    {
+        $operator = $this->makeUser('profile-audit-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $oldEmail = $operator->email;
+        Filament::setCurrentPanel('admin');
+        Notification::fake();
+        $this->actingAs($operator);
+
+        Livewire::test(PlatformEditProfile::class)
+            ->fillForm([
+                'name' => $operator->name,
+                'email' => 'profile-audit-new-'.bin2hex(random_bytes(3)).'@pesantren.test',
+                'password' => null,
+                'passwordConfirmation' => null,
+                'currentPassword' => 'kata-sandi-uji',
+            ])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame($oldEmail, $operator->fresh()->email);
+        $audit = AuditLog::query()
+            ->where('user_id', $operator->getKey())
+            ->where('action', 'platform.security.operator_profile.credentials_change_submitted')
+            ->latest('created_at')
+            ->firstOrFail();
+        $this->assertSame(['email_change_requested'], $audit->metadata['fields']);
+    }
+
     public function test_admin_dapat_membuat_peran_blog_dan_menugaskannya_ke_pengguna_pusat(): void
     {
         $admin = $this->makeUser('access-ui-write-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
         $roleName = 'penulis-blog-'.bin2hex(random_bytes(2));
+        $this->authenticateSensitiveActions($admin);
 
         $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/roles', [
             'name' => $roleName,
@@ -66,6 +121,7 @@ class PlatformAccessUiTest extends TestCase
     public function test_nama_peran_bawaan_tetap_dilarang_setelah_normalisasi(): void
     {
         $admin = $this->makeUser('access-ui-normalized-role-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $this->authenticateSensitiveActions($admin);
 
         $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/roles', [
             'name' => 'SUPER_ADMIN',
@@ -93,6 +149,7 @@ class PlatformAccessUiTest extends TestCase
         $usersOnly->givePermissionTo(Permission::findOrCreate('manage_users', 'web'));
         $operator = $this->makeUser('access-ui-assigner-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
         $operator->assignRole($usersOnly);
+        $this->authenticateSensitiveActions($operator);
 
         foreach (['super_admin', 'admin_pesantren', 'customer_service'] as $roleName) {
             $email = 'access-ui-escalation-'.bin2hex(random_bytes(3)).'@pesantren.test';
@@ -114,6 +171,7 @@ class PlatformAccessUiTest extends TestCase
         $operator = $this->makeUser('access-ui-operator-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
         $operator->assignRole($usersOnly);
         $superAdmin = $this->makeUser('access-ui-root-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $this->authenticateSensitiveActions($operator);
 
         $this->actingAs($operator)->get('/platform/users/'.$superAdmin->getKey().'/edit')->assertForbidden();
         $this->withTestingCsrfToken()->actingAs($operator)->patch('/platform/users/'.$superAdmin->getKey(), [
@@ -136,6 +194,7 @@ class PlatformAccessUiTest extends TestCase
         ]);
         $operator = $this->makeUser('access-ui-role-manager-'.bin2hex(random_bytes(3)).'@pesantren.test', null);
         $operator->assignRole($managerRole);
+        $this->authenticateSensitiveActions($operator);
 
         $sanctumOnlyPublish = Permission::findOrCreate('central_blog.publish', 'sanctum');
         $operator->permissions()->attach($sanctumOnlyPublish->getKey());
@@ -189,6 +248,7 @@ class PlatformAccessUiTest extends TestCase
     public function test_panel_pusat_membatasi_peran_dan_izin_ke_guard_web(): void
     {
         $admin = $this->makeUser('access-ui-guard-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
+        $this->authenticateSensitiveActions($admin);
         $roleName = 'access-sanctum-only-'.bin2hex(random_bytes(2));
         $sanctumRole = Role::create(['name' => $roleName, 'guard_name' => 'sanctum']);
         $sanctumPermission = Permission::create(['name' => $roleName.'-permission', 'guard_name' => 'sanctum']);
@@ -239,6 +299,7 @@ class PlatformAccessUiTest extends TestCase
         $admin = $this->makeUser('access-ui-audit-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
         $roleName = 'audit-role-'.bin2hex(random_bytes(3));
         $updatedRoleName = $roleName.'-updated';
+        $this->authenticateSensitiveActions($admin);
 
         $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/roles', [
             'name' => $roleName,
@@ -307,5 +368,12 @@ class PlatformAccessUiTest extends TestCase
         }
 
         return $user;
+    }
+
+    private function authenticateSensitiveActions(User $operator): void
+    {
+        $this->from('/platform')->actingAs($operator)->withTestingCsrfToken()
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect('/platform');
     }
 }

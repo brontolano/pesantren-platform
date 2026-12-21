@@ -9,7 +9,7 @@ const passwordInput = ref(null);
 const previousFocus = ref(null);
 const previousBodyOverflow = ref('');
 const requestMessage = ref('');
-const form = useForm({ current_password: '', totp_code: '' });
+const form = useForm({ current_password: '' });
 
 function focusableElements() {
     return Array.from(formElement.value?.querySelectorAll(
@@ -57,10 +57,7 @@ function submit() {
             form.clearErrors();
             emit('verified');
         },
-        onError: () => nextTick(() => {
-            if (form.errors.current_password) passwordInput.value?.focus();
-            else formElement.value?.querySelector('#platform-step-up-totp')?.focus();
-        }),
+        onError: () => nextTick(() => passwordInput.value?.focus()),
         onHttpException: () => { requestMessage.value = 'Verifikasi tidak dapat diproses sekarang. Coba lagi.'; },
         onNetworkError: () => { requestMessage.value = 'Sambungan terputus. Verifikasi belum berhasil.'; },
     });
@@ -135,24 +132,6 @@ onBeforeUnmount(() => {
                         :aria-describedby="form.errors.current_password ? 'platform-step-up-password-error' : undefined"
                     />
                     <p v-if="form.errors.current_password" id="platform-step-up-password-error" class="platform-step-up-error" role="alert">{{ form.errors.current_password }}</p>
-                </div>
-
-                <div class="platform-step-up-field">
-                    <label for="platform-step-up-totp">Kode aplikasi autentikator</label>
-                    <input
-                        id="platform-step-up-totp"
-                        v-model="form.totp_code"
-                        type="text"
-                        inputmode="numeric"
-                        autocomplete="one-time-code"
-                        pattern="[0-9]{6}"
-                        maxlength="6"
-                        required
-                        :aria-invalid="Boolean(form.errors.totp_code)"
-                        :aria-describedby="form.errors.totp_code ? 'platform-step-up-totp-help platform-step-up-totp-error' : 'platform-step-up-totp-help'"
-                    />
-                    <small id="platform-step-up-totp-help">Masukkan 6 digit terbaru. Kode email atau kode pemulihan tidak berlaku.</small>
-                    <p v-if="form.errors.totp_code" id="platform-step-up-totp-error" class="platform-step-up-error" role="alert">{{ form.errors.totp_code }}</p>
                 </div>
 
                 <p v-if="requestMessage" class="platform-step-up-error" role="alert">{{ requestMessage }}</p>

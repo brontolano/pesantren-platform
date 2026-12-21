@@ -194,6 +194,7 @@ class PelanggaranSantriResource extends Resource
                     ->label('Verifikasi')
                     ->icon('heroicon-o-check-badge')
                     ->color('success')
+                    ->authorize('manage_kedisiplinan')
                     ->requiresConfirmation()
                     ->visible(fn (PelanggaranSantri $record): bool => $record->status === 'dicatat'
                         && (auth()->user()?->can('manage_kedisiplinan') ?? false)
@@ -210,6 +211,7 @@ class PelanggaranSantriResource extends Resource
                     ->label('Catat Sanksi')
                     ->icon('heroicon-o-clipboard-document-check')
                     ->color('primary')
+                    ->authorize('manage_kedisiplinan')
                     ->visible(fn (PelanggaranSantri $record): bool => in_array($record->status, ['diverifikasi', 'sanksi_dijalankan'], true)
                         && (auth()->user()?->can('manage_kedisiplinan') ?? false))
                     ->schema([
@@ -237,6 +239,7 @@ class PelanggaranSantriResource extends Resource
                     ->label('Selesai')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
+                    ->authorize('manage_kedisiplinan')
                     ->requiresConfirmation()
                     ->modalDescription('Tandai kasus disiplin ini selesai (sanksi tuntas / ditutup).')
                     ->visible(fn (PelanggaranSantri $record): bool => in_array($record->status, ['diverifikasi', 'sanksi_dijalankan'], true)
@@ -253,6 +256,7 @@ class PelanggaranSantriResource extends Resource
                     ->label('Batalkan')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
+                    ->authorize('manage_kedisiplinan')
                     ->requiresConfirmation()
                     ->visible(fn (PelanggaranSantri $record): bool => ! in_array($record->status, ['selesai', 'dibatalkan'], true)
                         && (auth()->user()?->can('manage_kedisiplinan') ?? false))

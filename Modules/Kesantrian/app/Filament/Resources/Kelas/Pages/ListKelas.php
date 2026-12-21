@@ -24,6 +24,7 @@ class ListKelas extends ListRecords
                 ->label('Terapkan Template Kesetaraan')
                 ->icon('heroicon-o-academic-cap')
                 ->color('gray')
+                ->authorize(fn (): bool => KelasResource::canCreate())
                 ->visible(fn (): bool => KelasResource::canCreate())
                 ->form([
                     Select::make('lembaga_id')

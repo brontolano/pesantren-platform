@@ -6,6 +6,7 @@ use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Concerns\Auditable;
+use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Modules\Keuangan\Models\Pembayaran;
 use Modules\Ledger\Models\Jurnal;
 use Modules\Mutu\Models\MutuTemuan;
@@ -35,6 +36,7 @@ class ApprovalRule extends Model
         Cuti::class => 'Cuti / Leave',
         MutasiAset::class => 'Mutasi / Pelepasan Aset',
         MutuTemuan::class => 'Temuan Mutu (Non-Conformance)',
+        PermintaanPerubahanStatusSantri::class => 'Perubahan Status Santri',
     ];
 
     /**
@@ -51,6 +53,7 @@ class ApprovalRule extends Model
         Cuti::class => ['jumlah_hari' => 'Jumlah Hari'],
         MutasiAset::class => ['harga_jual' => 'Harga Jual / Pelepasan'],
         MutuTemuan::class => ['severity_level' => 'Tingkat Keparahan (1-3)'],
+        PermintaanPerubahanStatusSantri::class => ['transition_code' => 'Transisi status'],
     ];
 
     /** Operator perbandingan yang didukung engine terpicu(). */

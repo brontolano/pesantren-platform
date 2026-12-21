@@ -9,6 +9,11 @@ class PlatformVisitReport extends Model
 {
     protected $table = 'platform_visit_reports';
 
+    public function getConnectionName(): ?string
+    {
+        return config('tenancy.database.central_connection', parent::getConnectionName());
+    }
+
     protected $fillable = [
         'platform_visit_schedule_id', 'tenant_id', 'created_by_user_id',
         'objective', 'activities', 'results', 'follow_up', 'documentation', 'reported_at',

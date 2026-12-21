@@ -25,6 +25,16 @@ class EmisExportController extends Controller
         $kategori = (string) $request->query('kategori', 'santri');
         abort_unless(in_array($kategori, EmisExportService::KATEGORI, true), 404);
 
+        // Ekspor santri memuat NIK/KK sekaligus status tunggakan. Izin baca
+        // santri atau keuangan saja tidak cukup untuk menggabungkan kedua domain.
+        if ($kategori === 'santri') {
+            abort_unless(
+                Auth::user()?->can('manage_santri')
+                    && Auth::user()?->canAny(['view_keuangan', 'manage_keuangan']),
+                403,
+            );
+        }
+
         // PII pegawai (NIK/NUPTK) lebih ketat: hak payroll, bukan view_santri.
         if ($kategori === 'pegawai') {
             abort_unless(Auth::user()?->canAny(['run_payroll', 'manage_keuangan']) ?? false, 403);

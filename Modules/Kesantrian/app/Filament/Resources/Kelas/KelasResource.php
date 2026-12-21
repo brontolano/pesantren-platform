@@ -58,6 +58,11 @@ class KelasResource extends Resource
         return auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false;
     }
 
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
@@ -155,8 +160,8 @@ class KelasResource extends Resource
             ])
             ->defaultSort('tingkat')
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize(fn (): bool => auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false),
+                DeleteAction::make()->authorize(fn (): bool => auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false),
             ]);
     }
 

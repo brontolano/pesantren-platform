@@ -13,7 +13,7 @@ class EditKelas extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            DeleteAction::make()->authorize(fn (): bool => auth()->user()?->canAny(['manage_akademik', 'manage_santri']) ?? false),
         ];
     }
 }

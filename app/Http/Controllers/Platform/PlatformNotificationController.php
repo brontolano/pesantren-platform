@@ -10,6 +10,7 @@ use App\Models\PlatformBroadcastDelivery;
 use App\Models\PlatformMaintenanceWindow;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Services\PlatformBroadcastService;
 use App\Services\PlatformMaintenanceDeliveryService;
 use App\Services\PlatformMaintenanceService;
@@ -18,6 +19,7 @@ use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -40,13 +42,20 @@ final class PlatformNotificationController extends Controller
     public function storeBroadcast(Request $request): RedirectResponse
     {
         $user = $this->broadcastGuard($request);
-        $data = $this->validateBroadcast($request);
-        $broadcast = PlatformBroadcast::query()->create([
-            ...$data,
-            'status' => PlatformBroadcast::STATUS_DRAFT,
-            'created_by_user_id' => $user->getKey(),
-            'updated_by_user_id' => $user->getKey(),
-        ]);
+        $broadcast = DB::connection($this->centralConnection())->transaction(function () use ($request, $user): PlatformBroadcast {
+            $broadcast = PlatformBroadcast::query()->create([
+                ...$this->validateBroadcast($request),
+                'status' => PlatformBroadcast::STATUS_DRAFT,
+                'created_by_user_id' => $user->getKey(),
+                'updated_by_user_id' => $user->getKey(),
+            ]);
+            app(AuditLogger::class)->log('platform.broadcast.draft_created', $user, $broadcast, [
+                'broadcast_id' => $broadcast->getKey(),
+                'status' => $broadcast->status,
+            ]);
+
+            return $broadcast;
+        });
 
         return redirect()->to(url('/platform/platform-broadcasts/'.$broadcast->getKey().'/edit'))
             ->with('success', 'Draf broadcast tersimpan. Periksa kembali sebelum diterbitkan.');
@@ -55,12 +64,27 @@ final class PlatformNotificationController extends Controller
     public function updateBroadcast(Request $request, PlatformBroadcast $broadcast): RedirectResponse
     {
         $user = $this->broadcastGuard($request);
-        abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
-        $broadcast->forceFill([
-            ...$this->validateBroadcast($request),
-            'status' => PlatformBroadcast::STATUS_DRAFT,
-            'updated_by_user_id' => $user->getKey(),
-        ])->save();
+        $broadcast = DB::connection($this->centralConnection())->transaction(function () use ($request, $broadcast, $user): PlatformBroadcast {
+            $broadcast = PlatformBroadcast::query()->whereKey($broadcast->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
+            $data = $this->validateBroadcast($request);
+            $broadcast->forceFill([
+                ...$data,
+                'status' => PlatformBroadcast::STATUS_DRAFT,
+                'updated_by_user_id' => $user->getKey(),
+            ])->save();
+            $changed = array_values(array_filter(
+                array_keys($data),
+                fn (string $field): bool => $broadcast->wasChanged($field),
+            ));
+            app(AuditLogger::class)->log('platform.broadcast.draft_updated', $user, $broadcast, [
+                'broadcast_id' => $broadcast->getKey(),
+                'changed_fields' => $changed,
+                'status' => $broadcast->status,
+            ]);
+
+            return $broadcast;
+        });
 
         return redirect()->to(url('/platform/platform-broadcasts/'.$broadcast->getKey().'/edit'))
             ->with('success', 'Draf broadcast diperbarui.');
@@ -91,21 +115,41 @@ final class PlatformNotificationController extends Controller
     public function updateMaintenance(Request $request, PlatformMaintenanceWindow $window): RedirectResponse
     {
         $user = $this->maintenanceGuard($request);
-        abort_unless(in_array($window->status, [PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED], true), 403);
         $service = app(PlatformMaintenanceService::class);
-        $attributes = $window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED
-            ? $service->prepareScheduledAttributes($this->validateMaintenance($request))
-            : $service->prepareDraftAttributes($this->validateMaintenance($request));
         $changedFields = ['service_key', 'service_label', 'target_scope', 'tenant_id', 'title', 'description', 'change_note', 'starts_at', 'ends_at', 'channels'];
-        $window->forceFill([
-            ...$attributes,
-            'status' => $window->status,
-            'announced_at' => $window->announced_at,
-            'updated_by_user_id' => $user->getKey(),
-        ])->save();
-        if ($window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED && $window->wasChanged($changedFields)) {
-            $window->increment('delivery_revision');
-            $window->refresh();
+        $data = $this->validateMaintenance($request);
+        $queueChangedEvent = false;
+        $window = DB::connection($this->centralConnection())->transaction(function () use ($window, $user, $data, $service, $changedFields, &$queueChangedEvent): PlatformMaintenanceWindow {
+            $window = PlatformMaintenanceWindow::query()->whereKey($window->getKey())->lockForUpdate()->firstOrFail();
+            abort_unless(in_array($window->status, [PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED], true), 403);
+            $attributes = $window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED
+                ? $service->prepareScheduledAttributes($data)
+                : $service->prepareDraftAttributes($data);
+            $window->forceFill([
+                ...$attributes,
+                'status' => $window->status,
+                'announced_at' => $window->announced_at,
+                'updated_by_user_id' => $user->getKey(),
+            ])->save();
+            $changed = array_values(array_filter(
+                $changedFields,
+                fn (string $field): bool => $window->wasChanged($field),
+            ));
+            $queueChangedEvent = $window->status === PlatformMaintenanceWindow::STATUS_SCHEDULED && $changed !== [];
+            if ($queueChangedEvent) {
+                $window->increment('delivery_revision');
+                $window->refresh();
+            }
+            app(AuditLogger::class)->log('platform.maintenance.updated', $user, $window, [
+                'window_id' => $window->getKey(),
+                'changed_fields' => $changed,
+                'delivery_revision' => (int) $window->delivery_revision,
+            ]);
+
+            return $window;
+        });
+
+        if ($queueChangedEvent) {
             app(PlatformMaintenanceDeliveryService::class)->queueEvent($window, PlatformMaintenanceDeliveryService::EVENT_CHANGED);
         }
 
@@ -411,6 +455,11 @@ final class PlatformNotificationController extends Controller
         abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
 
         return $user;
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 
     private function status(Request $request, array $allowed): string

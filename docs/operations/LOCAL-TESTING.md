@@ -125,7 +125,7 @@ python tools/browser_platform_dashboard_smoke.py
 
 Smoke memeriksa login, route auth, dan heading list `Provider AI tenant` tanpa membuat atau mengubah konfigurasi provider. Setelah selesai, hentikan server dengan `Ctrl+C` dan hapus akun uji/database sesuai kebutuhan sebelum menjalankan suite lain.
 
-MFA email dikirim melalui mailer log. Untuk memperoleh kode, periksa entri terbaru di `storage/logs/laravel.log` pada mesin lokal. Hentikan server dengan `Ctrl+C`. Tes berikutnya dapat mengosongkan sebagian tabel di database uji, jadi jalankan ulang tes hanya setelah selesai menjelajahi preview.
+Login operator pusat memakai email dan kata sandi, tanpa tantangan MFA. Untuk memeriksa reset password, gunakan mailbox uji terpisah dan jangan mengirim tautan pemulihan ke akun produksi. Hentikan server dengan `Ctrl+C`. Tes berikutnya dapat mengosongkan sebagian tabel di database uji, jadi jalankan ulang tes hanya setelah selesai menjelajahi preview.
 
 ## Checklist testing pemilik produk
 
@@ -181,6 +181,6 @@ Di server yang sudah memakai `.env` dan database pusat yang benar, buat akun pem
 php artisan platform:super-admin pemilik@contoh.id --name="Nama Pemilik"
 ```
 
-Login ke `/platform/login`. Login superadmin mewajibkan MFA email; pastikan mailer server dapat mengirim email. Untuk mereset sandi akun superadmin pusat yang sudah ada, tambahkan `--reset-password`. Perintah menolak email yang terikat ke akun tenant atau akun pusat biasa.
+Login ke `/platform/login` memakai email dan kata sandi. Operator pusat dapat meminta tautan reset kata sandi lewat email; pastikan mailer server dapat mengirim email sebelum memeriksa alur pemulihan. Untuk mengatur ulang kata sandi akun superadmin pusat secara langsung, tambahkan `--reset-password`. Perintah menolak email yang terikat ke akun tenant atau akun pusat biasa.
 
 Dasbor platform menampilkan waktu pemeriksaan, konektivitas database dan antrean, pekerjaan gagal, beban kasus dukungan, tenant, serta heartbeat scheduler dan tiga worker. Migrasi tabel heartbeat termasuk dalam rilis aplikasi. Konfigurasi produksi menjalankan service `scheduler`; worker harus memakai antrean default/notifikasi, broadcast, dan AI sesuai `docker-compose.production.yml`. Sinyal heartbeat berumur lebih dari tiga menit ditandai perlu ditinjau.

@@ -167,8 +167,8 @@ class GelombangPpdbResource extends Resource
                     ->label('Status Aktif'),
             ])
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

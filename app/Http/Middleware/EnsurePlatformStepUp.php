@@ -6,11 +6,9 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use Closure;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
-use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 
 final class EnsurePlatformStepUp
 {
@@ -25,18 +23,9 @@ final class EnsurePlatformStepUp
         $boundOperatorId = (string) $session->get('platform.step_up_user_id', '');
         $expiresAt = (int) $session->get('platform.step_up_expires_at', 0);
         $passwordFingerprint = self::credentialFingerprint((string) $operator->getAuthPassword());
-        $hasTotp = $operator instanceof HasAppAuthentication
-            && AppAuthentication::make()->isEnabled($operator)
-            && filled($operator->getAppAuthenticationSecret());
-        $totpFingerprint = $hasTotp
-            ? self::credentialFingerprint((string) $operator->getAppAuthenticationSecret())
-            : '';
-
-        if ($hasTotp
-            && $boundOperatorId === (string) $operator->getAuthIdentifier()
+        if ($boundOperatorId === (string) $operator->getAuthIdentifier()
             && $expiresAt > now()->getTimestamp()
-            && hash_equals((string) $session->get('platform.step_up_password_fingerprint', ''), $passwordFingerprint)
-            && hash_equals((string) $session->get('platform.step_up_totp_fingerprint', ''), $totpFingerprint)) {
+            && hash_equals((string) $session->get('platform.step_up_password_fingerprint', ''), $passwordFingerprint)) {
             return $next($request);
         }
 

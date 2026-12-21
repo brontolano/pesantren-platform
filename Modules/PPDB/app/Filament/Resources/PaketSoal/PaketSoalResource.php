@@ -117,8 +117,8 @@ class PaketSoalResource extends Resource
                 IconColumn::make('is_active')->label('Aktif')->boolean(),
             ])
             ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

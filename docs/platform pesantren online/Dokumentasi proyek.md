@@ -6,6 +6,8 @@ Dokumentasi aktif untuk codebase produksi `pesantren-platform`.
 
 - [Produk](../product/README.md)
 - [Panduan pengembangan dan handoff tim](../development/README.md)
+- [Alur riset teknis dan pencarian kode](../development/ALUR-RISET-TEKNIS.md) — panduan Context7, Exa, dan `gh-grep` untuk pekerjaan developer.
+- Router profil agent: skill `pesantren-agent-routing` memilih profil lokal `Agents Orchestrator` (`agents-orchestrator`); lihat aturan bersama di `AGENTS.md` dan [panduan riset teknis](../development/ALUR-RISET-TEKNIS.md).
 - [Arsitektur](../architecture/README.md)
 - [Operasional](../operations/README.md)
 - [Onboarding](../onboarding/README.md)

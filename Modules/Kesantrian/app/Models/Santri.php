@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use LogicException;
 use Modules\Asrama\Models\BiayaAsrama;
 use Modules\Asrama\Models\PenempatanAsrama;
 use Modules\Core\Concerns\HasDocuments;
@@ -21,6 +22,15 @@ class Santri extends Model
     use BelongsToTenant, HasDocuments, SoftDeletes;
 
     protected $table = 'santri';
+
+    protected static function booted(): void
+    {
+        static::updating(function (Santri $santri): void {
+            if ($santri->isDirty('status')) {
+                throw new LogicException('Perubahan status santri harus melalui alur persetujuan status.');
+            }
+        });
+    }
 
     protected $fillable = [
         'tenant_id',
@@ -173,6 +183,16 @@ class Santri extends Model
         return auth()->user()?->hasRole(self::PERAN_LIHAT_FOTO_PUTRI) ?? false;
     }
 
+    /** URL gambar yang aman dipakai pada layar operasional santri. */
+    public function urlFotoAman(): string
+    {
+        if (! filled($this->photo_url) || ! $this->fotoDapatDilihat()) {
+            return $this->avatarInisialUrl();
+        }
+
+        return '/_tenant-storage/'.ltrim((string) $this->photo_url, '/');
+    }
+
     /**
      * URL avatar inisial nama (pengganti foto bila tak boleh dilihat / kosong).
      * Warna emerald (Banin/umum) atau rose (Banat) agar mudah dibedakan.
@@ -222,6 +242,11 @@ class Santri extends Model
         return $this->hasMany(PenempatanKelas::class, 'santri_id');
     }
 
+    public function penugasanPengabdian(): HasMany
+    {
+        return $this->hasMany(PenugasanPengabdianSantri::class, 'santri_id');
+    }
+
     public function penempatanAsrama(): HasMany
     {
         return $this->hasMany(PenempatanAsrama::class, 'santri_id');
@@ -249,6 +274,18 @@ class Santri extends Model
     public function statusHistory(): HasMany
     {
         return $this->hasMany(StatusSantri::class, 'santri_id')->orderByDesc('tanggal_status');
+    }
+
+    public function statusChangeRequests(): HasMany
+    {
+        return $this->hasMany(PermintaanPerubahanStatusSantri::class, 'santri_id')->latest('id');
+    }
+
+    public function statusChangePending(): HasOne
+    {
+        return $this->hasOne(PermintaanPerubahanStatusSantri::class, 'santri_id')
+            ->whereHas('approvalRequests', fn ($query) => $query->where('status', 'menunggu'))
+            ->latestOfMany('id');
     }
 
     public function alumni(): HasOne

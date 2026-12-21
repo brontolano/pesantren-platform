@@ -78,10 +78,13 @@ class ListSantri extends ListRecords
             // Export SINKRON (streamDownload) — langsung unduh CSV, TANPA antrian/
             // worker/notifikasi (Filament ExportAction queued sempat 500: tabel
             // 'exports' + notifikasi 'layouts' di worker). 47 kolom = round-trip
-            // dgn template impor. Tergerbang sama dgn akses halaman (view_santri).
+            // dgn template impor. Karena memuat identitas dan kontak wali, aksi ini
+            // hanya tersedia untuk pengelola (manage_santri), bukan role baca.
             Action::make('exportSantri')
                 ->label('Export Santri')
                 ->icon('heroicon-o-arrow-down-tray')
+                ->authorize('manage_santri')
+                ->visible(fn (): bool => auth()->user()?->can('manage_santri') ?? false)
                 ->action(function () {
                     $kolom = [
                         'nis', 'nama', 'tanggal_lahir', 'tempat_lahir', 'jenis_kelamin', 'agama', 'nik', 'nisn', 'asal_sekolah',
@@ -171,6 +174,7 @@ class ListSantri extends ListRecords
             ->label('Buat Akun Wali')
             ->icon('heroicon-o-user-plus')
             ->color('gray')
+            ->authorize('manage_santri')
             ->visible(fn (): bool => tenancy()->initialized && (auth()->user()?->can('manage_santri') ?? false))
             ->schema([
                 Placeholder::make('petunjuk')
@@ -225,6 +229,7 @@ class ListSantri extends ListRecords
             ->label('Unduh Kredensial Wali')
             ->icon('heroicon-o-key')
             ->color('gray')
+            ->authorize('manage_santri')
             ->visible(fn (): bool => tenancy()->initialized
                 && (auth()->user()?->can('manage_santri') ?? false)
                 && WaliImportService::lastCsvFile() !== null)

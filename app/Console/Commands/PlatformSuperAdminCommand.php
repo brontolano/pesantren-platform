@@ -95,7 +95,7 @@ class PlatformSuperAdminCommand extends Command
         $this->line('Email: '.$user->email);
         $this->warn('Sandi tidak ditampilkan. Simpan sandi yang Anda masukkan di pengelola kata sandi.');
         $this->line('Panel platform: /platform');
-        $this->line('Login mewajibkan MFA email. Pastikan pengiriman email server sudah dikonfigurasi.');
+        $this->line('Login memakai email dan kata sandi. Email server digunakan untuk tautan pemulihan kata sandi.');
 
         return self::SUCCESS;
     }

@@ -41,7 +41,7 @@ class ModuleRegistrySeeder extends Seeder
         ['key' => 'notifikasi',  'label' => 'Notifikasi WA',         'status' => 'released', 'is_core' => true,  'sort' => 3],
         ['key' => 'cms',         'label' => 'Website & CMS',         'status' => 'released', 'is_core' => true,  'sort' => 4],
 
-        // --- RELEASED (on/off per tenant) — 13 ---
+        // --- RELEASED (on/off per tenant) — 15 ---
         ['key' => 'ppdb',        'label' => 'PPDB',                  'status' => 'released', 'is_core' => false, 'sort' => 5],
         ['key' => 'portal_wali', 'label' => 'Portal Wali',           'status' => 'released', 'is_core' => false, 'sort' => 6],
         ['key' => 'ledger',      'label' => 'Buku Besar (Akuntansi)', 'status' => 'released', 'is_core' => false, 'sort' => 7],

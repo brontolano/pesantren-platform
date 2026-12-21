@@ -2,6 +2,19 @@
 
 Dokumen ini mencatat keputusan produk yang menjadi acuan implementasi PRD Dashboard Platform.
 
+## 20 Desember 2026
+
+### Akun dan navigasi operator — `DEC-PLATFORM-OPERATOR-ACCESS`
+
+- Akun operator pusat menggunakan email dan kata sandi. MFA dan passkey tidak diperlukan untuk akun pusat.
+- Pemulihan kata sandi bersifat mandiri: operator meminta tautan melalui email, membuka tautan tersebut, lalu menetapkan kata sandi baru.
+- Login, profil, dan pemulihan kata sandi pusat mengikuti bahasa visual serta alur PRD baru. Kontrak backend Filament yang masih menjadi fondasi autentikasi dipertahankan sesuai batas migrasi pada `TEAM-CONTEXT.md`.
+- Setiap operator dapat memilih sendiri menu sidebar yang ditampilkan, hanya dari daftar yang sudah diizinkan RBAC. Preferensi disimpan di browser per ID operator dan tidak memberikan izin tambahan.
+- Audit pusat disimpan satu tahun di daftar aktif, lalu dipindahkan ke arsip. Grant dukungan dihapus setelah 30 hari. Catatan audit tetap disimpan jika pengguna dihapus dan `user_id` menjadi `null`.
+- Hak akses darurat break-glass tetap nonaktif. Bantuan terkontrol tetap mengikuti baseline: operator yang ditugaskan, alasan, grant berbatas waktu, verifikasi kata sandi, dan pencatatan audit.
+- Data konsultasi diarsipkan sebulan sekali dan dihapus setelah satu tahun.
+- Wizard instalasi tenant harus dapat dilanjutkan kembali setelah operator meninggalkan atau mengalami gangguan di tengah proses.
+
 ## 13 Desember 2026
 
 ### Posisi ekosistem dan arsitektur brand — `DEC-PRODUCT-ECOSYSTEM`
@@ -99,3 +112,11 @@ Putusan berikut dianggap normatif untuk PRD Dashboard Platform dan tidak perlu d
 - Isolasi tenant, izin server-side, audit status penting, label `Belum Ada Data`, state memuat/kosong/gagal/berhasil, dukungan keyboard, dan rancangan ponsel berlaku untuk seluruh modul.
 
 Putusan tersebut menutup pilihan produk untuk urutan dashboard, perilaku tabel, sumber dan interval metrik host, scope knowledge publik, alur timeout Chat, provider AI, provider embed awal, operasi Customer Service, kanal notifikasi, pilot, dan urutan acceptance. Detail adapter, approval/audit, scheduler, aset final, dan bukti runtime tetap menjadi pekerjaan implementasi.
+
+## Keputusan 20 Desember 2026 — irisan MVP Sistem Informasi Santri
+
+- Pengembangan lokal/branch MVP SIS diizinkan untuk target lingkungan `demo.pesantren.online`; izin ini tidak membuka demo publik, tidak mengizinkan data santri nyata, perubahan DNS/production, atau deploy.
+- Alur awal yang diprioritaskan: PPDB → registrasi ulang → rekam santri → status/riwayat → kelulusan → alumni. Gunakan satu codebase, model, dan tenancy yang sudah ada.
+- Pekerjaan SIS memerlukan verifikasi batas PPDB, Kesantrian, Akademik, dan Alumni. Modul `Khidmah` payroll pegawai tidak boleh dianggap sebagai rekam pengabdian santri.
+- **Masih terbuka:** bentuk data pengabdian santri — penugasan terpisah tertaut ke santri, status langsung pada santri, atau ditunda. Jangan menulis skema/aturan transisi bagian ini sebelum keputusan pemilik produk.
+- Persyaratan yang dicatat di PRD aktif sebagai `SIS-01`–`SIS-05`; detail workflow, riset, acceptance, dan TODO berada di `docs/product/SIS-MVP-SANTRI.md`.

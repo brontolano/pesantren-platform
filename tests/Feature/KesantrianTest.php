@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\Setting;
 use App\Models\Tenant;
 use Illuminate\Database\QueryException;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Kesantrian\Models\Alumni;
 use Modules\Kesantrian\Models\Kelas;
 use Modules\Kesantrian\Models\PenempatanKelas;
@@ -13,11 +12,12 @@ use Modules\Kesantrian\Models\Santri;
 use Modules\Kesantrian\Models\StatusSantri;
 use Modules\Kesantrian\Services\PenempatanKelasService;
 use Modules\Kesantrian\Services\SantriService;
+use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
 class KesantrianTest extends TestCase
 {
-    use RefreshDatabase;
+    use InteractsWithPpdbTestDatabase;
 
     private Tenant $tenantA;
 
@@ -27,12 +27,30 @@ class KesantrianTest extends TestCase
     {
         parent::setUp();
 
-        // Buat 2 tenant untuk test isolasi
-        $this->tenantA = Tenant::create(['id' => 'tenant-a', 'name' => 'Tenant A']);
-        $this->tenantA->domains()->create(['domain' => 'tenant-a']);
+        $this->ensurePpdbTestingSchemaReady(['tenants', 'domains']);
+        $suffix = str()->lower(str()->random(8));
 
-        $this->tenantB = Tenant::create(['id' => 'tenant-b', 'name' => 'Tenant B']);
-        $this->tenantB->domains()->create(['domain' => 'tenant-b']);
+        // Tenant provisioning creates databases, so it must run outside the
+        // RefreshDatabase transaction used by the older fixture.
+        $this->tenantA = $this->createProvisionedTenant("kesantrian-a-{$suffix}", 'Tenant A', "kesantrian-a-{$suffix}.localhost");
+        $this->tenantB = $this->createProvisionedTenant("kesantrian-b-{$suffix}", 'Tenant B', "kesantrian-b-{$suffix}.localhost");
+    }
+
+    protected function tearDown(): void
+    {
+        if (function_exists('tenancy') && tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        if (isset($this->tenantA)) {
+            $this->cleanupProvisionedTenantDatabase($this->tenantA->getKey());
+        }
+
+        if (isset($this->tenantB)) {
+            $this->cleanupProvisionedTenantDatabase($this->tenantB->getKey());
+        }
+
+        parent::tearDown();
     }
 
     // =====================================================
@@ -44,14 +62,14 @@ class KesantrianTest extends TestCase
         tenancy()->initialize($this->tenantA);
 
         $kelas = Kelas::create([
-            'tenant_id' => 'tenant-a',
+            'tenant_id' => $this->tenantA->getKey(),
             'nama_kelas' => 'VII-A',
             'tingkat' => '7',
             'capacity' => 35,
         ]);
 
         Santri::create([
-            'tenant_id' => 'tenant-a',
+            'tenant_id' => $this->tenantA->getKey(),
             'nis' => 'S001',
             'nama' => 'Ahmad',
             'tanggal_lahir' => '2012-01-01',
@@ -63,7 +81,7 @@ class KesantrianTest extends TestCase
         $this->expectException(QueryException::class);
 
         Santri::create([
-            'tenant_id' => 'tenant-a',
+            'tenant_id' => $this->tenantA->getKey(),
             'nis' => 'S001',
             'nama' => 'Umar',
             'tanggal_lahir' => '2012-06-01',
@@ -79,7 +97,7 @@ class KesantrianTest extends TestCase
         // Tenant A
         tenancy()->initialize($this->tenantA);
         Santri::create([
-            'tenant_id' => 'tenant-a',
+            'tenant_id' => $this->tenantA->getKey(),
             'nis' => 'S001',
             'nama' => 'Ahmad Tenant A',
             'tanggal_lahir' => '2012-01-01',
@@ -91,7 +109,7 @@ class KesantrianTest extends TestCase
         // Tenant B — NIS sama, harus sukses
         tenancy()->initialize($this->tenantB);
         $santriB = Santri::create([
-            'tenant_id' => 'tenant-b',
+            'tenant_id' => $this->tenantB->getKey(),
             'nis' => 'S001',
             'nama' => 'Ahmad Tenant B',
             'tanggal_lahir' => '2012-01-01',
@@ -101,7 +119,7 @@ class KesantrianTest extends TestCase
         tenancy()->end();
 
         $this->assertNotNull($santriB->id);
-        $this->assertEquals('tenant-b', $santriB->tenant_id);
+        $this->assertEquals($this->tenantB->getKey(), $santriB->tenant_id);
     }
 
     // =====================================================
@@ -113,13 +131,13 @@ class KesantrianTest extends TestCase
         tenancy()->initialize($this->tenantA);
 
         // Set mode linear
-        Setting::create(['tenant_id' => 'tenant-a', 'key' => 'kelas_mode', 'value' => 'linear']);
+        Setting::create(['tenant_id' => $this->tenantA->getKey(), 'key' => 'kelas_mode', 'value' => 'linear']);
 
-        $kelas7 = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VII', 'tingkat' => '7', 'capacity' => 35]);
-        $kelas8 = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VIII', 'tingkat' => '8', 'capacity' => 35]);
+        $kelas7 = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII', 'tingkat' => '7', 'capacity' => 35]);
+        $kelas8 = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VIII', 'tingkat' => '8', 'capacity' => 35]);
 
         $santri = Santri::create([
-            'tenant_id' => 'tenant-a',
+            'tenant_id' => $this->tenantA->getKey(),
             'nis' => 'L001',
             'nama' => 'Ahmad Linear',
             'tanggal_lahir' => '2012-01-01',
@@ -142,20 +160,20 @@ class KesantrianTest extends TestCase
         tenancy()->initialize($this->tenantA);
 
         // Set mode muadahah
-        Setting::create(['tenant_id' => 'tenant-a', 'key' => 'kelas_mode', 'value' => 'muadahah']);
+        Setting::create(['tenant_id' => $this->tenantA->getKey(), 'key' => 'kelas_mode', 'value' => 'muadahah']);
 
-        $kelas7 = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VII-M', 'tingkat' => '7', 'capacity' => 35]);
-        $kelas8 = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VIII-M', 'tingkat' => '8', 'capacity' => 35]);
-        $kelas9 = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'IX-M', 'tingkat' => '9', 'capacity' => 35]);
+        $kelas7 = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII-M', 'tingkat' => '7', 'capacity' => 35]);
+        $kelas8 = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VIII-M', 'tingkat' => '8', 'capacity' => 35]);
+        $kelas9 = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'IX-M', 'tingkat' => '9', 'capacity' => 35]);
 
         $santriNormal = Santri::create([
-            'tenant_id' => 'tenant-a', 'nis' => 'M001', 'nama' => 'Normal',
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'M001', 'nama' => 'Normal',
             'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L',
             'status' => 'aktif', 'kelas_id' => $kelas7->id,
         ]);
 
         $santriLoncat = Santri::create([
-            'tenant_id' => 'tenant-a', 'nis' => 'M002', 'nama' => 'Loncat',
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'M002', 'nama' => 'Loncat',
             'tanggal_lahir' => '2012-06-01', 'jenis_kelamin' => 'P',
             'status' => 'aktif', 'kelas_id' => $kelas7->id,
         ]);
@@ -182,11 +200,11 @@ class KesantrianTest extends TestCase
     {
         tenancy()->initialize($this->tenantA);
 
-        $kelasA = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VII-A-DC', 'tingkat' => '7', 'capacity' => 35]);
-        $kelasB = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VII-B-DC', 'tingkat' => '7', 'capacity' => 35]);
+        $kelasA = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII-A-DC', 'tingkat' => '7', 'capacity' => 35]);
+        $kelasB = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII-B-DC', 'tingkat' => '7', 'capacity' => 35]);
 
         $santri = Santri::create([
-            'tenant_id' => 'tenant-a', 'nis' => 'DC001', 'nama' => 'Mutasi Test',
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'DC001', 'nama' => 'Mutasi Test',
             'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L',
             'status' => 'aktif', 'kelas_id' => $kelasA->id,
         ]);
@@ -223,11 +241,11 @@ class KesantrianTest extends TestCase
     {
         tenancy()->initialize($this->tenantA);
 
-        $kelas = Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VII-RPT', 'tingkat' => '7', 'capacity' => 35]);
+        $kelas = Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII-RPT', 'tingkat' => '7', 'capacity' => 35]);
 
         for ($i = 1; $i <= 5; $i++) {
             Santri::create([
-                'tenant_id' => 'tenant-a',
+                'tenant_id' => $this->tenantA->getKey(),
                 'nis' => "RPT00{$i}",
                 'nama' => "Santri Report {$i}",
                 'tanggal_lahir' => '2012-01-01',
@@ -256,7 +274,7 @@ class KesantrianTest extends TestCase
         // Buat santri di Tenant A
         tenancy()->initialize($this->tenantA);
         Santri::create([
-            'tenant_id' => 'tenant-a', 'nis' => 'ISO001', 'nama' => 'Santri Tenant A',
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'ISO001', 'nama' => 'Santri Tenant A',
             'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L', 'status' => 'aktif',
         ]);
         $countA = Santri::count();
@@ -265,7 +283,7 @@ class KesantrianTest extends TestCase
         // Buat santri di Tenant B
         tenancy()->initialize($this->tenantB);
         Santri::create([
-            'tenant_id' => 'tenant-b', 'nis' => 'ISO002', 'nama' => 'Santri Tenant B',
+            'tenant_id' => $this->tenantB->getKey(), 'nis' => 'ISO002', 'nama' => 'Santri Tenant B',
             'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'P', 'status' => 'aktif',
         ]);
         $countB = Santri::count();
@@ -285,16 +303,56 @@ class KesantrianTest extends TestCase
     public function test_kelas_tenant_a_tidak_terlihat_di_tenant_b(): void
     {
         tenancy()->initialize($this->tenantA);
-        Kelas::create(['tenant_id' => 'tenant-a', 'nama_kelas' => 'VII-ISO-A', 'tingkat' => '7', 'capacity' => 30]);
+        Kelas::create(['tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII-ISO-A', 'tingkat' => '7', 'capacity' => 30]);
         tenancy()->end();
 
         tenancy()->initialize($this->tenantB);
-        Kelas::create(['tenant_id' => 'tenant-b', 'nama_kelas' => 'VII-ISO-B', 'tingkat' => '7', 'capacity' => 30]);
+        Kelas::create(['tenant_id' => $this->tenantB->getKey(), 'nama_kelas' => 'VII-ISO-B', 'tingkat' => '7', 'capacity' => 30]);
         $kelasTenantB = Kelas::all();
         tenancy()->end();
 
         $this->assertCount(1, $kelasTenantB);
         $this->assertEquals('VII-ISO-B', $kelasTenantB->first()->nama_kelas);
+    }
+
+    public function test_penempatan_tenant_a_tidak_terlihat_di_tenant_b(): void
+    {
+        tenancy()->initialize($this->tenantA);
+        $kelasA = Kelas::create([
+            'tenant_id' => $this->tenantA->getKey(), 'nama_kelas' => 'VII-PLACEMENT-A', 'tingkat' => '7', 'capacity' => 30,
+        ]);
+        $santriA = Santri::create([
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'PLACEMENT-A-001', 'nama' => 'Santri Placement A',
+            'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L', 'status' => 'aktif',
+        ]);
+        PenempatanKelas::create([
+            'tenant_id' => $this->tenantA->getKey(), 'santri_id' => $santriA->getKey(), 'kelas_id' => $kelasA->getKey(),
+            'tahun_akademik' => '2026/2027', 'tanggal_penempatan' => '2026-07-01', 'is_current' => true,
+        ]);
+        $penempatanA = PenempatanKelas::query()->with(['santri', 'kelas'])->get();
+        tenancy()->end();
+
+        tenancy()->initialize($this->tenantB);
+        $kelasB = Kelas::create([
+            'tenant_id' => $this->tenantB->getKey(), 'nama_kelas' => 'VII-PLACEMENT-B', 'tingkat' => '7', 'capacity' => 30,
+        ]);
+        $santriB = Santri::create([
+            'tenant_id' => $this->tenantB->getKey(), 'nis' => 'PLACEMENT-B-001', 'nama' => 'Santri Placement B',
+            'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'P', 'status' => 'aktif',
+        ]);
+        PenempatanKelas::create([
+            'tenant_id' => $this->tenantB->getKey(), 'santri_id' => $santriB->getKey(), 'kelas_id' => $kelasB->getKey(),
+            'tahun_akademik' => '2026/2027', 'tanggal_penempatan' => '2026-07-01', 'is_current' => true,
+        ]);
+        $penempatanB = PenempatanKelas::query()->with(['santri', 'kelas'])->get();
+        tenancy()->end();
+
+        $this->assertCount(1, $penempatanA);
+        $this->assertSame('Santri Placement A', $penempatanA->first()->santri->nama);
+        $this->assertSame('VII-PLACEMENT-A', $penempatanA->first()->kelas->nama_kelas);
+        $this->assertCount(1, $penempatanB);
+        $this->assertSame('Santri Placement B', $penempatanB->first()->santri->nama);
+        $this->assertSame('VII-PLACEMENT-B', $penempatanB->first()->kelas->nama_kelas);
     }
 
     // =====================================================
@@ -306,20 +364,25 @@ class KesantrianTest extends TestCase
         tenancy()->initialize($this->tenantA);
 
         $santri = Santri::create([
-            'tenant_id' => 'tenant-a', 'nis' => 'CUTI001', 'nama' => 'Santri Cuti',
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'CUTI001', 'nama' => 'Santri Cuti',
             'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L', 'status' => 'aktif',
         ]);
 
         $service = new SantriService;
 
-        // Cuti
-        $service->ubahStatus($santri, 'cuti', 'Sakit', 30);
-        $this->assertEquals('cuti', $santri->fresh()->status);
-        $this->assertEquals(1, StatusSantri::where('santri_id', $santri->id)->where('status', 'cuti')->count());
+        try {
+            $service->ubahStatus($santri, 'cuti', 'Sakit', 30);
+            $this->fail('Direct status changes must use the tenant approval workflow.');
+        } catch (\LogicException) {
+            $this->assertEquals('aktif', $santri->fresh()->status);
+        }
 
-        // Reaktivasi
-        $service->reaktivasi($santri);
-        $this->assertEquals('aktif', $santri->fresh()->status);
+        try {
+            $service->reaktivasi($santri);
+            $this->fail('Direct reactivation must use the tenant approval workflow.');
+        } catch (\LogicException) {
+            $this->assertEquals(0, StatusSantri::where('santri_id', $santri->id)->where('status', 'cuti')->count());
+        }
 
         tenancy()->end();
     }
@@ -329,18 +392,18 @@ class KesantrianTest extends TestCase
         tenancy()->initialize($this->tenantA);
 
         $santri = Santri::create([
-            'tenant_id' => 'tenant-a', 'nis' => 'LULUS001', 'nama' => 'Santri Lulus',
+            'tenant_id' => $this->tenantA->getKey(), 'nis' => 'LULUS001', 'nama' => 'Santri Lulus',
             'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'P', 'status' => 'aktif',
         ]);
 
         $service = new SantriService;
-        $service->luluskan($santri, '2026', 'Kuliah', 'UIN Bandung');
-
-        $this->assertEquals('lulus', $santri->fresh()->status);
-        $alumni = Alumni::where('santri_id', $santri->id)->first();
-        $this->assertNotNull($alumni);
-        $this->assertEquals('2026', $alumni->tahun_lulus);
-        $this->assertEquals('UIN Bandung', $alumni->sekolah_tujuan);
+        try {
+            $service->luluskan($santri, '2026', 'Kuliah', 'UIN Bandung');
+            $this->fail('Direct graduation must use the tenant approval workflow.');
+        } catch (\LogicException) {
+            $this->assertEquals('aktif', $santri->fresh()->status);
+            $this->assertNull(Alumni::where('santri_id', $santri->id)->first());
+        }
 
         tenancy()->end();
     }

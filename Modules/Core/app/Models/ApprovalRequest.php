@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 /**
  * Permintaan persetujuan atas satu record (polymorphic). Status:
- * menunggu → disetujui | ditolak.
+ * menunggu → disetujui | ditolak | dibatalkan.
  */
 class ApprovalRequest extends Model
 {

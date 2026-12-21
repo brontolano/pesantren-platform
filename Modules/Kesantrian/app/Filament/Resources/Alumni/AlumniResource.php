@@ -129,10 +129,11 @@ class AlumniResource extends Resource
                     ->options(fn () => Alumni::distinct()->pluck('tahun_lulus', 'tahun_lulus')->toArray()),
             ])
             ->actions([
-                EditAction::make()->label('Arsip Ijazah'),
+                EditAction::make()->label('Arsip Ijazah')->authorize('manage_alumni'),
                 Action::make('terbitkan_syahadah')
                     ->label('Terbitkan No. Syahadah')
                     ->icon('heroicon-o-document-check')
+                    ->authorize('manage_alumni')
                     ->requiresConfirmation()
                     ->visible(fn (Alumni $record): bool => $record->nomor_syahadah === null
                         && (auth()->user()?->can('manage_alumni') ?? false))

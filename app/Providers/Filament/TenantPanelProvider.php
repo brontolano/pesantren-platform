@@ -105,6 +105,7 @@ use Modules\Kesantrian\Filament\Resources\Kelas\KelasResource;
 use Modules\Kesantrian\Filament\Resources\Kepengasuhan\PresensiAsrama\PresensiAsramaResource;
 use Modules\Kesantrian\Filament\Resources\PelanggaranSantri\PelanggaranSantriResource;
 use Modules\Kesantrian\Filament\Resources\PenempatanKelas\PenempatanKelasResource;
+use Modules\Kesantrian\Filament\Resources\PenugasanPengabdianSantri\PenugasanPengabdianSantriResource;
 use Modules\Kesehatan\Filament\Resources\KunjunganUksResource;
 use Modules\Kesehatan\Filament\Resources\ObatResource;
 use Modules\Kesehatan\Filament\Resources\RiwayatKesehatanResource;
@@ -579,6 +580,7 @@ class TenantPanelProvider extends PanelProvider
             UserResource::class,
             RoleResource::class,
             SantriResource::class,
+            PenugasanPengabdianSantriResource::class,
             KelasResource::class,
             PenempatanKelasResource::class,
             AlumniResource::class,
@@ -632,6 +634,7 @@ class TenantPanelProvider extends PanelProvider
             LogNotifikasiResource::class,
             CalonSantriResource::class,
             CalonSantriDokumenResource::class,
+            TagihanPpdbResource::class,
             GelombangPpdbResource::class,
             HasilUjianResource::class,
             ArticleResource::class,

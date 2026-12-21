@@ -28,19 +28,28 @@ class PpdbReregistrationServiceTest extends TestCase
     {
         parent::setUp();
 
-        $this->truncatePpdbTables([
-            'penempatan_asrama',
-            'kamar_asrama',
-            'blok_asrama',
-            'hasil_ujian',
-            'santri',
-            'calon_santri',
-            'domains',
-            'tenants',
-        ]);
+        $this->ensurePpdbTestingSchemaReady(['tenants', 'domains']);
+        $suffix = str()->lower(str()->random(8));
 
-        $this->tenantA = $this->createTestTenant('ppdb-daftar-ulang-a', 'Pesantren A', 'ppdb-daftar-ulang-a');
-        $this->tenantB = $this->createTestTenant('ppdb-daftar-ulang-b', 'Pesantren B', 'ppdb-daftar-ulang-b');
+        $this->tenantA = $this->createProvisionedTenant("ppdb-daftar-ulang-a-{$suffix}", 'Pesantren A', "ppdb-daftar-ulang-a-{$suffix}.localhost");
+        $this->tenantB = $this->createProvisionedTenant("ppdb-daftar-ulang-b-{$suffix}", 'Pesantren B', "ppdb-daftar-ulang-b-{$suffix}.localhost");
+    }
+
+    protected function tearDown(): void
+    {
+        if (function_exists('tenancy') && tenancy()->initialized) {
+            tenancy()->end();
+        }
+
+        if (isset($this->tenantA)) {
+            $this->cleanupProvisionedTenantDatabase($this->tenantA->getKey());
+        }
+
+        if (isset($this->tenantB)) {
+            $this->cleanupProvisionedTenantDatabase($this->tenantB->getKey());
+        }
+
+        parent::tearDown();
     }
 
     public function test_register_creates_santri_for_accepted_candidate(): void

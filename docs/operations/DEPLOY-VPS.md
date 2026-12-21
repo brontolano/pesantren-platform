@@ -36,7 +36,7 @@ Jangan menghapus volume, database, atau project Docker `pesantren-platform`. Jan
 2. Bangun image dari commit yang ditinjau dan catat digest serta hasil build.
 3. Pasang image di staging terisolasi menggunakan rahasia yang disiapkan di luar repositori.
 4. Jalankan migrasi sesuai prosedur yang disetujui. Aplikasi tidak menjalankan migrasi otomatis saat startup.
-5. Uji login dan MFA, isolasi tenant, email, antrean, penjadwal, unggahan privat, aksesibilitas, pemulihan cadangan, serta pemantauan.
+5. Uji login pusat dengan email + kata sandi dan tautan reset email, autentikasi yang berlaku pada panel tenant, isolasi tenant, email, antrean, penjadwal, unggahan privat, aksesibilitas, pemulihan cadangan, serta pemantauan.
 6. Dapatkan persetujuan pemilik sebelum perubahan lalu lintas produksi. Siapkan cara mengembalikan layanan ke versi sebelumnya.
 
 Jangan gunakan data santri nyata di staging sebelum kebijakan akses, retensi, dan pemulihan disetujui. Gunakan akun serta data sintetis.

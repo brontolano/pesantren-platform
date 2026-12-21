@@ -6,8 +6,10 @@ use App\Filament\Resources\Santri\Pages\ListSantri;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Livewire\Livewire;
+use Modules\Kesantrian\Models\Santri;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -78,5 +80,82 @@ class SantriImportUiTest extends TestCase
         Livewire::test(ListSantri::class)
             ->mountAction('importSantri')
             ->assertActionMounted('importSantri');
+    }
+
+    public function test_role_baca_tidak_dapat_memasang_aksi_import_santri(): void
+    {
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Petugas Baca Impor',
+            'email' => 'viewer-import@santriui.test',
+            'password' => 'x12345678',
+        ]);
+        $viewer->givePermissionTo('view_santri');
+        $this->actingAs($viewer);
+
+        Livewire::test(ListSantri::class)
+            ->assertActionHidden('importSantri')
+            ->assertActionHidden('importSantriTemplate')
+            // Panggil method Livewire langsung untuk melewati visibility tombol.
+            ->call('mountAction', 'importSantri')
+            ->assertSet('mountedActions', [])
+            ->call('mountAction', 'importSantriTemplate')
+            ->assertSet('mountedActions', []);
+
+        $this->assertSame(0, Santri::count());
+    }
+
+    public function test_export_lengkap_santri_hanya_tersedia_untuk_pengelola(): void
+    {
+        $santri = Santri::create([
+            'tenant_id' => $this->tenant->id,
+            'nis' => 'SEC-001',
+            'nama' => 'Santri Sintetis Akses',
+            'tanggal_lahir' => '2012-01-01',
+            'jenis_kelamin' => 'L',
+            'status' => 'aktif',
+        ]);
+
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Petugas Baca Santri',
+            'email' => 'viewer@santriui.test',
+            'password' => 'x12345678',
+        ]);
+        $viewer->givePermissionTo('view_santri');
+        $this->actingAs($viewer);
+
+        Livewire::test(ListSantri::class)
+            ->assertActionHidden('exportSantri')
+            ->assertActionHidden(TestAction::make('kirim_kredensial')->table($santri))
+            ->assertActionHidden(TestAction::make('ubah_status_aktif_cuti')->table($santri))
+            ->assertActionHidden(TestAction::make('mutasi_keluar')->table($santri));
+
+        // Lewati visibility UI dan panggil method server secara langsung.
+        Livewire::test(ListSantri::class)
+            ->call('mountAction', 'exportSantri')
+            ->assertSet('mountedActions', []);
+        foreach (['edit', 'delete', 'kirim_kredensial', 'ubah_status_aktif_cuti', 'mutasi_keluar'] as $action) {
+            Livewire::test(ListSantri::class)
+                ->call('mountTableAction', $action, (string) $santri->getKey())
+                ->assertSet('mountedActions', [])
+                ->call('callMountedTableAction');
+        }
+        $this->assertDatabaseHas('santri', ['id' => $santri->getKey()]);
+
+        $manager = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Pengelola Santri',
+            'email' => 'manager@santriui.test',
+            'password' => 'x12345678',
+        ]);
+        $manager->givePermissionTo('manage_santri');
+        $this->actingAs($manager);
+
+        Livewire::test(ListSantri::class)
+            ->assertActionVisible('exportSantri')
+            ->assertActionVisible(TestAction::make('kirim_kredensial')->table($santri))
+            ->assertActionVisible(TestAction::make('ubah_status_aktif_cuti')->table($santri))
+            ->assertActionVisible(TestAction::make('mutasi_keluar')->table($santri));
     }
 }

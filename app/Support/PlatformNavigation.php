@@ -32,6 +32,7 @@ final class PlatformNavigation
             ['key' => 'users', 'label' => 'Pengguna Pusat', 'icon' => 'users', 'href' => url('/platform/users'), 'group' => 'akses'],
             ['key' => 'roles', 'label' => 'Peran & Izin', 'icon' => 'shield', 'href' => url('/platform/roles'), 'group' => 'akses'],
             ['key' => 'sessions', 'label' => 'Sesi Operator', 'icon' => 'lock', 'href' => url('/platform/security/sessions'), 'group' => 'akses'],
+            ['key' => 'menu-settings', 'label' => 'Pengaturan menu', 'icon' => 'menu', 'href' => url('/platform/pengaturan-menu'), 'group' => 'akses'],
         ];
 
         $isPlatformSuperAdmin = $user instanceof User && $user->isPlatformSuperAdmin();
@@ -56,7 +57,9 @@ final class PlatformNavigation
             'users' => $user instanceof User && ($user->isPlatformSuperAdmin() || $user->can('manage_users')),
             'roles' => $user instanceof User && ($user->isPlatformSuperAdmin() || $user->can('manage_roles')),
             'sessions' => $user instanceof User && $user->tenant_id === null,
+            'menu-settings' => $user instanceof User && $user->tenant_id === null,
         ];
+
         return array_map(static function (array $item) use ($active): array {
             $item['active'] = $item['key'] === $active;
             unset($item['key']);

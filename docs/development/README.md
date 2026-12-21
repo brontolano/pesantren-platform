@@ -17,6 +17,9 @@ Dokumen di folder ini membantu tim memahami konteks sebelum menyentuh codebase. 
 11. [Opsi panel admin](PANEL-UI-OPTIONS.md) — pilihan arsitektur UI panel yang disetujui pemilik produk.
 12. [Panduan ikonografi platform](ICONOGRAPHY-GUIDELINES.md) — acuan ikon lembaga dan ikon navigasi.
 13. [Catatan kerja development (`records/`)](records/README.md) — indeks `plan.md`, `progress.md`, `task_plan.md`, dan `findings.md`.
+14. [Alur riset teknis dan pencarian kode](ALUR-RISET-TEKNIS.md) — penggunaan Context7, Exa, dan `gh-grep` dengan batas keamanan data proyek.
+
+Untuk ringkasan implementasi website pusat, login, dan `/platform`, baca [WEBSITE-CENTRAL-ADMIN-HANDOFF.md](WEBSITE-CENTRAL-ADMIN-HANDOFF.md). Untuk alur vertikal SIS yang menjadi irisan development lokal berikutnya, baca [SIS-MVP-SANTRI.md](../product/SIS-MVP-SANTRI.md) setelah PRD aktif. Dokumen itu mencatat batas PPDB/Kesantrian/Akademik, riset, acceptance, dan keputusan pengabdian yang masih terbuka.
 
 ## Status handoff terakhir
 

@@ -13,8 +13,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Serving file PPDB (dokumen peserta & bukti bayar) dari disk PRIVAT, dengan
- * kontrol akses: panitia (manage_santri) boleh semua; peserta hanya file
- * milik pendaftarannya sendiri. Tidak mengekspos path/disk ke publik.
+ * kontrol akses: staf dengan izin PPDB boleh membaca; peserta hanya file milik
+ * pendaftarannya sendiri. Tidak mengekspos path/disk ke publik.
  */
 class PpdbFileController extends Controller
 {
@@ -91,7 +91,8 @@ class PpdbFileController extends Controller
     }
 
     /**
-     * Panitia (manage_santri) boleh akses semua; selain itu hanya pemilik
+     * Staf PPDB yang boleh membaca atau mengelola PPDB boleh akses semua;
+     * selain itu hanya pemilik
      * (peserta yang user_id-nya cocok dgn pendaftaran terkait file).
      */
     private function authorizeAccess(Request $request, ?int $ownerUserId): void
@@ -99,7 +100,7 @@ class PpdbFileController extends Controller
         $user = $request->user();
         abort_if($user === null, 403);
 
-        if ($user->can('manage_santri')) {
+        if ($user->canAny(['view_ppdb', 'manage_ppdb'])) {
             return;
         }
 

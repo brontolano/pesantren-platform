@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Auth;
 use Modules\Core\Models\ApprovalRequest;
 use Modules\Core\Models\ApprovalRule;
 use Modules\Core\Services\ApprovalService;
+use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
+use Modules\Kesantrian\Services\SantriStatusChangeService;
 
 /**
  * Inbox "Persetujuan Saya" (F1) — daftar permintaan persetujuan yang MENUNGGU
@@ -83,6 +85,10 @@ class ApprovalRequestResource extends Resource
     {
         $user = Auth::user();
 
+        if ($user !== null && $record->approvable_type === PermintaanPerubahanStatusSantri::class) {
+            return app(SantriStatusChangeService::class)->bolehMemutus($record, $user);
+        }
+
         return $user !== null
             && ($user->hasRole('super_admin') || $user->hasRole((string) $record->approver_role));
     }
@@ -105,7 +111,12 @@ class ApprovalRequestResource extends Resource
     /** Hanya request menunggu untuk peran milik user login. */
     public static function getEloquentQuery(): Builder
     {
-        $roles = Auth::user()?->getRoleNames() ?? collect();
+        $user = Auth::user();
+        if ($user?->hasRole('super_admin')) {
+            return parent::getEloquentQuery()->where('status', 'menunggu');
+        }
+
+        $roles = $user?->getRoleNames() ?? collect();
 
         return parent::getEloquentQuery()
             ->where('status', 'menunggu')
@@ -137,7 +148,17 @@ class ApprovalRequestResource extends Resource
                     ->requiresConfirmation()
                     ->visible(fn (ApprovalRequest $record): bool => static::bolehMemutus($record))
                     ->action(function (ApprovalRequest $record): void {
-                        abort_unless(static::bolehMemutus($record), 403);
+                        $actor = Auth::user();
+                        abort_unless($actor !== null && static::bolehMemutus($record), 403);
+                        if ($record->approvable_type === PermintaanPerubahanStatusSantri::class) {
+                            $diterapkan = app(SantriStatusChangeService::class)->setujui($record, $actor);
+                            Notification::make()
+                                ->title($diterapkan ? 'Perubahan status disetujui dan diterapkan.' : 'Permintaan ditolak otomatis karena status santri sudah berubah.')
+                                ->{$diterapkan ? 'success' : 'warning'}()
+                                ->send();
+
+                            return;
+                        }
                         app(ApprovalService::class)->setujui($record, (int) Auth::id());
                         Notification::make()->title('Disetujui')->success()->send();
                     }),
@@ -148,7 +169,14 @@ class ApprovalRequestResource extends Resource
                         Textarea::make('alasan')->label('Alasan penolakan')->required()->rows(3)->maxLength(1000),
                     ])
                     ->action(function (array $data, ApprovalRequest $record): void {
-                        abort_unless(static::bolehMemutus($record), 403);
+                        $actor = Auth::user();
+                        abort_unless($actor !== null && static::bolehMemutus($record), 403);
+                        if ($record->approvable_type === PermintaanPerubahanStatusSantri::class) {
+                            app(SantriStatusChangeService::class)->tolak($record, $actor, (string) $data['alasan']);
+                            Notification::make()->title('Permintaan perubahan status ditolak.')->warning()->send();
+
+                            return;
+                        }
                         app(ApprovalService::class)->tolak($record, (int) Auth::id(), $data['alasan']);
                         Notification::make()->title('Ditolak')->warning()->send();
                     }),

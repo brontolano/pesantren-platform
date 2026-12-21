@@ -2213,3 +2213,325 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Mengganti dialog native dengan modal yang dapat digulir dan memiliki nama/deskripsi aksesibel, perangkap fokus keyboard, tombol kembali, dan konfirmasi terpisah. Setiap modul yang berubah kini menampilkan aksi, dampak katalog, prasyarat, serta setup wajib yang tersedia.
 - Jika request simpan gagal atau hasilnya belum pasti, modal mencegah pengiriman ulang dan menawarkan pembacaan ulang dari server; state lokal diselaraskan dengan hasil GET setelah berhasil. Validasi dependensi serta otorisasi server tidak diubah.
 - Pekerjaan mengikuti rekomendasi review UI dan data katalog `PlatformTenantModuleActivationService`; alur approval, kondisi layout, dan aksesibilitas belum diverifikasi di browser. Tidak ada tes, build, lint, diff-check, browser, Docker, atau runtime check sesuai instruksi pemilik.
+
+## 2026-12-20 — Handoff pusat dan irisan MVP SIS lokal — WEB-01–WEB-05/TEN-01–TEN-05/MOD-01–MOD-04/SIS-01–SIS-05/ISO-01
+
+- Website pusat, login, dan ruang `/platform` didokumentasikan di `docs/development/WEBSITE-CENTRAL-ADMIN-HANDOFF.md`. Katalog yang diperiksa berisi 22 entri: 5 inti, 16 pilihan berstatus released, dan 1 berstatus development; komentar hitungan pilihan non-AI di `ModuleRegistrySeeder` dikoreksi dari 13 menjadi 15.
+- Panel login pusat memakai email + kata sandi dan alur reset email. Preferensi menu pusat disimpan per operator pada browser, sementara akses halaman tetap diperiksa di server. Audit profil mencatat permintaan perubahan email sebelum Filament menahan email lama untuk verifikasi.
+- Irisan SIS mengamankan transaksi pembuatan/status awal, perubahan status + riwayat, serta kelulusan + alumni. Form umum tidak mengubah status; aksi aktif↔cuti mencatat alasan/pelaku/durasi. Import tidak menerjemahkan `pengabdian` menjadi `lulus`.
+- Riset dan batas MVP dicatat pada `docs/product/SIS-MVP-SANTRI.md`, termasuk KMA 83/2022, UU PDP 27/2022, dan pola Frappe Education. Belum ada keputusan tentang model penugasan pengabdian santri; tidak ada deploy, DNS, pembukaan demo, atau data nyata.
+- Tes lulus: `PlatformAccessUiTest` (12 tes/181 assertion); `SantriLifecycleMvpTest` (1/10); `SantriImportStatusTest` (1/2); dan batch terpilih Kesantrian/PPDB/MFA (4/18). Batch terakhir mencakup kelulusan legacy, idempotensi handoff PPDB, aturan login pusat tanpa MFA, dan step-up kata sandi. Dua masalah awal pada fixture tenant PPDB dan nama route step-up diperbaiki sebelum rerun yang lulus.
+- Pemeriksaan final `php -l` lulus untuk 40 path PHP yang berubah dan `git diff --check` bersih. Suite luas sebelumnya dihentikan setelah 30 menit tanpa ringkasan PHPUnit dan tidak dinyatakan lulus. Build penuh, browser, Docker, DNS, email aktual, staging, dan production tidak diuji.
+
+## 2026-12-20 — Verifikasi tambahan alur SIS lintas tenant — SIS-01/SIS-02/SIS-03/SIS-04/SIS-05/ISO-01
+
+- `KesantrianTest` penuh lulus **10 tes / 27 assertion**, termasuk query Santri dan Kelas tenant A yang tidak terlihat dari tenant B.
+- `SantriLifecycleMvpTest` diperluas dan lulus **3 tes / 16 assertion**. Tes membuktikan rollback rekam santri saat status awal gagal, rollback status saat pencatatan riwayat gagal, serta rollback/idempotensi kelulusan dan alumni.
+- Handoff registrasi ulang lintas tenant pada `PpdbReregistrationServiceTest` lulus **1 tes / 1 assertion**. Ekspor CSV dan cetak tagihan pada `PlatformExportIsolationTest` lulus **1 tes / 6 assertion**, dan tidak menyertakan data santri/tagihan tenant lain.
+- `php -l tests/Feature/SantriLifecycleMvpTest.php` dan `git diff --check` lulus. Tes terpilih ini belum membuktikan semua akses langsung ke resource SIS atau isolasi lampiran; persetujuan alur dan keputusan model pengabdian juga tetap terbuka.
+
+## 2026-12-20 — Proteksi URL foto dan lampiran SIS — SIS-02/SIS-04/TEN-07/ISO-01
+
+- Tes akses langsung menemukan `Santri::urlFotoAman()` dipanggil oleh dua layar gerbang tetapi belum tersedia pada model, sehingga request layar tersebut menghasilkan 500. Model sekarang menyediakan URL tenant untuk foto yang boleh dilihat dan avatar inisial untuk foto putri yang dibatasi.
+- Route `/_tenant-storage/{path}` kini mengamankan path foto yang tertaut ke `photo_url`, foto enrollment, sampel tulisan, dan dokumen santri. Foto putri mengikuti peran yang diizinkan; staf menerima akses sesuai permission yang digunakan layar gerbang; wali hanya dapat membuka foto santri yang tertaut ke akun mereka sendiri.
+- Fixture memakai subdomain platform khusus uji karena middleware login tenant menolak host `.localhost` yang belum terverifikasi. Fixture melakukan cleanup file pada disk tenant sebelum database uji dihapus.
+- `PrivasiFotoPutriPortalTest` penuh lulus: **8 tes / 25 assertion**. Cakupan menguji gerbang, wali, role foto putri, penolakan publik, dan direct file route. Ini belum menjadi audit menyeluruh semua resource SIS, format lampiran, atau matriks tenant/peran.
+- Belum ada demo publik, data santri nyata, perubahan DNS/production, atau deploy. Keputusan workflow pemilik proses, model pengabdian, dan gate pilot tetap terbuka.
+
+## 2026-12-20 — Hardening rute file tenant untuk SIS — SIS-02/SIS-04/TEN-07/ISO-01
+
+- `/_tenant-storage/{path}` kini menolak direct path PPDB yang semestinya lewat controller berizin; menolak file santri tanpa relasi rekam; memerlukan metadata `Document` untuk arsip/transkrip; dan memastikan mutasi, handwriting, serta bukti disiplin terhubung ke record yang benar.
+- Path foto bersama hanya terbuka bila izin berlaku untuk seluruh santri yang menggunakan path tersebut. Akses dokumen Santri memerlukan izin SIS, sedangkan dokumen umum memerlukan `kelola_dokumen`. Kontrol ini tetap dijalankan setelah tenancy dan otorisasi pengguna aktif.
+- `PrivasiFotoPutriPortalTest` lulus **12 tes / 47 assertion**, mencakup file orphan, metadata dokumen, bukti disiplin, shared photo, dan file dengan path sama di dua tenant. Regresi `PpdbFileSecurityTest`, `DocumentRepositoryTest`, `SertifikasiPegawaiTest`, dan `KelulusanTest` lulus **18 tes / 66 assertion**.
+- Empat 404 pada run regresi pertama berasal dari fixture PPDB/sertifikasi yang memakai tenant host `.localhost`; fixture diperbarui ke domain uji `*.pesantren.online`, lalu seluruh batch lulus. Ini memperbaiki validitas tes tanpa mengubah aturan domain produksi.
+- `php -l` pada route dan tiga file test terkait serta `git diff --check` lulus. Akses ke semua halaman/resource SIS dan seluruh matriks peran/tenant belum diaudit menyeluruh. Tidak ada deploy, perubahan DNS, demo publik, atau penggunaan data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi sensitif dan guard kelulusan SIS — SIS-02/SIS-03/ISO-01
+
+- `SantriService::ubahStatus()` kini menolak status `lulus`; kelulusan diarahkan ke `luluskan()` agar status, riwayat, dan record alumni disimpan atomik.
+- Ekspor penuh Santri dan aksi kredensial/status/mutasi memerlukan otorisasi aksi server `manage_santri`. Aksi kelulusan dan penerbitan syahadah memerlukan `manage_alumni`.
+- `SantriLifecycleMvpTest` lulus **4 tes / 20 assertion**. `SantriImportUiTest` dan `AlumniResourceAccessTest` lulus **6 tes / 39 assertion** bersama, dengan pemeriksaan role baca dan pengelola.
+- `php -l` pada delapan berkas PHP yang berubah dan `git diff --check` lulus. Akses langsung seluruh halaman/resource SIS, isolasi semua jenis lampiran, serta seluruh matriks tenant/peran belum diverifikasi menyeluruh.
+- Validasi workflow oleh pemilik proses/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Sinkronisasi izin route cetak Alumni — SIS-02/SIS-04/ISO-01
+
+- Audit menemukan route cetak syahadah/ijazah memakai `view_santri`, sedangkan `AlumniResource` memakai `view_alumni`/`manage_alumni`. `AkademikExportController` kini menerapkan permission Alumni yang sama.
+- `AlumniResourceAccessTest` lulus **4 tes / 22 assertion**. Tes route HTTP tenant memastikan `view_alumni` dapat mencetak kedua dokumen dan `view_santri` saja ditolak; aplikasi menangani penolakan halaman `/admin/*` dengan redirect dasbor.
+- `php -l` pada controller, halaman/resource terkait, dan tes serta `git diff --check` lulus. Audit menyeluruh seluruh resource SIS/lampiran/matriks tenant-peran belum selesai.
+- Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Otorisasi ekspor EMIS Santri dan isolasi ekspor kelas — SIS-02/TEN-01
+
+- Audit menemukan ekspor EMIS kategori Santri menyatukan NIK/KK dengan tunggakan, tetapi sebelumnya mengizinkan `view_santri` atau hak Keuangan secara terpisah. Route kini membutuhkan `manage_santri` dan `view_keuangan`/`manage_keuangan` bersama-sama.
+- Test ekspor kelas memakai ID kelas tenant B yang tidak ada di tenant A, sehingga permintaan lintas tenant ditolak. Role tanpa `view_santri` juga ditolak.
+- `SantriExportAccessTest` lulus **2 tes / 17 assertion**: role baca Santri saja dan Keuangan saja tidak dapat menjalankan ekspor EMIS; role dengan kedua izin berhasil; CSV kelas tidak mencampur data tenant.
+- `php -l` untuk `EmisExportController.php` dan `SantriExportAccessTest.php` serta `git diff --check` lulus. Audit semua resource SIS/lampiran dan seluruh kombinasi tenant/peran masih terbuka.
+- Validasi workflow/pilot dan keputusan model pengabdian tetap memerlukan pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Izin baca berkas PPDB mengikuti batas modul — SIS-01/SIS-02/TEN-07/ISO-01
+
+- Audit route menemukan resource dokumen PPDB menggunakan `view_ppdb`/`manage_ppdb`, tetapi `PpdbFileController` hanya menerima `manage_santri` untuk staf. Panitia PPDB yang sah melihat action pratinjau tetapi mendapat 403 saat meminta berkas.
+- Controller diselaraskan dengan permission resource PPDB. Pemilik pendaftaran tetap dapat membaca berkasnya sendiri; izin `manage_santri` saja tidak membuka dokumen PPDB.
+- `PpdbFileSecurityTest` lulus **5 tes / 9 assertion**, termasuk role viewer/pengelola PPDB, role Santri saja, penolakan penyusup, URL bertanda tangan tidak sah, orphan tanpa pemilik, dan akses berkas lintas tenant yang mengembalikan 404.
+- `php -l` dan `git diff --check` lulus. Audit seluruh resource SIS serta seluruh matriks lampiran/tenant/peran belum selesai. Validasi workflow/pilot dan model pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi dan pendaftaran route Tagihan PPDB — SIS-01/SIS-02/ISO-01
+
+- Aksi mutasi calon, dokumen, tagihan, notifikasi PPDB, dan penilaian esai diberi otorisasi server `manage_ppdb` agar aturan akses tetap berlaku saat request aksi dikirim langsung.
+- `TagihanPpdbResource` ternyata belum masuk daftar resource panel tenant umum. Resource didaftarkan agar route indeks tagihan dapat dibentuk di panel tersebut.
+- `PpdbMutationActionsAccessTest` lulus **1 tes / 6 assertion**: role `view_ppdb` tidak dapat memasang aksi luluskan, verifikasi dokumen, atau konfirmasi lunas; status ketiga record tetap sama.
+- `PpdbFileSecurityTest` sebelumnya lulus **5 tes / 9 assertion** untuk pemilik, panitia PPDB, penolakan akses tanpa izin, URL bertanda tangan, record orphan, dan isolasi lintas tenant.
+- `php -l` untuk seluruh berkas PHP yang berubah dan `git diff --check` lulus. Aksi PPDB lain, semua resource SIS, seluruh matriks tenant/peran, dan semua jenis lampiran belum diaudit menyeluruh. Persetujuan alur/pilot serta keputusan model pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Hardening aksi resource Kelas — SIS-02/TEN-01/ISO-01
+
+- `KelasResource` kini membatasi `canDelete()` ke `manage_akademik` atau `manage_santri`. Sebelumnya resource mengizinkan role baca membuka daftar tetapi tidak memiliki aturan delete eksplisit.
+- Aksi massal `terapkanTemplateKesetaraan` sekarang memiliki otorisasi server melalui `KelasResource::canCreate()`; pemeriksaan `visible()` tetap mengatur tampilan.
+- `KelasResourceAccessTest` lulus **2 tes / 9 assertion**: viewer `view_akademik` ditolak untuk create/edit/delete dan tidak dapat memasang aksi template; pengelola akademik diizinkan.
+- `php -l` pada `KelasResource`, `ListKelas`, dan test serta `git diff --check` lulus. Ini menutup satu celah resource yang ditemukan, bukan audit seluruh halaman/resource/lampiran SIS atau matriks lintas tenant/peran.
+- Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Tes direct request untuk aksi sensitif Santri — SIS-02/ISO-01
+
+- `SantriImportUiTest` diperluas untuk memanggil method mount Livewire langsung, tanpa melewati pemeriksaan visibility UI, pada `exportSantri`, `kirim_kredensial`, `ubah_status_aktif_cuti`, dan `mutasi_keluar`.
+- Role `view_santri` tidak dapat memasang keempat aksi; pengelola tetap melihat aksi sesuai izin. `SantriImportUiTest` lulus **4 tes / 27 assertion**.
+- `php -l tests/Feature/SantriImportUiTest.php` dan `git diff --check` lulus. Hasil ini menguji empat aksi sensitif, belum mencakup semua direct route/action atau matriks tenant/peran.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata. Validasi proses/pilot dan keputusan model pengabdian masih terbuka.
+
+## 2026-12-20 — Tes direct action Alumni — SIS-03/SIS-04/ISO-01
+
+- `AlumniResourceAccessTest` kini mengirim request server langsung untuk `proses_kelulusan` dan `terbitkan_syahadah` sebagai role `view_alumni`; kedua action tidak terpasang tanpa `manage_alumni`.
+- Suite `AlumniResourceAccessTest` lulus **4 tes / 24 assertion**, termasuk akses route cetak syahadah/ijazah dengan role Alumni dan penolakan role Santri saja.
+- Perubahan test terverifikasi lewat PHPUnit. Audit seluruh route/resource SIS dan seluruh matriks tenant/peran belum selesai; keputusan workflow/pilot dan model pengabdian tetap terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses langsung route Penempatan Kelas — SIS-02/TEN-01/ISO-01
+
+- Route indeks Penempatan Kelas diuji pada host tenant. Role `view_santri` ditolak dan dialihkan ke `/admin`; role `manage_santri` memperoleh HTTP 200.
+- `PenempatanKelasResourceAccessTest` lulus **2 tes / 7 assertion**, termasuk pengecekan `PenempatanKelasResource::canAccess()`.
+- Pemeriksaan ini mencakup batas route berdasarkan role, bukan direct record lintas tenant atau seluruh matriks akses. Validasi workflow/pilot dan keputusan model pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Isolasi query Penempatan Kelas — SIS-02/TEN-01/ISO-01
+
+- `KesantrianTest` kini membuat penempatan, santri, dan kelas untuk tenant A dan B, lalu memverifikasi query beserta relasinya tetap terpisah.
+- Tes terarah `test_penempatan_tenant_a_tidak_terlihat_di_tenant_b` lulus **1 tes / 6 assertion** pada database tenant uji.
+- Bukti ini mencakup query dan eager-loaded relations Penempatan Kelas; tidak membuktikan isolasi seluruh resource, route, lampiran, dan kombinasi peran/tenant SIS.
+- `php -l tests/Feature/KesantrianTest.php` dan `git diff --check` dijalankan sebelum commit. Keputusan model pengabdian dan validasi proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses halaman Santri dan perbaikan 500 infolist — SIS-02/ISO-01
+
+- Tes HTTP tenant yang membuka halaman detail Santri menemukan 500 akibat referensi `Filament\Infolists\Components\Section`; dependensi project menggunakan Filament 5.6.6 dan API schema memakai `Filament\Schemas\Components\Section`.
+- `SantriResource` kini memakai kelas Section yang benar. `SantriResourceAccessTest` memastikan role `view_santri` dapat membaca daftar/detail tetapi ditolak dari halaman create/edit; role `manage_santri` dapat membuka halaman create/edit.
+- Tes lokal `SantriResourceAccessTest` lulus **2 tes / 20 assertion**. `php -l` pada resource dan test lulus; `git diff --check` bersih; pencarian referensi namespace lama tidak menemukan pemakaian lain.
+- Cakupan ini membuktikan rute Santri yang diuji, bukan seluruh resource/lampiran/matriks tenant-peran. Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses langsung route Kelas dan Alumni — SIS-02/SIS-03/ISO-01
+
+- `KelasResourceAccessTest` kini meminta route indeks, create, dan edit pada host tenant. Role baca `view_akademik` memperoleh daftar tetapi dialihkan dari create/edit; pengelola akademik mendapat HTTP 200 pada create/edit. Suite lulus **2 tes / 21 assertion**.
+- `AlumniResourceAccessTest` kini menguji route daftar dan edit di luar pemeriksaan `canAccess` serta aksi Livewire. Role `view_alumni` dapat membaca daftar tetapi dialihkan dari edit; pengelola Alumni memperoleh HTTP 200. Suite lulus **4 tes / 31 assertion**, termasuk aksi dan cetak dokumen yang telah ada.
+- Pemeriksaan ini mencakup route Kelas dan Alumni yang disebut, bukan semua resource/lampiran atau seluruh matriks tenant/peran SIS. Validasi workflow/pilot dan keputusan pengabdian masih terbuka.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses route daftar inti PPDB — SIS-01/ISO-01
+
+- `PpdbMutationActionsAccessTest` kini meminta route daftar Calon Santri, Dokumen Calon Santri, dan Tagihan PPDB langsung lewat host tenant dengan role `view_ppdb`.
+- Ketiga resource merespons HTTP 200. Suite lulus **1 tes / 12 assertion** dan tetap membuktikan role baca tidak dapat memasang aksi keputusan calon, verifikasi dokumen, atau konfirmasi tagihan.
+- Ini memverifikasi route indeks tiga resource yang terkait handoff PPDB; seluruh halaman dan aksi lain tetap memerlukan audit lanjutan. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Akses route create Penempatan Kelas — SIS-02/ISO-01
+
+- `PenempatanKelasResourceAccessTest` memeriksa route indeks dan create pada host tenant. Role `view_santri` ditolak dari keduanya; role `manage_santri` memperoleh HTTP 200.
+- Suite lulus **2 tes / 14 assertion**, termasuk render form create dengan database tenant uji.
+- `php -l` dan `git diff --check` lulus. Cakupan ini hanya route Penempatan Kelas yang diuji, bukan audit menyeluruh semua resource/lampiran/peran. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Penolakan aksi hapus Kelas untuk role baca — SIS-02/ISO-01
+
+- `KelasResourceAccessTest` kini mencoba memasang langsung aksi tabel `delete` sebagai `view_akademik`; server menolak pemasangan. Aksi `terapkanTemplateKesetaraan` juga tetap ditolak.
+- Suite lulus **2 tes / 22 assertion**, termasuk route list/create/edit dan otorisasi pengelola. `php -l` dan `git diff --check` lulus.
+- Cakupan ini tidak membuktikan semua aksi/resource Akademik atau seluruh matriks tenant/peran. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi standar Edit/Delete — SIS-01/SIS-02/ISO-01
+
+- Request langsung menemukan celah: role `view_ppdb` dapat menjalankan aksi hapus bawaan Filament pada calon PPDB. Aksi bawaan tidak otomatis memakai izin `canDelete()` resource.
+- Aksi Edit/Delete pada Santri, Kelas, Alumni, dan Jenis Pelanggaran kini memeriksa izin pengelola di sisi server. Aksi Edit/Delete pada resource PPDB kini meminta `manage_ppdb`, termasuk header delete pada halaman edit.
+- `PpdbMutationActionsAccessTest`, `KelasResourceAccessTest`, dan `SantriImportUiTest` lulus bersama **7 tes / 72 assertion**. `AlumniResourceAccessTest` dan `JenisPelanggaranResourceAccessTest` lulus bersama **5 tes / 39 assertion**. Tes langsung role baca mencakup Santri, Kelas, Alumni, Jenis Pelanggaran, calon PPDB, dan dokumen calon; rekam yang diuji tetap ada.
+- `php -l` lulus pada seluruh berkas PHP yang berubah dan `git diff --check` bersih. Tidak semua resource PPDB diuji dengan request langsung; audit menyeluruh resource SIS, semua lampiran, dan seluruh matriks tenant/peran masih terbuka.
+- Validasi alur dengan pemilik proses/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau penggunaan data santri nyata.
+
+## 2026-12-20 — Otorisasi aksi Catatan Kedisiplinan — SIS-02
+
+- Audit menemukan empat action `PelanggaranSantriResource` memakai `visible()` untuk izin, sedangkan service domain tidak memeriksa izin role. Penambahan `authorize('manage_kedisiplinan')` menjaga batas server untuk verifikasi, pencatatan sanksi, penyelesaian, dan pembatalan.
+- `PelanggaranSantriResourceAccessTest` lulus **1 tes / 9 assertion**. Role `view_kedisiplinan` gagal memasang empat action secara langsung; status catatan tidak berubah dan tidak ada sanksi tercipta.
+- `php -l` pada resource dan test serta `git diff --check` lulus. Audit seluruh resource/lampiran dan matriks tenant/peran masih terbuka; keputusan workflow pengabdian dan validasi pilot tetap menunggu pemilik proses.
+- Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Riset SIS dan akses route kedisiplinan — SIS-01/SIS-02/ISO-01
+
+- Memperbarui `docs/product/SIS-MVP-SANTRI.md` dengan riset KMA/EMIS, UU PDP, Frappe Education, dan OpenEMIS beserta implikasi pada batas PPDB, Kesantrian, Akademik, dan data anak. Riset tidak dianggap sebagai bukti integrasi EMIS, kepatuhan hukum, atau persetujuan pilot.
+- Menambah pemeriksaan HTTP route untuk `JenisPelanggaranResource` dan `PelanggaranSantriResource`: role baca hanya dapat membuka route baca yang diizinkan dan ditolak dari route mutasi yang diuji; role pengelola dapat membuka form yang menjadi tanggung jawabnya.
+- `.\scripts\test-local.ps1 tests/Feature/JenisPelanggaranResourceAccessTest.php tests/Feature/PelanggaranSantriResourceAccessTest.php` lulus **6 tes / 40 assertion**. Wrapper selesai dengan exit code 0 dan menghapus database uji.
+- Audit seluruh resource/lampiran serta matriks tenant/peran SIS, validasi pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Riset Satu Data dan route PPDB — SIS-01/SIS-02/ISO-01
+
+- Dokumentasi SIS menambahkan PMA Nomor 7 Tahun 2026 tentang Satu Data Kementerian Agama dari JDIH BPK beserta implikasi terbatas pada ID stabil, definisi field/metadata, data referensi, dan format ekspor. Tidak diklaim integrasi EMIS otomatis atau kepatuhan menyeluruh.
+- `CalonSantriPolicy` menerima permission `view_ppdb`/`manage_ppdb` untuk staf PPDB sambil mempertahankan izin lama `view_santri`/`manage_santri`. Role `view_ppdb` ditolak dari route create/edit Calon Santri dan Dokumen Calon pada host tenant.
+- Route daftar Calon Santri, Dokumen PPDB, dan Tagihan PPDB serta route create/edit Calon/Dokumen merespons HTTP 200 untuk panitia PPDB dalam sesi uji terpisah.
+- `PpdbMutationActionsAccessTest` lulus **4 tes / 66 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan membersihkan database khusus pengujian. PHP lint dan `git diff --check` lulus.
+- Cakupan route/izin ini tidak menutup audit seluruh resource/lampiran atau matriks tenant-peran. Validasi workflow/pilot dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Audit route SIS aktif dan isolasi lampiran — SIS-01–SIS-04/TEN-01
+
+- Memperluas tes HTTP langsung ke resource PPDB yang aktif namun belum tercakup sebelumnya (Gelombang, Hasil Ujian, Paket Soal, Attempt, dan Laporan PPDB). Role `view_ppdb` hanya dapat membuka halaman baca yang diizinkan; role panitia dapat membuka route daftar/form yang tersedia. Jadwal PPDB tetap dilayani halaman khusus `/ppdb-panitia/jadwal-ujian`; `SoalUjianResource` lama tidak terdaftar pada panel aktif.
+- `PpdbMutationActionsAccessTest` penuh lulus **6 tes / 112 assertion**. `PpdbFileSecurityTest` penuh lulus **6 tes / 10 assertion**, termasuk akses bukti tagihan tenant A dari tenant B yang ditolak meski file uji tersedia. `PrivasiFotoPutriPortalTest` penuh lulus **13 tes / 52 assertion** dalam sekitar 24m 52s dan exit code 0; ini termasuk path lampiran SIS/disiplin yang sama dengan file uji di disk tenant B tetapi tanpa record terkait tenant B.
+- Pemeriksaan sintaks PHP pada tes yang berubah dan `git diff --check` lulus. Tidak memakai data santri nyata dan tidak melakukan deploy/DNS/demo publik.
+- Validasi seluruh transisi, role persetujuan, koreksi, pengecualian oleh pemilik proses/pilot serta keputusan model pengabdian tetap terbuka. Seluruh kombinasi role belum diverifikasi.
+
+## 2026-12-21 — Replay URL signed PPDB lintas tenant — SIS-03/TEN-01
+
+- Menambahkan tes URL signed PPDB yang benar-benar valid pada tenant A: unduhan berhasil di host A dan berubah menjadi HTTP 403 setelah host diganti ke tenant B.
+- Tes terarah `PpdbFileSecurityTest::test_signed_doc_valid_tenant_a_tidak_dapat_dipakai_di_tenant_b` lulus **1 tes / 2 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan menghapus database uji. PHP lint serta `git diff --check` lulus.
+- Bukti ini menutup pemeriksaan replay signed URL yang sebelumnya terbuka. Audit seluruh kombinasi role × tenant, validasi workflow/pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Integritas status awal dan import Alumni — SIS-04
+
+- `SantriService::create()` kini menolak `status=lulus` agar pembuatan rekam generik tidak melewati alur yang membentuk Alumni. Status awal yang diterima: `aktif`, `cuti`, `keluar`, dan `dikeluarkan`.
+- Import menolak `lulus` termasuk nilai legacy `Alumni`; baris tersebut dilaporkan gagal validasi dan tidak menghasilkan Santri tanpa catatan Alumni. `pengabdian` tetap tidak dipetakan menjadi `lulus`.
+- Tes regresi lifecycle/import lulus **2 tes / 10 assertion**, wrapper `scripts/test-local.ps1` exit code 0. Fixture `SantriImportCommandTest` dipindah ke database uji tenant bersama karena fixture `RefreshDatabase` sebelumnya bentrok dengan `CREATE DATABASE` PostgreSQL.
+- `php -l` dan `git diff --check` lulus. Seluruh kombinasi role × tenant, validasi transisi/persetujuan oleh pemilik proses/pilot, dan keputusan model pengabdian masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Riset Frappe/OpenEMIS dan cakupan non-mukim — SIS-01/WFL-01
+
+- Exa memeriksa dokumentasi resmi Frappe Education untuk Student Applicant, Student, dan Program Enrollment serta panduan OpenEMIS Core/transfer siswa. Temuan: aplikasi calon dapat disetujui/ditolak terpisah dari pembuatan master Student; enrollment program/periode adalah record terpisah; contoh OpenEMIS menggunakan pencarian duplikasi, relasi wali, dan persetujuan transfer/withdrawal.
+- Pencocokan lokal: PPDB → registrasi ulang → Santri → enrollment Akademik sudah merupakan batas layanan berbeda. Untuk sistem multi-tenant, alur transfer perlu kontrak penerima/otorisasi khusus; contoh antar-sekolah OpenEMIS tidak dapat disalin sebagai akses lintas tenant langsung. Sumber eksternal adalah pola pembanding, bukan spesifikasi produk.
+- Artikel Kemenag Kota Malang tanggal 6 Februari 2026 memberi konteks bahwa santri non-mukim juga perlu terdata dalam program Pesantren Ramah Anak. Ditambahkan pertanyaan keputusan apakah SIS mencakup non-mukim dan bagaimana memisahkan status keanggotaan dari okupansi Asrama.
+- Temuan dan batas klaim ditambahkan pada `docs/product/SIS-MVP-SANTRI.md` dan draft/publikasi Confluence SIS. Keputusan model pengabdian, cakupan non-mukim, dan persetujuan workflow masih menunggu pemilik proses/pilot; tidak mengubah scope implementasi otomatis.
+
+## 2026-12-21 — Dokumentasi Website Pusat dan Admin Platform — WEB-01–WEB-04/CMS-02/TEN-01–TEN-05/SUP-01–SUP-04
+
+- Audit ulang dokumentasi lokal menemukan inventaris rute publik dan Panel Admin Pusat di `docs/product/INVENTARIS-HALAMAN-PESANTREN-ONLINE.md`, rencana implementasi dashboard/CMS dan bukti verifikasi lokal di `docs/development/PRD-DASHBOARD-MODULE-PLAN.md`, serta batas login pusat `/platform/login` dan `/platform` di `docs/architecture/PLATFORM-AUTHENTICATION-CONTRACT.md`.
+- Halaman Confluence [Website Pusat dan Admin Platform — Implementasi](https://pesantren.atlassian.net/wiki/spaces/ONLINE/pages/328076/Website+Pusat+dan+Admin+Platform+Implementasi) sudah berstatus current/published. Isi yang diverifikasi mencakup website pusat, login, panel `/platform`, navigasi/katalog modul, keamanan, batas verifikasi, dan handoff ke SIS.
+- Dokumentasi merangkum keadaan dan bukti lokal; ini bukan acceptance produksi atau klaim kesiapan demo publik. Tidak ada deploy, DNS, atau penggunaan data santri nyata.
+
+## 2026-12-21 — Route record SIS lintas tenant — SIS-03/TEN-01
+
+- Menambahkan pemeriksaan HTTP route record Santri, Kelas, dan Alumni. Pengelola tenant A dengan izin yang sesuai mencoba membuka ID sintetis tenant B pada route detail/edit; ketiga request ditolak HTTP 404.
+- Suite penuh `SantriExportAccessTest` lulus **3 tes / 23 assertion** via `scripts/test-local.ps1`, exit code 0; mencakup route record lintas tenant, ekspor kelas tenant-scoped, serta role gabungan untuk ekspor EMIS.
+- `php -l tests/Feature/SantriExportAccessTest.php` dan `git diff --check` lulus. Bukti ini memperluas pemeriksaan route record, tetapi audit seluruh resource/lampiran dan matriks role × tenant belum lengkap. Validasi workflow/pilot dan keputusan model pengabdian tetap menunggu pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Keputusan produk SIS dan inspeksi model lokal — SIS-01/SIS-03/WFL-01
+
+- Pemilik produk mengonfirmasi santri non-mukim tetap berada di master SIS. Pencocokan kode menemukan `santri.is_mukim` dan histori penempatan terpisah melalui `PenempatanAsrama`; hasil ini mendukung pemisahan keanggotaan santri dari okupansi Asrama.
+- Pengabdian dimaknai sebagai masa tugas layanan di pondok yang biasanya satu tahun, tanpa pembelajaran akademik, misalnya mengajar, menjadi pengurus, atau pengasuh. Model `Santri` dan enum status saat ini belum mencakup masa penugasan tersebut; durasi/renewal, periode tugas, akhir masa tugas, dan transisi status setelahnya masih harus dirinci sebelum migrasi atau kode dibuat.
+- Pemilik produk menetapkan bahwa superadmin tiap lembaga mengatur siapa berwenang menyetujui perubahan status, koreksi, dan pembatalan. `Setting` mendukung nilai per tenant dan izin berbasis role sudah tersedia, tetapi belum ditemukan matriks approval SIS yang dapat dikonfigurasi dan diperiksa oleh layanan server. Rancang konfigurasi per transisi dengan penolakan default ketika tidak diatur.
+- Keputusan ini diperbarui pada `docs/product/SIS-MVP-SANTRI.md`. Belum ada implementasi skema atau UI approval; status backlog mencerminkan pekerjaan yang masih diperlukan. Tidak ada akses data santri nyata, perubahan produksi, atau deploy.
+
+## 2026-12-21 — Route Edit calon PPDB langsung lintas tenant — SIS-03/TEN-01
+
+- Menambah regresi untuk pengelola PPDB tenant A yang mengakses ID rekam calon santri tenant B pada route Edit; request langsung ditolak HTTP 404.
+- Suite `PpdbResourceTest` lulus **5 tes / 26 assertion** melalui `scripts/test-local.ps1`, wrapper exit code 0, dan role database test dibersihkan.
+- PHP lint dan `git diff --check` lulus. Pengujian memakai data sintetis; tidak ada deploy, DNS, atau data santri nyata. Cakupan seluruh resource/peran/tenant tetap belum selesai.
+
+## 2026-12-21 — Workflow approval perubahan status SIS — SIS-02/SIS-04/WFL-01/TEN-01
+
+- Menambah permintaan perubahan status tenant-scoped dan memakai mesin approval lintas-modul yang sudah tersedia. Tiap transisi status memerlukan aturan aktif dengan kode transisi yang tepat; status tidak berubah bila aturan belum dikonfigurasi. Role penyetuju harus sesuai aturan tenant, pengusul tidak dapat menyetujui permintaannya sendiri, dan status asal diperiksa ulang di bawah row lock sebelum penerapan.
+- Urutan lock diseragamkan menjadi Santri → permintaan → approval pada pengajuan, persetujuan, penolakan, dan pembatalan untuk menghindari deadlock saat tindakan status bersamaan.
+- UI Santri mengajukan permintaan untuk perubahan status, mutasi keluar, dan kelulusan; perubahan data, riwayat status, catatan Alumni, serta penutupan penempatan diterapkan dalam satu transaksi setelah approval. `KelulusanService::prosesLulus()` mengajukan keputusan akademik final dan mencegah duplikasi permintaan yang masih menunggu. Jalur status legacy langsung ditutup.
+- Pembatalan permintaan yang masih menunggu dapat dilakukan pemohon atau pengelola approval tenant. Koreksi atau pembatalan setelah status diterapkan belum tersedia; kewenangan untuk kasus tersebut dan transisi akhir pengabdian masih perlu diputuskan. Superadmin setiap lembaga menjadi pengatur role approval; tidak ada matriks role × tenant lengkap atau verifikasi visual UI pada pekerjaan ini.
+- Pemilik produk mengonfirmasi non-mukim termasuk master SIS, terpisah dari okupansi Asrama. Pengabdian dimaknai sebagai masa tugas layanan yang biasanya satu tahun, tanpa pembelajaran akademik, seperti pengajar/pengurus/pengasuh; model penugasan, perpanjangan, akhir masa tugas, dan status sesudahnya tetap terbuka.
+- `SantriLifecycleMvpTest` penuh lulus **8 tes / 47 assertion** (`scripts/test-local.ps1`, exit code 0). `KelulusanTest` penuh lulus **5 tes / 40 assertion**; error resolver manifest yang sebelumnya sempat muncul tidak terulang saat suite diulang terpisah. `KesantrianTest` penuh lulus **11 tes / 30 assertion**. Ketiga wrapper selesai membersihkan database/role uji.
+- Setelah urutan lock workflow diseragamkan, filter lifecycle `status_request|missing_rule|graduation` lulus **4 tes / 32 assertion** dan wrapper exit code 0.
+- `php -l` lulus pada **16 file PHP** yang berubah dan `git diff --check` lulus. Tes menggunakan tenant sintetis; tidak ada data santri nyata, deploy, perubahan DNS, atau demo publik.
+
+## 2026-12-21 — Verifikasi penyetuju approval SIS lintas tenant — SIS-02/TEN-01
+
+- Menambahkan regresi yang memanggil layanan persetujuan status tenant A dengan aktor tenant B. Layanan menolak pembacaan approval tenant A; status Santri tetap `aktif` dan approval tetap `menunggu`.
+- `SantriLifecycleMvpTest` penuh lulus **9 tes / 50 assertion** melalui `scripts/test-local.ps1`, exit code 0. Database dan role pengujian dibersihkan oleh wrapper.
+- Tes hanya membuktikan lintasan penyetuju lintas tenant ini, bukan seluruh matriks role × tenant. Koreksi/pembatalan setelah approval, model penugasan pengabdian, serta validasi visual/pilot masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Pencocokan model jabatan santri dengan pengabdian umum — SIS-01/WFL-01/TEN-01
+
+- Inspeksi `PengurusSantri`, migrasi, `AppSantriPengurusController`, dan `Wp21PengurusSantriTest` menemukan record jabatan/qism santri dengan periode dan flag aktif. Record tersebut menjadi gerbang fitur App Santri pengurus; masa jabatan lewat atau nonaktif memblokir route pengurus.
+- Model ini belum mencakup pengabdian umum yang disebut pemilik produk (pengajar/pengurus/pengasuh), unit/pembimbing, approval penugasan, atau transisi setelah tugas berakhir. UI `/pengabdian` tetap berorientasi agenda/presensi kegiatan, bukan sumber kanonis masa pengabdian.
+- Pemilik produk meminta rancangan yang dapat menampung rotasi penugasan dan mengingatkan bahwa praktik antarpondok berbeda. Arah rancangan: rekam penugasan berulang/berperiode, tanpa menetapkan durasi atau jumlah tugas baku; status utama Santri dan aturan setelah periode berakhir tetap perlu ditetapkan.
+- Fixture `Wp21PengurusSantriTest` dan `PengabdianModulTest` sebelumnya memakai `*.localhost`. Guard `TenantLoginDomain` menolak host subdomain itu sebagai custom domain belum terverifikasi sebelum controller berjalan. Fixture kini menggunakan subdomain platform sintetis `*.pesantren.online`; middleware aplikasi tidak diubah.
+- `Wp21PengurusSantriTest` penuh lulus **5 tes / 10 assertion** dan `PengabdianModulTest` penuh lulus **3 tes / 36 assertion** via `scripts/test-local.ps1`, exit code 0. Database/role pengujian dibersihkan oleh wrapper.
+- Dokumentasi SIS membedakan jabatan/qism yang sudah ada dari model pengabdian umum yang sekarang dibuat. Penugasan dapat berulang dan berotasi dengan peran, unit, periode mulai/selesai, serta flag aktif; tidak ada transisi status utama otomatis. Kebijakan approval, pembimbing, dan akhir masa tugas masih perlu dirinci.
+
+## 2026-12-21 — Model penugasan pengabdian fleksibel — SIS-01/WFL-01/TEN-01
+
+- Menambah migration, model tenant-scoped `PenugasanPengabdianSantri`, relasi `Santri::penugasanPengabdian()`, dan resource Filament di panel tenant. Satu Santri dapat memiliki beberapa penugasan dengan peran dan unit teks fleksibel, tanggal mulai/selesai, flag aktif, serta jejak pembuat/pengubah.
+- Resource memberi akses baca kepada `view_santri`/`manage_santri`, pengelolaan kepada `manage_santri`, dan tidak menyediakan hard delete. Validasi server mewajibkan tenant aktif, menolak `tenant_id` yang berbeda dari tenant aktif, memeriksa Santri dalam tenant aktif, dan menolak tanggal selesai sebelum mulai. Status utama Santri tidak berubah otomatis.
+- `PenugasanPengabdianSantriTest` penuh lulus **5 tes / 32 assertion** dalam 169 detik. Selain rotasi beberapa periode, validasi tanggal, batas tenant, izin dan larangan hard delete, pengujian membuat serta mengubah penugasan melalui formulir Livewire. Fixture menginisialisasi kembali tenant setelah helper request HTTP mengakhiri tenancy.
+- `php -l` seluruh model/resource/page/migration/test baru dan `git diff --check` lulus. Runner lokal memakai database PostgreSQL khusus test dan membersihkan database/role melalui wrapper.
+- Tidak ada deploy/DNS/demo publik/data santri nyata. Status utama, approval dan koreksi penugasan, pembimbing, perpanjangan/penutupan, serta pemetaan dari `PengurusSantri` lama masih perlu kebijakan per lembaga/pilot.
+
+## 2026-12-21 — Regresi silang PPDB → SIS → status/alumni — SIS-02/SIS-03/SIS-04/TEN-01
+
+- `PpdbReregistrationServiceTest`, `SantriLifecycleMvpTest`, dan `SantriExportAccessTest` dijalankan bersama melalui `scripts/test-local.ps1`; semuanya lulus **20 tes / 95 assertion** dalam 854 detik.
+- Verifikasi ini mencakup idempotensi handoff PPDB→Santri, alur status/approval dan kelulusan/alumni, serta ekspor dengan batas tenant. Seluruh data/tenant sintetis; wrapper membersihkan basis data dan role test.
+- Persyaratan SIS-05 di PRD aktif kini mencatat input pemilik produk tentang tugas layanan dan rotasi, serta batas bahwa implementasi lokal tidak mengubah status utama otomatis. Prioritas P1 dan gate validasi pilot tetap dipertahankan.
+- Hasil ini tidak membuktikan seluruh resource/lampiran atau setiap kombinasi role × tenant; validasi oleh pemilik proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Route edit penugasan pengabdian lintas tenant — SIS-01/TEN-01
+
+- Menambahkan tes HTTP langsung dengan pengelola Santri tenant A yang meminta halaman edit memakai ID penugasan yang dimiliki tenant B. Resource menolak permintaan dengan HTTP 404; record tenant B tidak dapat dibuka melalui route tenant A.
+- `PenugasanPengabdianSantriTest` penuh lulus **6 tes / 34 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. Cakupannya mencakup create/edit Livewire, validasi periode, beberapa periode/rotasi, batas tenant pada simpanan, izin lihat/kelola, larangan hard delete, dan route edit tenant silang.
+- PHP lint dan `git diff --check` lulus. Tes memakai record sintetis; audit seluruh permukaan role × tenant dan validasi workflow/pilot masih terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Akses konfigurator approval tenant — SIS-02/TEN-01
+
+- Menambahkan tes resource `ApprovalRuleResource` pada panel tenant. Role `admin_pesantren` dengan `kelola_approval` dapat mengelola aturan tenantnya; role guru tanpa izin tidak dapat membuka resource.
+- Uji lintas tenant memperhitungkan bahwa database tenant terpisah dapat memakai angka ID yang sama: route host tenant A menampilkan record A saja pada ID bentrok, tidak menampilkan isi aturan tenant B, dan mengembalikan 404 untuk ID tenant B yang tidak ada pada database A.
+- `ApprovalRuleTenantAccessTest` lulus **2 tes / 13 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. PHP lint dan `git diff --check` lulus.
+- Bukti ini menutup akses konfigurator yang diuji saja; verifikasi lengkap matriks role × tenant, transisi, koreksi/pembatalan setelah keputusan, dan persetujuan workflow/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Audit batas tenant dan kebijakan arsip SIS — SIS-01/SIS-02/TEN-01
+
+- Audit baca-saja pada model/resource penugasan dan workflow status mengonfirmasi query beroperasi dalam konteks tenant aktif; route edit penugasan tenant lain sebelumnya sudah diuji 404. Lampiran mutasi dilayani lewat route tenant yang memerlukan izin SIS dan rekam status yang cocok.
+- Model penugasan v1 tidak melarang periode aktif yang tumpang tindih. Ini memberi keluwesan untuk pola tugas bergilir/bersamaan, tetapi aturan per pondok belum dikonfirmasi; tidak ditambahkan constraint bisnis baru.
+- Saat permintaan mutasi ditolak atau dibatalkan, route tidak membuka lampirannya karena belum ada rekam status final, sementara file yang sudah diunggah tetap tersimpan. Aturan retensi/penghapusan perlu keputusan pemilik produk sebelum perilaku arsip diubah.
+- Dokumen SIS mencatat kedua hal tersebut sebagai keputusan P1. Tidak ada perubahan kode, migrasi, akses data produksi, deploy, DNS, atau demo publik.
+
+## 2026-12-21 — Uji terarah lampiran mutasi yatim — SIS-02/TEN-01
+
+- `PrivasiFotoPutriPortalTest::test_berkas_santri_dan_disiplin_memerlukan_record_serta_izin_domain` lulus **1 tes / 11 assertion** melalui `scripts/test-local.ps1`; runner berakhir dengan exit code 0 dan membersihkan role uji.
+- File mutasi yang terhubung ke riwayat status dapat dibuka oleh pengguna berizin SIS; file yatim tanpa rekam status ditolak HTTP 404. Ini mengonfirmasi kontrol akses yang dicatat pada audit sebelumnya, tetapi tidak menyelesaikan keputusan retensi/penghapusan file yang masih tersimpan.
+- Tidak ada perubahan kode atau data produksi, deploy, DNS, maupun demo publik.
+
+## 2026-12-21 — Verifikasi jalur layanan status legacy — SIS-02/SIS-04/TEN-01
+
+- Audit keamanan sebelumnya mengidentifikasi risiko bypass saat `SantriService::ubahStatus()`/`luluskan()` masih menulis status langsung. Pada branch kini kedua metode serta `reaktivasi()` melempar `LogicException`, dan `KelulusanService::mutasiKeluar()` mengajukan workflow `SantriStatusChangeService` dengan pemeriksaan tenant/pemohon.
+- `SantriLifecycleMvpTest::test_legacy_status_and_graduation_methods_cannot_bypass_approval` dijalankan melalui `scripts/test-local.ps1` dan lulus **1 tes / 7 assertion**; status/riwayat tetap tidak berubah dan Alumni tidak tercipta.
+- Temuan layanan bypass dari audit lama dinyatakan sudah ditutup oleh implementasi sebelumnya serta bukti tes ini. Tidak ada perubahan kode pada pemeriksaan tersebut.
+
+## 2026-12-21 — Audit otorisasi dan status awal jalur impor SIS — SIS-01/SIS-02/TEN-01
+
+- `HasImportAction` hanya menampilkan aksi pada tenant aktif untuk pemegang `manage_santri`; aksi juga memeriksa izin dan saklar kebijakan kembali di sisi server. Perintah CLI `santri:import` menjalankan import dalam konteks tenant yang ditentukan dan bukan aksi panel pengguna.
+- `SantriImportService` menerima status awal `aktif`, `cuti`, `keluar`, dan `dikeluarkan`. Status `lulus`/`alumni` tetap ditolak oleh import umum dan `pengabdian` tetap berbeda dari `lulus` lalu ditolak karena belum menjadi status kanonis. Status awal nonaktif pada import berbeda secara teknis dari perubahan status record yang sudah ada, yang wajib melalui approval, tetapi penggunaan untuk backfill historis vs impor operasional belum ditentukan.
+- `SantriImportCommandTest` dijalankan dengan `scripts/test-local.ps1` dan lulus **4 tes / 16 assertion**. Runner menutup role database uji; tes memakai fixture sintetis.
+- Dokumentasi SIS menambahkan keputusan terbuka: apakah impor panel boleh membuat status awal nonaktif dan metadata apa yang diwajibkan agar status tersebut tidak disalahartikan sebagai transisi yang telah disetujui. Tidak ada perubahan kode, akses data produksi, deploy, DNS, atau demo publik.
+
+## 2026-12-21 — Sanitasi fixture tes impor SIS — SIS-01/TEN-01
+
+- Mengganti baris fixture yang memakai identitas/kontak realistis pada `SantriImportCommandTest` dengan NIS, nama, dan nomor kontak yang jelas sintetis. Cakupan tetap memeriksa import aktif, penolakan pengabdian/alumni, pemetaan legacy, dan pembuatan kelas.
+- `SantriImportCommandTest` dijalankan ulang melalui `scripts/test-local.ps1` dan lulus **4 tes / 16 assertion**. `php -l` dan `git diff --check` lulus; tidak ada perubahan perilaku aplikasi.
+- Runner membersihkan role database uji. Tidak ada data produksi yang dibaca atau digunakan.
+
+## 2026-12-21 — Verifikasi akses aksi import Santri — SIS-01/TEN-01
+
+- `SantriImportUiTest` menambahkan regresi role `view_santri`: aksi import dan template harus tersembunyi dan gagal dipasang melalui panggilan Livewire langsung; tidak ada rekam yang dibuat.
+- `ImportTemplateDownloadTest` kini menyiapkan `module_registry` serta aktivasi tenant untuk `kesehatan`, sehingga tes modal/template Obat tidak lagi gagal karena fixture tidak membuka modul yang diuji.
+- `SantriImportUiTest`, `ImportTemplateDownloadTest`, dan `AsramaImportUiTest` lulus bersama **9 tes / 46 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. PHP lint dan `git diff --check` lulus; wrapper membersihkan database/role uji.
+- Kebijakan status awal nonaktif pada import, seluruh matriks peran × tenant, serta validasi workflow/pilot masih terbuka. Tidak ada deploy, DNS, demo publik, atau akses data santri nyata.
+
+## 2026-12-21 — Sinkronisasi status branch SIS terhadap PRD — SIS-01–SIS-05/WEB-05/PIL-02
+
+- Audit penyelesaian menemukan checklist PRD masih menandai pemisahan pengembangan lokal SIS dari pembukaan demo sebagai belum dilakukan, meski branch implementasi lokal telah disetujui dan pekerjaan P0 sudah tersedia.
+- PRD kini menandai pengembangan lokal terpisah sebagai selesai, merangkum irisan teknis P0 yang dikerjakan, dan mempertahankan daftar validasi P1/pilot yang masih terbuka.
+- Narasi gate demo diperjelas: pengembangan lokal SIS pada `codex/central-admin-sis-mvp` tidak membuka demo publik, auto-login, DNS, atau alur reset. `WEB-05`/`PIL-02` tetap memerlukan validasi dan persetujuan tersendiri.
+- Perubahan dokumentasi saja; pemeriksaan `git diff --check` dilakukan. Tidak ada deploy, DNS, atau penggunaan data santri nyata.

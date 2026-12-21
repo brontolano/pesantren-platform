@@ -38,13 +38,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Modules\Akademik\Services\KelulusanService;
+use Illuminate\Support\Facades\Storage;
 use Modules\Core\Exceptions\ReportPdfUnavailableException;
 use Modules\Core\Services\ReportExportService;
 use Modules\Kesantrian\Models\Kelas;
+use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesantrian\Services\IdCardService;
 use Modules\Kesantrian\Services\SantriAccountService;
+use Modules\Kesantrian\Services\SantriStatusChangeService;
 use Modules\Notifikasi\Services\NotifDispatcher;
 use Torgodly\Html2Media\Actions\Html2MediaAction;
 
@@ -294,7 +296,8 @@ class SantriResource extends Resource
                         'dikeluarkan' => 'Dikeluarkan',
                     ])
                     ->default('aktif')
-                    ->required(),
+                    ->disabled()
+                    ->helperText('Status dicatat melalui alur perubahan status agar riwayat tetap tersimpan.'),
             ])->columns(2),
 
             // Data Tambahan (Custom Field per-tenant): field kustom yang
@@ -562,6 +565,7 @@ class SantriResource extends Resource
                     ->label('Kirim Kredensial')
                     ->icon('heroicon-o-key')
                     ->color('warning')
+                    ->authorize('manage_santri')
                     ->visible(fn (): bool => auth()->user()?->can('manage_santri') ?? false)
                     ->requiresConfirmation()
                     ->modalDescription('Buat PIN baru & kirim info login ke nomor WALI UTAMA masing-masing santri terpilih. Santri tanpa nomor wali dilewati.')
@@ -618,6 +622,7 @@ class SantriResource extends Resource
                 ->label('Kirim Kredensial')
                 ->icon('heroicon-o-key')
                 ->color('warning')
+                ->authorize('manage_santri')
                 ->visible(fn (): bool => auth()->user()?->can('manage_santri') ?? false)
                 ->modalHeading('Kirim Info Login App Santri')
                 ->modalDescription('Akun santri dibuat (bila belum), PIN baru 6 digit di-generate, lalu dikirim via WhatsApp ke nomor wali di bawah. Santri login pakai NIS + PIN. Periksa nomornya baik-baik.')
@@ -640,14 +645,57 @@ class SantriResource extends Resource
                         ->{$terkirim ? 'success' : 'warning'}()
                         ->send();
                 }),
+            Action::make('ubah_status_aktif_cuti')
+                ->label('Ajukan Perubahan Status')
+                ->icon('heroicon-o-arrow-path')
+                ->authorize('manage_santri')
+                ->visible(fn (Santri $record): bool => $record->status !== 'lulus'
+                    && (PermintaanPerubahanStatusSantri::ALLOWED_TRANSITIONS[$record->status] ?? []) !== []
+                    && (auth()->user()?->can('manage_santri') ?? false))
+                ->modalHeading('Ajukan perubahan status santri')
+                ->modalDescription('Status santri tetap seperti sekarang sampai penyetuju lembaga memutuskan permintaan.')
+                ->form([
+                    Select::make('status')
+                        ->label('Status berikutnya')
+                        ->options(fn (Santri $record): array => collect(PermintaanPerubahanStatusSantri::ALLOWED_TRANSITIONS[$record->status] ?? [])
+                            ->reject(fn (string $status): bool => in_array($status, ['lulus', 'keluar'], true))
+                            ->mapWithKeys(fn (string $status): array => [$status => PermintaanPerubahanStatusSantri::STATUS_LABELS[$status]])
+                            ->all())
+                        ->required(),
+                    DatePicker::make('tanggal_status')->label('Tanggal berlaku')->default(now())->required(),
+                    Textarea::make('alasan')->label('Alasan')->rows(3)->required()->maxLength(1000),
+                    TextInput::make('durasi_cuti_hari')
+                        ->label('Durasi cuti (hari)')
+                        ->numeric()->integer()->minValue(1)
+                        ->visible(fn (Get $get): bool => $get('status') === 'cuti')
+                        ->required(fn (Get $get): bool => $get('status') === 'cuti'),
+                ])
+                ->action(function (Santri $record, array $data): void {
+                    try {
+                        $proposal = app(SantriStatusChangeService::class)->ajukan(
+                            $record,
+                            (string) $data['status'],
+                            $data,
+                            auth()->user(),
+                        );
+                        Notification::make()->success()
+                            ->title('Permintaan perubahan status diajukan.')
+                            ->body($proposal->uraian.' — status belum berubah sampai disetujui.')
+                            ->send();
+                    } catch (\Throwable $e) {
+                        report($e);
+                        Notification::make()->danger()->title('Permintaan perubahan status gagal')->body($e->getMessage())->send();
+                    }
+                }),
             Action::make('mutasi_keluar')
                 ->label('Mutasi Keluar')
                 ->icon('heroicon-o-arrow-right-start-on-rectangle')
                 ->color('danger')
-                ->visible(fn (Santri $record): bool => $record->status === 'aktif'
+                ->authorize('manage_santri')
+                ->visible(fn (Santri $record): bool => in_array('keluar', PermintaanPerubahanStatusSantri::ALLOWED_TRANSITIONS[$record->status] ?? [], true)
                     && (auth()->user()?->can('manage_santri') ?? false))
                 ->modalHeading('Mutasi Keluar (Pindah Pondok)')
-                ->modalDescription('Status santri menjadi keluar, penempatan kelas ditutup. Riwayat nilai & penempatan tetap tersimpan.')
+                ->modalDescription('Permintaan mutasi menunggu persetujuan; status dan penempatan belum berubah.')
                 ->form([
                     DatePicker::make('tanggal')->label('Tanggal Mutasi')->default(now())->required(),
                     Textarea::make('alasan')->label('Alasan / Pondok Tujuan')->rows(3)->required(),
@@ -661,23 +709,55 @@ class SantriResource extends Resource
                 ])
                 ->action(function (Santri $record, array $data): void {
                     try {
-                        // WP-08 — jalankan via service (jejak status + tutup penempatan, riwayat utuh).
-                        app(KelulusanService::class)->mutasiKeluar(
+                        $proposal = app(SantriStatusChangeService::class)->ajukan(
                             $record,
-                            (string) $data['tanggal'],
-                            (string) $data['alasan'],
-                            $data['file_surat'] ?? null, // path hasil FileUpload (sudah tersimpan di disk tenant)
+                            'keluar',
+                            [
+                                'tanggal_status' => $data['tanggal'],
+                                'alasan' => (string) $data['alasan'],
+                                'file_surat_path' => is_string($data['file_surat'] ?? null) ? $data['file_surat'] : null,
+                            ],
                             auth()->user(),
                         );
                         Notification::make()->success()
-                            ->title('Santri dimutasi keluar — riwayat tetap tersimpan.')->send();
+                            ->title('Permintaan mutasi keluar diajukan.')
+                            ->body($proposal->uraian.' — status belum berubah sampai disetujui.')
+                            ->send();
                     } catch (\Throwable $e) {
+                        if (is_string($data['file_surat'] ?? null) && filled($data['file_surat'])) {
+                            Storage::disk(StorageQuotaService::diskName())->delete($data['file_surat']);
+                        }
                         Notification::make()->danger()
                             ->title('Gagal mutasi keluar')->body($e->getMessage())->send();
                     }
                 }),
-            EditAction::make(),
-            DeleteAction::make(),
+            Action::make('batalkan_perubahan_status')
+                ->label('Batalkan Permintaan Status')
+                ->icon('heroicon-o-x-circle')
+                ->color('warning')
+                ->authorize(fn (Santri $record): bool => $record->statusChangePending !== null
+                    && ((int) $record->statusChangePending->created_by === (int) auth()->id()
+                        || (auth()->user()?->can('kelola_approval') ?? false)))
+                ->visible(fn (Santri $record): bool => $record->statusChangePending !== null
+                    && ((int) $record->statusChangePending->created_by === (int) auth()->id()
+                        || (auth()->user()?->can('kelola_approval') ?? false)))
+                ->form([
+                    Textarea::make('alasan')->label('Alasan pembatalan')->required()->rows(3)->maxLength(1000),
+                ])
+                ->action(function (Santri $record, array $data): void {
+                    try {
+                        app(SantriStatusChangeService::class)->batalkan(
+                            $record->statusChangePending,
+                            auth()->user(),
+                            (string) $data['alasan'],
+                        );
+                        Notification::make()->success()->title('Permintaan perubahan status dibatalkan.')->send();
+                    } catch (\Throwable $e) {
+                        Notification::make()->danger()->title('Pembatalan gagal')->body($e->getMessage())->send();
+                    }
+                }),
+            EditAction::make()->authorize('manage_santri'),
+            DeleteAction::make()->authorize('manage_santri'),
         ];
     }
 
@@ -750,7 +830,7 @@ class SantriResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return $schema->components([
-            \Filament\Infolists\Components\Section::make('Identitas')
+            Section::make('Identitas')
                 ->schema([
                     TextEntry::make('nis')->label('NIS'),
                     TextEntry::make('nama')->label('Nama Lengkap'),
@@ -761,7 +841,7 @@ class SantriResource extends Resource
                 ])
                 ->columns(2),
 
-            \Filament\Infolists\Components\Section::make('Data Tambahan')
+            Section::make('Data Tambahan')
                 ->visible(fn (): bool => CustomFieldRegistry::hasDefinitions(CustomFieldRegistry::ENTITY_SANTRI))
                 ->schema(CustomFieldRegistry::infolistEntries(CustomFieldRegistry::ENTITY_SANTRI))
                 ->columns(2),

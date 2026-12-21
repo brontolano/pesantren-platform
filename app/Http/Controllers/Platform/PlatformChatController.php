@@ -6,10 +6,12 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Support\CentralChatAccess;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\AI\Models\CentralChatConversation;
@@ -87,7 +89,11 @@ final class PlatformChatController extends Controller
     public function claim(Request $request, CentralChatConversation $conversation): RedirectResponse
     {
         $user = $this->guard($request);
-        app(CentralChatService::class)->claim($conversation, $user);
+        DB::connection($this->centralConnection())->transaction(function () use ($conversation, $user): void {
+            $current = $this->lockConversation($conversation);
+            app(CentralChatService::class)->claim($current, $user);
+            $this->auditChatAction('platform.chat.claimed', $user, $current);
+        });
 
         return $this->back($conversation, 'Percakapan diambil alih.');
     }
@@ -96,7 +102,13 @@ final class PlatformChatController extends Controller
     {
         $user = $this->guard($request);
         $data = $request->validate(['body' => ['required', 'string', 'min:1', 'max:4000']]);
-        app(CentralChatService::class)->agentReply($conversation, trim((string) $data['body']), $user);
+        DB::connection($this->centralConnection())->transaction(function () use ($conversation, $user, $data): void {
+            $current = $this->lockConversation($conversation);
+            $message = app(CentralChatService::class)->agentReply($current, trim((string) $data['body']), $user);
+            $this->auditChatAction('platform.chat.replied', $user, $current, [
+                'message_id' => $message->getKey(),
+            ]);
+        });
 
         return $this->back($conversation, 'Balasan petugas tersimpan.');
     }
@@ -104,31 +116,49 @@ final class PlatformChatController extends Controller
     public function returnToAi(Request $request, CentralChatConversation $conversation): RedirectResponse
     {
         $user = $this->guard($request);
-        app(CentralChatService::class)->returnToAi($conversation, $user);
+        DB::connection($this->centralConnection())->transaction(function () use ($conversation, $user): void {
+            $current = $this->lockConversation($conversation);
+            app(CentralChatService::class)->returnToAi($current, $user);
+            $this->auditChatAction('platform.chat.returned_to_ai', $user, $current);
+        });
 
         return $this->back($conversation, 'Percakapan dikembalikan ke AI.');
     }
 
     public function markRead(Request $request, CentralChatConversation $conversation): RedirectResponse
     {
-        $this->guard($request);
-        app(CentralChatService::class)->markGuestMessagesRead($conversation);
+        $user = $this->guard($request);
+        DB::connection($this->centralConnection())->transaction(function () use ($conversation, $user): void {
+            $current = $this->lockConversation($conversation);
+            $readCount = app(CentralChatService::class)->markGuestMessagesRead($current);
+            $this->auditChatAction('platform.chat.marked_read', $user, $current, [
+                'messages_marked_read' => $readCount,
+            ]);
+        });
 
         return $this->back($conversation, 'Pesan ditandai sudah dibaca.');
     }
 
     public function close(Request $request, CentralChatConversation $conversation): RedirectResponse
     {
-        $this->guard($request);
-        app(CentralChatService::class)->close($conversation);
+        $user = $this->guard($request);
+        DB::connection($this->centralConnection())->transaction(function () use ($conversation, $user): void {
+            $current = $this->lockConversation($conversation);
+            app(CentralChatService::class)->close($current);
+            $this->auditChatAction('platform.chat.closed', $user, $current);
+        });
 
         return $this->back($conversation, 'Percakapan ditutup.');
     }
 
     public function reopen(Request $request, CentralChatConversation $conversation): RedirectResponse
     {
-        $this->guard($request);
-        app(CentralChatService::class)->reopen($conversation);
+        $user = $this->guard($request);
+        DB::connection($this->centralConnection())->transaction(function () use ($conversation, $user): void {
+            $current = $this->lockConversation($conversation);
+            app(CentralChatService::class)->reopen($current);
+            $this->auditChatAction('platform.chat.reopened', $user, $current);
+        });
 
         return $this->back($conversation, 'Percakapan masuk antrean kembali.');
     }
@@ -139,6 +169,28 @@ final class PlatformChatController extends Controller
         abort_unless($user instanceof User && CentralChatAccess::can($user), 403);
 
         return $user;
+    }
+
+    private function lockConversation(CentralChatConversation $conversation): CentralChatConversation
+    {
+        return CentralChatConversation::query()
+            ->whereKey($conversation->getKey())
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+
+    /** @param array<string, int> $metadata */
+    private function auditChatAction(string $action, User $user, CentralChatConversation $conversation, array $metadata = []): void
+    {
+        app(AuditLogger::class)->log($action, $user, $conversation, [
+            'conversation_id' => (int) $conversation->getKey(),
+            ...$metadata,
+        ]);
+    }
+
+    private function centralConnection(): string
+    {
+        return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 
     private function back(CentralChatConversation $conversation, string $message): RedirectResponse

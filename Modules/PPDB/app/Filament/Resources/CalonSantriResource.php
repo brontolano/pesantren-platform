@@ -289,7 +289,7 @@ class CalonSantriResource extends Resource
                     ->options($programFilterOptions),
             ])
             ->actions([
-                EditAction::make(),
+                EditAction::make()->authorize('manage_ppdb'),
                 // F1.1.7 — re-issue OTP & koreksi nomor WA (mitigasi R-1, R-2).
                 // Menggantikan aksi legacy "Kirim Kredensial": password TIDAK
                 // pernah dikirim — peserta membuat password sendiri via OTP.
@@ -299,6 +299,7 @@ class CalonSantriResource extends Resource
                     ->label('Kirim Ulang OTP / Koreksi No. WA')
                     ->icon('heroicon-o-key')
                     ->color('warning')
+                    ->authorize('manage_ppdb')
                     ->visible(fn (): bool => ! TenantCustomizationRegistry::feature('ppdb_custom_flow') && (Auth::user()?->can('manage_ppdb') ?? false))
                     ->modalHeading('Kirim Ulang Kode OTP Portal SPMB')
                     ->modalDescription('Untuk peserta yang tidak menerima kode atau salah menulis nomor WA. Perbaiki nomor bila perlu — kode OTP baru dikirim ke nomor di bawah dan blokir percobaan sebelumnya dibuka. Password TIDAK ikut terkirim; peserta membuat password sendiri saat memakai kode.')
@@ -331,6 +332,7 @@ class CalonSantriResource extends Resource
                     ->label('Kirim Notifikasi ke Orang Tua')
                     ->icon('heroicon-o-chat-bubble-left-right')
                     ->color('success')
+                    ->authorize('manage_ppdb')
                     ->requiresConfirmation()
                     ->modalDescription('Kirim ulang ucapan terima kasih ke nomor Ayah & Ibu (nomor sama/satu dikirim sekali).')
                     ->visible(fn (): bool => TenantCustomizationRegistry::feature('ppdb_custom_flow') && (Auth::user()?->can('manage_ppdb') ?? false))
@@ -349,6 +351,7 @@ class CalonSantriResource extends Resource
                     ->label('Kirim Notifikasi ke Admin')
                     ->icon('heroicon-o-inbox-arrow-down')
                     ->color('info')
+                    ->authorize('manage_ppdb')
                     ->requiresConfirmation()
                     ->modalDescription('Kirim ulang ringkasan pendaftar + lampiran dokumen (Bukti/KK/Akta) ke WhatsApp admin panitia.')
                     ->visible(fn (): bool => TenantCustomizationRegistry::feature('ppdb_custom_flow') && (Auth::user()?->can('manage_ppdb') ?? false))
@@ -369,6 +372,7 @@ class CalonSantriResource extends Resource
                     ->label('Ingatkan Daftar Ulang')
                     ->icon('heroicon-o-bell-alert')
                     ->color('info')
+                    ->authorize('manage_ppdb')
                     ->requiresConfirmation()
                     ->visible(fn (CalonSantri $record): bool => (string) $record->status_pendaftaran === 'lulus' && (Auth::user()?->can('manage_ppdb') ?? false))
                     ->action(function (CalonSantri $record): void {
@@ -391,6 +395,7 @@ class CalonSantriResource extends Resource
                     ->label('Luluskan')
                     ->icon('heroicon-o-academic-cap')
                     ->color('success')
+                    ->authorize('manage_ppdb')
                     ->requiresConfirmation()
                     ->modalDescription('Tetapkan peserta LULUS (butuh minimal satu hasil ujian). Pengumuman dikirim via WhatsApp.')
                     ->visible(fn (CalonSantri $record): bool => ! TenantCustomizationRegistry::feature('ppdb_custom_flow')
@@ -408,6 +413,7 @@ class CalonSantriResource extends Resource
                     ->label('Cadangan')
                     ->icon('heroicon-o-clock')
                     ->color('warning')
+                    ->authorize('manage_ppdb')
                     ->requiresConfirmation()
                     ->modalDescription('Tetapkan peserta sebagai CADANGAN (butuh minimal satu hasil ujian).')
                     ->visible(fn (CalonSantri $record): bool => ! TenantCustomizationRegistry::feature('ppdb_custom_flow')
@@ -425,6 +431,7 @@ class CalonSantriResource extends Resource
                     ->label('Tolak')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
+                    ->authorize('manage_ppdb')
                     ->modalDescription('Tolak pendaftaran peserta. Alasan dikirim sebagai catatan keputusan; peserta dikabari via WhatsApp.')
                     ->schema([
                         Textarea::make('catatan_keputusan')
@@ -447,7 +454,7 @@ class CalonSantriResource extends Resource
                             Notification::make()->title('Gagal menolak')->body($e->getMessage())->danger()->send();
                         }
                     }),
-                DeleteAction::make(),
+                DeleteAction::make()->authorize('manage_ppdb'),
             ]);
     }
 

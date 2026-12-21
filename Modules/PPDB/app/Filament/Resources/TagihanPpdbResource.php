@@ -101,6 +101,7 @@ class TagihanPpdbResource extends Resource
                     ->label('Konfirmasi Lunas')
                     ->icon('heroicon-o-check-badge')
                     ->color('success')
+                    ->authorize('manage_ppdb')
                     ->requiresConfirmation()
                     ->visible(fn (TagihanPpdb $record): bool => $record->status !== 'lunas' && (Auth::user()?->can('manage_ppdb') ?? false))
                     ->action(function (TagihanPpdb $record): void {
@@ -119,6 +120,7 @@ class TagihanPpdbResource extends Resource
                     ->label('Tolak Bukti')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
+                    ->authorize('manage_ppdb')
                     ->visible(fn (TagihanPpdb $record): bool => $record->bukti_transfer !== null && $record->status !== 'lunas' && (Auth::user()?->can('manage_ppdb') ?? false))
                     ->schema([
                         Textarea::make('keterangan')

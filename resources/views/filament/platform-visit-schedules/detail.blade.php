@@ -13,10 +13,13 @@
         'case_handling' => 'Penanganan kasus lapangan',
     ];
     $eventLabels = [
+        'created' => 'Kunjungan dibuat',
+        'request_created' => 'Permintaan pendampingan dikirim',
         'rescheduled' => 'Tanggal diubah',
         'schedule_confirmed' => 'Jadwal dikonfirmasi',
         'cancelled' => 'Kunjungan dibatalkan',
         'completed' => 'Kunjungan diselesaikan',
+        'follow_up_ticket_created' => 'Tiket tindak lanjut dibuat',
     ];
 @endphp
 
