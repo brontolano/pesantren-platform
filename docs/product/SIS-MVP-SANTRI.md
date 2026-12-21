@@ -295,9 +295,9 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Artikel [Kemenag Kota Malang, 6 Februari 2026](https://kemenag.malangkota.go.id/berita/pemutakhiran-data-emis-jadi-fondasi-penguatan-program-pesantren-ramah-anak) menyampaikan konteks program Pesantren Ramah Anak bahwa santri yang tidak bermukim tetap perlu terdata sebagai santri. Ini pernyataan kontekstual pada kegiatan/pilot tersebut, bukan aturan universal untuk semua pesantren. Implikasi discovery: tanyakan cakupan santri non-mukim dan pisahkan status keanggotaan Santri dari okupansi/penempatan Asrama.
 - Catatan ini tidak menambah scope implementasi secara otomatis. Keputusan cakupan non-mukim, model pengabdian, dan workflow persetujuan tetap perlu pemilik proses/pilot; tidak ada klaim integrasi EMIS otomatis atau kesesuaian universal dari sumber pembanding.
 
-## Pembaruan route detail Santri lintas tenant — 21 Desember 2026
+## Pembaruan route record SIS lintas tenant — 21 Desember 2026
 
-- `SantriExportAccessTest::test_direct_santri_record_route_rejects_another_tenants_record_id` mengakses route detail Santri pada host tenant A memakai ID rekam sintetis yang dibuat tenant B. Server mengembalikan HTTP 404.
-- Suite penuh `SantriExportAccessTest` lulus **3 tes / 19 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan membersihkan database uji. Suite juga mencakup ekspor kelas tenant-scoped dan gabungan izin ekspor EMIS.
-- Bukti ini menutup satu celah route detail langsung Santri yang sebelumnya belum diuji. Ini bukan audit menyeluruh seluruh kombinasi role × tenant, resource, atau lampiran; keputusan workflow, model pengabdian, dan validasi pemilik proses/pilot tetap terbuka.
+- `SantriExportAccessTest::test_direct_sis_record_routes_reject_other_tenants_record_ids` memakai pengelola tenant A yang memiliki izin Santri, Akademik, dan Alumni. Route detail Santri, edit Kelas, dan edit Alumni masing-masing diminta dengan ID rekam sintetis tenant B; ketiganya mengembalikan HTTP 404.
+- Suite penuh `SantriExportAccessTest` lulus **3 tes / 23 assertion** melalui `scripts/test-local.ps1`; wrapper selesai dengan exit code 0 dan membersihkan database uji. Suite juga mencakup ekspor kelas tenant-scoped dan gabungan izin ekspor EMIS.
+- Bukti ini menambah pemeriksaan route record untuk tiga resource SIS. Ini bukan audit menyeluruh seluruh kombinasi role × tenant, resource, atau lampiran; keputusan workflow, model pengabdian, dan validasi pemilik proses/pilot tetap terbuka.
 - Pemeriksaan PHP lint dan `git diff --check` lulus. Tes hanya memakai tenant dan data sintetis; tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.

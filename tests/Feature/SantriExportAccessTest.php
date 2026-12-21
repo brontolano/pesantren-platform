@@ -7,6 +7,9 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Modules\Kesantrian\Filament\Resources\Alumni\AlumniResource;
+use Modules\Kesantrian\Filament\Resources\Kelas\KelasResource;
+use Modules\Kesantrian\Models\Alumni;
 use Modules\Kesantrian\Models\Kelas;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Services\EmisExportService;
@@ -28,6 +31,8 @@ class SantriExportAccessTest extends TestCase
     private int $kelasBId;
 
     private int $santriBId;
+
+    private int $alumniBId;
 
     private User $viewer;
 
@@ -115,6 +120,11 @@ class SantriExportAccessTest extends TestCase
                 ]);
             }
             $this->santriBId = (int) $santri->getKey();
+            $this->alumniBId = (int) Alumni::create([
+                'tenant_id' => $this->tenantB->id,
+                'santri_id' => $santri->getKey(),
+                'tahun_lulus' => '2026',
+            ])->getKey();
         });
     }
 
@@ -149,12 +159,25 @@ class SantriExportAccessTest extends TestCase
         $denied->assertRedirect("http://{$this->hostA}/admin");
     }
 
-    public function test_direct_santri_record_route_rejects_another_tenants_record_id(): void
+    public function test_direct_sis_record_routes_reject_another_tenants_record_ids(): void
     {
-        $path = parse_url(SantriResource::getUrl('view', ['record' => $this->santriBId]), PHP_URL_PATH);
-        $this->assertIsString($path);
+        $manager = $this->createTenantUser(
+            'sis-direct-route-manager@santri-export-a.test',
+            'Pengelola Route SIS',
+            ['manage_santri', 'manage_akademik', 'manage_alumni'],
+        );
 
-        $this->tenantGet($this->viewer, $path)->assertNotFound();
+        $foreignRecordUrls = [
+            SantriResource::getUrl('view', ['record' => $this->santriBId]),
+            KelasResource::getUrl('edit', ['record' => $this->kelasBId]),
+            AlumniResource::getUrl('edit', ['record' => $this->alumniBId]),
+        ];
+
+        foreach ($foreignRecordUrls as $url) {
+            $path = parse_url($url, PHP_URL_PATH);
+            $this->assertIsString($path);
+            $this->tenantGet($manager, $path)->assertNotFound();
+        }
     }
 
     public function test_emis_student_export_requires_santri_and_finance_permissions(): void

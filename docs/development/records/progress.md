@@ -2417,8 +2417,8 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Halaman Confluence [Website Pusat dan Admin Platform — Implementasi](https://pesantren.atlassian.net/wiki/spaces/ONLINE/pages/328076/Website+Pusat+dan+Admin+Platform+Implementasi) sudah berstatus current/published. Isi yang diverifikasi mencakup website pusat, login, panel `/platform`, navigasi/katalog modul, keamanan, batas verifikasi, dan handoff ke SIS.
 - Dokumentasi merangkum keadaan dan bukti lokal; ini bukan acceptance produksi atau klaim kesiapan demo publik. Tidak ada deploy, DNS, atau penggunaan data santri nyata.
 
-## 2026-12-21 — Route detail Santri lintas tenant — SIS-03/TEN-01
+## 2026-12-21 — Route record SIS lintas tenant — SIS-03/TEN-01
 
-- Menambahkan pemeriksaan HTTP route detail Santri dengan ID rekam sintetis tenant B yang diminta melalui host tenant A. Request ditolak dengan HTTP 404.
-- Suite penuh `SantriExportAccessTest` lulus **3 tes / 19 assertion** via `scripts/test-local.ps1`, exit code 0; mencakup route detail lintas tenant, ekspor kelas tenant-scoped, serta role gabungan untuk ekspor EMIS.
-- `php -l tests/Feature/SantriExportAccessTest.php` dan `git diff --check` lulus. Bukti ini hanya menutup satu jalur direct-record; audit seluruh resource/lampiran dan matriks role × tenant belum lengkap. Validasi workflow/pilot dan keputusan model pengabdian tetap menunggu pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+- Menambahkan pemeriksaan HTTP route record Santri, Kelas, dan Alumni. Pengelola tenant A dengan izin yang sesuai mencoba membuka ID sintetis tenant B pada route detail/edit; ketiga request ditolak HTTP 404.
+- Suite penuh `SantriExportAccessTest` lulus **3 tes / 23 assertion** via `scripts/test-local.ps1`, exit code 0; mencakup route record lintas tenant, ekspor kelas tenant-scoped, serta role gabungan untuk ekspor EMIS.
+- `php -l tests/Feature/SantriExportAccessTest.php` dan `git diff --check` lulus. Bukti ini memperluas pemeriksaan route record, tetapi audit seluruh resource/lampiran dan matriks role × tenant belum lengkap. Validasi workflow/pilot dan keputusan model pengabdian tetap menunggu pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
