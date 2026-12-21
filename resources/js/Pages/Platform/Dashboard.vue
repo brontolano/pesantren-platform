@@ -93,19 +93,21 @@ function selectSection(section) {
 
                 <div class="platform-dashboard-overview">
                     <section class="platform-page-heading">
-                        <div>
+                        <div class="platform-welcome-header">
                             <p class="platform-eyebrow">Ruang kendali pusat</p>
                             <h1>Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
+                        </div>
+                        <div class="platform-welcome-body">
                             <p>Pantau kondisi mitra dan lanjutkan pekerjaan paling penting hari ini.</p>
-                        </div>
-                        <div class="platform-welcome-detail">
-                            <span class="platform-welcome-count">{{ totalAttention }}</span>
-                            <span><strong>Peringatan &amp; insiden</strong><small>yang tercatat saat ini</small></span>
-                            <Link href="/platform/log-gangguan" prefetch="hover" aria-label="Buka log gangguan">Buka log</Link>
-                        </div>
-                        <div class="platform-heading-meta">
-                            <span class="platform-live-dot"></span>
-                            <span>Diperbarui {{ checkedAt }}</span>
+                            <div class="platform-welcome-detail">
+                                <span class="platform-welcome-count">{{ totalAttention }}</span>
+                                <span><strong>Peringatan &amp; insiden</strong><small>yang tercatat saat ini</small></span>
+                                <Link href="/platform/log-gangguan" prefetch="hover" aria-label="Buka log gangguan">Buka log</Link>
+                            </div>
+                            <div class="platform-heading-meta">
+                                <span class="platform-live-dot"></span>
+                                <span>Diperbarui {{ checkedAt }}</span>
+                            </div>
                         </div>
                     </section>
 

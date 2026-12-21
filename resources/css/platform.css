@@ -571,18 +571,36 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
-    gap: 16px;
+    justify-content: flex-start;
+    gap: 0;
     margin: 0;
-    padding: 22px;
+    padding: 0;
     border: 1px solid #e5eaf0;
     border-radius: 6px;
-    background: linear-gradient(180deg, #e7f3ed 0 42%, #ffffff 42% 100%);
+    background: #ffffff;
     box-shadow: 0 2px 12px rgb(38 53 69 / 3%);
+    overflow: hidden;
 }
 
+[data-platform-theme="theme-1"] .platform-welcome-header {
+    min-height: 112px;
+    padding: 20px 22px 18px;
+    background: #e7f3ed;
+}
+[data-platform-theme="theme-1"] .platform-welcome-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 22px 18px;
+}
 [data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading h1 { max-width: 280px; font-size: 22px; line-height: 1.22; }
-[data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading p:not(.platform-eyebrow) { max-width: 280px; line-height: 1.6; }
+[data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading .platform-welcome-body > p:not(.platform-eyebrow) {
+    max-width: 280px;
+    margin: 0;
+    line-height: 1.6;
+}
 [data-platform-theme="theme-1"] .platform-welcome-detail { display: flex; align-items: center; gap: 10px; min-width: 0; }
 [data-platform-theme="theme-1"] .platform-welcome-count {
     min-width: 40px;
@@ -658,7 +676,7 @@
 
 @media (max-width: 1180px) {
     [data-platform-theme="theme-1"] .platform-dashboard-overview { grid-template-columns: 1fr; }
-    [data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading { min-height: 0; background: #ffffff; }
+    [data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading { min-height: 0; }
     [data-platform-theme="theme-1"] .platform-breadcrumb { display: none; }
 }
 
@@ -674,7 +692,8 @@
     [data-platform-theme="theme-1"] .platform-command-trigger { width: 40px; min-width: 40px; height: 40px; justify-content: center; padding: 0; }
     [data-platform-theme="theme-1"] .platform-content { padding: 20px 14px 36px; }
     [data-platform-theme="theme-1"] .platform-dashboard-overview { gap: 12px; }
-    [data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading { padding: 18px; }
+    [data-platform-theme="theme-1"] .platform-welcome-header { padding: 18px; }
+    [data-platform-theme="theme-1"] .platform-welcome-body { padding: 16px 18px 18px; }
     [data-platform-theme="theme-1"] .platform-stats-grid { gap: 10px; }
     [data-platform-theme="theme-1"] .platform-stat-card { min-height: 116px; padding: 13px; }
     [data-platform-theme="theme-1"] .platform-stat-icon { width: 34px; height: 34px; }
