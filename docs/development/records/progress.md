@@ -2508,3 +2508,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Audit keamanan sebelumnya mengidentifikasi risiko bypass saat `SantriService::ubahStatus()`/`luluskan()` masih menulis status langsung. Pada branch kini kedua metode serta `reaktivasi()` melempar `LogicException`, dan `KelulusanService::mutasiKeluar()` mengajukan workflow `SantriStatusChangeService` dengan pemeriksaan tenant/pemohon.
 - `SantriLifecycleMvpTest::test_legacy_status_and_graduation_methods_cannot_bypass_approval` dijalankan melalui `scripts/test-local.ps1` dan lulus **1 tes / 7 assertion**; status/riwayat tetap tidak berubah dan Alumni tidak tercipta.
 - Temuan layanan bypass dari audit lama dinyatakan sudah ditutup oleh implementasi sebelumnya serta bukti tes ini. Tidak ada perubahan kode pada pemeriksaan tersebut.
+
+## 2026-12-21 — Audit otorisasi dan status awal jalur impor SIS — SIS-01/SIS-02/TEN-01
+
+- `HasImportAction` hanya menampilkan aksi pada tenant aktif untuk pemegang `manage_santri`; aksi juga memeriksa izin dan saklar kebijakan kembali di sisi server. Perintah CLI `santri:import` menjalankan import dalam konteks tenant yang ditentukan dan bukan aksi panel pengguna.
+- `SantriImportService` menerima status awal `aktif`, `cuti`, `keluar`, dan `dikeluarkan`. Status `lulus`/`alumni` tetap ditolak oleh import umum dan `pengabdian` tetap berbeda dari `lulus` lalu ditolak karena belum menjadi status kanonis. Status awal nonaktif pada import berbeda secara teknis dari perubahan status record yang sudah ada, yang wajib melalui approval, tetapi penggunaan untuk backfill historis vs impor operasional belum ditentukan.
+- `SantriImportCommandTest` dijalankan dengan `scripts/test-local.ps1` dan lulus **4 tes / 16 assertion**. Runner menutup role database uji; tes memakai fixture sintetis.
+- Dokumentasi SIS menambahkan keputusan terbuka: apakah impor panel boleh membuat status awal nonaktif dan metadata apa yang diwajibkan agar status tersebut tidak disalahartikan sebagai transisi yang telah disetujui. Tidak ada perubahan kode, akses data produksi, deploy, DNS, atau demo publik.

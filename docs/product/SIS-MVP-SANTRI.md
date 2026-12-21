@@ -42,7 +42,7 @@ flowchart LR
 - `Modules\Kesantrian\Models\Santri` memiliki relasi `statusHistory()` ke `StatusSantri` dan menerapkan tenant scope.
 - Form edit umum `SantriResource` tidak menerima perubahan status. Aksi status, mutasi keluar, dan kelulusan membuat permintaan; status dan riwayat baru diterapkan oleh layanan setelah approval sesuai aturan tenant.
 - `SantriService::create()` membuat status awal dan riwayat bersama. `update()` menolak perubahan status; metode legacy `ubahStatus()`/`luluskan()` kini menolak pemanggilan langsung agar perubahan status memakai `SantriStatusChangeService`.
-- Status awal pada `SantriService::create()` hanya menerima `aktif`, `cuti`, `keluar`, atau `dikeluarkan`. Status `lulus` harus melalui alur kelulusan yang membuat catatan Alumni dalam transaksi yang sama; import juga menolak baris `Alumni` agar tidak tercipta rekam santri tanpa alumni.
+- Status awal pada `SantriService::create()` hanya menerima `aktif`, `cuti`, `keluar`, atau `dikeluarkan`. Status `lulus` harus melalui alur kelulusan yang membuat catatan Alumni dalam transaksi yang sama; import juga menolak baris `Alumni` agar tidak tercipta rekam santri tanpa alumni. Panel impor mensyaratkan tenant aktif dan `manage_santri`, lalu memeriksa ulang izin di server. Namun import masih dapat membuat rekam awal `cuti`, `keluar`, atau `dikeluarkan`; kode belum membedakan bootstrap/backfill status historis dari impor operasional baru, sehingga kebijakan dan metadata status awal hasil impor perlu ditetapkan.
 - `Modules\Akademik\Services\KelulusanService::prosesLulus()` kini mengajukan approval bagi keputusan akademik final. Setelah disetujui, layanan status membentuk Alumni, riwayat status, dan perubahan status dalam transaksi yang sama.
 - `Modules\Payroll\Models\Khidmah` merujuk `employee_id` dan berada dalam domain payroll pegawai. PWA `/pengabdian` santri membaca data `Kegiatan`/`PresensiKegiatan`, terpisah dari `PenugasanPengabdianSantri` yang menyimpan riwayat tugas layanan umum.
 - `SantriImportService` kini mempertahankan nilai `pengabdian` agar validasi menolak pemetaan yang belum memiliki model/status kanonis; nilai itu tidak lagi diterjemahkan menjadi `lulus`.
@@ -52,6 +52,7 @@ flowchart LR
 - Pembuatan santri dan status awal, perubahan status dan riwayat, serta kelulusan dan catatan alumni dibuat atomik. Form umum tidak dapat mengubah status, dan aksi aktif↔cuti menulis alasan, pelaku, dan durasi cuti.
 - Tes lokal `SantriLifecycleMvpTest` lulus (4 tes, 20 assertion): rollback pembuatan santri bila status awal gagal, rollback perubahan status bila riwayat gagal, riwayat cuti/reaktivasi, rollback bila pencatatan alumni gagal, kelulusan idempoten, dan penolakan status `lulus` melalui jalur generik.
 - Tes unit `SantriImportStatusTest` lulus (1 tes, 2 assertion): `pengabdian` tetap tidak dipetakan ke `lulus`.
+- `SantriImportCommandTest` lulus (4 tes, 16 assertion): pemetaan data impor tetap membedakan `pengabdian` dari `lulus`, menolak alumni pada jalur impor umum, dan mempertahankan pemetaan legacy yang diuji. Ini belum menentukan kebijakan status awal nonaktif untuk semua sumber impor.
 - Regresi terpilih Kesantrian/PPDB/MFA lulus (4 tes, 18 assertion), termasuk kelulusan legacy, handoff PPDB yang idempoten, konfigurasi login pusat tanpa MFA, dan step-up kata sandi.
 - Suite penuh `KesantrianTest` lulus (10 tes, 27 assertion), termasuk pemisahan data Santri dan Kelas antar-tenant. Tes handoff PPDB lintas-tenant lulus (1 tes, 1 assertion); tes ekspor CSV/cetak tagihan yang membawa data santri lulus (1 tes, 6 assertion) dan tidak mengeluarkan data tenant lain.
 - Tes penuh `PrivasiFotoPutriPortalTest` lulus (12 tes, 47 assertion). Cakupan terpilih membuktikan izin foto bersama mengikuti seluruh santri terkait; file orphan, mutasi, handwriting, enrollment, dokumen dan disiplin harus terhubung ke rekam yang sesuai; akses file sama-path terisolasi antar-tenant.
@@ -116,6 +117,7 @@ erDiagram
 - [x] Uji bahwa metode status/kelulusan legacy `SantriService` tidak dapat menulis status langsung; `SantriLifecycleMvpTest::test_legacy_status_and_graduation_methods_cannot_bypass_approval` lulus (**1 tes / 7 assertion**).
 - [x] Tambahkan rekam penugasan pengabdian berulang per Santri dengan periode fleksibel, isolasi tenant, izin lihat/kelola, tanpa perubahan otomatis pada status utama, serta penolakan route edit langsung lintas tenant.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
+- [ ] Putuskan apakah impor dari panel boleh membuat status awal `cuti`/`keluar`/`dikeluarkan` untuk backfill historis. Jika diizinkan, tetapkan sumber, tanggal berlaku, alasan, pelaku/batch, dan cara membedakannya dari perubahan status operasional yang wajib melalui approval.
 
 ### P1 — setelah keputusan pemilik produk
 
@@ -127,6 +129,7 @@ erDiagram
 - [x] Tambahkan pembatalan permintaan status yang masih menunggu oleh pemohon atau pengelola approval tenant; status Santri tetap tidak berubah.
 - [ ] Validasi apakah koreksi/pembatalan perubahan yang sudah disetujui memerlukan approval tersendiri dan tetapkan haknya per lembaga; saat ini koreksi status yang telah diterapkan dan pembatalan pasca-persetujuan belum tersedia.
 - [ ] Validasi matriks transisi dan role penyetuju bersama pemilik proses/pilot. Aturan demo masih harus dikonfigurasi di tenant sebelum workflow dapat dipakai.
+- [ ] Bedakan kebijakan bootstrap status via import dari transisi status live; layanan impor saat ini menerima status awal nonaktif tertentu setelah otorisasi import, sementara `lulus`/`alumni` dan `pengabdian` ditolak.
 - [ ] Validasi aturan persetujuan/koreksi penugasan, pembimbing, perpanjangan, penutupan periode, dokumen, dan kebutuhan perubahan status Santri setelah masa pengabdian.
 - [ ] Tentukan apakah satu Santri boleh memiliki beberapa penugasan aktif dengan periode yang tumpang tindih, serta aturan arsip/retensi lampiran permintaan mutasi yang ditolak atau dibatalkan. Implementasi v1 belum membatasi tumpang tindih dan lampiran yang tidak terhubung ke status final tidak bisa dibuka melalui route tenant, tetapi berkasnya tetap tersimpan.
 - [ ] Tentukan data minimum, hak akses wali/santri/petugas, retensi, dan format ekspor.
