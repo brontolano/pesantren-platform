@@ -2416,3 +2416,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Audit ulang dokumentasi lokal menemukan inventaris rute publik dan Panel Admin Pusat di `docs/product/INVENTARIS-HALAMAN-PESANTREN-ONLINE.md`, rencana implementasi dashboard/CMS dan bukti verifikasi lokal di `docs/development/PRD-DASHBOARD-MODULE-PLAN.md`, serta batas login pusat `/platform/login` dan `/platform` di `docs/architecture/PLATFORM-AUTHENTICATION-CONTRACT.md`.
 - Halaman Confluence [Website Pusat dan Admin Platform — Implementasi](https://pesantren.atlassian.net/wiki/spaces/ONLINE/pages/328076/Website+Pusat+dan+Admin+Platform+Implementasi) sudah berstatus current/published. Isi yang diverifikasi mencakup website pusat, login, panel `/platform`, navigasi/katalog modul, keamanan, batas verifikasi, dan handoff ke SIS.
 - Dokumentasi merangkum keadaan dan bukti lokal; ini bukan acceptance produksi atau klaim kesiapan demo publik. Tidak ada deploy, DNS, atau penggunaan data santri nyata.
+
+## 2026-12-21 — Route detail Santri lintas tenant — SIS-03/TEN-01
+
+- Menambahkan pemeriksaan HTTP route detail Santri dengan ID rekam sintetis tenant B yang diminta melalui host tenant A. Request ditolak dengan HTTP 404.
+- Suite penuh `SantriExportAccessTest` lulus **3 tes / 19 assertion** via `scripts/test-local.ps1`, exit code 0; mencakup route detail lintas tenant, ekspor kelas tenant-scoped, serta role gabungan untuk ekspor EMIS.
+- `php -l tests/Feature/SantriExportAccessTest.php` dan `git diff --check` lulus. Bukti ini hanya menutup satu jalur direct-record; audit seluruh resource/lampiran dan matriks role × tenant belum lengkap. Validasi workflow/pilot dan keputusan model pengabdian tetap menunggu pemilik proses. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

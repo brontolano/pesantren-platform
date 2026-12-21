@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\Santri\SantriResource;
 use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Filament\Facades\Filament;
 use Modules\Kesantrian\Models\Kelas;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Services\EmisExportService;
@@ -25,6 +27,8 @@ class SantriExportAccessTest extends TestCase
 
     private int $kelasBId;
 
+    private int $santriBId;
+
     private User $viewer;
 
     protected function setUp(): void
@@ -35,6 +39,7 @@ class SantriExportAccessTest extends TestCase
             'santri', 'kelas',
         ]);
         $this->truncatePpdbTables(['domains', 'tenants']);
+        Filament::setCurrentPanel(Filament::getPanel('tenant'));
 
         $this->tenantA = $this->createRuntimeTenant('santri-export-a', 'Pesantren Export A');
         $this->tenantB = $this->createRuntimeTenant('santri-export-b', 'Pesantren Export B');
@@ -96,6 +101,20 @@ class SantriExportAccessTest extends TestCase
                 'nama_ibu' => 'Ibu B',
                 'no_hp_wali' => '0822222222',
             ]);
+
+            // Pastikan ID record tenant B tidak bertabrakan dengan record A
+            // jika test memakai satu database bersama, dan tetap menjadi ID
+            // foreign yang tidak ada pada DB A jika tenant memakai DB terpisah.
+            for ($i = 2; $i <= 4; $i++) {
+                $santri = Santri::create([
+                    'nis' => "EXPORT-B-00{$i}",
+                    'nama' => "Santri Tenant B {$i}",
+                    'tanggal_lahir' => '2012-01-01',
+                    'jenis_kelamin' => 'P',
+                    'status' => 'aktif',
+                ]);
+            }
+            $this->santriBId = (int) $santri->getKey();
         });
     }
 
@@ -128,6 +147,14 @@ class SantriExportAccessTest extends TestCase
         );
         $denied = $this->tenantGet($noPermissionUser, "/admin/kesantrian/santri/export/csv?kelas_id={$this->kelasAId}");
         $denied->assertRedirect("http://{$this->hostA}/admin");
+    }
+
+    public function test_direct_santri_record_route_rejects_another_tenants_record_id(): void
+    {
+        $path = parse_url(SantriResource::getUrl('view', ['record' => $this->santriBId]), PHP_URL_PATH);
+        $this->assertIsString($path);
+
+        $this->tenantGet($this->viewer, $path)->assertNotFound();
     }
 
     public function test_emis_student_export_requires_santri_and_finance_permissions(): void
