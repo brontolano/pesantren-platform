@@ -2482,3 +2482,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Menambahkan tes HTTP langsung dengan pengelola Santri tenant A yang meminta halaman edit memakai ID penugasan yang dimiliki tenant B. Resource menolak permintaan dengan HTTP 404; record tenant B tidak dapat dibuka melalui route tenant A.
 - `PenugasanPengabdianSantriTest` penuh lulus **6 tes / 34 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. Cakupannya mencakup create/edit Livewire, validasi periode, beberapa periode/rotasi, batas tenant pada simpanan, izin lihat/kelola, larangan hard delete, dan route edit tenant silang.
 - PHP lint dan `git diff --check` lulus. Tes memakai record sintetis; audit seluruh permukaan role × tenant dan validasi workflow/pilot masih terbuka. Tidak ada deploy, perubahan DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Akses konfigurator approval tenant — SIS-02/TEN-01
+
+- Menambahkan tes resource `ApprovalRuleResource` pada panel tenant. Role `admin_pesantren` dengan `kelola_approval` dapat mengelola aturan tenantnya; role guru tanpa izin tidak dapat membuka resource.
+- Uji lintas tenant memperhitungkan bahwa database tenant terpisah dapat memakai angka ID yang sama: route host tenant A menampilkan record A saja pada ID bentrok, tidak menampilkan isi aturan tenant B, dan mengembalikan 404 untuk ID tenant B yang tidak ada pada database A.
+- `ApprovalRuleTenantAccessTest` lulus **2 tes / 13 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. PHP lint dan `git diff --check` lulus.
+- Bukti ini menutup akses konfigurator yang diuji saja; verifikasi lengkap matriks role × tenant, transisi, koreksi/pembatalan setelah keputusan, dan persetujuan workflow/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

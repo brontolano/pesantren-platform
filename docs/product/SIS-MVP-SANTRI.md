@@ -83,7 +83,7 @@ erDiagram
 ## Kriteria penerimaan MVP
 
 1. PPDB hanya menyerahkan calon santri melalui status registrasi ulang yang eligible; retry harus mengembalikan rekam yang sama. Kode handoff dan tes idempotensi terpilih sudah diverifikasi.
-2. Permintaan status tidak mengubah status atau riwayat sebelum disetujui. Aturan approval tenant-scoped harus cocok dengan satu transisi dan hanya role penyetuju terkait yang boleh memutus; bila aturan belum ada, permintaan ditolak. Saat disetujui, status dan riwayat diterapkan bersama dengan pelaku pemohon, tanggal, dan alasan.
+2. Permintaan status tidak mengubah status atau riwayat sebelum disetujui. Aturan approval tenant-scoped harus cocok dengan satu transisi dan hanya role penyetuju terkait yang boleh memutus; bila aturan belum ada, permintaan ditolak. Saat disetujui, status dan riwayat diterapkan bersama dengan pelaku pemohon, tanggal, dan alasan. Resource `Aturan Persetujuan` tersedia di panel tenant untuk pemegang `kelola_approval`; akses admin lembaga, penolakan role tanpa izin, serta pemuatan record dalam batas tenant sudah diuji.
 3. Form edit data santri tidak mengubah status secara langsung. Sudah diterapkan; jalur tindakan yang tersedia dan otorisasi server tetap harus diuji untuk semua status.
 4. Keputusan kelulusan final menjadi permintaan approval; status, catatan alumni, dan penempatan baru berubah setelah approval. Permintaan yang sama tidak digandakan saat masih menunggu.
 5. Query Santri/Kelas, handoff PPDB, ekspor terpilih, route resource SIS P0 yang terdaftar, beberapa jenis lampiran, dan replay URL signed PPDB lintas tenant sudah diuji pada tenant sintetis. Cakupan tenant/peran tetap terpilih; seluruh kombinasi role belum dibuktikan.
@@ -121,6 +121,7 @@ erDiagram
 - [x] Konfirmasi karakter pengabdian: masa tugas layanan, umumnya satu tahun, tidak mengikuti pembelajaran akademik, dengan peran seperti pengajar, pengurus, atau pengasuh.
 - [x] Tetapkan kewenangan approval sebagai konfigurasi masing-masing lembaga oleh superadmin lembaga.
 - [x] Implementasikan konfigurasi approval tenant-scoped per transisi status; pemeriksaan tenant, role, penolakan self-approval, dan kegagalan tertutup saat aturan belum ada dilakukan di server.
+- [x] Uji akses resource `Aturan Persetujuan`: admin lembaga dapat mengelola aturan tenant aktif, pengguna tanpa `kelola_approval` ditolak, dan ID tenant lain tidak memuat isi aturan dari database tenant tersebut.
 - [x] Tambahkan pembatalan permintaan status yang masih menunggu oleh pemohon atau pengelola approval tenant; status Santri tetap tidak berubah.
 - [ ] Validasi apakah koreksi/pembatalan perubahan yang sudah disetujui memerlukan approval tersendiri dan tetapkan haknya per lembaga; saat ini koreksi status yang telah diterapkan dan pembatalan pasca-persetujuan belum tersedia.
 - [ ] Validasi matriks transisi dan role penyetuju bersama pemilik proses/pilot. Aturan demo masih harus dikonfigurasi di tenant sebelum workflow dapat dipakai.
