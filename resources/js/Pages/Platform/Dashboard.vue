@@ -85,6 +85,10 @@ function selectSection(section) {
         :handoff-count="chat.handoff_count ?? 0"
     >
         <div class="platform-content">
+                <div class="platform-dashboard-title">
+                    <h1>Beranda</h1>
+                    <span>Ruang kerja <b>/</b> Pusat <b>/</b> Beranda</span>
+                </div>
                 <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
                     <span class="platform-alert-mark">!</span>
                     <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
@@ -95,7 +99,7 @@ function selectSection(section) {
                     <section class="platform-page-heading">
                         <div class="platform-welcome-header">
                             <p class="platform-eyebrow">Ruang kendali pusat</p>
-                            <h1>Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
+                            <h2>Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h2>
                         </div>
                         <div class="platform-welcome-body">
                             <p>Pantau kondisi mitra dan lanjutkan pekerjaan paling penting hari ini.</p>

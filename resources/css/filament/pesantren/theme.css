@@ -401,17 +401,17 @@
    separate and keep their own vendor styling.
    ======================================================================== */
 body.fi-panel-tenant {
-    --po-t1-canvas: #f5f7fa;
+    --po-t1-canvas: #f8f8fb;
     --po-t1-surface: #ffffff;
-    --po-t1-surface-muted: #f8fafc;
+    --po-t1-surface-muted: #f8f9fa;
     --po-t1-surface-warm: #ffffff;
     --po-t1-border: #e5eaf0;
     --po-t1-border-strong: #c7d3dd;
     --po-t1-ink: #263545;
     --po-t1-text: #425368;
     --po-t1-muted: #69788b;
-    --po-t1-sidebar: #263343;
-    --po-t1-sidebar-deep: #22303e;
+    --po-t1-sidebar: #2a3042;
+    --po-t1-sidebar-deep: #262c3c;
     --po-t1-sidebar-text: #f4f8fb;
     --po-t1-sidebar-muted: #b9c6d3;
     --po-t1-brand: #087a58;
@@ -3378,7 +3378,7 @@ body.fi-panel-tenant .fi-sidebar-item-btn { border-radius: var(--po-t1-radius-sm
 body.fi-panel-tenant .fi-sidebar-item-btn::before { background: var(--po-t1-gold); }
 body.fi-panel-tenant .fi-sidebar-item-btn:hover { background: rgb(255 255 255 / 7%); }
 body.fi-panel-tenant .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background: #354a59;
+    background: #353e50;
     box-shadow: none;
 }
 body.fi-panel-tenant .fi-sidebar-item.fi-active .fi-sidebar-item-label,
@@ -3403,9 +3403,17 @@ body.fi-panel-tenant .fi-ta-ctn,
 body.fi-panel-tenant .fi-wi-stats-overview-stat,
 body.fi-panel-tenant .fi-widget-container > div,
 body.fi-panel-tenant [class*="fi-card"] {
-    border: 1px solid var(--po-t1-border);
+    border: 0;
     border-radius: var(--po-t1-radius-md);
-    box-shadow: 0 2px 12px rgb(38 53 69 / 3%);
+    box-shadow: 0 1px 4px rgb(38 53 69 / 8%);
+}
+html.dark body.fi-panel-tenant .fi-section,
+html.dark body.fi-panel-tenant .fi-ta-ctn,
+html.dark body.fi-panel-tenant .fi-wi-stats-overview-stat,
+html.dark body.fi-panel-tenant .fi-widget-container > div,
+html.dark body.fi-panel-tenant [class*="fi-card"] {
+    border: 1px solid var(--po-t1-border);
+    box-shadow: none;
 }
 body.fi-panel-tenant .fi-section-header-ctn,
 body.fi-panel-tenant .fi-ta-header { background: var(--po-t1-surface); }

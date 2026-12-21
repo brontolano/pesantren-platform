@@ -406,15 +406,15 @@
 /* Skote-inspired default: compact work surfaces, adapted to Pesantren Online. */
 [data-platform-theme="theme-1"].platform-app,
 [data-platform-theme="theme-1"] .platform-main {
-    background: #f5f7fa;
+    background: #f8f8fb;
 }
 
 [data-platform-theme="theme-1"] .platform-sidebar {
     width: 250px;
     flex-basis: 250px;
     padding: 0 12px 14px;
-    background: #263343;
-    border-inline-end: 1px solid #334456;
+    background: #2a3042;
+    border-inline-end: 1px solid #343b4d;
     box-shadow: none;
 }
 
@@ -535,9 +535,26 @@
 [data-platform-theme="theme-1"] .platform-topbar-user { color: #425368; }
 [data-platform-theme="theme-1"] .platform-topbar-user .platform-avatar { background: #dceee5; }
 
+[data-platform-theme="theme-1"] .platform-dashboard-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+[data-platform-theme="theme-1"] .platform-dashboard-title h1 {
+    margin: 0;
+    color: #263545;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+[data-platform-theme="theme-1"] .platform-dashboard-title span { color: #69788b; font-size: 11px; }
+[data-platform-theme="theme-1"] .platform-dashboard-title b { margin: 0 8px; color: #a8b1bf; font-weight: 400; }
+
 [data-platform-theme="theme-1"] .platform-content {
     max-width: 1600px;
-    padding: 28px 28px 56px;
+    padding: 24px 28px 56px;
 }
 
 [data-platform-theme="theme-1"] .platform-page-heading { margin-bottom: 20px; }
@@ -575,7 +592,7 @@
     gap: 0;
     margin: 0;
     padding: 0;
-    border: 1px solid #e5eaf0;
+    border: 0;
     border-radius: 6px;
     background: #ffffff;
     box-shadow: 0 2px 12px rgb(38 53 69 / 3%);
@@ -595,7 +612,7 @@
     gap: 12px;
     padding: 16px 22px 18px;
 }
-[data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading h1 { max-width: 280px; font-size: 22px; line-height: 1.22; }
+[data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading h2 { max-width: 280px; margin: 0; color: #263545; font-size: 22px; font-weight: 700; letter-spacing: -.035em; line-height: 1.22; }
 [data-platform-theme="theme-1"] .platform-dashboard-overview .platform-page-heading .platform-welcome-body > p:not(.platform-eyebrow) {
     max-width: 280px;
     margin: 0;
@@ -638,7 +655,7 @@
     align-content: center;
     gap: 3px 8px;
     padding: 17px 19px;
-    border: 1px solid #e5eaf0;
+    border: 0;
     border-radius: 6px;
     background: #ffffff;
     color: #263545;
@@ -662,13 +679,13 @@
 [data-platform-theme="theme-1"] .platform-stat-card small { grid-column: 1; grid-row: 3; margin: 0; color: #69788b; font-size: 10px; opacity: 1; }
 
 [data-platform-theme="theme-1"] .platform-panel {
-    border-color: #e5eaf0;
+    border: 0;
     border-radius: 6px;
-    box-shadow: 0 2px 12px rgb(38 53 69 / 3%);
+    box-shadow: 0 1px 4px rgb(38 53 69 / 8%);
 }
 [data-platform-theme="theme-1"] .platform-panel-header { padding: 19px 21px 15px; }
 [data-platform-theme="theme-1"] .platform-panel h2 { color: #263545; font-size: 14px; letter-spacing: -.015em; }
-[data-platform-theme="theme-1"] .platform-table th { background: #f8fafc; color: #65758a; }
+[data-platform-theme="theme-1"] .platform-table th { background: #f8f9fa; color: #65758a; }
 [data-platform-theme="theme-1"] .platform-table td { border-color: #edf0f4; color: #425368; }
 [data-platform-theme="theme-1"] .platform-table tbody tr:hover { background: #f8fbf9; }
 [data-platform-theme="theme-1"] .platform-panel-footer { border-top: 1px solid #edf0f4; }
@@ -691,6 +708,7 @@
     [data-platform-theme="theme-1"] .platform-topbar { height: 62px; gap: 8px; padding: 0 14px; }
     [data-platform-theme="theme-1"] .platform-command-trigger { width: 40px; min-width: 40px; height: 40px; justify-content: center; padding: 0; }
     [data-platform-theme="theme-1"] .platform-content { padding: 20px 14px 36px; }
+    [data-platform-theme="theme-1"] .platform-dashboard-title { align-items: flex-start; flex-direction: column; gap: 4px; margin-bottom: 16px; }
     [data-platform-theme="theme-1"] .platform-dashboard-overview { gap: 12px; }
     [data-platform-theme="theme-1"] .platform-welcome-header { padding: 18px; }
     [data-platform-theme="theme-1"] .platform-welcome-body { padding: 16px 18px 18px; }
