@@ -2502,3 +2502,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `PrivasiFotoPutriPortalTest::test_berkas_santri_dan_disiplin_memerlukan_record_serta_izin_domain` lulus **1 tes / 11 assertion** melalui `scripts/test-local.ps1`; runner berakhir dengan exit code 0 dan membersihkan role uji.
 - File mutasi yang terhubung ke riwayat status dapat dibuka oleh pengguna berizin SIS; file yatim tanpa rekam status ditolak HTTP 404. Ini mengonfirmasi kontrol akses yang dicatat pada audit sebelumnya, tetapi tidak menyelesaikan keputusan retensi/penghapusan file yang masih tersimpan.
 - Tidak ada perubahan kode atau data produksi, deploy, DNS, maupun demo publik.
+
+## 2026-12-21 — Verifikasi jalur layanan status legacy — SIS-02/SIS-04/TEN-01
+
+- Audit keamanan sebelumnya mengidentifikasi risiko bypass saat `SantriService::ubahStatus()`/`luluskan()` masih menulis status langsung. Pada branch kini kedua metode serta `reaktivasi()` melempar `LogicException`, dan `KelulusanService::mutasiKeluar()` mengajukan workflow `SantriStatusChangeService` dengan pemeriksaan tenant/pemohon.
+- `SantriLifecycleMvpTest::test_legacy_status_and_graduation_methods_cannot_bypass_approval` dijalankan melalui `scripts/test-local.ps1` dan lulus **1 tes / 7 assertion**; status/riwayat tetap tidak berubah dan Alumni tidak tercipta.
+- Temuan layanan bypass dari audit lama dinyatakan sudah ditutup oleh implementasi sebelumnya serta bukti tes ini. Tidak ada perubahan kode pada pemeriksaan tersebut.

@@ -113,6 +113,7 @@ erDiagram
 - [x] Jalankan ulang tes terarah `PrivasiFotoPutriPortalTest::test_berkas_santri_dan_disiplin_memerlukan_record_serta_izin_domain`; izin SIS dan record status yang cocok membuka lampiran terkait, sedangkan file mutasi yatim menghasilkan 404 (**1 tes / 11 assertion**).
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
 - [x] Tolak status awal `lulus` pada pembuatan santri generik dan tolak import `Alumni`; kelulusan hanya lewat jalur yang mencatat Alumni secara atomik.
+- [x] Uji bahwa metode status/kelulusan legacy `SantriService` tidak dapat menulis status langsung; `SantriLifecycleMvpTest::test_legacy_status_and_graduation_methods_cannot_bypass_approval` lulus (**1 tes / 7 assertion**).
 - [x] Tambahkan rekam penugasan pengabdian berulang per Santri dengan periode fleksibel, isolasi tenant, izin lihat/kelola, tanpa perubahan otomatis pada status utama, serta penolakan route edit langsung lintas tenant.
 - [ ] Validasi semua transisi, peran pemberi persetujuan, koreksi, dan pengecualian bersama pemilik proses/pilot.
 
