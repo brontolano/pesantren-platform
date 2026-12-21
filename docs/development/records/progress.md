@@ -2528,3 +2528,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `ImportTemplateDownloadTest` kini menyiapkan `module_registry` serta aktivasi tenant untuk `kesehatan`, sehingga tes modal/template Obat tidak lagi gagal karena fixture tidak membuka modul yang diuji.
 - `SantriImportUiTest`, `ImportTemplateDownloadTest`, dan `AsramaImportUiTest` lulus bersama **9 tes / 46 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. PHP lint dan `git diff --check` lulus; wrapper membersihkan database/role uji.
 - Kebijakan status awal nonaktif pada import, seluruh matriks peran × tenant, serta validasi workflow/pilot masih terbuka. Tidak ada deploy, DNS, demo publik, atau akses data santri nyata.
+
+## 2026-12-21 — Sinkronisasi status branch SIS terhadap PRD — SIS-01–SIS-05/WEB-05/PIL-02
+
+- Audit penyelesaian menemukan checklist PRD masih menandai pemisahan pengembangan lokal SIS dari pembukaan demo sebagai belum dilakukan, meski branch implementasi lokal telah disetujui dan pekerjaan P0 sudah tersedia.
+- PRD kini menandai pengembangan lokal terpisah sebagai selesai, merangkum irisan teknis P0 yang dikerjakan, dan mempertahankan daftar validasi P1/pilot yang masih terbuka.
+- Narasi gate demo diperjelas: pengembangan lokal SIS pada `codex/central-admin-sis-mvp` tidak membuka demo publik, auto-login, DNS, atau alur reset. `WEB-05`/`PIL-02` tetap memerlukan validasi dan persetujuan tersendiri.
+- Perubahan dokumentasi saja; pemeriksaan `git diff --check` dilakukan. Tidak ada deploy, DNS, atau penggunaan data santri nyata.
