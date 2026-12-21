@@ -8,6 +8,9 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Modules\Kesantrian\Filament\Resources\PenugasanPengabdianSantri\Pages\CreatePenugasanPengabdianSantri;
+use Modules\Kesantrian\Filament\Resources\PenugasanPengabdianSantri\Pages\EditPenugasanPengabdianSantri;
 use Modules\Kesantrian\Filament\Resources\PenugasanPengabdianSantri\PenugasanPengabdianSantriResource;
 use Modules\Kesantrian\Models\PenugasanPengabdianSantri;
 use Modules\Kesantrian\Models\Santri;
@@ -185,6 +188,39 @@ class PenugasanPengabdianSantriTest extends TestCase
         $this->assertFalse(PenugasanPengabdianSantriResource::canDelete($record));
         $this->getResourcePath('create')->assertOk();
         $this->getResourcePath('edit', ['record' => $record])->assertOk();
+
+        tenancy()->initialize($this->tenant);
+        Livewire::test(CreatePenugasanPengabdianSantri::class)
+            ->fillForm([
+                'santri_id' => $this->santri->getKey(),
+                'jenis_tugas' => 'Pengajar',
+                'unit' => 'Madrasah Diniyah',
+                'periode_mulai' => '2027-01-01',
+                'periode_selesai' => null,
+                'aktif' => true,
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $created = PenugasanPengabdianSantri::query()
+            ->where('jenis_tugas', 'Pengajar')
+            ->where('unit', 'Madrasah Diniyah')
+            ->firstOrFail();
+        $this->assertSame($this->santri->getKey(), $created->santri_id);
+
+        Livewire::test(EditPenugasanPengabdianSantri::class, ['record' => $created->getKey()])
+            ->fillForm([
+                'jenis_tugas' => 'Pengasuh',
+                'unit' => 'Asrama A',
+                'periode_mulai' => '2027-01-01',
+                'periode_selesai' => '2027-06-30',
+                'aktif' => true,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Pengasuh', $created->fresh()->jenis_tugas);
+        $this->assertSame('Asrama A', $created->fresh()->unit);
     }
 
     /** @param array<string, mixed> $parameters */
