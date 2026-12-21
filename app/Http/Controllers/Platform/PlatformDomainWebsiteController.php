@@ -134,5 +134,4 @@ final class PlatformDomainWebsiteController extends Controller
             default => 'Belum ada data',
         };
     }
-
 }
