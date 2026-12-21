@@ -37,6 +37,7 @@ use App\Http\Middleware\RedirectCentralToPlatform;
 use App\Http\Middleware\RedirectDomainKanonis;
 use App\Models\Setting;
 use App\Services\ModuleService;
+use App\Support\PanelTheme;
 use App\Support\TenantBranding;
 use App\Support\TenantCustomizationRegistry;
 use Filament\Enums\ThemeMode;
@@ -366,7 +367,7 @@ class TenantPanelProvider extends PanelProvider
             ->sidebarWidth('18rem')
             ->spa()
             ->defaultThemeMode(ThemeMode::Light)
-            ->viteTheme('resources/css/filament/pesantren/theme.css')
+            ->viteTheme(PanelTheme::DEFAULT_CSS_ENTRY)
             ->brandLogo(fn () => view('filament.brand', [
                 'name' => static::resolveTenantBrandName(),
                 'logoUrl' => TenantBranding::logoUrl(),

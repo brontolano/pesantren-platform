@@ -14,7 +14,8 @@ export default defineConfig({
                 "resources/css/brand-loading.css",
                 "resources/js/public-home.js",
                 "resources/js/central-chat.js",
-                "resources/css/platform.css",
+                "resources/css/themes/pesantren-default/platform-foundation.css",
+                "resources/css/themes/pesantren-default/platform.css",
                 "resources/css/platform-server.css",
                 "resources/css/platform-domain.css",
                 "resources/css/platform-ai.css",
@@ -38,7 +39,7 @@ export default defineConfig({
                 "resources/css/platform-incidents.css",
                 "resources/css/platform-customer-service.css",
                 "resources/css/platform-response-statistics.css",
-                "resources/css/filament/pesantren/theme.css",
+                "resources/css/themes/pesantren-default/tenant.css",
                 "resources/css/filament/pesantren/auth-login.css",
                 // Tema EKSTERNAL (multi-build): tiap tema = build CSS terpisah,
                 // dipilih per-tenant saat runtime (PanelTheme::cssEntry()).

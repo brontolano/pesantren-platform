@@ -1,22 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="Pratinjau tema">
-  <rect width="320" height="200" fill="#f5f7fa"/>
-  <rect width="82" height="200" fill="#263343"/>
-  <rect x="14" y="16" width="54" height="8" rx="3" fill="#eef8f3"/>
-  <rect x="10" y="45" width="64" height="18" rx="3" fill="#354a59"/>
-  <rect x="10" y="45" width="3" height="18" fill="#42bc8e"/>
-  <rect x="19" y="51" width="43" height="6" rx="3" fill="#ffffff"/>
-  <rect x="18" y="76" width="46" height="5" rx="2" fill="#aebecb"/>
-  <rect x="18" y="94" width="50" height="5" rx="2" fill="#aebecb"/>
-  <rect x="18" y="112" width="42" height="5" rx="2" fill="#aebecb"/>
-  <rect x="82" width="238" height="28" fill="#ffffff"/>
-  <rect x="98" y="9" width="70" height="10" rx="5" fill="#f1f3f8"/>
-  <rect x="98" y="43" width="96" height="8" rx="3" fill="#263545"/>
-  <rect x="98" y="63" width="66" height="40" rx="4" fill="#e7f3ed" stroke="#e5eaf0"/>
-  <rect x="172" y="63" width="60" height="40" rx="4" fill="#ffffff" stroke="#e5eaf0"/>
-  <rect x="240" y="63" width="64" height="40" rx="4" fill="#ffffff" stroke="#e5eaf0"/>
-  <rect x="179" y="79" width="28" height="9" rx="2" fill="#087a58"/>
-  <rect x="247" y="79" width="28" height="9" rx="2" fill="#087a58"/>
-  <rect x="98" y="114" width="206" height="66" rx="4" fill="#ffffff" stroke="#e5eaf0"/>
-  <rect x="110" y="126" width="90" height="6" rx="2" fill="#263545"/>
-  <path d="M110 143h182M110 156h182M110 169h182" stroke="#e5eaf0"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="Pratinjau tema default Pesantren Online: sidebar terang, judul halaman, dan kartu ringkasan">
+  <rect width="320" height="200" fill="#f7f8f6"/>
+  <rect width="78" height="200" fill="#fff"/>
+  <path d="M78 0v200" stroke="#e3eae4"/>
+  <rect x="12" y="13" width="50" height="9" rx="3" fill="#0b6e4f"/>
+  <path d="M10 31h58" stroke="#e3eae4"/>
+  <rect x="9" y="43" width="60" height="19" rx="4" fill="#eaf5ee"/>
+  <rect x="9" y="43" width="3" height="19" fill="#0b6e4f"/>
+  <rect x="18" y="49" width="42" height="6" rx="2" fill="#0b6e4f"/>
+  <rect x="18" y="78" width="43" height="5" rx="2" fill="#81958a"/>
+  <rect x="18" y="96" width="37" height="5" rx="2" fill="#81958a"/>
+  <rect x="18" y="114" width="47" height="5" rx="2" fill="#81958a"/>
+  <rect x="78" width="242" height="31" fill="#fff"/>
+  <path d="M78 31h242" stroke="#e3eae4"/>
+  <rect x="94" y="9" width="88" height="13" rx="4" fill="#f1f4f1"/>
+  <circle cx="297" cy="15" r="8" fill="#eaf5ee"/>
+  <rect x="94" y="45" width="149" height="9" rx="3" fill="#18372d"/>
+  <rect x="94" y="61" width="181" height="5" rx="2" fill="#81958a"/>
+  <path d="M94 78h210" stroke="#e3eae4"/>
+  <rect x="94" y="89" width="52" height="6" rx="2" fill="#0b6e4f"/>
+  <rect x="155" y="89" width="40" height="6" rx="2" fill="#81958a"/>
+  <rect x="204" y="89" width="46" height="6" rx="2" fill="#81958a"/>
+  <path d="M94 103h210" stroke="#e3eae4"/>
+  <rect x="94" y="115" width="65" height="34" rx="5" fill="#eef8f0" stroke="#bedec9"/>
+  <rect x="166" y="115" width="65" height="34" rx="5" fill="#fff" stroke="#e3eae4"/>
+  <rect x="238" y="115" width="66" height="34" rx="5" fill="#fff" stroke="#e3eae4"/>
+  <rect x="103" y="125" width="26" height="5" rx="2" fill="#0b6e4f"/>
+  <rect x="175" y="125" width="25" height="5" rx="2" fill="#18372d"/>
+  <rect x="247" y="125" width="25" height="5" rx="2" fill="#18372d"/>
+  <rect x="94" y="160" width="210" height="27" rx="5" fill="#fff" stroke="#e3eae4"/>
+  <rect x="104" y="169" width="72" height="6" rx="2" fill="#18372d"/>
+  <path d="M104 181h188" stroke="#e3eae4"/>
 </svg>

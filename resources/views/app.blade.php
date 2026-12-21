@@ -78,7 +78,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     @endif
     @if (request()->is('platform', 'platform/*'))
-        @vite('resources/css/platform.css')
+        @vite('resources/css/themes/pesantren-default/platform-foundation.css')
     @endif
     @if (request()->is('platform/server'))
         @vite('resources/css/platform-server.css')
@@ -146,6 +146,9 @@
     @endif
     @if (request()->is('platform/statistik-respons-cs*'))
         @vite('resources/css/platform-response-statistics.css')
+    @endif
+    @if (request()->is('platform', 'platform/*'))
+        @vite('resources/css/themes/pesantren-default/platform.css')
     @endif
     @inertiaHead
 </head>

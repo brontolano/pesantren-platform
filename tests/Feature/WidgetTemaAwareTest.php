@@ -10,9 +10,8 @@ use Tests\TestCase;
  * - Blade widget custom TIDAK lagi memakai warna hardcode (hex WA-green /
  *   TikTok-dark) — mereka memakai token semantik (primary / gray) yang
  *   mengikuti palet tema aktif.
- * - Identitas tema BAWAAN (gradient hijau WA, kartu krem, permukaan gelap
- *   #1C1C24) TETAP UTUH: dipulihkan blok .tema-* di theme.css bawaan yang
- *   TIDAK ikut ter-bundle di build tema eksternal.
+ * - Identitas tema BAWAAN ada di paket CSS tersendiri dan tidak ikut ter-bundle
+ *   di build tema eksternal.
  */
 class WidgetTemaAwareTest extends TestCase
 {
@@ -48,16 +47,17 @@ class WidgetTemaAwareTest extends TestCase
         $this->assertStringContainsString('text-primary-600', $isi, 'Chip sholat aktif harus memakai token primer.');
     }
 
-    public function test_identitas_bawaan_dipertahankan_di_theme_css_bawaan(): void
+    public function test_identitas_bawaan_berada_di_paket_default(): void
     {
-        $sumber = file_get_contents(base_path(PanelTheme::DEFAULT_CSS_ENTRY));
+        $entry = file_get_contents(base_path(PanelTheme::DEFAULT_CSS_ENTRY));
+        $layout = file_get_contents(base_path('resources/css/themes/pesantren-default/tenant-layout.css'));
+        $tokens = file_get_contents(base_path('resources/css/themes/pesantren-default/tokens.css'));
 
-        // Identitas hijau bawaan dan surface semantik berada di theme.css bawaan.
-        $this->assertStringContainsString('.tema-greeting', $sumber);
-        $this->assertStringContainsString('#075d47', $sumber, 'Warna brand hijau banner bawaan wajib tetap ada.');
-        $this->assertStringContainsString('.tema-quick', $sumber);
-        $this->assertStringContainsString('var(--po-surface)', $sumber, 'Surface semantik bawaan wajib tetap ada.');
-        $this->assertStringContainsString('.tema-card', $sumber);
+        $this->assertStringContainsString('@import "./tenant-layout.css"', $entry);
+        $this->assertStringContainsString('.tema-greeting', $layout);
+        $this->assertStringContainsString('.tema-quick', $layout);
+        $this->assertStringContainsString('.tema-card', $layout);
+        $this->assertStringContainsString('--po-default-leaf: #0b6e4f', $tokens);
     }
 
     public function test_build_tema_eksternal_bersih_dari_identitas_bawaan(): void
@@ -70,10 +70,9 @@ class WidgetTemaAwareTest extends TestCase
 
         $manifest = json_decode((string) file_get_contents($manifestPath), true);
 
-        // Build bawaan memuat identitas; build eksternal TIDAK (tampil netral
-        // mengikuti tema — bukan "setengah bertema").
+        // Build bawaan memuat paket baru; build eksternal tetap terpisah.
         $bawaan = file_get_contents(public_path('build/'.$manifest[PanelTheme::DEFAULT_CSS_ENTRY]['file']));
-        $this->assertStringContainsString('#075d47', $bawaan, 'Build bawaan wajib memuat warna brand hijau.');
+        $this->assertStringContainsString('--po-default-leaf', $bawaan, 'Build bawaan wajib memuat token tema default.');
 
         foreach (PanelTheme::THEMES as $key => $meta) {
             if (! isset($meta['cssEntry'])) {
@@ -81,7 +80,7 @@ class WidgetTemaAwareTest extends TestCase
             }
 
             $css = file_get_contents(public_path('build/'.$manifest[$meta['cssEntry']]['file']));
-            $this->assertStringNotContainsString('#075d47', $css, "Build tema {$key} tidak boleh membawa identitas bawaan.");
+            $this->assertStringNotContainsString('--po-default-leaf', $css, "Build tema {$key} tidak boleh membawa paket default.");
             $this->assertStringNotContainsString('.tema-greeting{', $css, "Build tema {$key} tidak boleh memuat blok identitas .tema-greeting.");
         }
     }

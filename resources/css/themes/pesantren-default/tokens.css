@@ -1,0 +1,42 @@
+/* Tema default Pesantren Online. Shared by the central workspace and tenant panel. */
+:is([data-platform-theme="pesantren-default"], body.fi-panel-tenant) {
+    --po-default-canvas: #f7f8f6;
+    --po-default-paper: #ffffff;
+    --po-default-ink: #18372d;
+    --po-default-text: #40574b;
+    --po-default-muted: #64776b;
+    --po-default-line: #e3eae4;
+    --po-default-soft: #f1f4f1;
+    --po-default-mint: #eaf5ee;
+    --po-default-leaf: #0b6e4f;
+    --po-default-leaf-deep: #07543d;
+    --po-default-gold: #c69b43;
+    --po-default-warning: #a56824;
+    --po-default-danger: #b04e43;
+    --po-default-radius: 13px;
+    --po-default-shadow: 0 14px 38px -30px rgb(24 55 45 / 27%);
+    --po-default-font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Existing tenant color presets continue to control the main accent. */
+html:not(.dark) body.fi-panel-tenant {
+    --po-default-leaf: var(--tema-active-fg, #0b6e4f);
+    --po-default-leaf-deep: color-mix(in srgb, var(--po-default-leaf) 78%, #18372d);
+}
+
+html.dark body.fi-panel-tenant {
+    --po-default-canvas: #111d19;
+    --po-default-paper: #1b2b24;
+    --po-default-ink: #eef7f0;
+    --po-default-text: #c8d9ce;
+    --po-default-muted: #a4bbab;
+    --po-default-line: #30473a;
+    --po-default-soft: #22382d;
+    --po-default-mint: #234d39;
+    --po-default-leaf: #69d7a1;
+    --po-default-leaf-deep: #9ce9bd;
+    --po-default-gold: #e3bd69;
+    --po-default-warning: #e6b46e;
+    --po-default-danger: #ef9b8e;
+    --po-default-shadow: 0 14px 38px -30px rgb(0 0 0 / 75%);
+}

@@ -84,37 +84,33 @@ function selectSection(section) {
         :legacy-panel-url="legacyPanelUrl"
         :handoff-count="chat.handoff_count ?? 0"
     >
-        <div class="platform-content">
-                <div class="platform-dashboard-title">
-                    <h1>Beranda</h1>
-                    <span>Ruang kerja <b>/</b> Pusat <b>/</b> Beranda</span>
-                </div>
+        <div class="platform-content platform-dashboard-content">
+                <header class="platform-dashboard-titlebar">
+                    <div class="platform-dashboard-titlecopy">
+                        <p>Ruang kerja pusat</p>
+                        <h1>Assalamu’alaikum, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
+                        <span>Pantau mitra, layanan, dan pekerjaan yang memerlukan tindak lanjut.</span>
+                    </div>
+                    <div class="platform-dashboard-titlemeta">
+                        <span class="platform-live-dot" aria-hidden="true"></span>
+                        <span>Data diperbarui {{ checkedAt }}</span>
+                    </div>
+                </header>
+
+                <nav class="platform-dashboard-sections" aria-label="Bagian beranda">
+                    <a href="#ringkasan">Ringkasan</a>
+                    <a href="#mitra">Mitra</a>
+                    <a href="#layanan">Kondisi layanan</a>
+                    <a href="#aksi">Pekerjaan cepat</a>
+                </nav>
+
                 <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
                     <span class="platform-alert-mark">!</span>
                     <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
                         <Link href="/platform/log-gangguan" prefetch="hover">Buka log gangguan <PlatformIcon name="arrow" /></Link>
                 </section>
 
-                <div class="platform-dashboard-overview">
-                    <section class="platform-page-heading">
-                        <div class="platform-welcome-header">
-                            <p class="platform-eyebrow">Ruang kendali pusat</p>
-                            <h2>Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h2>
-                        </div>
-                        <div class="platform-welcome-body">
-                            <p>Pantau kondisi mitra dan lanjutkan pekerjaan paling penting hari ini.</p>
-                            <div class="platform-welcome-detail">
-                                <span class="platform-welcome-count">{{ totalAttention }}</span>
-                                <span><strong>Peringatan &amp; insiden</strong><small>yang tercatat saat ini</small></span>
-                                <Link href="/platform/log-gangguan" prefetch="hover" aria-label="Buka log gangguan">Buka log</Link>
-                            </div>
-                            <div class="platform-heading-meta">
-                                <span class="platform-live-dot"></span>
-                                <span>Diperbarui {{ checkedAt }}</span>
-                            </div>
-                        </div>
-                    </section>
-
+                <div id="ringkasan" class="platform-dashboard-overview">
                     <section class="platform-stats-grid" aria-label="Ringkasan utama">
                         <Link href="/platform/tenants" class="platform-stat-card platform-stat-card--green" prefetch="hover">
                             <span class="platform-stat-icon"><PlatformIcon name="users" /></span><span class="platform-stat-label">Mitra aktif</span>
@@ -142,7 +138,7 @@ function selectSection(section) {
                 </section>
 
                 <section class="platform-content-grid">
-                    <div class="platform-panel platform-panel--wide platform-dashboard-tenant-panel">
+                    <div id="mitra" class="platform-panel platform-panel--wide platform-dashboard-tenant-panel">
                         <div class="platform-panel-header">
                             <div><p class="platform-eyebrow">Peta mitra</p><h2>Yang perlu perhatian</h2></div>
                             <div class="platform-segmented" role="tablist" aria-label="Filter mitra">
@@ -177,7 +173,7 @@ function selectSection(section) {
                         <div class="platform-panel-footer"><Link href="/platform/tenants" prefetch="hover">Lihat seluruh mitra <span>→</span></Link><span>{{ tenants.total ?? 0 }} mitra terdaftar</span></div>
                     </div>
 
-                    <div class="platform-panel platform-panel--health">
+                    <div id="layanan" class="platform-panel platform-panel--health">
                         <div class="platform-panel-header"><div><p class="platform-eyebrow">Kondisi layanan</p><h2>Semua sistem</h2></div><span class="platform-health-ring" :class="{ 'has-attention': attentionCount }">{{ attentionCount ? attentionCount : '✓' }}</span></div>
                         <div class="platform-health-list">
                             <div v-for="check in checks.slice(0, 7)" :key="check.label" class="platform-health-row">
@@ -195,7 +191,7 @@ function selectSection(section) {
                     </div>
                 </section>
 
-                <section class="platform-bottom-grid platform-bottom-grid--single">
+                <section id="aksi" class="platform-bottom-grid platform-bottom-grid--single">
                     <div class="platform-panel platform-panel--compact">
                         <div class="platform-panel-header"><div><p class="platform-eyebrow">Pekerjaan cepat</p><h2>Lanjutkan dari sini</h2></div></div>
                         <div class="platform-quick-links platform-quick-links--row"><Link href="/platform/tenants/create" prefetch="hover"><span><PlatformIcon name="plus" /></span>Tambah mitra</Link><Link href="/platform/platform-institution-leads" prefetch="hover"><span><PlatformIcon name="clipboard" /></span>Tinjau pendaftaran</Link><Link href="/platform/central-articles" prefetch="hover"><span><PlatformIcon name="book" /></span>Kelola Blog Pusat</Link><Link href="/platform/platform-broadcasts" prefetch="hover"><span><PlatformIcon name="bell" /></span>Kirim broadcast</Link></div>

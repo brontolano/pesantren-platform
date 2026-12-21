@@ -495,7 +495,7 @@ onBeforeUnmount(() => {
 <template>
     <div
         class="platform-app"
-        data-platform-theme="theme-1"
+        data-platform-theme="pesantren-default"
         :class="{ 'is-sidebar-collapsed': sidebarCollapsed }"
         @keydown.esc="closeMobileNav"
     >
@@ -512,7 +512,7 @@ onBeforeUnmount(() => {
         >
             <div class="platform-brand">
                 <a href="/" aria-label="pesantren.online beranda">
-                    <img src="/assets/brand/pesantren-online-logo-reverse.png" alt="pesantren.online" />
+                    <img src="/assets/brand/pesantren-online-logo-primary.png" alt="pesantren.online" />
                     <span class="platform-brand-mark" aria-hidden="true">P</span>
                 </a>
                 <button ref="mobileCloseButton" class="platform-sidebar-close" type="button" aria-label="Tutup navigasi" @click="closeMobileNav">

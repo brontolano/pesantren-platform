@@ -14,9 +14,9 @@ use App\Models\Setting;
  *           — ApplyPanelTheme memanggil Panel::viteTheme(cssEntry) per-request
  *           setelah tenancy aktif).
  * - WARNA = preset palet (header sidebar, item aktif, warna primer Filament)
- *           untuk tema tanpa palet bawaan (berbasis var --tema-* di theme.css).
+ *           untuk tema tanpa palet bawaan.
  *
- *   Tema 'bawaan' TANPA 'cssEntry' → build theme.css Tema 01; key lama tetap
+ *   Tema 'bawaan' TANPA 'cssEntry' → build paket pesantren-default/tenant.css; key lama tetap
  *   dipertahankan agar tenant yang belum memilih tema tidak kehilangan akses.
  *   Tema LAMA buatan sendiri (slate-pro/glass/corporate/midnight/warm/aurora/
  *   nature/neon) DIHAPUS BERSIH — Setting lama yang masih menyimpannya jatuh
@@ -45,15 +45,15 @@ class PanelTheme
      */
     public const THEMES = [
         'bawaan' => [
-            'label' => 'Bawaan — Ruang Kerja Pesantren.online',
-            'desc' => 'Ruang kerja ringkas dengan navigasi gelap, permukaan terang, dan status operasional yang mudah dipindai.',
+            'label' => 'Bawaan — Pesantren Online',
+            'desc' => 'Ruang kerja terang dengan navigasi samping, judul halaman yang jelas, dan status operasional yang mudah dipindai.',
             'topNav' => false,
             'bodyClass' => null,
             'category' => 'sidebar',
             'icon' => 'heroicon-o-rectangle-group',
             'thumbnail' => '/images/theme-thumbnails/bawaan.svg',
             'recommended_roles' => ['admin_pesantren', 'tu', 'operator_divisi'],
-            'features' => ['Sidebar gelap yang jelas', 'Kartu dan tabel ringkas', 'Nyaman di layar kecil', 'Warna khas Pesantren.online'],
+            'features' => ['Sidebar terang yang jelas', 'Kartu dan tabel kerja', 'Nyaman di layar kecil', 'Warna khas Pesantren.online'],
             'efficiency' => 'normal',
             'typography' => 'Plus Jakarta Sans',
         ],
@@ -281,8 +281,8 @@ class PanelTheme
         return self::THEMES[self::theme()]['bodyClass'];
     }
 
-    /** Entry CSS Vite default (tema bawaan/standar). */
-    public const DEFAULT_CSS_ENTRY = 'resources/css/filament/pesantren/theme.css';
+    /** Entry CSS Vite paket default (tema bawaan/standar). */
+    public const DEFAULT_CSS_ENTRY = 'resources/css/themes/pesantren-default/tenant.css';
 
     /**
      * Entry CSS Vite tema aktif — arsitektur "multi-build CSS + pilih

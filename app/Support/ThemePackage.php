@@ -36,14 +36,14 @@ class ThemePackage
      */
     public const PACKAGES = [
         'standar-putih' => [
-            'name' => 'Standar (Sidebar Putih)',
-            'description' => 'Tampilan bawaan yang familiar seperti WhatsApp — sidebar putih, aman untuk semua pengguna. Default & disarankan umum.',
+            'name' => 'Pesantren Online (Default)',
+            'description' => 'Ruang kerja terang dengan sidebar putih, judul halaman yang jelas, dan aksen hijau khas Pesantren Online.',
             'theme' => 'bawaan',
             'color' => null,
             'typography' => 'Plus Jakarta Sans',
             'category' => 'sidebar',
             'recommended_for' => ['admin_pesantren', 'tu', 'operator_divisi'],
-            'features' => ['Familiar & mudah', 'Tanpa adaptasi', 'Cocok untuk pemula', 'Netral untuk semua peran'],
+            'features' => ['Navigasi terang', 'Judul dan status mudah dipindai', 'Nyaman di ponsel', 'Warna khas Pesantren Online'],
         ],
         'brisk' => [
             'name' => 'Brisk (Filafly)',
