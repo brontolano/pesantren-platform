@@ -2474,4 +2474,5 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 
 - `PpdbReregistrationServiceTest`, `SantriLifecycleMvpTest`, dan `SantriExportAccessTest` dijalankan bersama melalui `scripts/test-local.ps1`; semuanya lulus **20 tes / 95 assertion** dalam 854 detik.
 - Verifikasi ini mencakup idempotensi handoff PPDB→Santri, alur status/approval dan kelulusan/alumni, serta ekspor dengan batas tenant. Seluruh data/tenant sintetis; wrapper membersihkan basis data dan role test.
+- Persyaratan SIS-05 di PRD aktif kini mencatat input pemilik produk tentang tugas layanan dan rotasi, serta batas bahwa implementasi lokal tidak mengubah status utama otomatis. Prioritas P1 dan gate validasi pilot tetap dipertahankan.
 - Hasil ini tidak membuktikan seluruh resource/lampiran atau setiap kombinasi role × tenant; validasi oleh pemilik proses/pilot tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
