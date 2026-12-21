@@ -2496,3 +2496,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Model penugasan v1 tidak melarang periode aktif yang tumpang tindih. Ini memberi keluwesan untuk pola tugas bergilir/bersamaan, tetapi aturan per pondok belum dikonfirmasi; tidak ditambahkan constraint bisnis baru.
 - Saat permintaan mutasi ditolak atau dibatalkan, route tidak membuka lampirannya karena belum ada rekam status final, sementara file yang sudah diunggah tetap tersimpan. Aturan retensi/penghapusan perlu keputusan pemilik produk sebelum perilaku arsip diubah.
 - Dokumen SIS mencatat kedua hal tersebut sebagai keputusan P1. Tidak ada perubahan kode, migrasi, akses data produksi, deploy, DNS, atau demo publik.
+
+## 2026-12-21 — Uji terarah lampiran mutasi yatim — SIS-02/TEN-01
+
+- `PrivasiFotoPutriPortalTest::test_berkas_santri_dan_disiplin_memerlukan_record_serta_izin_domain` lulus **1 tes / 11 assertion** melalui `scripts/test-local.ps1`; runner berakhir dengan exit code 0 dan membersihkan role uji.
+- File mutasi yang terhubung ke riwayat status dapat dibuka oleh pengguna berizin SIS; file yatim tanpa rekam status ditolak HTTP 404. Ini mengonfirmasi kontrol akses yang dicatat pada audit sebelumnya, tetapi tidak menyelesaikan keputusan retensi/penghapusan file yang masih tersimpan.
+- Tidak ada perubahan kode atau data produksi, deploy, DNS, maupun demo publik.

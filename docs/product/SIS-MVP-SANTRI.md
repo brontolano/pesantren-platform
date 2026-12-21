@@ -110,6 +110,7 @@ erDiagram
 - [x] Selaraskan izin route cetak syahadah/ijazah dengan permission Alumni dan uji akses HTTP tenant.
 - [x] Uji akses langsung halaman/resource SIS P0 yang aktif: Calon Santri, Dokumen, Tagihan, Gelombang, Hasil Ujian, Paket Soal, Attempt, Laporan PPDB, Santri, Kelas, Penempatan Kelas, dan Alumni.
 - [x] Uji isolasi tenant pada dokumen/bukti PPDB, replay URL signed PPDB dari tenant lain, foto dengan path sama, serta enrollment, handwriting, mutasi, dokumen, dan bukti disiplin yang dilayani `/_tenant-storage`; uji akses tanpa record/izin tetap ditolak.
+- [x] Jalankan ulang tes terarah `PrivasiFotoPutriPortalTest::test_berkas_santri_dan_disiplin_memerlukan_record_serta_izin_domain`; izin SIS dan record status yang cocok membuka lampiran terkait, sedangkan file mutasi yatim menghasilkan 404 (**1 tes / 11 assertion**).
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
 - [x] Tolak status awal `lulus` pada pembuatan santri generik dan tolak import `Alumni`; kelulusan hanya lewat jalur yang mencatat Alumni secara atomik.
 - [x] Tambahkan rekam penugasan pengabdian berulang per Santri dengan periode fleksibel, isolasi tenant, izin lihat/kelola, tanpa perubahan otomatis pada status utama, serta penolakan route edit langsung lintas tenant.
