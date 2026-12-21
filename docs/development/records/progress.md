@@ -2452,3 +2452,20 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Menambahkan regresi yang memanggil layanan persetujuan status tenant A dengan aktor tenant B. Layanan menolak pembacaan approval tenant A; status Santri tetap `aktif` dan approval tetap `menunggu`.
 - `SantriLifecycleMvpTest` penuh lulus **9 tes / 50 assertion** melalui `scripts/test-local.ps1`, exit code 0. Database dan role pengujian dibersihkan oleh wrapper.
 - Tes hanya membuktikan lintasan penyetuju lintas tenant ini, bukan seluruh matriks role × tenant. Koreksi/pembatalan setelah approval, model penugasan pengabdian, serta validasi visual/pilot masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Pencocokan model jabatan santri dengan pengabdian umum — SIS-01/WFL-01/TEN-01
+
+- Inspeksi `PengurusSantri`, migrasi, `AppSantriPengurusController`, dan `Wp21PengurusSantriTest` menemukan record jabatan/qism santri dengan periode dan flag aktif. Record tersebut menjadi gerbang fitur App Santri pengurus; masa jabatan lewat atau nonaktif memblokir route pengurus.
+- Model ini belum mencakup pengabdian umum yang disebut pemilik produk (pengajar/pengurus/pengasuh), unit/pembimbing, approval penugasan, atau transisi setelah tugas berakhir. UI `/pengabdian` tetap berorientasi agenda/presensi kegiatan, bukan sumber kanonis masa pengabdian.
+- Pemilik produk meminta rancangan yang dapat menampung rotasi penugasan dan mengingatkan bahwa praktik antarpondok berbeda. Arah rancangan: rekam penugasan berulang/berperiode, tanpa menetapkan durasi atau jumlah tugas baku; status utama Santri dan aturan setelah periode berakhir tetap perlu ditetapkan.
+- Fixture `Wp21PengurusSantriTest` dan `PengabdianModulTest` sebelumnya memakai `*.localhost`. Guard `TenantLoginDomain` menolak host subdomain itu sebagai custom domain belum terverifikasi sebelum controller berjalan. Fixture kini menggunakan subdomain platform sintetis `*.pesantren.online`; middleware aplikasi tidak diubah.
+- `Wp21PengurusSantriTest` penuh lulus **5 tes / 10 assertion** dan `PengabdianModulTest` penuh lulus **3 tes / 36 assertion** via `scripts/test-local.ps1`, exit code 0. Database/role pengujian dibersihkan oleh wrapper.
+- Dokumentasi SIS membedakan jabatan/qism yang sudah ada dari model pengabdian umum yang sekarang dibuat. Penugasan dapat berulang dan berotasi dengan peran, unit, periode mulai/selesai, serta flag aktif; tidak ada transisi status utama otomatis. Kebijakan approval, pembimbing, dan akhir masa tugas masih perlu dirinci.
+
+## 2026-12-21 — Model penugasan pengabdian fleksibel — SIS-01/WFL-01/TEN-01
+
+- Menambah migration, model tenant-scoped `PenugasanPengabdianSantri`, relasi `Santri::penugasanPengabdian()`, dan resource Filament di panel tenant. Satu Santri dapat memiliki beberapa penugasan dengan peran dan unit teks fleksibel, tanggal mulai/selesai, flag aktif, serta jejak pembuat/pengubah.
+- Resource memberi akses baca kepada `view_santri`/`manage_santri`, pengelolaan kepada `manage_santri`, dan tidak menyediakan hard delete. Validasi server mewajibkan tenant aktif, menolak `tenant_id` yang berbeda dari tenant aktif, memeriksa Santri dalam tenant aktif, dan menolak tanggal selesai sebelum mulai. Status utama Santri tidak berubah otomatis.
+- `PenugasanPengabdianSantriTest` penuh setelah koreksi fixture lulus **5 tes / 23 assertion** dalam 225 detik. Tes memeriksa rotasi beberapa periode, urutan tanggal, penolakan `tenant_id` tenant lain, izin lihat/kelola, render route, dan larangan hard delete.
+- `php -l` seluruh model/resource/page/migration/test baru dan `git diff --check` lulus. Runner lokal memakai database PostgreSQL khusus test dan membersihkan database/role melalui wrapper.
+- Tidak ada deploy/DNS/demo publik/data santri nyata. Status utama, approval dan koreksi penugasan, pembimbing, perpanjangan/penutupan, serta pemetaan dari `PengurusSantri` lama masih perlu kebijakan per lembaga/pilot.

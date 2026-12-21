@@ -43,6 +43,7 @@ class Wp21PengurusSantriTest extends TestCase
     private function boot(string $prefix): array
     {
         $tenant = $this->createRuntimeTenant($prefix, 'Pesantren '.$prefix);
+        $tenant->domains()->firstOrFail()->update(['domain' => $tenant->id.'.pesantren.online']);
         tenancy()->initialize($tenant);
         $this->seedTenantRow($tenant);
 
@@ -68,7 +69,7 @@ class Wp21PengurusSantriTest extends TestCase
 
     private function host(Tenant $t): array
     {
-        $h = $t->id.'.localhost';
+        $h = $t->id.'.pesantren.online';
 
         return [$h, ['HTTP_HOST' => $h, 'SERVER_NAME' => $h]];
     }

@@ -242,6 +242,11 @@ class Santri extends Model
         return $this->hasMany(PenempatanKelas::class, 'santri_id');
     }
 
+    public function penugasanPengabdian(): HasMany
+    {
+        return $this->hasMany(PenugasanPengabdianSantri::class, 'santri_id');
+    }
+
     public function penempatanAsrama(): HasMany
     {
         return $this->hasMany(PenempatanAsrama::class, 'santri_id');
