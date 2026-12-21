@@ -88,8 +88,14 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Modules\CMS\Http\Controllers\ArticleDetailController;
 use Modules\CMS\Http\Controllers\CommentController;
-use Modules\Keuangan\Models\Donasi;
+use Modules\Core\Models\Document;
+use Modules\Kesantrian\Models\HandwritingSample;
+use Modules\Kesantrian\Models\PelanggaranSantri;
+use Modules\Kesantrian\Models\SanksiSantri;
 use Modules\Kesantrian\Models\Santri;
+use Modules\Kesantrian\Models\SantriEnrollment;
+use Modules\Kesantrian\Models\StatusSantri;
+use Modules\Keuangan\Models\Donasi;
 use Modules\Payroll\Models\Employee;
 use Modules\Payroll\Models\KontrakKerja;
 use Modules\Payroll\Services\RaporUstadzService;
@@ -201,14 +207,14 @@ Route::middleware([
 
         if ($segmenPertama === 'mutasi') {
             abort_unless(
-                \Modules\Kesantrian\Models\StatusSantri::query()->where('file_surat_path', $path)->exists(),
+                StatusSantri::query()->where('file_surat_path', $path)->exists(),
                 404,
             );
         }
 
         if ($segmenPertama === 'handwriting-samples') {
             abort_unless(
-                \Modules\Kesantrian\Models\HandwritingSample::query()->where('file_path', $path)->exists(),
+                HandwritingSample::query()->where('file_path', $path)->exists(),
                 404,
             );
         }
@@ -218,7 +224,7 @@ Route::middleware([
         }
 
         if ($segmenPertama === 'enrollment') {
-            $enrollmentTerhubung = \Modules\Kesantrian\Models\SantriEnrollment::query()
+            $enrollmentTerhubung = SantriEnrollment::query()
                 ->where('file_path', $path)
                 ->exists()
                 || Santri::query()->where(function ($query) use ($path): void {
@@ -241,11 +247,11 @@ Route::middleware([
         }
 
         if (in_array($segmenPertama, ['documents', 'transkrip'], true)) {
-            $documents = \Modules\Core\Models\Document::query()->where('path', $path)->get();
+            $documents = Document::query()->where('path', $path)->get();
             abort_if($documents->isEmpty(), 404);
 
             $semuaDokumenMilikSantri = $documents->every(
-                fn (\Modules\Core\Models\Document $document): bool => $document->documentable_type === Santri::class,
+                fn (Document $document): bool => $document->documentable_type === Santri::class,
             );
             $pengguna = auth()->user();
             $dapatKelolaRepositori = $pengguna?->can('kelola_dokumen') ?? false;
@@ -260,10 +266,10 @@ Route::middleware([
                 'view_kedisiplinan', 'manage_kedisiplinan', 'akses_pwa_guru',
             ]) ?? false, 403);
 
-            $buktiTercatat = \Modules\Kesantrian\Models\PelanggaranSantri::query()
+            $buktiTercatat = PelanggaranSantri::query()
                 ->where('foto_bukti', $path)
                 ->exists()
-                || \Modules\Kesantrian\Models\SanksiSantri::query()->where('bukti', $path)->exists();
+                || SanksiSantri::query()->where('bukti', $path)->exists();
 
             abort_unless($buktiTercatat, 404);
         }

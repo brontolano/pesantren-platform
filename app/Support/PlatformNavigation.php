@@ -59,6 +59,7 @@ final class PlatformNavigation
             'sessions' => $user instanceof User && $user->tenant_id === null,
             'menu-settings' => $user instanceof User && $user->tenant_id === null,
         ];
+
         return array_map(static function (array $item) use ($active): array {
             $item['active'] = $item['key'] === $active;
             unset($item['key']);

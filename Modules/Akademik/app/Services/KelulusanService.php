@@ -10,7 +10,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Throwable;
 use Modules\Akademik\Models\KeputusanKenaikan;
 use Modules\Akademik\Models\PeriodeAkademik;
 use Modules\Kesantrian\Models\Alumni;
@@ -19,6 +18,7 @@ use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesantrian\Services\SantriStatusChangeService;
 use RuntimeException;
+use Throwable;
 
 /**
  * WP-08 — Kelulusan & Mutasi.

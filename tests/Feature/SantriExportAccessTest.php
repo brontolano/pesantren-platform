@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Modules\Kesantrian\Filament\Resources\Alumni\AlumniResource;
 use Modules\Kesantrian\Filament\Resources\Kelas\KelasResource;
 use Modules\Kesantrian\Models\Alumni;
@@ -227,7 +228,7 @@ class SantriExportAccessTest extends TestCase
         });
     }
 
-    private function tenantGet(User $user, string $path): \Illuminate\Testing\TestResponse
+    private function tenantGet(User $user, string $path): TestResponse
     {
         if (tenancy()->initialized) {
             tenancy()->end();

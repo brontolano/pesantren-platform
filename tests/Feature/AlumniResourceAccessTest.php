@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Modules\Kesantrian\Filament\Resources\Alumni\AlumniResource;
 use Modules\Kesantrian\Filament\Resources\Alumni\Pages\ListAlumni;
@@ -182,7 +183,7 @@ class AlumniResourceAccessTest extends TestCase
         $ijazah->assertRedirect("http://{$this->host}/admin");
     }
 
-    private function getTenantUrl(string $path): \Illuminate\Testing\TestResponse
+    private function getTenantUrl(string $path): TestResponse
     {
         if (tenancy()->initialized) {
             tenancy()->end();

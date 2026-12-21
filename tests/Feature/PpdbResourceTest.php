@@ -16,6 +16,7 @@ use Modules\PPDB\Filament\Resources\HasilUjianResource;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\CalonSantriDokumen;
 use Modules\PPDB\Models\HasilUjian;
+use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -39,7 +40,7 @@ class PpdbResourceTest extends TestCase
             'tenancy.bootstrappers' => array_values(array_filter(
                 config('tenancy.bootstrappers', []),
                 static fn (string $bootstrapper): bool => $bootstrapper
-                    !== \Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+                    !== DatabaseTenancyBootstrapper::class,
             )),
         ]);
 

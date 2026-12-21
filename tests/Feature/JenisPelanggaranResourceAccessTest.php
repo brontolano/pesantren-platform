@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Modules\Kesantrian\Filament\Resources\JenisPelanggaran\JenisPelanggaranResource;
 use Modules\Kesantrian\Filament\Resources\JenisPelanggaran\Pages\ListJenisPelanggaran;
@@ -121,7 +122,7 @@ class JenisPelanggaranResourceAccessTest extends TestCase
     }
 
     /** @param array<string, mixed> $parameters */
-    private function getResourcePath(string $page, array $parameters = []): \Illuminate\Testing\TestResponse
+    private function getResourcePath(string $page, array $parameters = []): TestResponse
     {
         $path = parse_url(JenisPelanggaranResource::getUrl($page, $parameters), PHP_URL_PATH);
         $this->assertIsString($path);

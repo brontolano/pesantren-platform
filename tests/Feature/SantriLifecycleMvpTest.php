@@ -6,19 +6,19 @@ use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\ApprovalRequest;
 use Modules\Core\Models\ApprovalRule;
 use Modules\Kesantrian\Models\Alumni;
-use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
+use Modules\Kesantrian\Models\Kelas;
 use Modules\Kesantrian\Models\PenempatanKelas;
+use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesantrian\Models\StatusSantri;
 use Modules\Kesantrian\Services\SantriService;
 use Modules\Kesantrian\Services\SantriStatusChangeService;
+use RuntimeException;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use RuntimeException;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -301,7 +301,7 @@ class SantriLifecycleMvpTest extends TestCase
             'tenant_id' => $this->tenant->getKey(), 'nis' => 'SIS-APPROVAL-003',
             'nama' => 'Santri Lulus', 'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L',
         ]);
-        $kelas = \Modules\Kesantrian\Models\Kelas::create([
+        $kelas = Kelas::create([
             'tenant_id' => $this->tenant->getKey(), 'nama_kelas' => 'XII-UJI', 'tingkat' => '12',
             'capacity' => 30, 'is_active' => true,
         ]);

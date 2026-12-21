@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Modules\Core\Models\ApprovalRule;
 use Modules\Kesantrian\Models\PermintaanPerubahanStatusSantri;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -119,7 +120,7 @@ class ApprovalRuleTenantAccessTest extends TestCase
         ]);
     }
 
-    private function getResourcePath(?int $recordId): \Illuminate\Testing\TestResponse
+    private function getResourcePath(?int $recordId): TestResponse
     {
         $url = ApprovalRuleResource::getUrl(
             $recordId === null ? 'index' : 'edit',

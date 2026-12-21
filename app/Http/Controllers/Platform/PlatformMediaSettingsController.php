@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\CentralMediaQuotaService;
 use App\Support\PlatformNavigation;
@@ -101,7 +102,7 @@ final class PlatformMediaSettingsController extends Controller
         }
     }
 
-    private function guard(Request $request): \App\Models\User
+    private function guard(Request $request): User
     {
         $user = $request->user();
         abort_unless($user?->tenant_id === null && $user->isPlatformSuperAdmin(), 403);

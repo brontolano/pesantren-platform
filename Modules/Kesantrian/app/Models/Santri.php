@@ -302,5 +302,4 @@ class Santri extends Model
     {
         return $this->status === 'aktif';
     }
-
 }

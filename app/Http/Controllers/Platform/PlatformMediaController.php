@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\CentralMediaFile;
 use App\Models\CentralMediaUploadAttempt;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\CentralMediaLibrary;
 use App\Support\CentralBlogAccess;
@@ -16,7 +17,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -115,7 +115,9 @@ final class PlatformMediaController extends Controller
             'dimensions' => $media->width && $media->height ? $media->width.' × '.$media->height.' px' : null,
             'duration' => $media->duration_seconds !== null ? gmdate('H:i:s', (int) $media->duration_seconds) : null,
             'status' => $media->status,
-            'status_label' => match ($media->status) { 'ready' => 'Siap dipakai', 'scanning' => 'Sedang dipindai', 'rejected' => 'Ditolak scanner', default => Str::headline((string) $media->status) },
+            'status_label' => match ($media->status) {
+                'ready' => 'Siap dipakai', 'scanning' => 'Sedang dipindai', 'rejected' => 'Ditolak scanner', default => Str::headline((string) $media->status)
+            },
             'alt_text' => $media->alt_text,
             'references_count' => (int) ($media->references_count ?? $media->references()->count()),
             'preview_url' => route('public.blog.media', ['key' => $media->key]),
@@ -123,7 +125,7 @@ final class PlatformMediaController extends Controller
         ];
     }
 
-    private function guard(Request $request, string $permission): \App\Models\User
+    private function guard(Request $request, string $permission): User
     {
         $user = $request->user();
         abort_unless(CentralBlogAccess::can($user, $permission) || CentralBlogAccess::can($user, CentralBlogAccess::WRITE), 403);
@@ -143,8 +145,12 @@ final class PlatformMediaController extends Controller
 
     private function humanBytes(int $bytes): string
     {
-        if ($bytes < 1024) return $bytes.' B';
-        if ($bytes < 1024 * 1024) return number_format($bytes / 1024, 1, ',', '.').' KB';
+        if ($bytes < 1024) {
+            return $bytes.' B';
+        }
+        if ($bytes < 1024 * 1024) {
+            return number_format($bytes / 1024, 1, ',', '.').' KB';
+        }
 
         return number_format($bytes / 1024 / 1024, 1, ',', '.').' MB';
     }

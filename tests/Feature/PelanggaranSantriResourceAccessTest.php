@@ -6,8 +6,10 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Modules\Kesantrian\Filament\Resources\PelanggaranSantri\Pages\ListPelanggaranSantri;
+use Modules\Kesantrian\Filament\Resources\PelanggaranSantri\PelanggaranSantriResource;
 use Modules\Kesantrian\Models\JenisPelanggaran;
 use Modules\Kesantrian\Models\PelanggaranSantri;
 use Modules\Kesantrian\Models\Santri;
@@ -152,9 +154,9 @@ class PelanggaranSantriResourceAccessTest extends TestCase
     }
 
     /** @param array<string, mixed> $parameters */
-    private function getResourcePath(string $page, array $parameters = []): \Illuminate\Testing\TestResponse
+    private function getResourcePath(string $page, array $parameters = []): TestResponse
     {
-        $path = parse_url(\Modules\Kesantrian\Filament\Resources\PelanggaranSantri\PelanggaranSantriResource::getUrl($page, $parameters), PHP_URL_PATH);
+        $path = parse_url(PelanggaranSantriResource::getUrl($page, $parameters), PHP_URL_PATH);
         $this->assertIsString($path);
 
         if (tenancy()->initialized) {

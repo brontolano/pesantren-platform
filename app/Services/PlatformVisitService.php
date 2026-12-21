@@ -309,7 +309,7 @@ class PlatformVisitService
     }
 
     /**
-     * @param array<string, scalar|null> $details
+     * @param  array<string, scalar|null>  $details
      * @return list<array<string, mixed>>
      */
     private function appendHistory(

@@ -7,23 +7,25 @@ use App\Models\User;
 use Database\Seeders\ModuleRegistrySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
-use Modules\PPDB\Filament\Resources\CalonSantriDokumenResource;
-use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\CreateCalonSantriDokumen;
-use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\EditCalonSantriDokumen;
+use Modules\PPDB\Filament\Pages\PpdbReport;
 use Modules\PPDB\Filament\Resources\CalonSantri\Pages\CreateCalonSantri;
 use Modules\PPDB\Filament\Resources\CalonSantri\Pages\EditCalonSantri;
+use Modules\PPDB\Filament\Resources\CalonSantri\Pages\ListCalonSantri;
+use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\CreateCalonSantriDokumen;
+use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\EditCalonSantriDokumen;
+use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\ListCalonSantriDokumen;
+use Modules\PPDB\Filament\Resources\CalonSantriDokumenResource;
 use Modules\PPDB\Filament\Resources\CalonSantriResource;
 use Modules\PPDB\Filament\Resources\GelombangPpdbResource;
 use Modules\PPDB\Filament\Resources\HasilUjianResource;
 use Modules\PPDB\Filament\Resources\PaketSoal\PaketSoalResource;
+use Modules\PPDB\Filament\Resources\TagihanPpdb\Pages\ListTagihanPpdb;
 use Modules\PPDB\Filament\Resources\TagihanPpdbResource;
 use Modules\PPDB\Filament\Resources\UjianAttempt\UjianAttemptResource;
-use Modules\PPDB\Filament\Pages\PpdbReport;
-use Modules\PPDB\Filament\Resources\CalonSantri\Pages\ListCalonSantri;
-use Modules\PPDB\Filament\Resources\CalonSantriDokumen\Pages\ListCalonSantriDokumen;
-use Modules\PPDB\Filament\Resources\TagihanPpdb\Pages\ListTagihanPpdb;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\CalonSantriDokumen;
 use Modules\PPDB\Models\GelombangPpdb;
@@ -314,7 +316,7 @@ class PpdbMutationActionsAccessTest extends TestCase
         }
     }
 
-    /** @return array<class-string, \Illuminate\Database\Eloquent\Model> */
+    /** @return array<class-string, Model> */
     private function createRemainingPpdbResourceRecords(): array
     {
         $calon = CalonSantri::create([
@@ -410,7 +412,7 @@ class PpdbMutationActionsAccessTest extends TestCase
         Livewire::test(EditCalonSantriDokumen::class, ['record' => $dokumen->getKey()])->assertOk();
     }
 
-    private function getTenantUrl(string $path): \Illuminate\Testing\TestResponse
+    private function getTenantUrl(string $path): TestResponse
     {
         if (tenancy()->initialized) {
             tenancy()->end();
@@ -427,5 +429,4 @@ class PpdbMutationActionsAccessTest extends TestCase
 
         return $response;
     }
-
 }

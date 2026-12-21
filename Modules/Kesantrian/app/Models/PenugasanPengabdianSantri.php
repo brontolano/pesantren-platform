@@ -2,6 +2,7 @@
 
 namespace Modules\Kesantrian\Models;
 
+use App\Models\User;
 use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -79,12 +80,12 @@ class PenugasanPengabdianSantri extends Model
 
     public function pembuat(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class, 'created_by');
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function pengubahTerakhir(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\User::class, 'updated_by');
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     /** Assignment that is active and whose configured period includes today. */

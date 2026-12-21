@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Modules\Kesantrian\Filament\Resources\PenugasanPengabdianSantri\Pages\CreatePenugasanPengabdianSantri;
@@ -262,7 +263,7 @@ class PenugasanPengabdianSantriTest extends TestCase
     }
 
     /** @param array<string, mixed> $parameters */
-    private function getResourcePath(string $page = 'index', array $parameters = []): \Illuminate\Testing\TestResponse
+    private function getResourcePath(string $page = 'index', array $parameters = []): TestResponse
     {
         $url = PenugasanPengabdianSantriResource::getUrl($page, $parameters);
         $path = parse_url($url, PHP_URL_PATH);

@@ -105,8 +105,7 @@ final class PlatformSupportAccessService
         string $justification,
         string $sessionId,
         string $scope = self::SCOPE_DIAGNOSTICS_READ_ONLY,
-    ): PlatformSupportAccessGrant
-    {
+    ): PlatformSupportAccessGrant {
         abort_unless($operator->isPlatformSuperAdmin(), 403);
         abort_unless($sessionId !== '', 403);
         abort_unless(in_array($scope, [self::SCOPE_DIAGNOSTICS_READ_ONLY, self::SCOPE_TICKET_CONTENT_READ_ONLY], true), 403);
@@ -446,6 +445,7 @@ final class PlatformSupportAccessService
             try {
                 if (! Schema::connection($central)->hasTable($table)) {
                     $summary[$key] = ['status' => 'unknown', 'counts' => [], 'last_at' => null];
+
                     continue;
                 }
                 $query = $model::query()->where('tenant_id', $tenantId)->where('created_at', '>=', $since);

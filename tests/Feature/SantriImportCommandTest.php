@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Tenant;
 use Modules\Kesantrian\Models\Kelas;
 use Modules\Kesantrian\Models\Santri;
+use Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -25,7 +26,7 @@ class SantriImportCommandTest extends TestCase
             'tenancy.bootstrappers' => array_values(array_filter(
                 config('tenancy.bootstrappers', []),
                 static fn (string $bootstrapper): bool => $bootstrapper
-                    !== \Stancl\Tenancy\Bootstrappers\DatabaseTenancyBootstrapper::class,
+                    !== DatabaseTenancyBootstrapper::class,
             )),
         ]);
 

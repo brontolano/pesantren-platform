@@ -11,8 +11,9 @@ use App\Models\PlatformMaintenanceWindow;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\PlatformNavigation;
-use Illuminate\Support\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -82,7 +83,7 @@ final class PlatformIncidentController extends Controller
         ]);
     }
 
-    public function updateAnnouncement(Request $request, PlatformIncident $incident): \Illuminate\Http\RedirectResponse
+    public function updateAnnouncement(Request $request, PlatformIncident $incident): RedirectResponse
     {
         $user = $request->user();
         abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
@@ -121,7 +122,7 @@ final class PlatformIncidentController extends Controller
             : 'Tautan pengumuman dari insiden dilepas.');
     }
 
-    public function updateMaintenanceWindow(Request $request, PlatformIncident $incident): \Illuminate\Http\RedirectResponse
+    public function updateMaintenanceWindow(Request $request, PlatformIncident $incident): RedirectResponse
     {
         $user = $request->user();
         abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
@@ -184,10 +185,16 @@ final class PlatformIncidentController extends Controller
 
         return [
             'id' => $incident->getKey(), 'tenant_id' => $incident->tenant_id, 'tenant' => $incident->tenant?->name ?? 'Platform pusat', 'component' => $incident->component,
-            'component_label' => match ($incident->component) { 'dns' => 'DNS', 'https' => 'HTTPS', 'website' => 'Situs', 'database' => 'Database', 'application' => 'Aplikasi', 'storage' => 'Storage', default => ucfirst((string) $incident->component) },
+            'component_label' => match ($incident->component) {
+                'dns' => 'DNS', 'https' => 'HTTPS', 'website' => 'Situs', 'database' => 'Database', 'application' => 'Aplikasi', 'storage' => 'Storage', default => ucfirst((string) $incident->component)
+            },
             'incident_key' => $incident->incident_key, 'status' => $incident->status,
-            'status_label' => match ($incident->status) { 'active' => 'Aktif', 'recovering' => 'Pemulihan', 'recovered' => 'Pulih', default => $incident->status },
-            'impact' => $incident->impact, 'impact_label' => match ($incident->impact) { 'critical' => 'Kritis', 'high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah', default => $incident->impact },
+            'status_label' => match ($incident->status) {
+                'active' => 'Aktif', 'recovering' => 'Pemulihan', 'recovered' => 'Pulih', default => $incident->status
+            },
+            'impact' => $incident->impact, 'impact_label' => match ($incident->impact) {
+                'critical' => 'Kritis', 'high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah', default => $incident->impact
+            },
             'source' => $incident->source, 'started_at' => $incident->started_at?->toIso8601String(), 'resolved_at' => $incident->resolved_at?->toIso8601String(),
             'last_evidence_at' => $lastEvidenceAt,
             'last_recovery_evidence_at' => $lastRecoveryEvidenceAt,
@@ -225,7 +232,7 @@ final class PlatformIncidentController extends Controller
     }
 
     /** @param Collection<int, PlatformIncident> $incidents
-     *  @return Collection<int, PlatformMaintenanceWindow>
+     * @return Collection<int, PlatformMaintenanceWindow>
      */
     private function maintenanceOptions(Collection $incidents): Collection
     {
@@ -262,7 +269,7 @@ final class PlatformIncidentController extends Controller
     }
 
     /** @param Collection<int, PlatformMaintenanceWindow> $options
-     *  @return list<array<string, mixed>>
+     * @return list<array<string, mixed>>
      */
     private function maintenanceOptionsFor(PlatformIncident $incident, Collection $options): array
     {

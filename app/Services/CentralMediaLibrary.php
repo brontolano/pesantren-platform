@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\ScanCentralMediaFile;
 use App\Models\CentralArticle;
 use App\Models\CentralArticleMedia;
 use App\Models\CentralMediaFile;
@@ -82,8 +83,7 @@ class CentralMediaLibrary
         ?int $userId = null,
         ?string $altText = null,
         bool $preserveFileOnFailure = false,
-    ): CentralMediaFile
-    {
+    ): CentralMediaFile {
         $diskName = (string) config('central_media.disk', 'platform-private');
         $disk = Storage::disk($diskName);
         abort_unless($disk->exists($path), 422);
@@ -188,8 +188,7 @@ class CentralMediaLibrary
         array $originalNames = [],
         ?int $userId = null,
         ?string $altText = null,
-    ): array
-    {
+    ): array {
         $paths = array_values(array_unique(array_filter(
             $paths,
             static fn (mixed $path): bool => is_string($path) && $path !== '',
@@ -637,10 +636,9 @@ class CentralMediaLibrary
         CentralMediaFile $media,
         CentralMediaScanner $scanner,
         CentralMediaMetadataExtractor $metadataExtractor,
-    ): void
-    {
+    ): void {
         if ($this->requiresBackgroundProcessing($media->mime_type, $scanner, $metadataExtractor)) {
-            \App\Jobs\ScanCentralMediaFile::dispatch($media->getKey());
+            ScanCentralMediaFile::dispatch($media->getKey());
         }
     }
 

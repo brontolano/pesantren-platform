@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Modules\Kesantrian\Filament\Resources\Kelas\KelasResource;
 use Modules\Kesantrian\Filament\Resources\Kelas\Pages\ListKelas;
@@ -118,7 +119,7 @@ class KelasResourceAccessTest extends TestCase
         $this->getTenantUrl(parse_url(KelasResource::getUrl('edit', ['record' => $this->kelas]), PHP_URL_PATH))->assertOk();
     }
 
-    private function getTenantUrl(string|false|null $path): \Illuminate\Testing\TestResponse
+    private function getTenantUrl(string|false|null $path): TestResponse
     {
         $this->assertIsString($path);
 

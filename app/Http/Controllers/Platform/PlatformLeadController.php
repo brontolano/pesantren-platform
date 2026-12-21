@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Mail\PlatformInstitutionRejectionMail;
 use App\Models\PlatformInstitutionLead;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\PlatformInstitutionActivationService;
 use App\Support\PlatformNavigation;
@@ -190,9 +191,9 @@ final class PlatformLeadController extends Controller
         return $this->backToLead($lead, $delivery['delivery_status'] === 'sent' ? 'Tautan aktivasi dikirim ulang.' : 'Email aktivasi gagal dikirim ulang.');
     }
 
-    private function guard(?object $user): \App\Models\User
+    private function guard(?object $user): User
     {
-        abort_unless($user instanceof \App\Models\User && $user->isPlatformSuperAdmin(), 403);
+        abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
 
         return $user;
     }

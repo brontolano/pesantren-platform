@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\CentralArticle;
 use App\Models\CentralMediaFile;
+use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\CentralArticleConcurrencyGuard;
 use App\Services\CentralArticleRevisionService;
@@ -14,11 +15,12 @@ use App\Services\CentralMediaLibrary;
 use App\Support\CentralBlogAccess;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -417,7 +419,7 @@ final class PlatformBlogController extends Controller
             'title' => ['nullable', 'string', 'max:255'],
             'slug' => [
                 'nullable', 'string', 'max:255',
-                \Illuminate\Validation\Rule::unique('central_articles', 'slug')->ignore($article?->getKey()),
+                Rule::unique('central_articles', 'slug')->ignore($article?->getKey()),
             ],
             'excerpt' => ['nullable', 'string', 'max:500'],
             'content' => ['nullable', 'string'],
@@ -466,14 +468,22 @@ final class PlatformBlogController extends Controller
     private function assertPublicationData(array $data): void
     {
         $errors = [];
-        if (blank(trim((string) ($data['title'] ?? '')))) $errors['title'] = 'Judul wajib diisi sebelum artikel diterbitkan.';
-        if (blank(trim((string) ($data['slug'] ?? '')))) $errors['slug'] = 'Slug URL wajib diisi sebelum artikel diterbitkan.';
+        if (blank(trim((string) ($data['title'] ?? '')))) {
+            $errors['title'] = 'Judul wajib diisi sebelum artikel diterbitkan.';
+        }
+        if (blank(trim((string) ($data['slug'] ?? '')))) {
+            $errors['slug'] = 'Slug URL wajib diisi sebelum artikel diterbitkan.';
+        }
         $content = preg_replace('/\s+/u', '', strip_tags((string) ($data['content'] ?? ''))) ?? '';
-        if ($content === '') $errors['content'] = 'Isi artikel wajib diisi sebelum artikel diterbitkan.';
+        if ($content === '') {
+            $errors['content'] = 'Isi artikel wajib diisi sebelum artikel diterbitkan.';
+        }
         if (($data['status'] ?? null) === 'scheduled' && (! filled($data['published_at'] ?? null) || ! Carbon::parse((string) $data['published_at'])->isFuture())) {
             $errors['published_at'] = 'Waktu jadwal harus berada di masa depan.';
         }
-        if ($errors !== []) throw ValidationException::withMessages($errors);
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     /** @return array<string, mixed> */
@@ -500,7 +510,7 @@ final class PlatformBlogController extends Controller
         return (string) config('tenancy.database.central_connection', config('database.default'));
     }
 
-    private function guard(Request $request, string $permission): \App\Models\User
+    private function guard(Request $request, string $permission): User
     {
         $user = $request->user();
         abort_unless(CentralBlogAccess::can($user, $permission), 403);
@@ -508,7 +518,7 @@ final class PlatformBlogController extends Controller
         return $user;
     }
 
-    private function canList(?\App\Models\User $user): bool
+    private function canList(?User $user): bool
     {
         return CentralBlogAccess::can($user, CentralBlogAccess::WRITE)
             || CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW)

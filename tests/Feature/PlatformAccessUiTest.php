@@ -2,10 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuditLog;
-use App\Models\Tenant;
-use App\Models\User;
 use App\Filament\Pages\Auth\PlatformEditProfile;
+use App\Models\AuditLog;
+use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Notification;

@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Modules\Kesantrian\Models\Santri;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
@@ -99,7 +100,7 @@ class SantriResourceAccessTest extends TestCase
     }
 
     /** @param array<string, mixed> $parameters */
-    private function getResourcePath(string $page = 'index', array $parameters = []): \Illuminate\Testing\TestResponse
+    private function getResourcePath(string $page = 'index', array $parameters = []): TestResponse
     {
         $url = SantriResource::getUrl($page, $parameters);
         $path = parse_url($url, PHP_URL_PATH);

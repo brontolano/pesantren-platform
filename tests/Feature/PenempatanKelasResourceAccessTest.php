@@ -6,6 +6,7 @@ use App\Models\Tenant;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Testing\TestResponse;
 use Modules\Kesantrian\Filament\Resources\PenempatanKelas\PenempatanKelasResource;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
@@ -86,7 +87,7 @@ class PenempatanKelasResourceAccessTest extends TestCase
         $this->getTenantUrl($createPath)->assertOk();
     }
 
-    private function getTenantUrl(string|false|null $path): \Illuminate\Testing\TestResponse
+    private function getTenantUrl(string|false|null $path): TestResponse
     {
         $this->assertIsString($path);
 

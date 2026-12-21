@@ -59,8 +59,7 @@ final class PlatformOperatorSessionController extends Controller
         PlatformOperatorSession $session,
         PlatformOperatorSessionService $sessions,
         AuditLogger $auditLogger,
-    ): RedirectResponse
-    {
+    ): RedirectResponse {
         $operator = $this->guard($request);
         abort_unless($sessions->tableReady(), 503);
 

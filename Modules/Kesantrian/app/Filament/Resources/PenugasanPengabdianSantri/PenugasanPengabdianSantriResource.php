@@ -4,6 +4,7 @@ namespace Modules\Kesantrian\Filament\Resources\PenugasanPengabdianSantri;
 
 use App\Filament\Forms\SantriSelect;
 use App\Support\UiMode;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -109,7 +110,7 @@ class PenugasanPengabdianSantriResource extends Resource
             ])
             ->defaultSort('periode_mulai', 'desc')
             ->actions([
-                \Filament\Actions\EditAction::make(),
+                EditAction::make(),
             ]);
     }
 
