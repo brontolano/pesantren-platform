@@ -74,9 +74,14 @@ function formatDate(value) {
 
 <template>
     <Head title="Upload media gagal" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Konten / Blog Pusat" breadcrumb-page="Upload media gagal">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="AI & Konten" breadcrumb-page="Upload media gagal">
         <div class="platform-content platform-media-attempts-page">
-            <section class="platform-page-heading platform-media-attempts-heading"><div><p class="platform-eyebrow">Pustaka Media</p><h1>Upload media gagal</h1><p>Periksa kegagalan registrasi media dan ulangi hanya saat berkas sementara masih tersedia.</p></div><a class="platform-media-attempts-back" :href="actions.library"><PlatformIcon name="layers" />Kembali ke Pustaka Media</a></section>
+            <section class="platform-page-heading platform-media-attempts-heading"><div><p class="platform-eyebrow">AI &amp; Konten · Blog Pusat</p><h1>Upload media gagal</h1><p>Periksa kegagalan registrasi media dan ulangi hanya saat berkas sementara masih tersedia.</p></div><a class="platform-media-attempts-back" :href="actions.library"><PlatformIcon name="layers" />Kembali ke Pustaka Media</a></section>
+            <nav class="platform-subnav-links" aria-label="Area media pusat">
+                <a :href="actions.library">Pustaka Media</a>
+                <a href="/platform/central-media-upload-attempts" class="is-active" aria-current="page">Upload Gagal</a>
+                <a href="/platform/central-media-settings">Kuota Media</a>
+            </nav>
             <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses riwayat upload tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Riwayat berkas disembunyikan." />
             <section v-if="!requestUnauthorized" class="platform-media-attempts-summary"><div><small>Total kegagalan</small><strong>{{ summary.all }}</strong></div><div><small>Dapat dicoba lagi</small><strong>{{ summary.retryable }}</strong></div></section>
             <section v-if="!requestUnauthorized" class="platform-panel platform-media-attempts-panel">

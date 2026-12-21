@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-blog.css';
 import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -71,7 +71,7 @@ function statusClass(status) {
         :operator="operator"
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
-        breadcrumb-group="Konten"
+        breadcrumb-group="AI & Konten"
         breadcrumb-page="Blog Pusat"
     >
         <div class="platform-content platform-blog-page">

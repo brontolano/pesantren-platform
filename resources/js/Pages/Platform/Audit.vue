@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-audit.css';
 import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -61,7 +61,7 @@ function formatDate(value) {
 
 <template>
     <Head title="Log audit pusat" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Tata kelola" breadcrumb-page="Log audit">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Sistem & Akses" breadcrumb-page="Log audit">
         <div class="platform-content platform-audit-page">
             <section class="platform-page-heading">
                 <div>

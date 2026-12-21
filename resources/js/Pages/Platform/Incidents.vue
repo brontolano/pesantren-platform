@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-incidents.css';
 import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -127,7 +127,7 @@ function linkMaintenanceWindow(incident, value) {
 
 <template>
     <Head title="Log Gangguan" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Operasional" breadcrumb-page="Log Gangguan">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Sistem & Akses" breadcrumb-page="Log Gangguan">
         <div class="platform-content platform-incidents-page">
             <section class="platform-page-heading platform-incidents-heading">
                 <div>

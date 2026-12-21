@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-tenants.css';
 import '../../../css/platform-tenant-installation.css';
 import { computed, nextTick, reactive, ref } from 'vue';
@@ -179,7 +179,7 @@ async function copyValue(key, value) {
         :operator="operator"
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
-        breadcrumb-group="Mitra"
+        breadcrumb-group="Mitra & Onboarding"
         breadcrumb-page="Instalasi tenant"
     >
         <div class="platform-content platform-tenant-installation-page">

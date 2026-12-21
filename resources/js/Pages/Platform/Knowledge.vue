@@ -22,8 +22,20 @@ const validationContext = ref('');
 const validationErrors = ref({});
 const requestError = ref(false);
 const requestUnauthorized = ref(false);
+const showDraftDrawer = ref(false);
+const statusFilter = ref('all');
 
 const sources = computed(() => props.sources || []);
+const filteredSources = computed(() => statusFilter.value === 'all'
+    ? sources.value
+    : sources.value.filter((source) => source.status === statusFilter.value));
+const statusTabs = computed(() => [
+    { key: 'all', label: 'Semua', count: sources.value.length },
+    { key: 'pending_approval', label: 'Menunggu', count: sources.value.filter((s) => s.status === 'pending_approval').length },
+    { key: 'approved', label: 'Disetujui', count: sources.value.filter((s) => s.status === 'approved').length },
+    { key: 'draft', label: 'Draf', count: sources.value.filter((s) => s.status === 'draft').length },
+    { key: 'rejected', label: 'Ditolak', count: sources.value.filter((s) => s.status === 'rejected').length },
+]);
 const flashSuccess = computed(() => page.props.flash?.success || '');
 const errors = computed(() => page.props.errors || {});
 const hasError = computed(() => Object.keys(errors.value).length > 0);
@@ -95,7 +107,11 @@ function post(url, data, key, onSuccess = null) {
 }
 
 function saveDraft() {
-    post('/platform/knowledge-resmi', draft, 'draft', () => { draft.title = ''; draft.content = ''; });
+    post('/platform/knowledge-resmi', draft, 'draft', () => {
+        draft.title = '';
+        draft.content = '';
+        showDraftDrawer.value = false;
+    });
 }
 
 function submitSource(source) {
@@ -155,17 +171,20 @@ function saveRevision() {
         :operator="operator"
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
-        breadcrumb-group="AI Khadim Digital"
+        breadcrumb-group="AI & Konten"
         breadcrumb-page="Knowledge Resmi"
     >
         <div class="platform-content platform-knowledge-page">
             <section class="platform-page-heading platform-knowledge-heading">
                 <div>
-                    <p class="platform-eyebrow">AI Khadim Digital / knowledge</p>
+                    <p class="platform-eyebrow">AI &amp; Konten</p>
                     <h1>Knowledge Resmi</h1>
                     <p>Korpus resmi yang boleh menjadi konteks Live Chat publik. Knowledge tenant tidak pernah dibaca dari halaman ini.</p>
                 </div>
-                <div v-if="!requestUnauthorized" class="platform-heading-meta"><span class="platform-live-dot"></span><span>{{ approvedCount }} sumber aktif<br><strong>{{ pendingCount }} menunggu persetujuan</strong></span></div>
+                <div v-if="!requestUnauthorized" class="platform-knowledge-heading-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <div class="platform-heading-meta"><span class="platform-live-dot"></span><span>{{ approvedCount }} aktif · <strong>{{ pendingCount }} menunggu</strong></span></div>
+                    <button type="button" class="platform-knowledge-primary" @click="showDraftDrawer = true"><PlatformIcon name="plus" />Tambah draf</button>
+                </div>
             </section>
 
             <div v-if="flashSuccess" class="platform-knowledge-alert is-success" role="status"><PlatformIcon name="check" /><span>{{ flashSuccess }}</span></div>
@@ -173,27 +192,24 @@ function saveRevision() {
             <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses knowledge pusat tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Sumber knowledge disembunyikan." />
             <template v-else>
 
-            <section class="platform-knowledge-create platform-panel" aria-labelledby="knowledge-create-title">
-                <div class="platform-panel-header"><div><p class="platform-eyebrow">Sumber baru</p><h2 id="knowledge-create-title">Tambah draf knowledge resmi</h2><p>Approval wajib dilakukan oleh pengguna berbeda dari pembuat draf.</p></div><span class="platform-knowledge-lock"><PlatformIcon name="book" /> Central only</span></div>
-                <form class="platform-knowledge-form" @submit.prevent="saveDraft">
-                    <label><span>Judul</span><input v-model="draft.title" maxlength="180" required placeholder="Contoh: Tentang Pesantren.online" :aria-invalid="Boolean(fieldError('draft', 'title'))" :aria-describedby="fieldError('draft', 'title') ? fieldErrorId('draft', 'title') : undefined" /><small v-if="fieldError('draft', 'title')" :id="fieldErrorId('draft', 'title')" class="platform-field-error">{{ fieldError('draft', 'title') }}</small></label>
-                    <label><span>Isi resmi</span><textarea v-model="draft.content" rows="7" required placeholder="Tulis fakta resmi platform. Jangan masukkan data internal tenant atau data pribadi." :aria-invalid="Boolean(fieldError('draft', 'content'))" :aria-describedby="fieldError('draft', 'content') ? fieldErrorId('draft', 'content') : undefined"></textarea><small>Isi ini tidak aktif untuk Chat publik sampai disetujui.</small><small v-if="fieldError('draft', 'content')" :id="fieldErrorId('draft', 'content')" class="platform-field-error">{{ fieldError('draft', 'content') }}</small></label>
-                    <div class="platform-knowledge-form-actions"><button type="submit" class="platform-knowledge-primary" :disabled="busyAction === 'draft'" :aria-busy="busyAction === 'draft'"><PlatformIcon name="plus" />{{ busyAction === 'draft' ? 'Menyimpan…' : 'Simpan draf' }}</button></div>
-                </form>
-            </section>
+            <nav class="platform-view-tabs" role="tablist" aria-label="Filter status knowledge">
+                <button v-for="tab in statusTabs" :key="tab.key" type="button" role="tab" :aria-selected="statusFilter === tab.key" :class="{ 'is-active': statusFilter === tab.key }" @click="statusFilter = tab.key">
+                    {{ tab.label }} <span>{{ tab.count }}</span>
+                </button>
+            </nav>
 
             <section class="platform-knowledge-list platform-panel" aria-labelledby="knowledge-list-title">
-                <div class="platform-panel-header"><div><p class="platform-eyebrow">Lifecycle approval</p><h2 id="knowledge-list-title">Sumber dan status approval</h2><p>Setiap perubahan menyimpan audit lifecycle dan versi yang dapat ditelusuri.</p></div></div>
+                <div class="platform-panel-header"><div><p class="platform-eyebrow">Lifecycle approval</p><h2 id="knowledge-list-title">Sumber dan status approval ({{ filteredSources.length }})</h2><p>Approval wajib dilakukan oleh pengguna berbeda dari pembuat draf. Setiap perubahan menyimpan audit lifecycle.</p></div><span class="platform-knowledge-lock"><PlatformIcon name="book" /> Central only</span></div>
                 <PlatformState v-if="busyAction && !sources.length" variant="loading" title="Memproses knowledge" message="Perubahan sedang disimpan." />
                 <PlatformState v-else-if="requestError && !sources.length" variant="error" title="Knowledge gagal dimuat" message="Periksa koneksi lalu coba lagi."><template #action><button type="button" class="platform-knowledge-button is-neutral" @click="retry">Coba lagi</button></template></PlatformState>
                 <template v-else>
                 <PlatformState v-if="busyAction && sources.length" compact variant="loading" title="Memperbarui knowledge" message="Perubahan sedang disimpan." />
                 <PlatformState v-else-if="requestError && sources.length" compact variant="stale" title="Perubahan gagal" message="Daftar menampilkan sumber terakhir yang berhasil dimuat." />
-                <div v-if="sources.length" class="platform-table-wrap">
+                <div v-if="filteredSources.length" class="platform-table-wrap">
                     <table class="platform-table platform-knowledge-table">
                         <thead><tr><th scope="col">Sumber</th><th scope="col">Status</th><th scope="col">Versi</th><th scope="col">Audit</th><th scope="col">Aksi</th></tr></thead>
                         <tbody>
-                            <template v-for="source in sources" :key="source.id">
+                            <template v-for="source in filteredSources" :key="source.id">
                                 <tr>
                                     <td data-label="Sumber"><div class="platform-knowledge-source-title"><strong>{{ source.title }}</strong><span>v{{ source.version }} · {{ source.created_by }}</span></div><p class="platform-knowledge-preview">{{ source.content_preview }}</p><dl><div><dt>Asal</dt><dd>{{ source.source_type }}</dd></div><div><dt>Audience</dt><dd>{{ source.audience }}</dd></div></dl><p v-if="source.rejection_reason" class="platform-knowledge-rejection">Alasan: {{ source.rejection_reason }}</p></td>
                                     <td data-label="Status"><span class="platform-knowledge-status" :class="statusClass(source.status)"><i></i>{{ source.status_label }}</span></td>
@@ -215,6 +231,26 @@ function saveRevision() {
                 <form class="platform-knowledge-form" @submit.prevent="saveRevision"><label><span>Judul revisi</span><input v-model="revision.title" maxlength="180" required :aria-invalid="Boolean(fieldError('revision', 'title'))" :aria-describedby="fieldError('revision', 'title') ? fieldErrorId('revision', 'title', revision.sourceId) : undefined" /><small v-if="fieldError('revision', 'title')" :id="fieldErrorId('revision', 'title', revision.sourceId)" class="platform-field-error">{{ fieldError('revision', 'title') }}</small></label><label><span>Isi revisi</span><textarea v-model="revision.content" rows="8" required :aria-invalid="Boolean(fieldError('revision', 'content'))" :aria-describedby="fieldError('revision', 'content') ? fieldErrorId('revision', 'content', revision.sourceId) : undefined"></textarea><small v-if="fieldError('revision', 'content')" :id="fieldErrorId('revision', 'content', revision.sourceId)" class="platform-field-error">{{ fieldError('revision', 'content') }}</small></label><div class="platform-knowledge-form-actions"><button type="submit" class="platform-knowledge-primary" :disabled="busyAction === `revision-${revision.sourceId}`">{{ busyAction === `revision-${revision.sourceId}` ? 'Menyimpan…' : 'Simpan revisi sebagai draf' }}</button><button type="button" class="platform-knowledge-button is-neutral" @click="cancelRevision">Batal</button></div></form>
             </section>
             </template>
+        </div>
+
+        <div v-if="showDraftDrawer" class="platform-drawer-backdrop" @click.self="showDraftDrawer = false">
+            <aside class="platform-drawer" role="dialog" aria-modal="true" aria-labelledby="knowledge-create-title">
+                <header class="platform-drawer-head">
+                    <div>
+                        <p class="platform-eyebrow">Sumber baru</p>
+                        <h2 id="knowledge-create-title">Tambah draf knowledge resmi</h2>
+                        <p>Approval wajib dilakukan oleh pengguna berbeda dari pembuat draf.</p>
+                    </div>
+                    <button type="button" class="platform-drawer-close" aria-label="Tutup form draf" @click="showDraftDrawer = false">×</button>
+                </header>
+                <div class="platform-drawer-body">
+                    <form class="platform-knowledge-form" @submit.prevent="saveDraft">
+                        <label><span>Judul</span><input v-model="draft.title" maxlength="180" required placeholder="Contoh: Tentang Pesantren.online" :aria-invalid="Boolean(fieldError('draft', 'title'))" :aria-describedby="fieldError('draft', 'title') ? fieldErrorId('draft', 'title') : undefined" /><small v-if="fieldError('draft', 'title')" :id="fieldErrorId('draft', 'title')" class="platform-field-error">{{ fieldError('draft', 'title') }}</small></label>
+                        <label><span>Isi resmi</span><textarea v-model="draft.content" rows="10" required placeholder="Tulis fakta resmi platform. Jangan masukkan data internal tenant atau data pribadi." :aria-invalid="Boolean(fieldError('draft', 'content'))" :aria-describedby="fieldError('draft', 'content') ? fieldErrorId('draft', 'content') : undefined"></textarea><small>Isi ini tidak aktif untuk Chat publik sampai disetujui.</small><small v-if="fieldError('draft', 'content')" :id="fieldErrorId('draft', 'content')" class="platform-field-error">{{ fieldError('draft', 'content') }}</small></label>
+                        <div class="platform-knowledge-form-actions"><button type="submit" class="platform-knowledge-primary" :disabled="busyAction === 'draft'" :aria-busy="busyAction === 'draft'"><PlatformIcon name="plus" />{{ busyAction === 'draft' ? 'Menyimpan…' : 'Simpan draf' }}</button><button type="button" class="platform-knowledge-button is-neutral" @click="showDraftDrawer = false">Batal</button></div>
+                    </form>
+                </div>
+            </aside>
         </div>
     </PlatformAppLayout>
 </template>

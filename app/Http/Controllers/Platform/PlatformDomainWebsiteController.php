@@ -21,7 +21,7 @@ final class PlatformDomainWebsiteController extends Controller
 
         $status = $request->string('status')->toString();
         $status = in_array($status, [
-            'normal', 'monitoring', 'slow', 'dns_mismatch', 'https_expired', 'unavailable',
+            'normal', 'attention', 'monitoring', 'slow', 'dns_mismatch', 'https_expired', 'unavailable',
         ], true) ? $status : 'all';
 
         $domainType = $request->string('domainType')->toString();
@@ -32,7 +32,9 @@ final class PlatformDomainWebsiteController extends Controller
 
         $query = PlatformDomainHealth::query()->with('tenant');
 
-        if ($status !== 'all') {
+        if ($status === 'attention') {
+            $query->problematic();
+        } elseif ($status !== 'all') {
             $query->where('status', $status);
         }
 
@@ -79,6 +81,8 @@ final class PlatformDomainWebsiteController extends Controller
 
                 return [
                     'id' => $health->getKey(),
+                    'tenant_id' => $health->tenant_id,
+                    'tenant_url' => $health->tenant_id ? url('/platform/tenants/'.$health->tenant_id) : null,
                     'tenant' => $health->tenant?->name ?: 'Platform',
                     'domain' => $health->domain,
                     'domain_type' => $health->domain_type,

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-notifications.css';
 import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -147,7 +147,7 @@ function submitModal() {
 
 <template>
     <Head title="Pusat Notifikasi" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Komunikasi" breadcrumb-page="Pusat Notifikasi">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Dukungan & Komunikasi" breadcrumb-page="Pusat Notifikasi">
         <div class="platform-content platform-notifications-page">
             <section class="platform-page-heading platform-notifications-heading">
                 <div><p class="platform-eyebrow">Komunikasi / pusat kendali</p><h1>Pusat Notifikasi</h1><p>Siapkan pengumuman dan jadwal layanan dengan penerima, kanal, dan jejak delivery yang jelas.</p></div>

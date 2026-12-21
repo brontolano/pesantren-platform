@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-access.css';
 import { computed, ref } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -31,7 +31,7 @@ function removeUser(user) {
 
 <template>
     <Head title="Pengguna pusat" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Akses" breadcrumb-page="Pengguna pusat">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Sistem & Akses" breadcrumb-page="Pengguna pusat">
         <div class="platform-content platform-access-page">
             <section class="platform-page-heading platform-access-heading"><div><p class="platform-eyebrow">Akses / pengguna</p><h1>Pengguna pusat</h1><p>Atur siapa yang bekerja di ruang kendali dan peran apa yang dapat mereka jalankan.</p></div><Link class="platform-access-primary" :href="actions.create" prefetch="hover"><PlatformIcon name="plus" />Tambah pengguna</Link></section>
             <div v-if="flash" class="platform-access-alert is-success" role="status"><PlatformIcon name="check" />{{ flash }}</div>

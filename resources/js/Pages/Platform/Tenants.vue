@@ -54,18 +54,20 @@ function impactLabel(impact) { return { critical: 'Kritis', high: 'Tinggi', medi
 
 <template>
     <Head title="Mitra" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Ruang kerja" breadcrumb-page="Mitra">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Mitra & Onboarding" breadcrumb-page="Mitra">
         <div class="platform-content platform-tenants-page">
             <section class="platform-page-heading platform-tenants-heading">
-                <div><p class="platform-eyebrow">Ruang kerja / mitra</p><h1>Mitra</h1><p>Jaga konteks setiap lembaga: status, domain, kendala aktif, dan langkah pendampingan berikutnya.</p></div>
-                <div class="platform-tenants-heading-note"><span class="platform-live-dot"></span><span>Urutan berdasarkan dampak kendala</span></div>
+                <div><p class="platform-eyebrow">Mitra &amp; Onboarding</p><h1>Mitra</h1><p>Jaga konteks setiap lembaga: status, domain, kendala aktif, dan langkah pendampingan berikutnya.</p></div>
+                <div class="platform-tenants-heading-actions">
+                    <Link href="/platform/tenants/create" class="platform-tenants-primary-action" prefetch="hover"><PlatformIcon name="plus" />Tambah mitra</Link>
+                </div>
             </section>
 
             <section class="platform-tenants-stats" aria-label="Ringkasan mitra">
-                <div class="platform-tenants-stat is-total"><span class="platform-tenants-stat-icon"><PlatformIcon name="users" /></span><div><small>Semua mitra</small><strong>{{ summary.all }}</strong></div></div>
-                <div class="platform-tenants-stat is-active"><span class="platform-tenants-stat-icon"><PlatformIcon name="check" /></span><div><small>Aktif</small><strong>{{ summary.active }}</strong></div></div>
-                <div class="platform-tenants-stat is-attention"><span class="platform-tenants-stat-icon"><PlatformIcon name="alert" /></span><div><small>Dengan kendala</small><strong>{{ summary.with_issues }}</strong></div></div>
-                <div class="platform-tenants-stat is-registered"><span class="platform-tenants-stat-icon"><PlatformIcon name="clipboard" /></span><div><small>Menunggu aktivasi</small><strong>{{ summary.registered }}</strong></div></div>
+                <button type="button" class="platform-tenants-stat is-total is-interactive" :class="{ 'is-selected': activeStatus === 'all' && activeIssue === 'all' }" @click="go('all', 'all')"><span class="platform-tenants-stat-icon"><PlatformIcon name="users" /></span><span><small>Semua mitra</small><strong>{{ summary.all }}</strong></span></button>
+                <button type="button" class="platform-tenants-stat is-active is-interactive" :class="{ 'is-selected': activeStatus === 'active' }" @click="go('active', 'all')"><span class="platform-tenants-stat-icon"><PlatformIcon name="check" /></span><span><small>Aktif</small><strong>{{ summary.active }}</strong></span></button>
+                <button type="button" class="platform-tenants-stat is-attention is-interactive" :class="{ 'is-selected': activeIssue === 'active' }" @click="go('all', 'active')"><span class="platform-tenants-stat-icon"><PlatformIcon name="alert" /></span><span><small>Dengan kendala</small><strong>{{ summary.with_issues }}</strong></span></button>
+                <button type="button" class="platform-tenants-stat is-registered is-interactive" :class="{ 'is-selected': activeStatus === 'registered' }" @click="go('registered', 'all')"><span class="platform-tenants-stat-icon"><PlatformIcon name="clipboard" /></span><span><small>Menunggu aktivasi</small><strong>{{ summary.registered }}</strong></span></button>
             </section>
 
             <section class="platform-panel platform-tenants-panel" aria-labelledby="tenants-list-title">

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-module-activation.css';
 import { computed, ref } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
@@ -168,7 +168,7 @@ function confirmSave() {
 
 <template>
     <Head title="Aktivasi modul" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Ruang kerja / Mitra" breadcrumb-page="Aktivasi modul">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Mitra & Onboarding" breadcrumb-page="Aktivasi modul">
         <div class="platform-content platform-module-activation-page">
             <section class="platform-page-heading platform-module-activation-heading"><div><p class="platform-eyebrow">Konfigurasi ruang kerja</p><h1>Aktivasi modul</h1><p>Pilih layanan yang tersedia untuk setiap mitra. Prasyarat dan dampak ditampilkan sebelum perubahan disimpan.</p></div><a v-if="tenant" :href="actions.detail" class="platform-module-back-link"><PlatformIcon name="arrow-left" />Kembali ke mitra</a></section>
             <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses aktivasi modul tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Data mitra dan modul disembunyikan." />

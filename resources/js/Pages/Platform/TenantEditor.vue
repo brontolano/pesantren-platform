@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-tenants.css';
 import '../../../css/platform-tenant-editor.css';
 import { computed, reactive, ref } from 'vue';
@@ -129,7 +129,7 @@ function save() {
 
 <template>
     <Head :title="title" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Ruang kerja / Mitra" :breadcrumb-page="title">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Mitra & Onboarding" :breadcrumb-page="title">
         <div class="platform-content platform-tenant-editor-page">
             <div class="platform-tenant-editor-topline">
                 <a class="platform-editor-back" :href="actions.list"><PlatformIcon name="arrow-left" />Kembali ke Mitra</a>

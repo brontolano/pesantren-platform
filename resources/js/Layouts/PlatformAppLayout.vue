@@ -9,9 +9,10 @@ import '../../css/platform-step-up.css';
 const props = defineProps({
     operator: { type: Object, required: true },
     navigation: { type: Array, required: true },
+    navigationGroups: { type: Array, default: null },
     legacyPanelUrl: { type: String, default: null },
     handoffCount: { type: [Number, String], default: 0 },
-    breadcrumbGroup: { type: String, default: 'Ruang kendali' },
+    breadcrumbGroup: { type: String, default: 'Ruang kerja' },
     breadcrumbPage: { type: String, default: 'Beranda' },
 });
 
@@ -84,15 +85,75 @@ const visibleNavigation = computed(() => props.navigation.filter((item) => item.
     || item.href?.split('?')[0].replace(/\/$/, '').endsWith('/platform/pengaturan-menu')
     || !hiddenNavigationHrefs.value.includes(item.href)));
 
-const navGroups = computed(() => [
-    { key: 'utama', label: 'Ruang kerja' },
-    { key: 'lembaga', label: 'Lembaga & onboarding' },
-    { key: 'layanan', label: 'Dukungan & layanan' },
-    { key: 'konten-komunikasi', label: 'Konten & komunikasi' },
-    { key: 'ai', label: 'AI Khadim Digital' },
-    { key: 'keandalan', label: 'Keandalan platform' },
-    { key: 'akses', label: 'Pengaturan & audit' },
-].filter((group) => visibleNavigation.value.some((item) => item.group === group.key)));
+const defaultNavGroups = [
+    { key: 'utama', label: 'Ruang kerja', default_collapsed: false },
+    { key: 'mitra', label: 'Mitra & Onboarding', default_collapsed: false },
+    { key: 'dukungan', label: 'Dukungan & Komunikasi', default_collapsed: false },
+    { key: 'ai-konten', label: 'AI & Konten', default_collapsed: true },
+    { key: 'sistem-akses', label: 'Sistem & Akses', default_collapsed: true },
+];
+
+const groupDefinitions = computed(() => (Array.isArray(props.navigationGroups) && props.navigationGroups.length
+    ? props.navigationGroups
+    : defaultNavGroups));
+
+function navGroupStorageKey(operatorId = props.operator.id) {
+    return `pesantren.platform.nav-groups-collapsed.${encodeURIComponent(String(operatorId))}`;
+}
+
+function readCollapsedGroups(operatorId = props.operator.id) {
+    const defaults = groupDefinitions.value
+        .filter((group) => group.default_collapsed)
+        .map((group) => group.key);
+
+    if (typeof window === 'undefined') return defaults;
+
+    try {
+        const stored = window.localStorage.getItem(navGroupStorageKey(operatorId));
+        if (!stored) return defaults;
+        const parsed = JSON.parse(stored);
+        return Array.isArray(parsed) ? parsed.filter((key) => typeof key === 'string') : defaults;
+    } catch (exception) {
+        return defaults;
+    }
+}
+
+function writeCollapsedGroups(keys) {
+    try {
+        window.localStorage.setItem(navGroupStorageKey(), JSON.stringify(keys));
+    } catch (exception) {
+        // Tetap gunakan state memori bila storage browser tidak tersedia.
+    }
+}
+
+const collapsedGroups = ref(readCollapsedGroups());
+
+const navGroups = computed(() => groupDefinitions.value
+    .filter((group) => visibleNavigation.value.some((item) => item.group === group.key)));
+
+function groupItems(groupKey) {
+    return visibleNavigation.value.filter((entry) => entry.group === groupKey);
+}
+
+function groupHasActiveItem(groupKey) {
+    return groupItems(groupKey).some((entry) => entry.active);
+}
+
+function isGroupExpanded(groupKey) {
+    if (groupKey === 'utama' || sidebarCollapsed.value) return true;
+    if (groupHasActiveItem(groupKey)) return true;
+    return !collapsedGroups.value.includes(groupKey);
+}
+
+function toggleNavGroup(groupKey) {
+    if (groupKey === 'utama') return;
+    if (collapsedGroups.value.includes(groupKey)) {
+        collapsedGroups.value = collapsedGroups.value.filter((key) => key !== groupKey);
+    } else {
+        collapsedGroups.value = [...collapsedGroups.value, groupKey];
+    }
+    writeCollapsedGroups(collapsedGroups.value);
+}
 
 const commandNavigation = computed(() => {
     const query = commandTerm.value.trim().toLocaleLowerCase('id-ID');
@@ -417,6 +478,7 @@ onMounted(() => {
 
 watch(() => props.operator.id, (operatorId) => {
     hiddenNavigationHrefs.value = readHiddenNavigationHrefs(operatorId);
+    collapsedGroups.value = readCollapsedGroups(operatorId);
 });
 
 onBeforeUnmount(() => {
@@ -468,29 +530,40 @@ onBeforeUnmount(() => {
             </div>
 
             <nav class="platform-nav" aria-label="Navigasi ruang kendali">
-                <div v-for="group in navGroups" :key="group.key" class="platform-nav-group">
-                    <p>{{ group.label }}</p>
-                    <Link
-                        v-for="item in visibleNavigation.filter((entry) => entry.group === group.key)"
-                        :key="item.label"
-                        :href="item.href"
-                        prefetch="hover"
-                        as="a"
-                        :class="{ 'is-active': item.active }"
-                        :aria-current="item.active ? 'page' : undefined"
-                        :aria-label="sidebarCollapsed ? item.label : undefined"
-                        :title="sidebarCollapsed ? item.label : undefined"
-                        @click="closeMobileNav"
+                <div v-for="group in navGroups" :key="group.key" class="platform-nav-group" :class="{ 'is-collapsed': !isGroupExpanded(group.key) }">
+                    <button
+                        v-if="group.key !== 'utama'"
+                        type="button"
+                        class="platform-nav-group-toggle"
+                        :aria-expanded="isGroupExpanded(group.key)"
+                        :aria-controls="`platform-nav-group-${group.key}`"
+                        @click="toggleNavGroup(group.key)"
                     >
-                        <span class="platform-nav-icon"><PlatformIcon :name="item.icon" /></span>
-                        <span>{{ item.label }}</span>
-                    </Link>
+                        <span>{{ group.label }}</span>
+                        <span class="platform-nav-group-chevron" aria-hidden="true">▾</span>
+                    </button>
+                    <div v-show="isGroupExpanded(group.key)" :id="`platform-nav-group-${group.key}`" class="platform-nav-group-items">
+                        <Link
+                            v-for="item in groupItems(group.key)"
+                            :key="item.label"
+                            :href="item.href"
+                            prefetch="hover"
+                            as="a"
+                            :class="{ 'is-active': item.active }"
+                            :aria-current="item.active ? 'page' : undefined"
+                            :aria-label="sidebarCollapsed ? item.label : undefined"
+                            :title="sidebarCollapsed ? item.label : undefined"
+                            @click="closeMobileNav"
+                        >
+                            <span class="platform-nav-icon"><PlatformIcon :name="item.icon" /></span>
+                            <span>{{ item.label }}</span>
+                        </Link>
+                    </div>
                 </div>
             </nav>
 
             <div class="platform-sidebar-footer">
                 <a href="/platform/profile" class="platform-legacy-link">Profil &amp; keamanan akun <span>↗</span></a>
-                <a v-if="legacyPanelUrl" :href="legacyPanelUrl" class="platform-legacy-link">Kelola modul lanjutan <span>↗</span></a>
                 <form method="post" action="/keluar" class="platform-logout-form" @submit.prevent="logout">
                     <input type="hidden" name="_token" :value="csrfToken" />
                     <button

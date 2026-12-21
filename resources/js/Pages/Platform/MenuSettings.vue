@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-menu-settings.css';
 import { computed, ref } from 'vue';
 import { Head } from '@inertiajs/vue3';
@@ -15,12 +15,10 @@ const preferenceEvent = 'platform-menu-preferences-updated';
 const settingsPath = '/platform/pengaturan-menu';
 const groupLabels = {
     utama: 'Ruang kerja',
-    lembaga: 'Lembaga & onboarding',
-    layanan: 'Dukungan & layanan',
-    'konten-komunikasi': 'Konten & komunikasi',
-    ai: 'AI Khadim Digital',
-    keandalan: 'Keandalan platform',
-    akses: 'Pengaturan & audit',
+    mitra: 'Mitra & Onboarding',
+    dukungan: 'Dukungan & Komunikasi',
+    'ai-konten': 'AI & Konten',
+    'sistem-akses': 'Sistem & Akses',
 };
 
 function isSettingsItem(item) {
@@ -80,7 +78,7 @@ function restoreDefaults() {
         :operator="operator"
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
-        breadcrumb-group="Preferensi operator"
+        breadcrumb-group="Sistem & Akses"
         breadcrumb-page="Pengaturan menu"
     >
         <div class="platform-content platform-menu-settings-page">

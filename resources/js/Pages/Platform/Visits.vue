@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-visits.css';
 import { computed, nextTick, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -137,7 +137,7 @@ function submitModal() {
 
 <template>
     <Head title="Pendampingan" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Operasional" breadcrumb-page="Pendampingan">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Dukungan & Komunikasi" breadcrumb-page="Pendampingan">
         <div class="platform-content platform-visits-page">
             <section class="platform-page-heading platform-visits-heading"><div><p class="platform-eyebrow">Operasional / kunjungan onsite</p><h1>Pendampingan</h1><p>Kelola permintaan kunjungan, koordinasi jadwal, laporan, dan tindak lanjut dalam satu alur.</p></div><span class="platform-visits-heading-note"><PlatformIcon name="calendar" /> Satu hari hanya untuk satu kunjungan aktif</span></section>
             <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses pendampingan tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Data pendampingan disembunyikan." />

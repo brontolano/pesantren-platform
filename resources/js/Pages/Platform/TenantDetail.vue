@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-tenants.css';
 import { computed, ref } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
@@ -52,7 +52,7 @@ async function copyDomainChallenge() { if (!props.domainChallenge?.txt_value || 
 
 <template>
     <Head :title="requestUnauthorized ? 'Akses detail mitra ditolak' : `Detail ${tenant.public_name || tenant.name}`" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Ruang kerja / Mitra" :breadcrumb-page="tenant.public_name || tenant.name">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Mitra & Onboarding" :breadcrumb-page="tenant.public_name || tenant.name">
         <div class="platform-content platform-tenant-detail-page">
             <div class="platform-tenant-detail-back"><a :href="actions.list"><PlatformIcon name="arrow-left" />Kembali ke Mitra</a></div>
             <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses detail mitra tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Informasi tenant disembunyikan." />

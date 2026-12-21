@@ -97,14 +97,10 @@ function selectSection(section) {
                     </div>
                 </section>
 
-                <section class="platform-scope-banner" aria-labelledby="platform-scope-title">
-                    <span class="platform-scope-icon" aria-hidden="true"><PlatformIcon name="layers" /></span>
-                    <div class="platform-scope-copy">
-                        <p class="platform-eyebrow">Tahap aktif</p>
-                        <h2 id="platform-scope-title">Website pusat + Panel Admin Pusat</h2>
-                        <p>Demo publik ditunda. Katalog dan prasyarat modul disiapkan di pusat; aplikasi operasional tenant/mitra mengikuti keputusan modular berikutnya.</p>
-                    </div>
-                    <Link class="platform-scope-link" href="/platform/katalog-modul" prefetch="hover">Tinjau katalog modul <PlatformIcon name="arrow" /></Link>
+                <section class="platform-scope-strip" aria-label="Tahap aktif">
+                    <PlatformIcon name="layers" />
+                    <span><strong>Tahap aktif:</strong> Website pusat &amp; Panel Admin Pusat — demo publik ditunda.</span>
+                    <Link class="platform-scope-strip-link" href="/platform/katalog-modul" prefetch="hover">Katalog modul <PlatformIcon name="arrow" /></Link>
                 </section>
 
                 <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
@@ -186,13 +182,10 @@ function selectSection(section) {
                     </div>
                 </section>
 
-                <section class="platform-bottom-grid">
-                    <div class="platform-panel platform-panel--compact platform-panel--accent">
-                        <div class="platform-mini-icon"><PlatformIcon name="sparkles" /></div><div><p class="platform-eyebrow">Live Chat AI</p><h2>Antrean petugas</h2><strong>{{ chat.handoff_count ?? 0 }} percakapan</strong><p>Berikan respons agar pengunjung tidak menunggu terlalu lama.</p></div><Link href="/platform/central-chat-conversations" class="platform-round-arrow" aria-label="Buka antrean petugas" prefetch="hover"><PlatformIcon name="arrow" /></Link>
-                    </div>
+                <section class="platform-bottom-grid platform-bottom-grid--single">
                     <div class="platform-panel platform-panel--compact">
                         <div class="platform-panel-header"><div><p class="platform-eyebrow">Pekerjaan cepat</p><h2>Lanjutkan dari sini</h2></div></div>
-                        <div class="platform-quick-links"><Link href="/platform/tenants/create" prefetch="hover"><span><PlatformIcon name="plus" /></span>Tambah mitra</Link><Link href="/platform/platform-institution-leads" prefetch="hover"><span><PlatformIcon name="clipboard" /></span>Tinjau pendaftaran</Link><Link href="/platform/central-articles" prefetch="hover"><span><PlatformIcon name="book" /></span>Kelola Blog Pusat</Link><Link href="/platform/platform-broadcasts" prefetch="hover"><span><PlatformIcon name="bell" /></span>Kirim broadcast</Link></div>
+                        <div class="platform-quick-links platform-quick-links--row"><Link href="/platform/tenants/create" prefetch="hover"><span><PlatformIcon name="plus" /></span>Tambah mitra</Link><Link href="/platform/platform-institution-leads" prefetch="hover"><span><PlatformIcon name="clipboard" /></span>Tinjau pendaftaran</Link><Link href="/platform/central-articles" prefetch="hover"><span><PlatformIcon name="book" /></span>Kelola Blog Pusat</Link><Link href="/platform/platform-broadcasts" prefetch="hover"><span><PlatformIcon name="bell" /></span>Kirim broadcast</Link></div>
                     </div>
                 </section>
         </div>

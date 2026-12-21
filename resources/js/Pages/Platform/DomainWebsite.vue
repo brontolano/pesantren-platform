@@ -1,7 +1,7 @@
 <script setup>
 import '../../../css/platform-domain.css';
 import { computed, ref } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
 import PlatformState from '@/Components/Platform/PlatformState.vue';
@@ -34,10 +34,15 @@ const hasFilters = computed(() => Boolean(props.filters.search)
     || (props.filters.domainType || 'all') !== 'all');
 
 const summaryCards = computed(() => [
-    { label: 'Seluruh domain', value: summary.value.total ?? 0, note: 'Ledger yang terdaftar', tone: 'green', icon: 'globe' },
-    { label: 'Normal', value: summary.value.normal ?? 0, note: 'Pemeriksaan terakhir sehat', tone: 'blue', icon: 'check' },
-    { label: 'Perlu ditinjau', value: summary.value.attention ?? 0, note: 'Kendala aktif atau pemantauan', tone: 'gold', icon: 'alert' },
+    { key: 'all', label: 'Seluruh domain', value: summary.value.total ?? 0, note: 'Ledger yang terdaftar', tone: 'green', icon: 'globe' },
+    { key: 'normal', label: 'Normal', value: summary.value.normal ?? 0, note: 'Pemeriksaan terakhir sehat', tone: 'blue', icon: 'check' },
+    { key: 'attention', label: 'Perlu ditinjau', value: summary.value.attention ?? 0, note: 'Kendala aktif atau pemantauan', tone: 'gold', icon: 'alert' },
 ]);
+
+function selectQuickStatus(nextStatus) {
+    status.value = nextStatus;
+    applyFilters();
+}
 
 function formatDate(value) {
     if (!value) return 'Belum ada data';
@@ -94,13 +99,13 @@ function clearFilters() {
         :operator="operator"
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
-        breadcrumb-group="Operasional"
+        breadcrumb-group="Mitra & Onboarding"
         breadcrumb-page="Domain & Website"
     >
         <div class="platform-content platform-domain-page">
             <section class="platform-page-heading platform-domain-heading">
                 <div>
-                    <p class="platform-eyebrow">Operasional / domain</p>
+                    <p class="platform-eyebrow">Mitra &amp; Onboarding</p>
                     <h1>Domain &amp; Website</h1>
                     <p>Pantau arah DNS, HTTPS, ketersediaan situs, dan waktu respons dari hasil pemeriksaan terjadwal.</p>
                 </div>
@@ -111,12 +116,19 @@ function clearFilters() {
             </section>
 
             <section class="platform-domain-summary-grid" aria-label="Ringkasan domain">
-                <article v-for="item in summaryCards" :key="item.label" class="platform-domain-summary-card" :class="`is-${item.tone}`">
+                <button
+                    v-for="item in summaryCards"
+                    :key="item.key"
+                    type="button"
+                    class="platform-domain-summary-card is-interactive"
+                    :class="[`is-${item.tone}`, { 'is-selected': status === item.key }]"
+                    @click="selectQuickStatus(item.key)"
+                >
                     <div class="platform-domain-summary-icon"><PlatformIcon :name="item.icon" /></div>
                     <p>{{ item.label }}</p>
                     <strong>{{ item.value }}</strong>
                     <small>{{ item.note }}</small>
-                </article>
+                </button>
             </section>
 
             <section class="platform-panel platform-domain-ledger" aria-labelledby="domain-ledger-title">
@@ -128,6 +140,11 @@ function clearFilters() {
                     </div>
                     <button v-if="hasFilters" type="button" class="platform-domain-clear" @click="clearFilters">Hapus filter</button>
                 </div>
+                <div class="platform-domain-quick-tabs" role="tablist" aria-label="Filter cepat domain">
+                    <button type="button" role="tab" :aria-selected="status === 'all'" :class="{ 'is-active': status === 'all' }" @click="selectQuickStatus('all')">Semua <span>{{ summary.total ?? 0 }}</span></button>
+                    <button type="button" role="tab" :aria-selected="status === 'normal'" :class="{ 'is-active': status === 'normal' }" @click="selectQuickStatus('normal')">Normal <span>{{ summary.normal ?? 0 }}</span></button>
+                    <button type="button" role="tab" :aria-selected="status === 'attention'" :class="{ 'is-active': status === 'attention' }" @click="selectQuickStatus('attention')">Perlu ditinjau <span>{{ summary.attention ?? 0 }}</span></button>
+                </div>
                 <div class="platform-domain-filters" role="search" @keyup.enter="applyFilters">
                     <label class="platform-domain-search">
                         <PlatformIcon name="search" />
@@ -135,9 +152,10 @@ function clearFilters() {
                         <input v-model="search" type="search" placeholder="Cari domain atau mitra…" />
                     </label>
                     <label>
-                        <span>Status</span>
+                        <span>Status detail</span>
                         <select v-model="status" @change="applyFilters">
                             <option value="all">Semua status</option>
+                            <option value="attention">Perlu ditinjau (gabungan)</option>
                             <option value="normal">Normal</option>
                             <option value="monitoring">Dalam pemantauan</option>
                             <option value="slow">Lambat</option>
@@ -164,16 +182,26 @@ function clearFilters() {
                 <div v-if="domains.length" class="platform-table-wrap platform-domain-table-wrap">
                     <table class="platform-table platform-domain-table">
                         <thead>
-                            <tr><th scope="col">Mitra</th><th scope="col">Domain</th><th scope="col">Jenis</th><th scope="col">Kondisi layanan</th><th scope="col">DNS</th><th scope="col">Sertifikat HTTPS</th><th scope="col">Respons</th><th scope="col">Diperiksa</th><th scope="col">Kendala</th></tr>
+                            <tr><th scope="col">Mitra &amp; Domain</th><th scope="col">Kondisi layanan</th><th scope="col">DNS &amp; HTTPS</th><th scope="col">Respons</th><th scope="col">Diperiksa</th><th scope="col">Kendala</th></tr>
                         </thead>
                         <tbody>
                             <tr v-for="domain in domains" :key="domain.id">
-                                <td data-label="Mitra"><div class="platform-domain-tenant"><span class="platform-avatar platform-avatar--tenant">{{ domain.tenant?.slice(0, 1) || 'P' }}</span><strong>{{ domain.tenant }}</strong></div></td>
-                                <td data-label="Domain"><span class="platform-domain-value">{{ domain.domain }}</span><small v-if="domain.fallback_active" class="platform-domain-fallback">Fallback: {{ domain.fallback_domain }}</small></td>
-                                <td data-label="Jenis"><span class="platform-domain-type">{{ typeLabel(domain.domain_type) }}</span></td>
+                                <td data-label="Mitra & Domain">
+                                    <div class="platform-domain-tenant">
+                                        <span class="platform-avatar platform-avatar--tenant">{{ domain.tenant?.slice(0, 1) || 'P' }}</span>
+                                        <div class="platform-domain-identity">
+                                            <Link v-if="domain.tenant_url" :href="domain.tenant_url" class="platform-domain-tenant-link" prefetch="hover"><strong>{{ domain.tenant }}</strong></Link>
+                                            <strong v-else>{{ domain.tenant }}</strong>
+                                            <span class="platform-domain-value">{{ domain.domain }}</span>
+                                            <small class="platform-domain-subvalue">{{ typeLabel(domain.domain_type) }}<template v-if="domain.fallback_active"> · Fallback: {{ domain.fallback_domain }}</template></small>
+                                        </div>
+                                    </div>
+                                </td>
                                 <td data-label="Kondisi layanan"><span class="platform-domain-status" :class="statusClass(domain.status)"><i></i>{{ domain.status_label }}</span></td>
-                                <td data-label="DNS">{{ domain.dns_status }}</td>
-                                <td data-label="Sertifikat HTTPS"><strong>{{ domain.https_status }}</strong><small class="platform-domain-subvalue">Berlaku sampai {{ formatDate(domain.https_expires_at) }}</small></td>
+                                <td data-label="DNS & HTTPS">
+                                    <strong>{{ domain.dns_status }}</strong>
+                                    <small class="platform-domain-subvalue">{{ domain.https_status }} · s/d {{ formatDate(domain.https_expires_at) }}</small>
+                                </td>
                                 <td data-label="Respons">{{ formatResponse(domain.response_ms) }}<small v-if="domain.http_status" class="platform-domain-subvalue">HTTP {{ domain.http_status }}</small></td>
                                 <td data-label="Diperiksa">{{ formatDate(domain.last_checked_at) }}</td>
                                 <td data-label="Kendala"><span v-if="domain.active_issue" class="platform-domain-issue">{{ domain.active_issue }}</span><span v-else class="platform-muted">Tidak ada</span></td>

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-support-access.css';
 import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -53,7 +53,7 @@ function endAccess() {
 
 <template>
     <Head :title="`Diagnostik dukungan ${diagnostics.tenant.name}`" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Dukungan terbatas" breadcrumb-page="Diagnostik tenant">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Dukungan & Komunikasi" breadcrumb-page="Diagnostik tenant">
         <div class="platform-content platform-support-access-page">
             <header class="platform-support-access-heading">
                 <div>

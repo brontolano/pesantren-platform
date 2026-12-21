@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-operator-sessions.css';
 import { ref } from 'vue';
 import { Head, router, usePage } from '@inertiajs/vue3';
@@ -31,7 +31,7 @@ function revoke(url) {
 
 <template>
     <Head title="Sesi operator" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Keamanan akun" breadcrumb-page="Sesi operator">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Sistem & Akses" breadcrumb-page="Sesi operator">
         <div class="platform-content platform-operator-sessions-page">
             <header class="platform-page-heading">
                 <div><p class="platform-eyebrow">Akses operator pusat</p><h1>Sesi aktif</h1><p>Periksa perangkat yang masuk dan cabut sesi yang tidak Anda kenali.</p></div>

@@ -38,18 +38,24 @@ function save() {
         :operator="operator"
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
-        breadcrumb-group="Konten / Blog Pusat"
+        breadcrumb-group="AI & Konten"
         breadcrumb-page="Kuota Media"
     >
         <div class="platform-content platform-media-settings-page">
             <section class="platform-page-heading platform-media-settings-heading">
                 <div>
-                    <p class="platform-eyebrow">Pengaturan Blog Pusat</p>
+                    <p class="platform-eyebrow">AI &amp; Konten · Blog Pusat</p>
                     <h1>Kuota Pustaka Media</h1>
                     <p>Atur kapasitas media pusat setelah tier server resmi dinaikkan melalui SOP kantor.</p>
                 </div>
                 <a class="platform-media-settings-back" :href="actions.media"><PlatformIcon name="layers" />Kembali ke Pustaka Media</a>
             </section>
+
+            <nav class="platform-subnav-links" aria-label="Area media pusat">
+                <a href="/platform/central-media-files">Pustaka Media</a>
+                <a href="/platform/central-media-upload-attempts">Upload Gagal</a>
+                <a href="/platform/central-media-settings" class="is-active" aria-current="page">Kuota Media</a>
+            </nav>
 
             <section class="platform-media-settings-grid" aria-label="Ringkasan kapasitas media">
                 <article class="platform-panel platform-media-capacity-card">

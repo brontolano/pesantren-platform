@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-customer-service.css';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -148,7 +148,7 @@ function confirmAndPost(action, message) {
 
 <template>
     <Head title="Customer Service" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Customer Service" breadcrumb-page="Live Chat Pusat">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Dukungan & Komunikasi" breadcrumb-page="Live Chat Pusat">
         <div class="platform-content platform-chat-page">
             <section class="platform-page-heading platform-chat-heading">
                 <div>

@@ -1,6 +1,6 @@
 <script setup>
 import '../../../css/platform-server.css';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
@@ -14,6 +14,7 @@ const props = defineProps({
 });
 
 const snapshot = computed(() => props.snapshot || {});
+const activeTab = ref('services');
 const serverHealth = computed(() => snapshot.value.server_health || {});
 const checks = computed(() => [
     ...(snapshot.value.checks || []),
@@ -153,13 +154,13 @@ function metricSource(reading) {
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
         :handoff-count="snapshot.chat?.handoff_count ?? 0"
-        breadcrumb-group="Operasional"
+        breadcrumb-group="Sistem & Akses"
         breadcrumb-page="Server"
     >
         <div class="platform-content platform-server-page">
             <section class="platform-page-heading platform-server-heading">
                 <div>
-                    <p class="platform-eyebrow">Operasional / server</p>
+                    <p class="platform-eyebrow">Sistem &amp; Akses</p>
                     <h1>Kondisi server</h1>
                     <p>Pantau kesehatan aplikasi pusat, resource, antrean, dan runtime dari satu tempat.</p>
                 </div>
@@ -185,7 +186,13 @@ function metricSource(reading) {
                 </div>
             </section>
 
-            <section class="platform-server-section" aria-labelledby="server-services-heading">
+            <nav class="platform-view-tabs" role="tablist" aria-label="Bagian kondisi server">
+                <button type="button" role="tab" :aria-selected="activeTab === 'services'" :class="{ 'is-active': activeTab === 'services' }" @click="activeTab = 'services'">Layanan &amp; Resource</button>
+                <button type="button" role="tab" :aria-selected="activeTab === 'telemetry'" :class="{ 'is-active': activeTab === 'telemetry' }" @click="activeTab = 'telemetry'">Tren &amp; Heartbeat</button>
+                <button v-if="storageTenants.length || serverHealth.storage_per_tenant" type="button" role="tab" :aria-selected="activeTab === 'storage'" :class="{ 'is-active': activeTab === 'storage' }" @click="activeTab = 'storage'">Storage Mitra <span>{{ storageTenants.length }}</span></button>
+            </nav>
+
+            <section v-show="activeTab === 'services'" class="platform-server-section" aria-labelledby="server-services-heading">
                 <div class="platform-server-section-heading">
                     <div><p class="platform-eyebrow">Layanan inti</p><h2 id="server-services-heading">Koneksi dan proses utama</h2></div>
                     <span class="platform-server-section-note">Sumber live dari pemeriksaan pusat</span>
@@ -204,7 +211,7 @@ function metricSource(reading) {
                 </div>
             </section>
 
-            <section class="platform-server-section" aria-labelledby="server-resources-heading">
+            <section v-show="activeTab === 'services'" class="platform-server-section" aria-labelledby="server-resources-heading">
                 <div class="platform-server-section-heading">
                     <div><p class="platform-eyebrow">Resource</p><h2 id="server-resources-heading">Kapasitas dan penggunaan</h2></div>
                     <span class="platform-server-section-note">Nilai tanpa sample tetap ditandai</span>
@@ -222,7 +229,7 @@ function metricSource(reading) {
                 </div>
             </section>
 
-            <section class="platform-server-lower-grid">
+            <section v-show="activeTab === 'telemetry'" class="platform-server-lower-grid">
                 <article class="platform-server-panel platform-server-telemetry">
                     <div class="platform-server-panel-heading">
                         <div><p class="platform-eyebrow">Telemetri platform</p><h2>Tren penggunaan</h2><p>Grafik hanya menampilkan sample yang benar-benar tersedia.</p></div>
@@ -253,7 +260,7 @@ function metricSource(reading) {
                 </article>
             </section>
 
-            <section v-if="storageTenants.length || serverHealth.storage_per_tenant" class="platform-server-panel platform-server-storage" aria-labelledby="server-storage-heading">
+            <section v-show="activeTab === 'storage'" v-if="storageTenants.length || serverHealth.storage_per_tenant" class="platform-server-panel platform-server-storage" aria-labelledby="server-storage-heading">
                 <div class="platform-server-panel-heading"><div><p class="platform-eyebrow">Storage mitra</p><h2 id="server-storage-heading">Penggunaan per lembaga</h2><p>Footprint dihitung dari data storage yang terbaca pada sample terakhir.</p></div><span class="platform-server-section-note">{{ storageTenants.filter((item) => item.status === 'ok').length }} terukur · {{ readingMeasuredAt(serverHealth.storage_per_tenant) }}</span></div>
                 <PlatformState v-if="storageTelemetryState === 'stale' && storageTenants.length" variant="stale" compact title="Data storage mitra tertunda" :message="serverHealth.storage_per_tenant?.detail || 'Tabel menampilkan sample terakhir yang tersedia.'" />
                 <PlatformState v-else-if="storageTelemetryState" :variant="storageTelemetryState" compact :title="storageTelemetryTitle" :message="serverHealth.storage_per_tenant?.detail || 'Sumber storage mitra belum memberikan sample.'" />

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-blog.css';
 import '../../../css/platform-blog-editor.css';
 import { computed, nextTick, reactive, ref } from 'vue';
@@ -154,7 +154,7 @@ nextTick(setEditorHtml);
 
 <template>
     <Head :title="isNew ? 'Tulis artikel' : 'Edit artikel'" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Konten / Blog Pusat" :breadcrumb-page="isNew ? 'Tulis artikel' : 'Edit artikel'">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="AI & Konten" :breadcrumb-page="isNew ? 'Tulis artikel' : 'Edit artikel'">
         <div class="platform-content platform-blog-editor-page">
             <div class="platform-editor-topline">
                 <a class="platform-editor-back" :href="actions.list"><PlatformIcon name="arrow" />Kembali ke Blog Pusat</a>

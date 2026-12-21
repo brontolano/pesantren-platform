@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-support.css';
 import { computed, ref, watch } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
@@ -76,7 +76,7 @@ function reply() { if (!props.selected || saving.value || requestUnauthorized.va
 
 <template>
     <Head title="Tiket Sistem" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Operasional" breadcrumb-page="Tiket Sistem">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Dukungan & Komunikasi" breadcrumb-page="Tiket Sistem">
         <div class="platform-content platform-support-page">
             <section class="platform-page-heading platform-support-heading"><div><p class="platform-eyebrow">Operasional / dukungan</p><h1>Tiket Sistem</h1><p>Satukan laporan pengguna, gangguan otomatis, dan tindak lanjut kunjungan dalam satu ruang kerja yang bisa ditelusuri.</p></div><div class="platform-support-heading-note"><PlatformIcon name="ticket" /><span>Catatan internal tidak terlihat oleh mitra</span></div></section>
             <section v-if="!requestUnauthorized" class="platform-support-stats" aria-label="Ringkasan tiket"><div class="platform-support-stat"><span class="is-blue"><PlatformIcon name="ticket" /></span><div><small>Semua kasus</small><strong>{{ summary.all }}</strong></div></div><div class="platform-support-stat"><span class="is-green"><PlatformIcon name="activity" /></span><div><small>Terbuka</small><strong>{{ summary.open }}</strong></div></div><div class="platform-support-stat"><span class="is-amber"><PlatformIcon name="clock" /></span><div><small>Menunggu</small><strong>{{ summary.waiting }}</strong></div></div><div class="platform-support-stat"><span class="is-muted"><PlatformIcon name="check" /></span><div><small>Selesai</small><strong>{{ summary.closed }}</strong></div></div></section>

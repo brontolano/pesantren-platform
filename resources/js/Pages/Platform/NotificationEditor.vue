@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-notifications.css';
 import '../../../css/platform-notification-editor.css';
 import { computed, reactive, ref } from 'vue';
@@ -33,7 +33,7 @@ function save() {
 
 <template>
     <Head :title="pageTitle" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Komunikasi" :breadcrumb-page="pageTitle">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Dukungan & Komunikasi" :breadcrumb-page="pageTitle">
         <div class="platform-content platform-notification-editor-page">
             <div class="platform-notification-editor-topline"><a class="platform-editor-back" :href="actions.list"><PlatformIcon name="arrow-left" />Kembali ke Pusat Notifikasi</a><span class="platform-notification-editor-status"><i></i>{{ mode === 'edit' ? 'Mengedit draf' : 'Draf baru' }}</span></div>
             <section class="platform-page-heading platform-notification-editor-heading"><div><p class="platform-eyebrow">Pusat Notifikasi / editor</p><h1>{{ pageTitle }}</h1><p>{{ isBroadcast ? 'Tulis pesan yang akan diterima mitra melalui kanal yang dipilih.' : 'Siapkan jadwal pemeliharaan dengan penerima, layanan, dan waktu yang terukur.' }}</p></div><button type="button" class="platform-notification-editor-save" :disabled="saving || !form.channels.length" @click="save"><PlatformIcon name="check" />{{ saving ? 'Menyimpan…' : 'Simpan draf' }}</button></section>

@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-access.css';
 import { computed, ref } from 'vue';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -23,7 +23,7 @@ function removeRole(role) { if (!window.confirm(`Hapus peran ${role.label || rol
 
 <template>
     <Head title="Peran dan izin" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Akses" breadcrumb-page="Peran & izin">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Sistem & Akses" breadcrumb-page="Peran & izin">
         <div class="platform-content platform-access-page">
             <section class="platform-page-heading platform-access-heading"><div><p class="platform-eyebrow">Akses / kebijakan peran</p><h1>Peran & izin</h1><p>Susun peran kerja yang sesuai. Izin Blog Pusat dapat diberikan ke penulis, editor, atau publisher sesuai kebutuhan.</p></div><Link class="platform-access-primary" :href="actions.create" prefetch="hover"><PlatformIcon name="plus" />Buat peran</Link></section>
             <div v-if="flash" class="platform-access-alert is-success" role="status"><PlatformIcon name="check" />{{ flash }}</div>

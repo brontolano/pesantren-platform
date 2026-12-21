@@ -149,7 +149,7 @@ function save() {
 
 <template>
     <Head :title="pageTitle" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="AI Khadim Digital" :breadcrumb-page="pageTitle">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="AI & Konten" :breadcrumb-page="pageTitle">
         <div class="platform-content platform-ai-provider-page">
             <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses konfigurasi provider AI tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Data konfigurasi disembunyikan." />
             <template v-else>

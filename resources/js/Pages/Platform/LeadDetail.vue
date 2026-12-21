@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import '../../../css/platform-leads.css';
 import { computed, ref } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
@@ -22,7 +22,7 @@ function reject() { if (!rejectionReason.value.trim()) return; post(actions.reje
 
 <template>
     <Head :title="requestUnauthorized ? 'Akses pendaftaran ditolak' : `Pendaftaran ${lead.organization}`" />
-    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Ruang kerja / Pendaftaran" :breadcrumb-page="requestUnauthorized ? 'Akses ditolak' : lead.organization">
+    <PlatformAppLayout :operator="operator" :navigation="navigation" :legacy-panel-url="legacyPanelUrl" breadcrumb-group="Mitra & Onboarding" :breadcrumb-page="requestUnauthorized ? 'Akses ditolak' : lead.organization">
         <div class="platform-content platform-lead-detail-page"><div class="platform-lead-detail-back"><Link :href="actions.list" prefetch="hover"><PlatformIcon name="arrow-left" />Kembali ke Pendaftaran</Link></div>
             <PlatformState v-if="requestUnauthorized" class="platform-panel" variant="unauthorized" title="Akses detail pendaftaran tidak tersedia" message="Sesi atau izin Anda tidak lagi memberi akses. Informasi kontak pendaftar disembunyikan." />
             <template v-else>
