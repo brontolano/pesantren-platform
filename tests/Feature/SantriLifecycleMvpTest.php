@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use Modules\Core\Models\ApprovalRequest;
 use Modules\Core\Models\ApprovalRule;
@@ -27,6 +28,8 @@ class SantriLifecycleMvpTest extends TestCase
 
     private Tenant $tenant;
 
+    private ?Tenant $tenantBForIsolation = null;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -45,6 +48,10 @@ class SantriLifecycleMvpTest extends TestCase
     {
         if (function_exists('tenancy') && tenancy()->initialized) {
             tenancy()->end();
+        }
+
+        if ($this->tenantBForIsolation !== null) {
+            $this->cleanupProvisionedTenantDatabase($this->tenantBForIsolation->getKey());
         }
 
         parent::tearDown();
@@ -217,6 +224,45 @@ class SantriLifecycleMvpTest extends TestCase
         $this->assertSame('cuti', $santri->fresh()->status);
         $this->assertSame(['aktif', 'cuti'], $santri->statusHistory()->orderBy('id')->pluck('status')->all());
         $this->assertSame('disetujui', $proposal->approvalMenunggu()?->status ?? ApprovalRequest::query()->where('approvable_type', PermintaanPerubahanStatusSantri::class)->firstOrFail()->status);
+    }
+
+    public function test_approver_from_another_tenant_cannot_decide_status_request(): void
+    {
+        $santri = app(SantriService::class)->create([
+            'tenant_id' => $this->tenant->getKey(), 'nis' => 'SIS-TENANT-APPROVAL-001',
+            'nama' => 'Santri Isolasi Approval', 'tanggal_lahir' => '2012-01-01', 'jenis_kelamin' => 'L',
+        ]);
+        $requester = $this->userWithPermissions('pengaju-isolasi', ['manage_santri']);
+        $approverA = $this->userWithRole('pimpinan-isolasi');
+        $this->approvalRule('aktif', 'cuti', 'pimpinan-isolasi');
+        $proposal = app(SantriStatusChangeService::class)->ajukan($santri, 'cuti', [
+            'tanggal_status' => '2026-12-20', 'alasan' => 'Cuti kesehatan', 'durasi_cuti_hari' => 7,
+        ], $requester);
+        $approval = $proposal->approvalMenunggu();
+        $this->assertNotNull($approval);
+
+        $suffix = str()->lower(str()->random(8));
+        $tenantB = $this->createProvisionedTenant("sis-approval-isolation-{$suffix}", 'Tenant Approval B', "sis-approval-isolation-{$suffix}.localhost");
+        $this->tenantBForIsolation = $tenantB;
+        tenancy()->initialize($tenantB);
+        $roleB = Role::findOrCreate('pimpinan-isolasi', 'web');
+        $approverB = User::withoutGlobalScopes()->create([
+            'tenant_id' => $tenantB->getKey(), 'name' => 'Pimpinan Tenant B',
+            'email' => "pimpinan-{$suffix}@sis-lifecycle.test", 'password' => 'password123',
+        ]);
+        $approverB->assignRole($roleB);
+
+        try {
+            app(SantriStatusChangeService::class)->setujui($approval, $approverB);
+            $this->fail('An approver from another tenant must not decide this request.');
+        } catch (ModelNotFoundException) {
+            // Tenant B cannot load Tenant A's approval request.
+        }
+
+        tenancy()->end();
+        tenancy()->initialize($this->tenant);
+        $this->assertSame('aktif', $santri->fresh()->status);
+        $this->assertSame('menunggu', ApprovalRequest::query()->findOrFail($approval->getKey())->status);
     }
 
     public function test_missing_rule_and_cancellation_leave_status_unchanged(): void

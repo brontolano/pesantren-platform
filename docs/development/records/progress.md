@@ -2446,3 +2446,9 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - `SantriLifecycleMvpTest` penuh lulus **8 tes / 47 assertion** (`scripts/test-local.ps1`, exit code 0). `KelulusanTest` penuh lulus **5 tes / 40 assertion**; error resolver manifest yang sebelumnya sempat muncul tidak terulang saat suite diulang terpisah. `KesantrianTest` penuh lulus **11 tes / 30 assertion**. Ketiga wrapper selesai membersihkan database/role uji.
 - Setelah urutan lock workflow diseragamkan, filter lifecycle `status_request|missing_rule|graduation` lulus **4 tes / 32 assertion** dan wrapper exit code 0.
 - `php -l` lulus pada **16 file PHP** yang berubah dan `git diff --check` lulus. Tes menggunakan tenant sintetis; tidak ada data santri nyata, deploy, perubahan DNS, atau demo publik.
+
+## 2026-12-21 — Verifikasi penyetuju approval SIS lintas tenant — SIS-02/TEN-01
+
+- Menambahkan regresi yang memanggil layanan persetujuan status tenant A dengan aktor tenant B. Layanan menolak pembacaan approval tenant A; status Santri tetap `aktif` dan approval tetap `menunggu`.
+- `SantriLifecycleMvpTest` penuh lulus **9 tes / 50 assertion** melalui `scripts/test-local.ps1`, exit code 0. Database dan role pengujian dibersihkan oleh wrapper.
+- Tes hanya membuktikan lintasan penyetuju lintas tenant ini, bukan seluruh matriks role × tenant. Koreksi/pembatalan setelah approval, model penugasan pengabdian, serta validasi visual/pilot masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
