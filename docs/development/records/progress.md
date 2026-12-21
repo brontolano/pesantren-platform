@@ -2403,3 +2403,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Import menolak `lulus` termasuk nilai legacy `Alumni`; baris tersebut dilaporkan gagal validasi dan tidak menghasilkan Santri tanpa catatan Alumni. `pengabdian` tetap tidak dipetakan menjadi `lulus`.
 - Tes regresi lifecycle/import lulus **2 tes / 10 assertion**, wrapper `scripts/test-local.ps1` exit code 0. Fixture `SantriImportCommandTest` dipindah ke database uji tenant bersama karena fixture `RefreshDatabase` sebelumnya bentrok dengan `CREATE DATABASE` PostgreSQL.
 - `php -l` dan `git diff --check` lulus. Seluruh kombinasi role × tenant, validasi transisi/persetujuan oleh pemilik proses/pilot, dan keputusan model pengabdian masih terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## 2026-12-21 — Riset Frappe/OpenEMIS dan cakupan non-mukim — SIS-01/WFL-01
+
+- Exa memeriksa dokumentasi resmi Frappe Education untuk Student Applicant, Student, dan Program Enrollment serta panduan OpenEMIS Core/transfer siswa. Temuan: aplikasi calon dapat disetujui/ditolak terpisah dari pembuatan master Student; enrollment program/periode adalah record terpisah; contoh OpenEMIS menggunakan pencarian duplikasi, relasi wali, dan persetujuan transfer/withdrawal.
+- Pencocokan lokal: PPDB → registrasi ulang → Santri → enrollment Akademik sudah merupakan batas layanan berbeda. Untuk sistem multi-tenant, alur transfer perlu kontrak penerima/otorisasi khusus; contoh antar-sekolah OpenEMIS tidak dapat disalin sebagai akses lintas tenant langsung. Sumber eksternal adalah pola pembanding, bukan spesifikasi produk.
+- Artikel Kemenag Kota Malang tanggal 6 Februari 2026 memberi konteks bahwa santri non-mukim juga perlu terdata dalam program Pesantren Ramah Anak. Ditambahkan pertanyaan keputusan apakah SIS mencakup non-mukim dan bagaimana memisahkan status keanggotaan dari okupansi Asrama.
+- Temuan dan batas klaim ditambahkan pada `docs/product/SIS-MVP-SANTRI.md` dan draft/publikasi Confluence SIS. Keputusan model pengabdian, cakupan non-mukim, dan persetujuan workflow masih menunggu pemilik proses/pilot; tidak mengubah scope implementasi otomatis.

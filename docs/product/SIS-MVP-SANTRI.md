@@ -114,6 +114,7 @@ erDiagram
 
 - [ ] Putuskan apakah pengabdian dicatat sebagai penugasan terpisah yang tertaut ke santri, status langsung pada santri, atau ditunda.
 - [ ] Jika penugasan terpisah dipilih, tetapkan unit, pembimbing, periode, status aktif/nonaktif, dokumen, penyelesaian, dan hubungan dengan alumni.
+- [ ] Putuskan apakah cakupan master santri juga mencakup santri non-mukim; pisahkan keanggotaan sebagai santri dari penempatan/tinggal di Asrama.
 - [ ] Tentukan data minimum, hak akses wali/santri/petugas, retensi, dan format ekspor.
 - [ ] Rencanakan integrasi SIS dengan portal wali, akademik, keuangan, asrama, kegiatan, dan notifikasi hanya pada alur yang telah disepakati.
 
@@ -286,3 +287,10 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - `SantriImportService` tidak lagi menerima `lulus`. Nilai legacy `Alumni` yang dinormalisasi menjadi `lulus` sekarang masuk laporan validasi gagal dan tidak membuat rekam Santri tanpa Alumni.
 - Tes regresi lifecycle dan import lulus **2 tes / 10 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. Fixture import juga dipindah dari `RefreshDatabase` ke database tenant uji bersama supaya tidak mencoba `CREATE DATABASE` di dalam transaksi PostgreSQL.
 - Perubahan ini memperkuat SIS-04. Audit seluruh kombinasi role × tenant, validasi persetujuan oleh pemilik proses/pilot, dan keputusan model pengabdian tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## Pembaruan riset pola SIS dan santri non-mukim — 21 Desember 2026
+
+- Dokumentasi resmi [Frappe Education Student Applicant](https://docs.frappe.io/education/student-applicant) memisahkan status aplikasi Applied/Approved/Rejected dari proses Enroll yang membentuk Student dan melanjutkan ke Program Enrollment. [Program Enrollment](https://docs.frappe.io/education/program-enrollment) adalah rekam terpisah per program/periode. Ini mendukung batas PPDB → Kesantrian → Akademik; mekanisme lokal tetap perlu mendukung retry idempoten dan koreksi tanpa menghapus master santri.
+- [OpenEMIS Core Features v3.90.0](https://www.openemis.org/wp-content/uploads/2023/07/OpenEMIS_Core_Features_en.pdf) dan dokumentasi resminya menunjukkan alur pencarian kemungkinan record sebelum menambah siswa, pengaitan wali, serta lifecycle transfer/withdrawal. Panduan [transfer antar-institusi](https://support.openemis.org/core/en/transferring-students/) memakai status pending dan persetujuan penerima. Karena Pesantren.online memisahkan data per tenant, contoh itu menjadi bahan untuk kontrak mutasi/handoff; bukan izin berbagi record lintas tenant secara langsung.
+- Artikel [Kemenag Kota Malang, 6 Februari 2026](https://kemenag.malangkota.go.id/berita/pemutakhiran-data-emis-jadi-fondasi-penguatan-program-pesantren-ramah-anak) menyampaikan konteks program Pesantren Ramah Anak bahwa santri yang tidak bermukim tetap perlu terdata sebagai santri. Ini pernyataan kontekstual pada kegiatan/pilot tersebut, bukan aturan universal untuk semua pesantren. Implikasi discovery: tanyakan cakupan santri non-mukim dan pisahkan status keanggotaan Santri dari okupansi/penempatan Asrama.
+- Catatan ini tidak menambah scope implementasi secara otomatis. Keputusan cakupan non-mukim, model pengabdian, dan workflow persetujuan tetap perlu pemilik proses/pilot; tidak ada klaim integrasi EMIS otomatis atau kesesuaian universal dari sumber pembanding.
