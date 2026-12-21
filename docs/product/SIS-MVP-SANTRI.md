@@ -11,7 +11,7 @@
 
 Menyatukan pekerjaan penerimaan hingga pengelolaan riwayat santri dalam satu alur yang dapat ditelusuri: calon dari PPDB, keputusan penerimaan, registrasi ulang, rekam santri, perubahan status, kelulusan, lalu alumni. Dokumen ini memetakan apa yang sudah ada di repository, celah yang perlu dikerjakan, dan keputusan yang belum boleh diasumsikan.
 
-SIS bukan nama modul terpisah pada katalog aktivasi saat ini. Kapabilitasnya tersebar pada **PPDB**, **Kesantrian**, dan **Akademik**. UI “Pengabdian” santri dan tabel Khidmah pegawai juga ditemukan. Repository memiliki `PengurusSantri` untuk jabatan/qism santri dengan periode dan flag aktif; record itu dipakai sebagai gerbang fitur App Santri pengurus, tetapi belum mewakili masa pengabdian umum bagi pengajar, pengasuh, atau tugas layanan lain.
+SIS bukan nama modul terpisah pada katalog aktivasi saat ini. Kapabilitasnya tersebar pada **PPDB**, **Kesantrian**, dan **Akademik**. UI “Pengabdian” santri dan tabel Khidmah pegawai juga ditemukan. Repository memiliki `PengurusSantri` untuk jabatan/qism santri dengan periode dan flag aktif; record itu dipakai sebagai gerbang fitur App Santri pengurus. `PenugasanPengabdianSantri` kini menjadi rekam umum terpisah untuk tugas pengajar, pengurus, pengasuh, atau layanan lain.
 
 ## Batas modul dan alur kerja
 
@@ -113,6 +113,7 @@ erDiagram
 - [x] Uji isolasi tenant pada dokumen/bukti PPDB, replay URL signed PPDB dari tenant lain, foto dengan path sama, serta enrollment, handwriting, mutasi, dokumen, dan bukti disiplin yang dilayani `/_tenant-storage`; uji akses tanpa record/izin tetap ditolak.
 - [x] Jalankan ulang tes terarah `PrivasiFotoPutriPortalTest::test_berkas_santri_dan_disiplin_memerlukan_record_serta_izin_domain`; izin SIS dan record status yang cocok membuka lampiran terkait, sedangkan file mutasi yatim menghasilkan 404 (**1 tes / 11 assertion**).
 - [x] Pisahkan pemetaan import `pengabdian` dari `lulus`; validasi menolak nilai yang belum dipetakan.
+- [x] Uji aksi import dan template Santri untuk role baca: keduanya tersembunyi dan tidak dapat dipasang lewat panggilan Livewire langsung.
 - [x] Tolak status awal `lulus` pada pembuatan santri generik dan tolak import `Alumni`; kelulusan hanya lewat jalur yang mencatat Alumni secara atomik.
 - [x] Uji bahwa metode status/kelulusan legacy `SantriService` tidak dapat menulis status langsung; `SantriLifecycleMvpTest::test_legacy_status_and_graduation_methods_cannot_bypass_approval` lulus (**1 tes / 7 assertion**).
 - [x] Tambahkan rekam penugasan pengabdian berulang per Santri dengan periode fleksibel, isolasi tenant, izin lihat/kelola, tanpa perubahan otomatis pada status utama, serta penolakan route edit langsung lintas tenant.
@@ -364,3 +365,10 @@ Riset ini tidak membuktikan kebutuhan universal pesantren, kepatuhan hukum siste
 - Suite gabungan `PpdbReregistrationServiceTest`, `SantriLifecycleMvpTest`, dan `SantriExportAccessTest` lulus **20 tes / 95 assertion** melalui `scripts/test-local.ps1`.
 - Cakupan yang diuji meliputi handoff PPDB→Santri, approval dan transaksi status/alumni, serta ekspor dan isolasi tenant. Ini bukan validasi seluruh matriks role × tenant atau persetujuan workflow/pilot.
 - Tes memakai data sintetis dan database test khusus; tidak ada deploy, DNS, demo publik, atau data santri nyata.
+
+## Verifikasi aksi import Santri dan fixture modul — 21 Desember 2026 — SIS-01/TEN-01
+
+- `SantriImportUiTest` kini memeriksa bahwa role `view_santri` tidak melihat atau dapat memasang aksi import maupun unduh template melalui panggilan Livewire langsung. Tidak ada rekam Santri yang dibuat oleh percobaan tersebut.
+- Fixture `ImportTemplateDownloadTest` kini menyiapkan registry pusat dan aktivasi modul Kesehatan untuk tenant sintetis; ini membuat tes template dan modal Obat berjalan pada kondisi yang benar-benar memenuhi gerbang modul.
+- `SantriImportUiTest`, `ImportTemplateDownloadTest`, dan `AsramaImportUiTest` lulus bersama: **9 tes / 46 assertion**, wrapper `scripts/test-local.ps1` exit code 0. PHP lint kedua tes serta `git diff --check` juga lulus.
+- Hasil ini membuktikan akses import Santri yang diuji, bukan semua import/resource atau kombinasi peran × tenant. Keputusan bootstrap status awal nonaktif, validasi workflow/pilot, dan pemeriksaan menyeluruh tetap terbuka. Tidak ada deploy, DNS, demo publik, atau data santri nyata.

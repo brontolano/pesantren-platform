@@ -2521,3 +2521,10 @@ MVP aktif dikerjakan pada branch/worktree `main`. Belum ada commit, push, atau d
 - Mengganti baris fixture yang memakai identitas/kontak realistis pada `SantriImportCommandTest` dengan NIS, nama, dan nomor kontak yang jelas sintetis. Cakupan tetap memeriksa import aktif, penolakan pengabdian/alumni, pemetaan legacy, dan pembuatan kelas.
 - `SantriImportCommandTest` dijalankan ulang melalui `scripts/test-local.ps1` dan lulus **4 tes / 16 assertion**. `php -l` dan `git diff --check` lulus; tidak ada perubahan perilaku aplikasi.
 - Runner membersihkan role database uji. Tidak ada data produksi yang dibaca atau digunakan.
+
+## 2026-12-21 — Verifikasi akses aksi import Santri — SIS-01/TEN-01
+
+- `SantriImportUiTest` menambahkan regresi role `view_santri`: aksi import dan template harus tersembunyi dan gagal dipasang melalui panggilan Livewire langsung; tidak ada rekam yang dibuat.
+- `ImportTemplateDownloadTest` kini menyiapkan `module_registry` serta aktivasi tenant untuk `kesehatan`, sehingga tes modal/template Obat tidak lagi gagal karena fixture tidak membuka modul yang diuji.
+- `SantriImportUiTest`, `ImportTemplateDownloadTest`, dan `AsramaImportUiTest` lulus bersama **9 tes / 46 assertion** melalui `scripts/test-local.ps1` dengan exit code 0. PHP lint dan `git diff --check` lulus; wrapper membersihkan database/role uji.
+- Kebijakan status awal nonaktif pada import, seluruh matriks peran × tenant, serta validasi workflow/pilot masih terbuka. Tidak ada deploy, DNS, demo publik, atau akses data santri nyata.

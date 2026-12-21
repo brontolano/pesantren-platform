@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Tenant;
 use App\Models\User;
+use Database\Seeders\ModuleRegistrySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Modules\Kesehatan\Filament\Resources\Obat\Pages\ListObat;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
@@ -26,14 +28,24 @@ class ImportTemplateDownloadTest extends TestCase
         parent::setUp();
 
         $this->ensurePpdbTestingSchemaReady([
-            'tenants', 'domains', 'users', 'roles', 'permissions', 'model_has_roles', 'model_has_permissions', 'obat',
+            'tenants', 'domains', 'users', 'roles', 'permissions', 'model_has_roles', 'model_has_permissions',
+            'module_registry', 'tenant_modules', 'obat',
         ]);
-        $this->truncatePpdbTables(['domains', 'tenants']);
+        $this->truncatePpdbTables(['tenant_modules', 'module_registry', 'domains', 'tenants']);
+        config(['tenancy.database.central_connection' => 'pgsql']);
 
         $this->tenant = $this->createRuntimeTenant('tmpl', 'Pesantren Template');
         tenancy()->initialize($this->tenant);
         $this->seedTenantRow($this->tenant);
         $this->seed(RolesAndPermissionsSeeder::class);
+        $this->seed(ModuleRegistrySeeder::class);
+        DB::connection('pgsql')->table('tenant_modules')->insert([
+            'tenant_id' => $this->tenant->id,
+            'module_name' => 'kesehatan',
+            'is_active' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         Filament::setCurrentPanel(Filament::getPanel('tenant'));
 
         $admin = User::withoutGlobalScopes()->create([

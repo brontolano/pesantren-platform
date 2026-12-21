@@ -82,6 +82,29 @@ class SantriImportUiTest extends TestCase
             ->assertActionMounted('importSantri');
     }
 
+    public function test_role_baca_tidak_dapat_memasang_aksi_import_santri(): void
+    {
+        $viewer = User::withoutGlobalScopes()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Petugas Baca Impor',
+            'email' => 'viewer-import@santriui.test',
+            'password' => 'x12345678',
+        ]);
+        $viewer->givePermissionTo('view_santri');
+        $this->actingAs($viewer);
+
+        Livewire::test(ListSantri::class)
+            ->assertActionHidden('importSantri')
+            ->assertActionHidden('importSantriTemplate')
+            // Panggil method Livewire langsung untuk melewati visibility tombol.
+            ->call('mountAction', 'importSantri')
+            ->assertSet('mountedActions', [])
+            ->call('mountAction', 'importSantriTemplate')
+            ->assertSet('mountedActions', []);
+
+        $this->assertSame(0, Santri::count());
+    }
+
     public function test_export_lengkap_santri_hanya_tersedia_untuk_pengelola(): void
     {
         $santri = Santri::create([
