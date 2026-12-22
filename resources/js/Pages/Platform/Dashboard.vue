@@ -84,7 +84,7 @@ function selectSection(section) {
         :legacy-panel-url="legacyPanelUrl"
         :handoff-count="chat.handoff_count ?? 0"
     >
-        <div class="platform-content platform-dashboard-content lqd-dashboard-page">
+        <div class="platform-content platform-dashboard-content lqd-dashboard-page techwind-dashboard">
                 <section class="lqd-clean-dashboard-head" aria-labelledby="clean-dashboard-title">
                     <div>
                         <span class="lqd-clean-kicker">Workspace pusat</span>
