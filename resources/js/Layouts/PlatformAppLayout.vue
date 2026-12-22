@@ -494,7 +494,7 @@ onBeforeUnmount(() => {
 
 <template>
     <div
-        class="platform-app"
+        class="platform-app lqd-page"
         data-platform-theme="pesantren-default"
         :class="{ 'is-sidebar-collapsed': sidebarCollapsed }"
         @keydown.esc="closeMobileNav"
@@ -503,7 +503,7 @@ onBeforeUnmount(() => {
         <aside
             id="platform-navigation"
             ref="sidebarRef"
-            class="platform-sidebar"
+            class="platform-sidebar lqd-navbar"
             :class="{ 'is-open': mobileNavOpen }"
             :inert="commandOpen || stepUpOpen"
             :role="mobileNavOpen ? 'dialog' : undefined"
@@ -583,8 +583,9 @@ onBeforeUnmount(() => {
 
         <div v-if="mobileNavOpen" class="platform-sidebar-backdrop" aria-hidden="true" @click="closeMobileNav"></div>
 
-        <main id="platform-main" class="platform-main" tabindex="-1" :inert="mobileNavOpen || commandOpen || stepUpOpen">
-            <header class="platform-topbar">
+        <div class="lqd-page-wrapper platform-page-wrapper">
+        <main id="platform-main" class="platform-main lqd-page-content-wrap" tabindex="-1" :inert="mobileNavOpen || commandOpen || stepUpOpen">
+            <header class="platform-topbar lqd-header">
                 <button
                     class="platform-sidebar-toggle"
                     type="button"
@@ -638,8 +639,11 @@ onBeforeUnmount(() => {
                 <button type="button" @click="stepUpRetryNotice = false">Tutup</button>
             </div>
 
-            <slot />
+            <div class="lqd-page-content-container platform-template-content">
+                <slot />
+            </div>
         </main>
+        </div>
 
         <div v-if="commandOpen" class="platform-command-overlay" @click.self="closeCommandPalette">
             <section

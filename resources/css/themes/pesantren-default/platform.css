@@ -328,3 +328,14 @@
 [data-platform-theme="pesantren-default"] .platform-operator { color: #f2fff6; }
 [data-platform-theme="pesantren-default"] .platform-operator:hover { background: rgb(255 255 255 / 9%); }
 [data-platform-theme="pesantren-default"] .platform-operator-copy strong { color: #f2fff6; }
+
+/* Direct equivalents of the template's page shell classes. */
+[data-platform-theme="pesantren-default"] .lqd-page { min-height: 100vh; display: flex; flex-direction: column; }
+[data-platform-theme="pesantren-default"] .lqd-page-wrapper { display: flex; flex: 1 1 auto; min-width: 0; }
+[data-platform-theme="pesantren-default"] .lqd-page-content-wrap { min-width: 0; flex: 1 1 auto; }
+[data-platform-theme="pesantren-default"] .lqd-page-content-container { width: 100%; }
+[data-platform-theme="pesantren-default"] .lqd-navbar { position: sticky; inset-block-start: 0; height: 100vh; flex: 0 0 258px; }
+[data-platform-theme="pesantren-default"] .lqd-header { flex: 0 0 auto; }
+@media (max-width: 900px) {
+    [data-platform-theme="pesantren-default"] .lqd-navbar { position: fixed; height: 100vh; flex-basis: auto; }
+}
