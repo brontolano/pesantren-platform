@@ -99,25 +99,6 @@ function selectSection(section) {
                 <nav class="lqd-clean-nav" aria-label="Navigasi ruang kerja">
                     <a class="is-active" href="#clean-overview">Overview</a><a href="#mitra">Mitra</a><a href="#layanan">Layanan</a><a href="#aksi">Tugas cepat</a>
                 </nav>
-                <header class="platform-dashboard-titlebar lqd-dashboard-titlebar">
-                    <div class="platform-dashboard-titlecopy">
-                        <p>Ruang kerja pusat</p>
-                        <h1>Assalamu’alaikum, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
-                        <span>Pantau mitra, layanan, dan pekerjaan yang memerlukan tindak lanjut.</span>
-                    </div>
-                    <div class="platform-dashboard-titlemeta">
-                        <span class="platform-live-dot" aria-hidden="true"></span>
-                        <span>Data diperbarui {{ checkedAt }}</span>
-                    </div>
-                </header>
-
-                <nav class="platform-dashboard-sections" aria-label="Bagian beranda">
-                    <a href="#ringkasan">Ringkasan</a>
-                    <a href="#mitra">Mitra</a>
-                    <a href="#layanan">Kondisi layanan</a>
-                    <a href="#aksi">Pekerjaan cepat</a>
-                </nav>
-
                 <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
                     <span class="platform-alert-mark">!</span>
                     <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
@@ -130,45 +111,6 @@ function selectSection(section) {
                     <Link href="/platform/platform-visit-schedules" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="calendar" /></span><small>Pendampingan</small><strong>{{ mentoring.scheduled ?? '—' }}</strong><em>{{ mentoring.waiting_contact ?? 0 }} menunggu dihubungi</em></Link>
                     <Link href="/platform/central-chat-conversations" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="chat" /></span><small>Antrean petugas</small><strong>{{ chat.handoff_count ?? 0 }}</strong><em>percakapan menunggu respons</em></Link>
                 </div>
-
-                <div id="ringkasan" class="platform-dashboard-overview lqd-dashboard-bento">
-                    <section class="lqd-dashboard-hero" aria-labelledby="workspace-health-title">
-                        <div class="lqd-dashboard-hero-copy">
-                            <p class="platform-eyebrow">Pusat operasi pesantren</p>
-                            <h2 id="workspace-health-title">Ruang kerja tetap terkendali.</h2>
-                            <p>Semua sinyal mitra, pendaftaran, dan layanan dirangkum di satu tempat agar tim dapat bergerak lebih cepat.</p>
-                        </div>
-                        <div class="lqd-dashboard-hero-status">
-                            <span class="lqd-dashboard-status-ring"><strong>{{ totalAttention }}</strong><small>perhatian</small></span>
-                            <span><b>{{ totalAttention ? 'Perlu ditinjau' : 'Semua aman' }}</b><small>Diperbarui {{ checkedAt }}</small></span>
-                        </div>
-                        <Link class="lqd-dashboard-hero-action" href="/platform/log-gangguan" prefetch="hover">Buka pusat gangguan <PlatformIcon name="arrow" /></Link>
-                    </section>
-                    <section class="platform-stats-grid" aria-label="Ringkasan utama">
-                        <Link href="/platform/tenants" class="platform-stat-card platform-stat-card--green" prefetch="hover">
-                            <span class="platform-stat-icon"><PlatformIcon name="users" /></span><span class="platform-stat-label">Mitra aktif</span>
-                            <strong>{{ tenants.enabled ?? '—' }}</strong><small>{{ tenants.total ?? '—' }} total terdaftar</small>
-                        </Link>
-                        <Link href="/platform/platform-institution-leads" class="platform-stat-card platform-stat-card--cream" prefetch="hover">
-                            <span class="platform-stat-icon"><PlatformIcon name="clipboard" /></span><span class="platform-stat-label">Pendaftaran baru</span>
-                            <strong>{{ registration.new ?? '—' }}</strong><small>{{ registration.processing ?? 0 }} sedang diproses</small>
-                        </Link>
-                        <Link href="/platform/platform-visit-schedules" class="platform-stat-card platform-stat-card--blue" prefetch="hover">
-                            <span class="platform-stat-icon"><PlatformIcon name="calendar" /></span><span class="platform-stat-label">Pendampingan</span>
-                            <strong>{{ mentoring.scheduled ?? '—' }}</strong><small>{{ mentoring.waiting_contact ?? 0 }} menunggu dihubungi</small>
-                        </Link>
-                        <Link href="/platform/central-chat-conversations" class="platform-stat-card platform-stat-card--orange" prefetch="hover">
-                            <span class="platform-stat-icon"><PlatformIcon name="chat" /></span><span class="platform-stat-label">Antrean petugas</span>
-                            <strong>{{ chat.handoff_count ?? 0 }}</strong><small>percakapan menunggu respons</small>
-                        </Link>
-                    </section>
-                </div>
-
-                <section class="platform-scope-strip" aria-label="Tahap aktif">
-                    <PlatformIcon name="layers" />
-                    <span><strong>Tahap aktif:</strong> Website pusat &amp; Panel Admin Pusat — demo publik ditunda.</span>
-                    <Link class="platform-scope-strip-link" href="/platform/katalog-modul" prefetch="hover">Katalog modul <PlatformIcon name="arrow" /></Link>
-                </section>
 
                 <section class="platform-content-grid">
                     <div id="mitra" class="platform-panel platform-panel--wide platform-dashboard-tenant-panel">
