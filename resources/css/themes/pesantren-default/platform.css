@@ -150,28 +150,31 @@
     gap: 26px;
     margin: 0 -36px;
     padding: 31px 36px 22px;
-    background: var(--po-default-paper);
-    border-inline-start: 4px solid var(--po-default-leaf);
-    box-shadow: inset 0 -1px 0 var(--po-default-line);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #0b6e4f 0%, #07543d 62%, #12382d 100%);
+    border-inline-start: 0;
+    border-radius: 0 0 18px 18px;
+    box-shadow: 0 18px 40px -28px rgb(7 84 61 / 70%);
 }
 [data-platform-theme="pesantren-default"] .platform-dashboard-titlecopy { min-width: 0; }
 [data-platform-theme="pesantren-default"] .platform-dashboard-titlecopy p {
     margin: 0 0 7px;
-    color: var(--po-default-leaf);
+    color: #c9f0d8;
     font-size: 12px;
     font-weight: 700;
 }
 [data-platform-theme="pesantren-default"] .platform-dashboard-titlecopy h1 {
     margin: 0;
-    color: var(--po-default-ink);
+    color: #ffffff;
     font-size: clamp(25px, 2.6vw, 36px);
     font-weight: 700;
     letter-spacing: -.055em;
     line-height: 1.14;
 }
-[data-platform-theme="pesantren-default"] .platform-dashboard-titlecopy > span { display: block; margin-top: 9px; color: var(--po-default-muted); font-size: 13px; line-height: 1.55; }
-[data-platform-theme="pesantren-default"] .platform-dashboard-titlemeta { display: inline-flex; align-items: center; gap: 9px; flex: 0 0 auto; padding-bottom: 4px; color: var(--po-default-muted); font-size: 11px; }
-[data-platform-theme="pesantren-default"] .platform-dashboard-titlemeta::before { content: 'PESANTREN ONLINE'; display: inline-flex; align-items: center; min-height: 25px; padding: 0 9px; border: 1px solid #d6e8dc; border-radius: 999px; background: var(--po-default-mint); color: var(--po-default-leaf-deep); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+[data-platform-theme="pesantren-default"] .platform-dashboard-titlecopy > span { display: block; margin-top: 9px; color: #d4efe0; font-size: 13px; line-height: 1.55; }
+[data-platform-theme="pesantren-default"] .platform-dashboard-titlemeta { display: inline-flex; align-items: center; gap: 9px; flex: 0 0 auto; padding-bottom: 4px; color: #e1f5e8; font-size: 11px; }
+[data-platform-theme="pesantren-default"] .platform-dashboard-titlemeta::before { content: 'PESANTREN ONLINE'; display: inline-flex; align-items: center; min-height: 25px; padding: 0 9px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 999px; background: rgb(255 255 255 / 12%); color: #fff; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
 [data-platform-theme="pesantren-default"] .platform-dashboard-sections {
     display: flex;
     gap: 6px;
@@ -313,7 +316,6 @@
     color: #e9f7ef;
 }
 [data-platform-theme="pesantren-default"] .platform-brand { border-color: rgb(255 255 255 / 12%); }
-[data-platform-theme="pesantren-default"] .platform-brand img { filter: brightness(0) invert(1); }
 [data-platform-theme="pesantren-default"] .platform-workspace-switcher { border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 9%); color: #f2fff6; }
 [data-platform-theme="pesantren-default"] .platform-workspace-switcher small,
 [data-platform-theme="pesantren-default"] .platform-nav-group-toggle,
