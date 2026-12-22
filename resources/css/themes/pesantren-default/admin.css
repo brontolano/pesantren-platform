@@ -51,3 +51,17 @@ body.fi-panel-admin :is(a, button, input, select, textarea, [tabindex]):focus-vi
     body.fi-panel-admin .fi-header { padding-block: 1.1rem .95rem; }
     body.fi-panel-admin .fi-main { padding-inline: .9rem; }
 }
+
+body.fi-panel-admin .fi-sidebar,
+body.fi-panel-admin .fi-sidebar-header,
+body.fi-panel-admin .fi-sidebar-nav { background: #12382d; color: #e9f7ef; }
+body.fi-panel-admin .fi-sidebar { border-inline-end: 0; }
+body.fi-panel-admin .fi-sidebar-header { border-color: rgb(255 255 255 / 12%); }
+body.fi-panel-admin .fi-sidebar-group-label,
+body.fi-panel-admin .fi-sidebar-group-btn,
+body.fi-panel-admin .fi-sidebar-group-collapse-btn { color: #a7c4b5; }
+body.fi-panel-admin .fi-sidebar-item-label { color: #d0e5d9; }
+body.fi-panel-admin .fi-sidebar-item-btn:hover { background: rgb(255 255 255 / 9%); }
+body.fi-panel-admin .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: #c9f0d8; }
+body.fi-panel-admin .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+body.fi-panel-admin .fi-sidebar-item.fi-active .fi-icon { color: #07543d; }

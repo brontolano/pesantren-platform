@@ -217,3 +217,21 @@ html.dark body.fi-panel-tenant .tema-greeting [x-data] :is(.bg-white\/10, .bg-wh
 @media (prefers-reduced-motion: reduce) {
     body.fi-panel-tenant :is(.po-shortcut, .po-focus-item) { transition: none; }
 }
+
+/* MagicAI-inspired workspace rail, recolored for Pesantren Online. */
+body.fi-panel-tenant .fi-sidebar {
+    background: #12382d;
+    border-inline-end: 0;
+    color: #e9f7ef;
+}
+body.fi-panel-tenant .fi-sidebar-header { background: #12382d; border-color: rgb(255 255 255 / 12%); }
+body.fi-panel-tenant .fi-sidebar-nav { background: #12382d; }
+body.fi-panel-tenant .fi-sidebar-group-label,
+body.fi-panel-tenant .fi-sidebar-group-btn,
+body.fi-panel-tenant .fi-sidebar-group-collapse-btn { color: #a7c4b5; }
+body.fi-panel-tenant .fi-sidebar-item-label { color: #d0e5d9; }
+body.fi-panel-tenant .fi-sidebar-item-btn:hover { background: rgb(255 255 255 / 9%); }
+body.fi-panel-tenant .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: #c9f0d8; }
+body.fi-panel-tenant .fi-sidebar-item.fi-active .fi-sidebar-item-label,
+body.fi-panel-tenant .fi-sidebar-item.fi-active .fi-icon,
+body.fi-panel-tenant .fi-sidebar-item.fi-active .fi-sidebar-item-icon { color: #07543d; }
