@@ -517,29 +517,6 @@
     [data-platform-theme="pesantren-default"] .platform-stat-card { transition: none; }
 }
 
-/* Template navbar treatment: a strong vertical workspace rail with a quiet
- * content canvas. Pesantren colors replace the template's indigo palette. */
-[data-platform-theme="pesantren-default"] .platform-sidebar {
-    background: #12382d;
-    border-inline-end: 0;
-    color: #e9f7ef;
-}
-[data-platform-theme="pesantren-default"] .platform-brand { border-color: rgb(255 255 255 / 12%); }
-[data-platform-theme="pesantren-default"] .platform-workspace-switcher { border-color: rgb(255 255 255 / 12%); background: rgb(255 255 255 / 9%); color: #f2fff6; }
-[data-platform-theme="pesantren-default"] .platform-workspace-switcher small,
-[data-platform-theme="pesantren-default"] .platform-nav-group-toggle,
-[data-platform-theme="pesantren-default"] .platform-operator-copy small { color: #a7c4b5; }
-[data-platform-theme="pesantren-default"] .platform-workspace-state { background: #bcebd0; color: #07543d; }
-[data-platform-theme="pesantren-default"] .platform-nav a { color: #d0e5d9; }
-[data-platform-theme="pesantren-default"] .platform-nav a:hover { background: rgb(255 255 255 / 9%); color: #fff; }
-[data-platform-theme="pesantren-default"] .platform-nav a.is-active { background: #c9f0d8; color: #07543d; box-shadow: none; }
-[data-platform-theme="pesantren-default"] .platform-nav-icon { color: #9fc2af; }
-[data-platform-theme="pesantren-default"] .platform-nav a.is-active .platform-nav-icon { color: #07543d; }
-[data-platform-theme="pesantren-default"] .platform-sidebar-footer { border-color: rgb(255 255 255 / 12%); }
-[data-platform-theme="pesantren-default"] .platform-operator { color: #f2fff6; }
-[data-platform-theme="pesantren-default"] .platform-operator:hover { background: rgb(255 255 255 / 9%); }
-[data-platform-theme="pesantren-default"] .platform-operator-copy strong { color: #f2fff6; }
-
 /* Direct equivalents of the template's page shell classes. */
 [data-platform-theme="pesantren-default"] .lqd-page { min-height: 100vh; display: flex; flex-direction: column; }
 [data-platform-theme="pesantren-default"] .lqd-page-wrapper { display: flex; flex: 1 1 auto; min-width: 0; }
