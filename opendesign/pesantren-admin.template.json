@@ -1,4 +1,10 @@
 {
+  "kind": "html",
+  "renderer": "html",
+  "exports": ["html", "pdf"],
+  "status": "complete",
+  "primary": true,
+  "title": "Pesantren Online Admin Dashboard Prototype",
   "name": "Pesantren Online Admin",
   "version": "0.1.0",
   "direction": "human-approachable",
