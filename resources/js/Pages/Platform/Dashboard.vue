@@ -85,6 +85,20 @@ function selectSection(section) {
         :handoff-count="chat.handoff_count ?? 0"
     >
         <div class="platform-content platform-dashboard-content lqd-dashboard-page">
+                <section class="lqd-clean-dashboard-head" aria-labelledby="clean-dashboard-title">
+                    <div>
+                        <span class="lqd-clean-kicker">Workspace pusat</span>
+                        <h1 id="clean-dashboard-title">Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}</h1>
+                        <p>Pantau operasional pesantren dari satu ruang kerja.</p>
+                    </div>
+                    <div class="lqd-clean-head-actions">
+                        <span class="lqd-clean-sync"><i></i> Diperbarui {{ checkedAt }}</span>
+                        <Link href="/platform/tenants/create" class="lqd-clean-primary" prefetch="hover"><PlatformIcon name="plus" /> Tambah mitra</Link>
+                    </div>
+                </section>
+                <nav class="lqd-clean-nav" aria-label="Navigasi ruang kerja">
+                    <a class="is-active" href="#clean-overview">Overview</a><a href="#mitra">Mitra</a><a href="#layanan">Layanan</a><a href="#aksi">Tugas cepat</a>
+                </nav>
                 <header class="platform-dashboard-titlebar lqd-dashboard-titlebar">
                     <div class="platform-dashboard-titlecopy">
                         <p>Ruang kerja pusat</p>
@@ -109,6 +123,13 @@ function selectSection(section) {
                     <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
                         <Link href="/platform/log-gangguan" prefetch="hover">Buka log gangguan <PlatformIcon name="arrow" /></Link>
                 </section>
+
+                <div id="clean-overview" class="lqd-clean-metrics">
+                    <Link href="/platform/tenants" class="lqd-clean-metric lqd-clean-metric--primary" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="users" /></span><small>Mitra aktif</small><strong>{{ tenants.enabled ?? '—' }}</strong><em>{{ tenants.total ?? '—' }} total terdaftar</em></Link>
+                    <Link href="/platform/platform-institution-leads" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="clipboard" /></span><small>Pendaftaran baru</small><strong>{{ registration.new ?? '—' }}</strong><em>{{ registration.processing ?? 0 }} sedang diproses</em></Link>
+                    <Link href="/platform/platform-visit-schedules" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="calendar" /></span><small>Pendampingan</small><strong>{{ mentoring.scheduled ?? '—' }}</strong><em>{{ mentoring.waiting_contact ?? 0 }} menunggu dihubungi</em></Link>
+                    <Link href="/platform/central-chat-conversations" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="chat" /></span><small>Antrean petugas</small><strong>{{ chat.handoff_count ?? 0 }}</strong><em>percakapan menunggu respons</em></Link>
+                </div>
 
                 <div id="ringkasan" class="platform-dashboard-overview lqd-dashboard-bento">
                     <section class="lqd-dashboard-hero" aria-labelledby="workspace-health-title">
