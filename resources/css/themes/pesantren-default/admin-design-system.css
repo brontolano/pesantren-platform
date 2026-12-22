@@ -1,0 +1,15 @@
+/* Pesantren Online Admin Design System v1 — Calm Operations */
+:root {
+    --po-admin-primary: #4f39f6;
+    --po-admin-primary-soft: #eef2ff;
+    --po-admin-ink: #161c2d;
+    --po-admin-muted: #8492a6;
+    --po-admin-canvas: #f8f9fc;
+    --po-admin-sidebar: #1e293b;
+    --po-admin-success: #059669;
+    --po-admin-warning: #d97706;
+    --po-admin-danger: #dc2626;
+    --po-admin-line: #e9ecef;
+    --po-admin-radius: 6px;
+    --po-admin-shadow: 0 2px 4px rgb(15 23 42 / 5%);
+}
