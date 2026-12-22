@@ -336,6 +336,23 @@
 /* Shared Techwind component layer for every Platform page */
 [data-platform-theme="pesantren-default"] .platform-content { color: var(--techwind-ink); }
 [data-platform-theme="pesantren-default"] .platform-panel, [data-platform-theme="pesantren-default"] .platform-card, [data-platform-theme="pesantren-default"] .platform-editor-card, [data-platform-theme="pesantren-default"] .platform-section { border: 1px solid var(--techwind-line); border-radius: 6px; background: #fff; box-shadow: 0 2px 4px rgb(15 23 42 / 5%); }
+
+/* Techwind sidebar-dark layout (replaces legacy green navigation chrome) */
+[data-platform-theme="pesantren-default"] .platform-sidebar { background: #1e293b; border-inline-end-color: #263449; color: #cbd5e1; }
+[data-platform-theme="pesantren-default"] .platform-brand { border-bottom-color: rgb(255 255 255 / 10%); }
+[data-platform-theme="pesantren-default"] .platform-brand img { filter: brightness(0) invert(1); }
+[data-platform-theme="pesantren-default"] .platform-workspace-switcher { border-color: rgb(255 255 255 / 10%); background: rgb(15 23 42 / 35%); color: #e2e8f0; }
+[data-platform-theme="pesantren-default"] .platform-workspace-switcher small, [data-platform-theme="pesantren-default"] .platform-operator-copy small { color: #94a3b8; }
+[data-platform-theme="pesantren-default"] .platform-workspace-state { background: rgb(79 57 246 / 20%); color: #c4b5fd; }
+[data-platform-theme="pesantren-default"] .platform-nav-group-toggle { color: #64748b; }
+[data-platform-theme="pesantren-default"] .platform-nav a { color: #cbd5e1; }
+[data-platform-theme="pesantren-default"] .platform-nav a:hover { background: rgb(79 57 246 / 12%); color: #c4b5fd; }
+[data-platform-theme="pesantren-default"] .platform-nav a.is-active { background: #4f39f6; color: #fff; box-shadow: none; }
+[data-platform-theme="pesantren-default"] .platform-nav-icon, [data-platform-theme="pesantren-default"] .platform-nav a.is-active .platform-nav-icon { color: currentColor; }
+[data-platform-theme="pesantren-default"] .platform-sidebar-footer { border-top-color: rgb(255 255 255 / 10%); }
+[data-platform-theme="pesantren-default"] .platform-operator { color: #e2e8f0; }
+[data-platform-theme="pesantren-default"] .platform-operator:hover { background: rgb(79 57 246 / 12%); }
+[data-platform-theme="pesantren-default"] .platform-operator-copy strong { color: #f8fafc; }
 [data-platform-theme="pesantren-default"] .platform-panel-header { border-bottom-color: var(--techwind-line); }
 [data-platform-theme="pesantren-default"] .platform-panel-header h1, [data-platform-theme="pesantren-default"] .platform-panel-header h2, [data-platform-theme="pesantren-default"] .platform-panel-header h3 { color: var(--techwind-ink); letter-spacing: -.02em; }
 [data-platform-theme="pesantren-default"] .platform-table-wrap { border-color: var(--techwind-line); }
