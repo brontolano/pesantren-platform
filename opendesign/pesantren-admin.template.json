@@ -1,0 +1,40 @@
+{
+  "name": "Pesantren Online Admin",
+  "version": "0.1.0",
+  "direction": "human-approachable",
+  "purpose": "Calm operations workspace for pesantren platform operators",
+  "tokens": {
+    "font.display": "Söhne, Avenir Next, -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+    "font.body": "-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif",
+    "color.canvas": "#F7F8FA",
+    "color.surface": "#FFFFFF",
+    "color.ink": "#14213D",
+    "color.muted": "#667085",
+    "color.border": "#E4E7EC",
+    "color.brand": "#087F73",
+    "color.action": "#4F39F6",
+    "color.success": "#16A56B",
+    "color.warning": "#D97706",
+    "color.danger": "#DC4B4B",
+    "radius.card": "14px",
+    "radius.control": "10px",
+    "space.page": "24px",
+    "layout.sidebar": "248px",
+    "layout.header": "72px"
+  },
+  "primitives": ["PageShell", "MetricCard", "StatusBadge", "DataTable", "FilterToolbar", "EmptyState", "AlertStrip", "ActivityTimeline", "StepUpDialog"],
+  "pages": [
+    {"id":"overview","path":"/platform","family":"overview"},
+    {"id":"tenant-list","path":"/platform/tenants","family":"tenant-registry"},
+    {"id":"tenant-detail","path":"/platform/tenants/{tenant}","family":"tenant-registry"},
+    {"id":"tenant-onboarding","path":"/platform/instalasi-tenant","family":"onboarding"},
+    {"id":"module-catalog","path":"/platform/katalog-modul","family":"modules"},
+    {"id":"module-activation","path":"/platform/aktivasi-modul-tenant","family":"modules"},
+    {"id":"access-users","path":"/platform/users","family":"access"},
+    {"id":"access-roles","path":"/platform/roles","family":"access"},
+    {"id":"security-sessions","path":"/platform/security/sessions","family":"security"},
+    {"id":"support-queue","path":"/platform/customer-service","family":"support"},
+    {"id":"ticket-system","path":"/platform/ticket-sistem","family":"support"},
+    {"id":"mentoring","path":"/platform/pendampingan","family":"support"}
+  ]
+}
