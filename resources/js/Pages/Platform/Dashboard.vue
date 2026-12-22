@@ -84,8 +84,8 @@ function selectSection(section) {
         :legacy-panel-url="legacyPanelUrl"
         :handoff-count="chat.handoff_count ?? 0"
     >
-        <div class="platform-content platform-dashboard-content">
-                <header class="platform-dashboard-titlebar">
+        <div class="platform-content platform-dashboard-content lqd-dashboard-page">
+                <header class="platform-dashboard-titlebar lqd-dashboard-titlebar">
                     <div class="platform-dashboard-titlecopy">
                         <p>Ruang kerja pusat</p>
                         <h1>Assalamu’alaikum, {{ operator.name?.split(' ')[0] || 'Pengelola' }}.</h1>
@@ -110,7 +110,19 @@ function selectSection(section) {
                         <Link href="/platform/log-gangguan" prefetch="hover">Buka log gangguan <PlatformIcon name="arrow" /></Link>
                 </section>
 
-                <div id="ringkasan" class="platform-dashboard-overview">
+                <div id="ringkasan" class="platform-dashboard-overview lqd-dashboard-bento">
+                    <section class="lqd-dashboard-hero" aria-labelledby="workspace-health-title">
+                        <div class="lqd-dashboard-hero-copy">
+                            <p class="platform-eyebrow">Pusat operasi pesantren</p>
+                            <h2 id="workspace-health-title">Ruang kerja tetap terkendali.</h2>
+                            <p>Semua sinyal mitra, pendaftaran, dan layanan dirangkum di satu tempat agar tim dapat bergerak lebih cepat.</p>
+                        </div>
+                        <div class="lqd-dashboard-hero-status">
+                            <span class="lqd-dashboard-status-ring"><strong>{{ totalAttention }}</strong><small>perhatian</small></span>
+                            <span><b>{{ totalAttention ? 'Perlu ditinjau' : 'Semua aman' }}</b><small>Diperbarui {{ checkedAt }}</small></span>
+                        </div>
+                        <Link class="lqd-dashboard-hero-action" href="/platform/log-gangguan" prefetch="hover">Buka pusat gangguan <PlatformIcon name="arrow" /></Link>
+                    </section>
                     <section class="platform-stats-grid" aria-label="Ringkasan utama">
                         <Link href="/platform/tenants" class="platform-stat-card platform-stat-card--green" prefetch="hover">
                             <span class="platform-stat-icon"><PlatformIcon name="users" /></span><span class="platform-stat-label">Mitra aktif</span>
