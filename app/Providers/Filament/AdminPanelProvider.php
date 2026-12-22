@@ -36,6 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->emailChangeVerification()
             ->spa()
             ->defaultThemeMode(ThemeMode::Light)
+            ->viteTheme('resources/css/themes/pesantren-default/admin.css')
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('15.75rem')
             // Dashboard pusat /platform memakai shell Tema 1 berbasis

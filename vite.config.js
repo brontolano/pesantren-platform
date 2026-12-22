@@ -40,6 +40,7 @@ export default defineConfig({
                 "resources/css/platform-customer-service.css",
                 "resources/css/platform-response-statistics.css",
                 "resources/css/themes/pesantren-default/tenant.css",
+                "resources/css/themes/pesantren-default/admin.css",
                 "resources/css/filament/pesantren/auth-login.css",
                 // Tema EKSTERNAL (multi-build): tiap tema = build CSS terpisah,
                 // dipilih per-tenant saat runtime (PanelTheme::cssEntry()).

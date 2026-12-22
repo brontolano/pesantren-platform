@@ -1,0 +1,53 @@
+@import "../../filament/pesantren/theme.css";
+@import "./tokens.css";
+
+/* Central Filament auth/resources use the same default visual language as the
+ * tenant workspace. The authenticated Inertia shell keeps its own entrypoint. */
+body.fi-panel-admin {
+    background: var(--po-default-canvas);
+    color: var(--po-default-text);
+    font-family: var(--po-default-font);
+}
+
+body.fi-panel-admin .fi-sidebar {
+    width: 16.125rem;
+    background: var(--po-default-paper);
+    border-inline-end: 1px solid var(--po-default-line);
+    box-shadow: none;
+}
+body.fi-panel-admin .fi-sidebar-header,
+body.fi-panel-admin .fi-topbar {
+    background: var(--po-default-paper);
+    border-color: var(--po-default-line);
+    box-shadow: none;
+}
+body.fi-panel-admin .fi-sidebar-header { min-height: 4.875rem; }
+body.fi-panel-admin .fi-sidebar-nav { padding: .8rem .7rem 1.25rem; }
+body.fi-panel-admin .fi-sidebar-item-btn { border-radius: .55rem; }
+body.fi-panel-admin .fi-sidebar-item-btn:hover { background: var(--po-default-soft); }
+body.fi-panel-admin .fi-sidebar-item.fi-active > .fi-sidebar-item-btn { background: var(--po-default-mint); }
+body.fi-panel-admin .fi-sidebar-item.fi-active :is(.fi-sidebar-item-label, .fi-icon) { color: var(--po-default-leaf-deep); }
+body.fi-panel-admin :is(.fi-main-ctn, .fi-main, .fi-body) { background: var(--po-default-canvas); }
+body.fi-panel-admin .fi-header {
+    max-width: 1600px;
+    margin-inline: auto;
+    padding-block: 1.75rem 1.35rem;
+    border-bottom: 1px solid var(--po-default-line);
+}
+body.fi-panel-admin .fi-header-heading { color: var(--po-default-ink); letter-spacing: -.045em; }
+body.fi-panel-admin :is(.fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat, [class*="fi-card"]) {
+    border: 1px solid var(--po-default-line);
+    border-radius: var(--po-default-radius);
+    background: var(--po-default-paper);
+    box-shadow: var(--po-default-shadow);
+}
+body.fi-panel-admin .fi-btn { border-radius: .6rem; box-shadow: none; font-weight: 700; }
+body.fi-panel-admin .fi-btn.fi-color-primary { background: var(--po-default-leaf); color: #fff; }
+body.fi-panel-admin .fi-input-wrp { border-color: var(--po-default-line); border-radius: .6rem; box-shadow: none; }
+body.fi-panel-admin .fi-input-wrp:focus-within { border-color: var(--po-default-leaf); box-shadow: 0 0 0 3px rgb(11 110 79 / 12%); }
+body.fi-panel-admin :is(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid var(--po-default-leaf); outline-offset: 2px; }
+
+@media (max-width: 767px) {
+    body.fi-panel-admin .fi-header { padding-block: 1.1rem .95rem; }
+    body.fi-panel-admin .fi-main { padding-inline: .9rem; }
+}
