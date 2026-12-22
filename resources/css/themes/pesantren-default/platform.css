@@ -238,6 +238,35 @@
 @media (max-width: 980px) { [data-platform-theme="pesantren-default"] .lqd-dashboard-page { padding: 18px 20px 32px; } [data-platform-theme="pesantren-default"] .lqd-dashboard-bento { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { [data-platform-theme="pesantren-default"] .lqd-dashboard-page { padding: 14px 16px 26px; } [data-platform-theme="pesantren-default"] .lqd-dashboard-bento .platform-stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; } [data-platform-theme="pesantren-default"] .lqd-dashboard-hero { min-height: 285px; padding: 21px; } [data-platform-theme="pesantren-default"] .lqd-dashboard-hero-action { right: 21px; bottom: 20px; } }
 @media (prefers-reduced-motion: reduce) { [data-platform-theme="pesantren-default"] .lqd-dashboard-bento .platform-stat-card, [data-platform-theme="pesantren-default"] .lqd-dashboard-hero-action { transition: none; } }
+
+/* Clean SaaS variant: light workspace chrome and compact information density */
+[data-platform-theme="pesantren-default"] .platform-sidebar { background: #fff; border-right: 1px solid #e5e7eb; box-shadow: none; color: #334155; }
+[data-platform-theme="pesantren-default"] .platform-sidebar .platform-logo { border-bottom-color: #eef2f2; }
+[data-platform-theme="pesantren-default"] .platform-sidebar .platform-nav-group-label { color: #94a3b8; }
+[data-platform-theme="pesantren-default"] .platform-sidebar .platform-nav-item { color: #475569; }
+[data-platform-theme="pesantren-default"] .platform-sidebar .platform-nav-item:hover { background: #f0fdfa; color: #0f766e; }
+[data-platform-theme="pesantren-default"] .platform-sidebar .platform-nav-item.is-active { background: #ccfbf1; color: #0f766e; box-shadow: inset 3px 0 #0d9488; }
+[data-platform-theme="pesantren-default"] .platform-sidebar-footer { border-top-color: #eef2f2; }
+[data-platform-theme="pesantren-default"] .platform-sidebar-footer, [data-platform-theme="pesantren-default"] .platform-sidebar-footer strong { color: #475569; }
+[data-platform-theme="pesantren-default"] .platform-workspace-switcher { background: #f8fafc; border-color: #e2e8f0; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-page { background: #f8fafc; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-titlebar { border: 1px solid #e2e8f0; background: #fff; box-shadow: none; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-titlebar .platform-dashboard-titlecopy h1 { color: #0f172a; font-size: clamp(25px, 3vw, 34px); }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-titlebar .platform-dashboard-titlecopy p { color: #0f766e; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-titlebar .platform-dashboard-titlecopy > span { color: #64748b; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-titlemeta { color: #64748b; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-titlemeta::before { border-color: #ccfbf1; background: #f0fdfa; color: #0f766e; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-hero { min-height: 188px; border: 1px solid #dbeafe; background: #fff; color: #0f172a; box-shadow: none; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-hero::after { border-color: #ccfbf1; box-shadow: 0 0 0 22px rgb(13 148 136 / 4%), 0 0 0 44px rgb(13 148 136 / 3%); }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-hero .platform-eyebrow { color: #0f766e; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-hero h2 { color: #0f172a; font-size: clamp(24px, 2.8vw, 32px); }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-hero-copy p:last-child { color: #64748b; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-status-ring { border-color: #99f6e4; background: #f0fdfa; color: #0f766e; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-status-ring small, [data-platform-theme="pesantren-default"] .lqd-dashboard-hero-status small { color: #64748b; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-hero-action { border-color: #99f6e4; background: #f0fdfa; color: #0f766e; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-hero-action:hover { background: #ccfbf1; }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-bento .platform-stat-card { border-color: #e2e8f0; box-shadow: 0 2px 8px rgb(15 23 42 / 4%); }
+[data-platform-theme="pesantren-default"] .lqd-dashboard-bento .platform-stat-card:hover { box-shadow: 0 10px 22px rgb(15 23 42 / 9%); }
 [data-platform-theme="pesantren-default"] .platform-stat-card,
 [data-platform-theme="pesantren-default"] .platform-stat-card--green,
 [data-platform-theme="pesantren-default"] .platform-stat-card--cream,
