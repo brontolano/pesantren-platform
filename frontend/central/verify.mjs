@@ -3,7 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 
 // Laravel injects only these trusted Blade fragments into the public export.
 const home = readFileSync("out/index.html", "utf8");
-const platform = readFileSync("out/platform.html", "utf8");
+const platform = readFileSync("out/platform/index.html", "utf8");
+for (const route of ["tentang", "kontak", "keamanan-privasi", "jelajahi-platform"]) {
+  assert.ok(existsSync("out/" + route + "/index.html"), "Missing central route " + route);
+}
 for (const marker of ['<div id="central-news"></div>', '<div id="central-assistant"></div>', 'Kerja rapi.', '/daftar', '/platform/login']) {
   assert.ok(home.includes(marker), "Missing public export marker " + marker);
 }

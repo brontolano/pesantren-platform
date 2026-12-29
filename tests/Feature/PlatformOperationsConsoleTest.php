@@ -166,7 +166,7 @@ class PlatformOperationsConsoleTest extends TestCase
         $this->assertTrue($api->headers->hasCacheControlDirective('no-store'));
         $this->assertContains($tenant->id, array_column($api->json('data.snapshot.tenants_table'), 'id'));
 
-        if (is_file(base_path('frontend/central/out/platform.html'))) {
+        if (is_file(base_path('frontend/central/out/platform/index.html'))) {
             $response->assertSee('/_next/static/', false)->assertDontSee('Pesantren Bantuan');
 
             return;

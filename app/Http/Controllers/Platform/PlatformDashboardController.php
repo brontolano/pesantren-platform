@@ -22,7 +22,7 @@ final class PlatformDashboardController extends Controller
         abort_unless($user?->isPlatformSuperAdmin(), 403);
 
         // The HTML export stays outside public/ and is only returned after the session checks.
-        $page = base_path('frontend/central/out/platform.html');
+        $page = base_path('frontend/central/out/platform/index.html');
         if (is_file($page)) {
             // Returning from an existing Inertia module requires a full page navigation.
             if ($request->header('X-Inertia')) {

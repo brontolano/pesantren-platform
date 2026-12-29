@@ -79,7 +79,11 @@ COPY . .
 COPY --from=frontend /app/public/build public/build
 COPY --from=central /app/frontend/central/out/_next/static public/_next/static
 COPY --from=central /app/frontend/central/out/index.html frontend/central/out/index.html
-COPY --from=central /app/frontend/central/out/platform.html frontend/central/out/platform.html
+COPY --from=central /app/frontend/central/out/platform/index.html frontend/central/out/platform/index.html
+COPY --from=central /app/frontend/central/out/tentang/index.html frontend/central/out/tentang/index.html
+COPY --from=central /app/frontend/central/out/kontak/index.html frontend/central/out/kontak/index.html
+COPY --from=central /app/frontend/central/out/keamanan-privasi/index.html frontend/central/out/keamanan-privasi/index.html
+COPY --from=central /app/frontend/central/out/jelajahi-platform/index.html frontend/central/out/jelajahi-platform/index.html
 
 # Override FrankenPHP default Caddyfile dengan konfigurasi on-demand TLS kita
 COPY Caddyfile /etc/caddy/Caddyfile

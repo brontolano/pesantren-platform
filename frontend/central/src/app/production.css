@@ -51,6 +51,23 @@ button {
     }
 }
 
+.central-info-page { min-height: 100vh; background: #f7fbf8; color: #17252e; }
+.central-info-hero { padding: 170px 24px 80px; background: linear-gradient(135deg, #e5f4ec, #f8fbf8 60%); }
+.central-info-hero > div { max-width: 880px; margin: auto; }
+.central-info-hero h1 { max-width: 760px; margin: 24px 0 18px; font-size: clamp(42px, 6vw, 76px); line-height: 1.02; letter-spacing: -.055em; }
+.central-info-hero p { max-width: 620px; margin-bottom: 28px; color: #586973; font-size: 17px; line-height: 1.7; }
+.central-info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-top: 64px; padding-bottom: 92px; }
+.central-info-grid article { position: relative; min-height: 220px; padding: 26px; }
+.central-info-grid article small { color: #08724f; font-weight: 800; letter-spacing: .12em; }
+.central-info-grid h2 { margin: 22px 0 10px; font-size: 20px; }
+.central-info-grid p { color: #586973; line-height: 1.65; }
+.central-info-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: #e9f7ef; color: #08724f; }
+.central-info-check { position: absolute; right: 24px; bottom: 24px; color: #08724f; }
+@media (max-width: 760px) {
+    .central-info-hero { padding: 130px 20px 58px; }
+    .central-info-grid { grid-template-columns: 1fr; padding: 34px 20px 64px; }
+}
+
 /* Production dashboard controls, service states, and narrow layouts. */
 .dashboard-shell {
     font-size: 14px;

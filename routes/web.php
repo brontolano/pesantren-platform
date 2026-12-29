@@ -561,8 +561,24 @@ Route::middleware('auth.session')->group(function (): void {
 Route::get('/jelajahi-platform', function () {
     abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
 
+    $page = base_path('frontend/central/out/jelajahi-platform/index.html');
+    if (is_file($page)) {
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
     return view('platform-explore');
 })->name('public.platform.explore');
+
+if (! function_exists('centralNextPage')) {
+    function centralNextPage(string $slug, Closure $fallback): mixed
+    {
+        $page = base_path('frontend/central/out/'.$slug.'/index.html');
+
+        return is_file($page)
+            ? response(file_get_contents($page))->header('Cache-Control', 'private, no-store')
+            : $fallback();
+    }
+}
 Route::get('/chat', function () {
     abort_unless(CentralChatPublicAccess::allows(request()), 404);
 
@@ -600,9 +616,9 @@ foreach (PublicModulePaths::SLUGS as $modulePath) {
         return redirect()->to($canonicalPath, 301);
     })->name('public.module.catalog.'.$modulePath);
 }
-Route::get('/tentang', fn () => app(PublicPlatformController::class)->page('tentang'))->name('public.about');
-Route::get('/kontak', fn () => app(PublicPlatformController::class)->page('kontak'))->name('public.contact');
-Route::get('/keamanan-privasi', fn () => app(PublicPlatformController::class)->page('keamanan'))->name('public.security');
+Route::get('/tentang', fn () => centralNextPage('tentang', fn () => app(PublicPlatformController::class)->page('tentang')))->name('public.about');
+Route::get('/kontak', fn () => centralNextPage('kontak', fn () => app(PublicPlatformController::class)->page('kontak')))->name('public.contact');
+Route::get('/keamanan-privasi', fn () => centralNextPage('keamanan-privasi', fn () => app(PublicPlatformController::class)->page('keamanan')))->name('public.security');
 Route::get('/privasi', fn () => redirect()->route('legal.privacy', [], 301))->name('public.privacy');
 Route::get('/ketentuan', fn () => redirect()->route('legal.terms', [], 301))->name('public.terms');
 Route::get('/daftar', [PublicPlatformController::class, 'register'])->name('public.register');
