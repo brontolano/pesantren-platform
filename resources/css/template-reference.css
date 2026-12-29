@@ -290,9 +290,10 @@ section#beranda.home-hero-image .home-hero-copy {
 section#beranda.home-hero-image .home-hero-copy h1 {
     max-width: 640px !important;
     margin: 24px 0 22px !important;
-    font-size: clamp(56px, 6.2vw, 88px) !important;
-    line-height: .94 !important;
-    letter-spacing: -.065em !important;
+    font-size: clamp(38px, 5.1vw, 74px) !important;
+    line-height: 1.06 !important;
+    letter-spacing: -.04em !important;
+    word-spacing: .04em;
 }
 
 section#beranda.home-hero-image .home-hero-copy > p:not(.sh-badge) {
@@ -346,15 +347,16 @@ section#manfaat .benefits-heading .sh-badge-muted {
 
 @media (max-width: 800px) {
     section#beranda.home-hero-image {
-        height: 720px !important;
-        min-height: 720px !important;
-        max-height: 720px !important;
+        height: auto !important;
+        min-height: 660px !important;
+        max-height: none !important;
         background-size: cover !important;
+        background-image: linear-gradient(90deg, rgb(4 66 62 / 88%), rgb(4 66 62 / 60%)), url('/images/hero-workspace-social.jpg') !important;
     }
 
     section#beranda.home-hero-image .home-hero-copy {
         width: calc(100% - 36px) !important;
-        padding-top: 136px !important;
+        padding: 136px 0 40px !important;
     }
 }
 
@@ -1695,8 +1697,8 @@ body {
     --border: #e9edef;
     --ring: #34b7f1;
     --green: #075e54;
-    --font-heading: var(--font-jakarta), Arial, sans-serif;
-    --font-body: var(--font-roboto), Arial, sans-serif
+    --font-heading: var(--font-jakarta, 'Plus Jakarta Sans'), Arial, sans-serif;
+    --font-body: var(--font-roboto, 'Plus Jakarta Sans'), Arial, sans-serif;
 }
 
 * {
@@ -1977,6 +1979,8 @@ summary:focus-visible {
 }
 
 .context-card {
+    text-decoration: none;
+    color: inherit;
     padding: 22px;
     display: flex;
     align-items: center;

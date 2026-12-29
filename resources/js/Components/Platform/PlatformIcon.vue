@@ -4,6 +4,8 @@ const props = defineProps({
 });
 
 const iconPaths = {
+    grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    expand: 'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
     home: 'M3 10.8 12 3l9 7.8V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-10.2Z',
     users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-7.7a4 4 0 0 1 0 7.4M22 21v-2a4 4 0 0 0-3-3.87',
     clipboard: 'M9 5h6M9 3h6a1 1 0 0 1 1 1v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a1 1 0 0 1 1-1Zm-1 9h8m-8 4h5',

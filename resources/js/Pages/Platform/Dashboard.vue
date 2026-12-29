@@ -37,7 +37,49 @@ const displayedTenants = computed(() => {
 });
 
 const attentionCount = computed(() => checks.value.filter((item) => item.status !== 'ok').length);
-const totalAttention = computed(() => criticalAlerts.value.length + activeIncidents.value.length);
+const support = computed(() => snapshot.value.support || {});
+const focusItems = computed(() => [
+    {
+        label: 'Pendaftaran baru', action: 'Buka antrean', href: '/platform/platform-institution-leads',
+        count: available('registration') ? registration.value.new : null,
+    },
+    {
+        label: 'Tiket yang perlu ditindaklanjuti', action: 'Lihat tiket', href: '/platform/support-desk',
+        count: support.value.available ? support.value.open : null,
+    },
+    {
+        label: 'Pendampingan menunggu kontak', action: 'Atur jadwal', href: '/platform/platform-visit-schedules',
+        count: available('mentoring') ? mentoring.value.waiting_contact : null,
+    },
+    {
+        label: 'Gangguan aktif', action: 'Buka log gangguan', href: '/platform/log-gangguan',
+        count: available('incidents') ? activeIncidents.value.length : null,
+    },
+]);
+
+const applications = [
+    { title: 'Mitra', detail: 'Data dan status lembaga', icon: 'users', href: '/platform/tenants' },
+    { title: 'Customer Service', detail: 'Percakapan dengan mitra', icon: 'chat', href: '/platform/central-chat-conversations' },
+    { title: 'Blog Pusat', detail: 'Kelola artikel website', icon: 'book', href: '/platform/central-articles' },
+    { title: 'Broadcast', detail: 'Kirim pengumuman', icon: 'bell', href: '/platform/platform-broadcasts' },
+];
+
+const recentEvents = computed(() => [
+    ...activeIncidents.value.map(item => ({
+        key: 'incident-' + item.id, label: item.service_scope + ' terganggu', time: item.started_at,
+    })),
+    ...(snapshot.value.recovered_incidents || []).map(item => ({
+        key: 'resolved-' + item.id, label: 'Layanan kembali normal', time: item.resolved_at,
+    })),
+    ...criticalAlerts.value.map(item => ({
+        key: 'alert-' + item.id, label: item.title, time: item.created_at,
+    })),
+].filter(event => event.time).sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, 3));
+
+function available(source) {
+    return snapshot.value.data_status?.[source]?.status === 'ok';
+}
+
 const checkedAt = computed(() => formatDate(snapshot.value.checked_at));
 
 function formatDate(value) {
@@ -83,33 +125,90 @@ function selectSection(section) {
         :navigation="navigation"
         :legacy-panel-url="legacyPanelUrl"
         :handoff-count="chat.handoff_count ?? 0"
+        breadcrumb-group="Panel SaaS"
+        breadcrumb-page="Tim Pusat"
     >
-        <div class="platform-content platform-dashboard-content lqd-dashboard-page techwind-dashboard">
-                <section class="lqd-clean-dashboard-head" aria-labelledby="clean-dashboard-title">
+        <div class="platform-content platform-dashboard-content dashboard-content">
+                <header class="dashboard-heading" id="clean-overview">
                     <div>
-                        <span class="lqd-clean-kicker">Workspace pusat</span>
-                        <h1 id="clean-dashboard-title">Selamat datang, {{ operator.name?.split(' ')[0] || 'Pengelola' }}</h1>
-                        <p>Pantau operasional pesantren dari satu ruang kerja.</p>
+                        <p class="dashboard-eyebrow">Overview tim pusat</p>
+                        <h1>Semua aplikasi dalam satu kendali.</h1>
+                        <p>Pantau layanan platform, aktivitas lembaga, dan pekerjaan tim pusat.</p>
                     </div>
-                    <div class="lqd-clean-head-actions">
-                        <span class="lqd-clean-sync"><i></i> Diperbarui {{ checkedAt }}</span>
-                        <Link href="/platform/tenants/create" class="lqd-clean-primary" prefetch="hover"><PlatformIcon name="plus" /> Tambah mitra</Link>
-                    </div>
-                </section>
-                <nav class="lqd-clean-nav" aria-label="Navigasi ruang kerja">
-                    <a class="is-active" href="#clean-overview">Overview</a><a href="#mitra">Mitra</a><a href="#layanan">Layanan</a><a href="#aksi">Tugas cepat</a>
-                </nav>
-                <section v-if="totalAttention" class="platform-alert-banner" aria-live="polite">
-                    <span class="platform-alert-mark">!</span>
-                    <div><strong>{{ totalAttention }} perhatian perlu ditinjau</strong><span> Ada gangguan atau peringatan aktif di ruang kerja pusat.</span></div>
-                        <Link href="/platform/log-gangguan" prefetch="hover">Buka log gangguan <PlatformIcon name="arrow" /></Link>
+                    <Link href="/platform/tenants/create" class="dashboard-primary">
+                        <PlatformIcon name="plus" /> Tambah mitra
+                    </Link>
+                </header>
+
+                <section class="wire-stats" aria-label="Ringkasan operasional">
+                    <Link href="/platform/tenants">
+                        <small>Lembaga aktif</small>
+                        <strong>{{ tenants.enabled ?? '—' }}</strong>
+                        <em>{{ tenants.total ?? '—' }} mitra terdaftar</em>
+                    </Link>
+                    <Link href="/platform/server">
+                        <small>Pengguna aktif</small>
+                        <strong>{{ snapshot.server_health?.online_accounts_5min?.value ?? '—' }}</strong>
+                        <em>Dalam 5 menit terakhir</em>
+                    </Link>
+                    <Link href="/platform/platform-visit-schedules">
+                        <small>Pendampingan</small>
+                        <strong>{{ available('mentoring') ? mentoring.scheduled : '—' }}</strong>
+                        <em>Kunjungan terjadwal</em>
+                    </Link>
+                    <Link href="/platform/central-chat-conversations">
+                        <small>Antrean petugas</small>
+                        <strong>{{ chat.handoff_count ?? '—' }}</strong>
+                        <em>Percakapan menunggu respons</em>
+                    </Link>
                 </section>
 
-                <div id="clean-overview" class="lqd-clean-metrics">
-                    <Link href="/platform/tenants" class="lqd-clean-metric lqd-clean-metric--primary" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="users" /></span><small>Mitra aktif</small><strong>{{ tenants.enabled ?? '—' }}</strong><em>{{ tenants.total ?? '—' }} total terdaftar</em></Link>
-                    <Link href="/platform/platform-institution-leads" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="clipboard" /></span><small>Pendaftaran baru</small><strong>{{ registration.new ?? '—' }}</strong><em>{{ registration.processing ?? 0 }} sedang diproses</em></Link>
-                    <Link href="/platform/platform-visit-schedules" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="calendar" /></span><small>Pendampingan</small><strong>{{ mentoring.scheduled ?? '—' }}</strong><em>{{ mentoring.waiting_contact ?? 0 }} menunggu dihubungi</em></Link>
-                    <Link href="/platform/central-chat-conversations" class="lqd-clean-metric" prefetch="hover"><span class="lqd-clean-metric-icon"><PlatformIcon name="chat" /></span><small>Antrean petugas</small><strong>{{ chat.handoff_count ?? 0 }}</strong><em>percakapan menunggu respons</em></Link>
+                <section class="dashboard-panel focus-panel" aria-labelledby="focus-title">
+                    <div class="panel-heading">
+                        <div>
+                            <p class="dashboard-eyebrow">Fokus hari ini</p>
+                            <h2 id="focus-title">Perhatian yang membutuhkan tindakan</h2>
+                            <p>Mulai dari pekerjaan dengan dampak paling dekat ke mitra.</p>
+                        </div>
+                        <small>Diperbarui {{ checkedAt }}</small>
+                    </div>
+                    <div class="focus-grid">
+                        <Link v-for="item in focusItems" :key="item.href" :href="item.href">
+                            <strong v-if="item.count != null">{{ item.count }}</strong>
+                            <small v-else>Data belum tersedia</small>
+                            <span>{{ item.label }}</span>
+                            <b>{{ item.action }} <PlatformIcon name="arrow" /></b>
+                        </Link>
+                    </div>
+                    <Link v-if="support.available && support.urgent" class="urgent-link" href="/platform/support-desk">
+                        {{ support.urgent }} tiket prioritas tinggi perlu segera ditinjau
+                    </Link>
+                </section>
+
+                <div class="wire-main-grid">
+                    <section id="aksi" class="dashboard-panel">
+                        <div class="panel-heading">
+                            <h2>Aplikasi terintegrasi</h2>
+                            <Link href="/platform/katalog-modul">Katalog modul <PlatformIcon name="arrow" /></Link>
+                        </div>
+                        <div class="wire-app-list">
+                            <Link v-for="app in applications" :key="app.href" :href="app.href">
+                                <span><PlatformIcon :name="app.icon" /></span>
+                                <div><strong>{{ app.title }}</strong><small>{{ app.detail }}</small></div>
+                            </Link>
+                        </div>
+                    </section>
+                    <section class="dashboard-panel">
+                        <div class="panel-heading"><h2>Aktivitas terbaru</h2></div>
+                        <ul v-if="recentEvents.length" class="wire-activity">
+                            <li v-for="event in recentEvents" :key="event.key">
+                                <strong>{{ event.label }}</strong>
+                                <time :datetime="event.time">{{ formatDate(event.time) }}</time>
+                            </li>
+                        </ul>
+                        <p v-else>{{ available('incidents') && available('critical_alerts')
+                            ? 'Belum ada gangguan atau peringatan.' : 'Riwayat layanan belum tersedia.' }}</p>
+                    </section>
                 </div>
 
                 <section class="platform-content-grid">
@@ -165,13 +264,115 @@ function selectSection(section) {
                         <Link href="/platform/server" class="platform-panel-link" prefetch="hover">Buka pusat server <span>→</span></Link>
                     </div>
                 </section>
-
-                <section id="aksi" class="platform-bottom-grid platform-bottom-grid--single">
-                    <div class="platform-panel platform-panel--compact">
-                        <div class="platform-panel-header"><div><p class="platform-eyebrow">Pekerjaan cepat</p><h2>Lanjutkan dari sini</h2></div></div>
-                        <div class="platform-quick-links platform-quick-links--row"><Link href="/platform/tenants/create" prefetch="hover"><span><PlatformIcon name="plus" /></span>Tambah mitra</Link><Link href="/platform/platform-institution-leads" prefetch="hover"><span><PlatformIcon name="clipboard" /></span>Tinjau pendaftaran</Link><Link href="/platform/central-articles" prefetch="hover"><span><PlatformIcon name="book" /></span>Kelola Blog Pusat</Link><Link href="/platform/platform-broadcasts" prefetch="hover"><span><PlatformIcon name="bell" /></span>Kirim broadcast</Link></div>
-                    </div>
-                </section>
         </div>
     </PlatformAppLayout>
 </template>
+
+<style scoped>
+.platform-content.dashboard-content {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 32px 40px 64px;
+    color: #17252e;
+}
+.dashboard-heading, .panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.dashboard-heading h1 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 2.5vw, 32px);
+    letter-spacing: -.045em;
+    line-height: 1.2;
+}
+.dashboard-heading p, .dashboard-panel p { margin: 0; color: #586973; font-size: 14px; }
+.dashboard-content .dashboard-eyebrow {
+    margin-bottom: 8px;
+    color: #08724f;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.dashboard-primary, .panel-heading a, .focus-grid b {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #08724f;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.dashboard-heading .dashboard-primary {
+    min-height: 42px;
+    padding: 0 17px;
+    border-radius: 9px;
+    background: #075e54;
+    color: #fff;
+}
+.dashboard-primary:hover { background: #07483f; }
+.wire-stats, .focus-grid, .wire-main-grid, .wire-app-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+.wire-stats { margin: 26px 0 18px; }
+.wire-stats a, .focus-grid a, .wire-app-list a, .dashboard-panel {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #e4e9ec;
+    border-radius: 13px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+}
+.wire-stats a, .focus-grid a { display: grid; gap: 7px; }
+.wire-stats small, .dashboard-panel small, .wire-activity time { color: #586973; font-size: 12px; }
+.wire-stats strong, .focus-grid strong { font-size: 28px; line-height: 1.15; letter-spacing: -.04em; }
+.wire-stats em { color: #08724f; font-size: 12px; font-style: normal; }
+.dashboard-panel { padding: 22px; }
+.panel-heading { margin-bottom: 18px; }
+.panel-heading h2 { margin: 0; font-size: 18px; line-height: 1.4; }
+.panel-heading h2 + p { margin-top: 5px; font-size: 13px; }
+.focus-grid a { grid-template-rows: auto 1fr auto; gap: 10px; }
+.focus-grid strong { color: #08724f; }
+.focus-grid span { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.urgent-link { display: inline-block; margin-top: 14px; color: #984215; font-weight: 700; }
+.wire-main-grid { margin: 20px 0; grid-template-columns: 2fr 1fr; gap: 20px; }
+.wire-app-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wire-app-list a { display: flex; align-items: center; gap: 12px; padding: 13px; }
+.wire-app-list span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    background: #e9f7ef;
+    color: #08724f;
+    border-radius: 9px;
+}
+.wire-app-list strong, .wire-activity strong { display: block; font-size: 14px; }
+.wire-activity { list-style: none; margin: 0; padding: 0; }
+.wire-activity li { padding-inline-start: 13px; border-inline-start: 3px solid #a8ddbf; }
+.wire-activity li + li { margin-top: 14px; }
+:is(.wire-app-list, .focus-grid, .wire-stats) a:hover { border-color: #08724f; background: #f7fcf8; }
+.dashboard-content .platform-content-grid { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 20px; }
+@media (max-width: 1190px) {
+    .platform-content.dashboard-content { padding: 28px 20px; }
+    .wire-stats, .focus-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wire-main-grid, .dashboard-content .platform-content-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+    .platform-content.dashboard-content { padding: 22px 16px; }
+    .dashboard-panel, .wire-stats a, .focus-grid a { padding: 14px; }
+    .wire-stats { gap: 8px; }
+    .focus-grid, .wire-app-list { grid-template-columns: minmax(0, 1fr); }
+    .focus-grid a { grid-template-columns: 38px 1fr; grid-template-rows: auto auto; }
+    .focus-grid strong { grid-row: 1 / 3; align-self: center; }
+    .focus-grid small, .focus-grid small ~ span, .focus-grid small ~ b { grid-column: 1 / -1; }
+}
+</style>

@@ -16,6 +16,28 @@ const props = defineProps({
     breadcrumbPage: { type: String, default: 'Beranda' },
 });
 
+const csrfToken = typeof document === 'undefined'
+    ? ''
+    : document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+const appsMenuAvailable = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
+const fullscreenAvailable = ref(false);
+const fullscreen = ref(false);
+const fullscreenError = ref('');
+
+function syncFullscreen() {
+    fullscreen.value = Boolean(document.fullscreenElement);
+}
+
+async function toggleFullscreen() {
+    fullscreenError.value = '';
+    try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+    } catch {
+        fullscreenError.value = 'Browser tidak mengizinkan perubahan layar penuh.';
+    }
+}
+
 const mobileNavOpen = ref(false);
 const mobileMenuButton = ref(null);
 const mobileCloseButton = ref(null);
@@ -468,6 +490,9 @@ function handleMobileNavKeydown(event) {
 }
 
 onMounted(() => {
+    fullscreenAvailable.value = document.fullscreenEnabled;
+    syncFullscreen();
+    document.addEventListener('fullscreenchange', syncFullscreen);
     sidebarCollapsed.value = readSidebarPreference();
     document.addEventListener('keydown', handleMobileNavKeydown);
     document.addEventListener('keydown', handleGlobalKeydown);
@@ -482,6 +507,7 @@ watch(() => props.operator.id, (operatorId) => {
 });
 
 onBeforeUnmount(() => {
+    document.removeEventListener('fullscreenchange', syncFullscreen);
     document.removeEventListener('keydown', handleMobileNavKeydown);
     document.removeEventListener('keydown', handleGlobalKeydown);
     window.removeEventListener(menuPreferenceEvent, refreshMenuPreferences);
@@ -512,22 +538,14 @@ onBeforeUnmount(() => {
         >
             <div class="platform-brand">
                 <a href="/" aria-label="pesantren.online beranda">
-                    <img src="/assets/brand/pesantren-online-logo-reverse.png" alt="pesantren.online" />
-                    <span class="platform-brand-mark" aria-hidden="true">P</span>
+                    <img src="/logo/logo-primary.png" alt="Pesantren Online" width="180" height="45" />
+                    <span class="platform-brand-mark" aria-hidden="true"></span>
                 </a>
                 <button ref="mobileCloseButton" class="platform-sidebar-close" type="button" aria-label="Tutup navigasi" @click="closeMobileNav">
                     <PlatformIcon name="close" />
                 </button>
             </div>
 
-            <div class="platform-workspace-switcher">
-                <span class="platform-avatar platform-avatar--brand">P</span>
-                <span>
-                    <small>Ruang kendali</small>
-                    <strong>pesantren.online</strong>
-                </span>
-                <span class="platform-workspace-state">Pusat</span>
-            </div>
 
             <nav class="platform-nav" aria-label="Navigasi ruang kendali">
                 <div v-for="group in navGroups" :key="group.key" class="platform-nav-group" :class="{ 'is-collapsed': !isGroupExpanded(group.key) }">
@@ -600,6 +618,7 @@ onBeforeUnmount(() => {
                 <button ref="mobileMenuButton" class="platform-menu-button" type="button" aria-label="Buka navigasi" aria-controls="platform-navigation" :aria-expanded="mobileNavOpen" @click="openMobileNav">
                     <PlatformIcon name="menu" />
                 </button>
+                <div class="platform-breadcrumb"><span>{{ breadcrumbGroup }}</span><b>/</b><strong>{{ breadcrumbPage }}</strong></div>
                 <button
                     ref="commandTrigger"
                     class="platform-command-trigger"
@@ -612,19 +631,36 @@ onBeforeUnmount(() => {
                     @click="openCommandPalette"
                 >
                     <PlatformIcon name="search" />
-                    <span>Cari halaman atau perintah</span>
+                    <span>Cari di panel pusat…</span>
                     <kbd>{{ commandShortcut }}</kbd>
                 </button>
-                <div class="platform-breadcrumb"><span>{{ breadcrumbGroup }}</span><b>/</b><strong>{{ breadcrumbPage }}</strong></div>
                 <div class="platform-topbar-actions">
-                    <span class="platform-topbar-context">Pusat</span>
                     <span class="platform-environment-badge"><span class="platform-sr-only">Lingkungan server: </span>{{ platformEnvironment }}</span>
                     <Link v-if="canAccessCustomerService" href="/platform/central-chat-conversations" prefetch="hover" class="platform-icon-button platform-notification" aria-label="Customer Service">
                         <PlatformIcon name="chat" /><span v-if="topbarHandoffCount">{{ topbarHandoffCount }}</span>
                     </Link>
-                    <div class="platform-topbar-user"><span class="platform-avatar">{{ operator.name?.slice(0, 1) || 'P' }}</span><span>{{ operator.name }}</span></div>
+                    <button v-if="fullscreenAvailable" class="platform-icon-button platform-fullscreen" type="button"
+                        :aria-label="fullscreen ? 'Keluar dari layar penuh' : 'Layar penuh'" @click="toggleFullscreen">
+                        <PlatformIcon :name="fullscreen ? 'close' : 'expand'" />
+                    </button>
+                    <button v-if="appsMenuAvailable" type="button" class="platform-icon-button" popovertarget="platform-apps" aria-label="Menu aplikasi">
+                        <PlatformIcon name="grid" />
+                    </button>
+                    <nav v-if="appsMenuAvailable" id="platform-apps" popover="auto" aria-label="Aplikasi pusat" class="platform-apps">
+                        <strong>Aplikasi pusat</strong>
+                        <div>
+                            <Link v-for="item in visibleNavigation" :key="item.href" :href="item.href"
+                                @click="$event.currentTarget.closest('nav')?.hidePopover?.()">
+                                <PlatformIcon :name="item.icon" />{{ item.label }}
+                            </Link>
+                        </div>
+                    </nav>
+                    <a href="/platform/profile" class="platform-topbar-user" :aria-label="`Profil ${operator.name}`">
+                        <span class="platform-avatar">{{ operator.name?.slice(0, 1) || 'P' }}</span>
+                    </a>
                 </div>
             </header>
+            <p v-if="fullscreenError" role="alert" class="platform-alert">{{ fullscreenError }}</p>
 
             <section v-if="supportAccess" class="platform-support-access-banner" aria-label="Akses dukungan JIT aktif">
                 <PlatformIcon name="shield" />
