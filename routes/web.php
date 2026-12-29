@@ -100,7 +100,7 @@ Route::get('/', function () {
             $landingArticles = collect();
         }
 
-        return view('landing', compact('landingArticles'));
+        return view('landing-template', compact('landingArticles'));
     }
 
     $domainType = Domain::query()
