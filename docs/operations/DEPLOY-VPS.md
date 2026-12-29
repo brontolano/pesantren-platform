@@ -6,7 +6,9 @@ Panduan ini menjelaskan cara menyiapkan rilis tanpa membuka konfigurasi lingkung
 
 Produksi hanya menggunakan project Docker **`pesantren-platform`** di `/opt/pesantren-platform` dan Dockerfile di root repository. Push ke `main` diambil oleh cron VPS melalui `/opt/deploy.sh`.
 
-Jangan membuat atau memilih `pesantren-v2-live` maupun `pesantren-v2-stage`. `apps/platform-v2` adalah referensi pengembangan, bukan target image production. Landing page production berada di `resources/views/landing.blade.php`.
+Jangan membuat atau memilih `pesantren-v2-live` maupun `pesantren-v2-stage`. `apps/platform-v2` adalah referensi pengembangan, bukan target image production. Halaman utama dan dashboard pusat memakai ekspor Next.js dari `frontend/central` yang dilayani Laravel. Hanya aset `/_next/static/` yang dipublikasikan langsung. Dokumen HTML panel tetap berada di luar `public/`.
+
+Sesudah rilis, pastikan halaman utama memuat “Kerja rapi.” beserta aset `/_next/static/`. Periksa `/up`, `/platform/login`, dan akses tanpa sesi ke `/platform/api/dashboard` dengan header `Accept: application/json`. API wajib menolak tamu. Masuk sebagai superadmin pusat, buka `/platform`, lalu uji tombol Perbarui dan navigasi ke modul. Jangan menyalin isi respons admin atau token sesi ke log.
 
 Sebelum rilis, verifikasi route `pesantren.online` tidak memiliki file tenant Caddy lama, lalu cek `/` dan `/platform/login` berstatus HTTP 200. Jangan menghapus volume, database, atau project `pesantren-platform`.
 

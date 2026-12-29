@@ -6,18 +6,18 @@ use App\Filament\Pages\LogGangguan;
 use App\Filament\Pages\PlatformAi;
 use App\Filament\Pages\PlatformDomainWebsite;
 use App\Filament\Pages\PlatformServer;
-use App\Filament\Platform\Pages\PlatformDashboard;
 use App\Filament\Pages\SupportDesk;
-use App\Filament\Resources\PlatformAnnouncements\PlatformAnnouncementResource;
+use App\Filament\Platform\Pages\PlatformDashboard;
 use App\Filament\Resources\CentralChatConversations\CentralChatConversationResource;
+use App\Filament\Resources\PlatformAnnouncements\PlatformAnnouncementResource;
 use App\Filament\Resources\PlatformInstitutionLeads\PlatformInstitutionLeadResource;
 use App\Filament\Resources\PlatformMaintenanceWindows\PlatformMaintenanceWindowResource;
 use App\Filament\Resources\PlatformVisitSchedules\PlatformVisitScheduleResource;
 use App\Filament\Widgets\PlatformOverview;
 use App\Jobs\RecordPlatformWorkerHeartbeat;
+use App\Models\PlatformMaintenanceWindow;
 use App\Models\PlatformRuntimeHeartbeat;
 use App\Models\PlatformSupportAttachment;
-use App\Models\PlatformMaintenanceWindow;
 use App\Models\PlatformSupportTicket;
 use App\Models\PlatformVisitSchedule;
 use App\Models\User;
@@ -30,8 +30,8 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Modules\AI\Models\CentralChatConversation;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use Tests\Concerns\InteractsWithPpdbTestDatabase;
 use Tests\TestCase;
 
@@ -173,15 +173,15 @@ class PlatformOperationsConsoleTest extends TestCase
         }
 
         $response->assertInertia(fn ($page) => $page
-                ->component('Platform/Dashboard')
-                ->where('snapshot.support.open', 1)
-                ->where('snapshot.support.urgent', 1)
-                ->where('snapshot.tenants_table', function ($rows) use ($tenant): bool {
-                    return collect($rows)->contains(fn (array $row): bool => ($row['id'] ?? null) === $tenant->id
-                        && ($row['name'] ?? null) === 'Pesantren Bantuan');
-                })
-                ->has('snapshot.checks')
-                ->has('navigation'));
+            ->component('Platform/Dashboard')
+            ->where('snapshot.support.open', 1)
+            ->where('snapshot.support.urgent', 1)
+            ->where('snapshot.tenants_table', function ($rows) use ($tenant): bool {
+                return collect($rows)->contains(fn (array $row): bool => ($row['id'] ?? null) === $tenant->id
+                    && ($row['name'] ?? null) === 'Pesantren Bantuan');
+            })
+            ->has('snapshot.checks')
+            ->has('navigation'));
     }
 
     public function test_request_pendampingan_menunggu_dihubungi_muncul_sebagai_kendala_tanpa_menjadi_kunjungan_terdekat(): void
@@ -747,78 +747,78 @@ class PlatformOperationsConsoleTest extends TestCase
                 'support-attachment-b.localhost',
             );
 
-        $ticketB = PlatformSupportTicket::query()->create([
-            'ticket_number' => 'SUP-ATT-B',
-            'tenant_id' => $tenantB->id,
-            'created_by_user_id' => 9002,
-            'category' => 'akses',
-            'impact' => 'sebagian_terhambat',
-            'priority' => 'normal',
-            'subject' => 'Lampiran privat B',
-            'description' => 'Lampiran untuk pengujian batas tenant.',
-            'status' => 'open',
-        ]);
-        $pathB = 'support/'.$tenantB->id.'/manual-b.pdf';
-        Storage::disk('platform-private')->put($pathB, 'dokumen tenant B');
-        $attachmentB = PlatformSupportAttachment::query()->create([
-            'platform_support_ticket_id' => $ticketB->id,
-            'tenant_id' => $tenantB->id,
-            'uploaded_by_user_id' => 9002,
-            'path' => $pathB,
-            'original_name' => 'manual-b.pdf',
-            'mime' => 'application/pdf',
-            'size' => 17,
-            'sha256' => hash('sha256', 'dokumen tenant B'),
-        ]);
+            $ticketB = PlatformSupportTicket::query()->create([
+                'ticket_number' => 'SUP-ATT-B',
+                'tenant_id' => $tenantB->id,
+                'created_by_user_id' => 9002,
+                'category' => 'akses',
+                'impact' => 'sebagian_terhambat',
+                'priority' => 'normal',
+                'subject' => 'Lampiran privat B',
+                'description' => 'Lampiran untuk pengujian batas tenant.',
+                'status' => 'open',
+            ]);
+            $pathB = 'support/'.$tenantB->id.'/manual-b.pdf';
+            Storage::disk('platform-private')->put($pathB, 'dokumen tenant B');
+            $attachmentB = PlatformSupportAttachment::query()->create([
+                'platform_support_ticket_id' => $ticketB->id,
+                'tenant_id' => $tenantB->id,
+                'uploaded_by_user_id' => 9002,
+                'path' => $pathB,
+                'original_name' => 'manual-b.pdf',
+                'mime' => 'application/pdf',
+                'size' => 17,
+                'sha256' => hash('sha256', 'dokumen tenant B'),
+            ]);
 
-        $tenantAUser = $this->makeUser('attachment-a@pesantren.test', $tenantA->id, null);
-        tenancy()->initialize($tenantA);
-        $this->actingAs($tenantAUser);
-        try {
-            $this->get('http://support-attachment-a.localhost/support/attachments/'.$attachmentB->id)
-                ->assertForbidden();
-        } finally {
-            tenancy()->end();
-        }
+            $tenantAUser = $this->makeUser('attachment-a@pesantren.test', $tenantA->id, null);
+            tenancy()->initialize($tenantA);
+            $this->actingAs($tenantAUser);
+            try {
+                $this->get('http://support-attachment-a.localhost/support/attachments/'.$attachmentB->id)
+                    ->assertForbidden();
+            } finally {
+                tenancy()->end();
+            }
 
-        $tenantBUser = $this->makeUser('attachment-b@pesantren.test', $tenantB->id, null);
-        tenancy()->initialize($tenantB);
-        $this->actingAs($tenantBUser);
-        try {
-            $this->get('http://support-attachment-b.localhost/support/attachments/'.$attachmentB->id)
-                ->assertOk()
-                ->assertHeader('X-Content-Type-Options', 'nosniff');
-        } finally {
-            tenancy()->end();
-        }
+            $tenantBUser = $this->makeUser('attachment-b@pesantren.test', $tenantB->id, null);
+            tenancy()->initialize($tenantB);
+            $this->actingAs($tenantBUser);
+            try {
+                $this->get('http://support-attachment-b.localhost/support/attachments/'.$attachmentB->id)
+                    ->assertOk()
+                    ->assertHeader('X-Content-Type-Options', 'nosniff');
+            } finally {
+                tenancy()->end();
+            }
 
-        $ticketA = PlatformSupportTicket::query()->create([
-            'ticket_number' => 'SUP-ATT-A',
-            'tenant_id' => $tenantA->id,
-            'created_by_user_id' => 9001,
-            'category' => 'akses',
-            'impact' => 'sebagian_terhambat',
-            'priority' => 'normal',
-            'subject' => 'Row lampiran rusak',
-            'description' => 'Metadata lampiran sengaja tidak konsisten.',
-            'status' => 'open',
-        ]);
-        $pathInconsistent = 'support/'.$tenantB->id.'/inconsistent.pdf';
-        Storage::disk('platform-private')->put($pathInconsistent, 'row rusak');
-        $inconsistent = PlatformSupportAttachment::query()->create([
-            'platform_support_ticket_id' => $ticketA->id,
-            'tenant_id' => $tenantB->id,
-            'uploaded_by_user_id' => 9002,
-            'path' => $pathInconsistent,
-            'original_name' => 'inconsistent.pdf',
-            'mime' => 'application/pdf',
-            'size' => 8,
-            'sha256' => hash('sha256', 'row rusak'),
-        ]);
+            $ticketA = PlatformSupportTicket::query()->create([
+                'ticket_number' => 'SUP-ATT-A',
+                'tenant_id' => $tenantA->id,
+                'created_by_user_id' => 9001,
+                'category' => 'akses',
+                'impact' => 'sebagian_terhambat',
+                'priority' => 'normal',
+                'subject' => 'Row lampiran rusak',
+                'description' => 'Metadata lampiran sengaja tidak konsisten.',
+                'status' => 'open',
+            ]);
+            $pathInconsistent = 'support/'.$tenantB->id.'/inconsistent.pdf';
+            Storage::disk('platform-private')->put($pathInconsistent, 'row rusak');
+            $inconsistent = PlatformSupportAttachment::query()->create([
+                'platform_support_ticket_id' => $ticketA->id,
+                'tenant_id' => $tenantB->id,
+                'uploaded_by_user_id' => 9002,
+                'path' => $pathInconsistent,
+                'original_name' => 'inconsistent.pdf',
+                'mime' => 'application/pdf',
+                'size' => 8,
+                'sha256' => hash('sha256', 'row rusak'),
+            ]);
 
-        $platformAdmin = $this->makeUser('attachment-platform@pesantren.test', null, 'super_admin');
-        $this->actingAs($platformAdmin);
-        $centralHost = (string) config('tenancy.central_domains.0');
+            $platformAdmin = $this->makeUser('attachment-platform@pesantren.test', null, 'super_admin');
+            $this->actingAs($platformAdmin);
+            $centralHost = (string) config('tenancy.central_domains.0');
             $this->get('http://'.$centralHost.'/support/attachments/'.$inconsistent->id)
                 ->assertNotFound();
         } finally {
