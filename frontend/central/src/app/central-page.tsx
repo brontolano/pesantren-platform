@@ -1,6 +1,16 @@
 import { ArrowUpRight, Check, ShieldCheck, Users, Workflow } from "lucide-react";
 
 const content = {
+    explore: {
+        eyebrow: "Peta platform",
+        title: "Mulai dari kebutuhan yang paling nyata.",
+        intro: "Pilih ruang kerja yang sesuai untuk mengelola layanan pesantren secara bertahap dan terukur.",
+        points: [
+            ["Ruang kerja pusat", "Pantau mitra, layanan, pendaftaran, dan kondisi sistem dari satu dashboard."],
+            ["Modul lembaga", "Aktifkan modul sesuai kebutuhan pesantren tanpa kehilangan kendali data."],
+            ["Situs publik", "Hadirkan informasi dan layanan digital yang mudah diakses wali santri."],
+        ],
+    },
     tentang: {
         eyebrow: "Tentang pesantren.online",
         title: "Teknologi yang membantu pengurus bekerja lebih terarah.",
