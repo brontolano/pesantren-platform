@@ -3558,3 +3558,7 @@ body.site-home .khadim-path { display: none; }
         gap: 16px;
     }
 }
+
+/* The Next.js landing owns the fixed chat toggle. Do not render the legacy
+   walking mascot path over the hero or section content. */
+body:has(.home-shell) .khadim-path { display: none !important; }
