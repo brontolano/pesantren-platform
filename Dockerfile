@@ -16,6 +16,16 @@ COPY resources/ resources/
 # Theme Filament butuh vendor (@import) + app/Filament (@source) saat build CSS.
 COPY app/ app/
 COPY --from=vendor /app/vendor vendor
+RUN npm run build && node -e "const manifest = require('./public/build/manifest.json'); for (const path of ['resources/css/public-home.css', 'resources/js/central-chat.js', 'resources/css/template-reference.css']) if (!manifest[path]) throw Error('Missing Vite entry ' + path)"
+
+# Next.js generates the central pages. Only its browser assets belong under public/.
+FROM node:22-alpine AS central
+ENV NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app/frontend/central
+COPY frontend/central/package.json frontend/central/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY frontend/central/ ./
+COPY resources/css/template-reference.css /app/resources/css/template-reference.css
 RUN npm run build
 
 # Stage 2: PHP application with FrankenPHP
@@ -67,6 +77,9 @@ WORKDIR /app
 
 COPY . .
 COPY --from=frontend /app/public/build public/build
+COPY --from=central /app/frontend/central/out/_next/static public/_next/static
+COPY --from=central /app/frontend/central/out/index.html frontend/central/out/index.html
+COPY --from=central /app/frontend/central/out/platform.html frontend/central/out/platform.html
 
 # Override FrankenPHP default Caddyfile dengan konfigurasi on-demand TLS kita
 COPY Caddyfile /etc/caddy/Caddyfile

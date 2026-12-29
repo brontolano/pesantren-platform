@@ -120,6 +120,8 @@ class PlatformOperationsConsoleTest extends TestCase
 
             $this->get('http://platform-host-boundary.localhost/platform/login')
                 ->assertNotFound();
+            $this->getJson('http://platform-host-boundary.localhost/platform/api/dashboard')
+                ->assertNotFound();
         } finally {
             if ($tenant !== null) {
                 $this->cleanupProvisionedTenantDatabase($tenant->id);
@@ -149,10 +151,28 @@ class PlatformOperationsConsoleTest extends TestCase
             'status' => 'open',
         ]);
 
-        $this->actingAs($admin)
-            ->get('/platform')
+        $response = $this->actingAs($admin)->get('/platform')->assertOk();
+        $api = $this->getJson('/platform/api/dashboard')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('data.snapshot.support.open', 1)
+            ->assertJsonPath('data.snapshot.support.urgent', 1)
+            ->assertJsonMissingPath('data.snapshot.metric_history')
+            ->assertJsonMissingPath('data.operator.email')
+            ->assertJsonStructure(['data' => [
+                'groups', 'navigation', 'operator',
+                'snapshot' => ['checks', 'tenants_table', 'summary' => ['total_tenants', 'active_tenants', 'measured_at']],
+            ]]);
+        $this->assertTrue($api->headers->hasCacheControlDirective('no-store'));
+        $this->assertContains($tenant->id, array_column($api->json('data.snapshot.tenants_table'), 'id'));
+
+        if (is_file(base_path('frontend/central/out/platform.html'))) {
+            $response->assertSee('/_next/static/', false)->assertDontSee('Pesantren Bantuan');
+
+            return;
+        }
+
+        $response->assertInertia(fn ($page) => $page
                 ->component('Platform/Dashboard')
                 ->where('snapshot.support.open', 1)
                 ->where('snapshot.support.urgent', 1)
@@ -660,6 +680,7 @@ class PlatformOperationsConsoleTest extends TestCase
         $this->actingAs($operator)
             ->get('/platform')
             ->assertForbidden();
+        $this->getJson('/platform/api/dashboard')->assertForbidden();
     }
 
     public function test_halaman_ai_baru_memakai_shell_inertia_tema_satu(): void

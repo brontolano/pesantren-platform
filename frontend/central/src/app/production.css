@@ -1,0 +1,449 @@
+/* Adjust the template for the production assets and long application names. */
+html {
+    scroll-behavior: smooth;
+}
+body {
+    margin: 0;
+    font-family: var(--font-body);
+}
+a,
+button,
+input {
+    -webkit-tap-highlight-color: transparent;
+}
+button {
+    cursor: pointer;
+}
+:focus-visible {
+    outline: 3px solid #0a9972;
+    outline-offset: 4px;
+}
+.home-shell .home-nav-brand img {
+    height: auto;
+}
+.home-shell .context-card svg {
+    flex-shrink: 0;
+}
+@media (max-width: 480px) {
+    .home-shell .home-nav {
+        justify-content: space-between;
+        padding-inline: 12px;
+    }
+    .home-shell .home-nav-brand img {
+        width: min(30vw, 124px);
+    }
+    .home-nav .home-nav-login svg {
+        display: none;
+    }
+    .home-shell .home-nav-actions {
+        font-size: 13px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* Production dashboard controls, service states, and narrow layouts. */
+.dashboard-shell {
+    font-size: 14px;
+}
+.dashboard-shell a {
+    text-decoration: none;
+}
+.dashboard-shell .dashboard-sidebar {
+    display: flex;
+    flex-direction: column;
+    padding: 0 14px 12px;
+    height: 100dvh;
+    overflow: hidden;
+}
+.dashboard-shell .dashboard-logo {
+    flex-shrink: 0;
+    min-height: 72px;
+    padding: 10px;
+    margin: 0;
+}
+.dashboard-logo-wide {
+    height: auto;
+    max-width: 180px;
+}
+.dashboard-shell .dashboard-nav {
+    flex: 1;
+    overflow: auto;
+    scrollbar-width: thin;
+    display: block;
+    padding: 0 2px;
+    min-height: 0;
+}
+.dashboard-nav-group {
+    margin-bottom: 16px;
+}
+.dashboard-shell .dashboard-nav-group a {
+    font-size: 13px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 3px 0;
+    padding: 8px 12px;
+    border-radius: 9px;
+}
+.dashboard-sidebar.is-collapsed .central-account span {
+    display: none;
+}
+.central-account,
+.central-account a,
+.central-account button,
+.central-refresh button,
+.central-access,
+.dashboard-top-actions a,
+.central-dialog div,
+.central-dialog a,
+.service-list > div,
+.focus-grid b {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.central-account {
+    justify-content: space-between;
+    padding: 12px 6px 0;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+    color: var(--sidebar-foreground);
+    font-size: 12px;
+}
+.central-account button,
+.central-account a {
+    color: inherit;
+    min-height: 36px;
+}
+.central-account span {
+    max-width: 148px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.dashboard-shell .dashboard-top-actions .central-search {
+    width: auto;
+    min-width: 240px;
+    justify-content: flex-start;
+    padding: 0 12px;
+    gap: 10px;
+    background: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+}
+.dashboard-top-actions a {
+    color: inherit;
+}
+.dashboard-top-actions .dashboard-profile-icon {
+    width: 36px;
+    height: 36px;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+    font-weight: 700;
+}
+.dashboard-content .central-refresh {
+    float: right;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 0 14px 16px;
+    font-size: 12px;
+    color: var(--sidebar-foreground);
+}
+.central-refresh button,
+.central-access button {
+    border: 1px solid var(--border);
+    padding: 9px 13px;
+    border-radius: 9px;
+    background: var(--card);
+    color: var(--primary);
+    font-weight: 700;
+}
+.central-refresh button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+.central-access,
+.central-error,
+.urgent-link {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #fff5df;
+    color: #8e4612;
+    flex-wrap: wrap;
+    clear: both;
+    margin-block: 12px;
+}
+.urgent-link {
+    display: block;
+}
+.dashboard-shell .dashboard-content {
+    padding: 30px 38px 60px;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+}
+.dashboard-content .dashboard-empty-heading h1 {
+    line-height: 1.2;
+    margin: 4px 0 9px;
+}
+.dashboard-content .wire-stats {
+    clear: both;
+}
+.dashboard-content .wire-stats article a {
+    display: grid;
+    gap: 6px;
+    color: inherit;
+}
+.dashboard-content .wire-stats small,
+.dashboard-content .wire-stats em,
+.dashboard-content .wire-app-row small {
+    font-size: 12px;
+}
+.dashboard-content .wire-stats strong {
+    line-height: 1.25;
+}
+.dashboard-content .panel-heading {
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.dashboard-content .panel-heading h2 {
+    line-height: 1.35;
+    font-size: 18px;
+    margin: 0;
+}
+.dashboard-content .panel-heading a:not(.dashboard-primary),
+.registry a,
+.service-list a,
+.central-dialog a {
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+}
+.dashboard-content .focus-grid a {
+    border-color: var(--border);
+    grid-template-rows: auto 1fr auto;
+}
+.dashboard-content .focus-grid strong,
+.dashboard-content .focus-grid b {
+    color: var(--primary);
+}
+.dashboard-content .focus-grid span,
+.dashboard-content .wire-stats strong,
+.dashboard-content .activity-list a {
+    color: var(--card-foreground);
+}
+.dashboard-content .focus-grid a:hover,
+.dashboard-content .wire-app-row:hover,
+.central-dialog a:hover {
+    background: var(--sidebar-accent);
+    border-color: var(--primary);
+}
+.dashboard-content .wire-main-grid {
+    grid-template-columns: minmax(0, 2fr) minmax(275px, 1fr);
+    align-items: stretch;
+}
+.dashboard-content .wire-app-row {
+    border-color: var(--border);
+    padding: 13px;
+    gap: 10px;
+}
+.dashboard-content .wire-app-row strong {
+    font-size: 13px;
+}
+.dashboard-content .wire-app-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dashboard-content .wire-app-icon {
+    flex-shrink: 0;
+}
+.dashboard-content .activity-list {
+    font-size: 13px;
+}
+.dashboard-content .dashboard-panel {
+    min-width: 0;
+    border-radius: 14px;
+    padding: 22px;
+}
+.dashboard-content .dashboard-panel p,
+.dashboard-content .dashboard-empty-heading > p:last-child,
+.dashboard-content .wire-stats small,
+.dashboard-content .wire-app-row small {
+    color: var(--sidebar-foreground);
+}
+.dashboard-content .dashboard-eyebrow,
+.dashboard-content .dashboard-panel .dashboard-eyebrow {
+    color: var(--primary);
+}
+.registry,
+.service-list {
+    margin-top: 20px;
+}
+.registry label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+.table-scroll {
+    overflow: auto;
+    margin-bottom: 14px;
+}
+.registry table {
+    width: 100%;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.registry th,
+.registry td {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--border);
+}
+.registry th {
+    background: var(--muted);
+    color: var(--sidebar-foreground);
+    font-size: 12px;
+}
+.service-list > div:not(.panel-heading) {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+.service-list > div > div {
+    flex: 1;
+    min-width: 210px;
+    overflow-wrap: anywhere;
+}
+.service-list small {
+    color: var(--muted-foreground);
+}
+.central-dialog {
+    margin: auto;
+    width: min(460px, 93vw);
+    max-height: 74dvh;
+    border-radius: 16px;
+    padding: 18px;
+    color: var(--foreground);
+    background: var(--card);
+}
+.central-dialog::backdrop {
+    background: #071f2f66;
+}
+.central-dialog div,
+.central-dialog a {
+    justify-content: space-between;
+    padding: 12px;
+    border-radius: 8px;
+}
+.central-dialog div {
+    background: var(--muted);
+    margin-bottom: 12px;
+}
+.central-dialog input {
+    width: 100%;
+    min-width: 0;
+}
+.central-scrim,
+.mobile-close {
+    display: none;
+}
+@media (max-width: 1200px) {
+    .dashboard-shell .dashboard-content {
+        padding: 24px 20px;
+    }
+    .dashboard-content .central-refresh {
+        float: none;
+        margin: 0 0 14px;
+        justify-content: space-between;
+    }
+    .dashboard-content .wire-main-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .dashboard-content .focus-grid,
+    .dashboard-content .wire-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dashboard-topbar-breadcrumb {
+        display: none;
+    }
+}
+@media (max-width: 900px) {
+    .dashboard-shell .dashboard-sidebar {
+        visibility: hidden;
+        z-index: 20;
+    }
+    .dashboard-shell .dashboard-sidebar.is-open {
+        visibility: visible;
+        width: min(300px, 88vw);
+        transform: translateX(0);
+    }
+    .central-scrim {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 15;
+        background: #071f2f66;
+    }
+    .mobile-close {
+        display: block;
+        position: absolute;
+        right: 8px;
+        top: 24px;
+    }
+    .dashboard-shell .dashboard-sidebar-toggle {
+        display: none;
+    }
+    .dashboard-shell .dashboard-menu {
+        display: block;
+    }
+    .dashboard-shell .dashboard-topbar {
+        padding-inline: 16px;
+    }
+}
+@media (max-width: 650px) {
+    .dashboard-shell .dashboard-top-actions {
+        gap: 8px;
+    }
+    .dashboard-shell .dashboard-top-actions .central-search {
+        display: flex;
+        min-width: 0;
+        padding: 6px;
+    }
+    .central-search span,
+    .dashboard-shell .dashboard-top-actions .central-fullscreen {
+        display: none;
+    }
+    .dashboard-shell .dashboard-content {
+        padding: 20px 14px;
+    }
+    .dashboard-content .dashboard-panel {
+        padding: 15px;
+    }
+    .dashboard-content .focus-grid,
+    .dashboard-content .wire-app-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .dashboard-content .wire-stats article {
+        padding: 14px;
+    }
+    .dashboard-content .dashboard-empty-heading h1 {
+        font-size: 26px;
+    }
+}

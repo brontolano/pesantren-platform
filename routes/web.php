@@ -100,6 +100,18 @@ Route::get('/', function () {
             $landingArticles = collect();
         }
 
+        $page = base_path('frontend/central/out/index.html');
+        if (is_file($page)) {
+            // Compose the public export with published articles and the existing, access-checked chat.
+            $html = strtr(file_get_contents($page), [
+                '</head>' => view('partials.central-head')->render().'</head>',
+                '<div id="central-news"></div>' => '<div id="central-news">'.view('partials.central-news', compact('landingArticles'))->render().'</div>',
+                '<div id="central-assistant"></div>' => '<div id="central-assistant">'.view('partials.central-chat')->render().'</div>',
+            ]);
+
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
+
         return view('landing-template', compact('landingArticles'));
     }
 
@@ -126,6 +138,9 @@ Route::middleware('auth.session')->group(function (): void {
         // Nama ini dipertahankan sebagai jembatan untuk resource Filament yang
         // masih memanggil PlatformDashboard::getUrl() saat navigasi dibangun.
         ->name('filament.admin.pages.platform-dashboard');
+    Route::get('/platform/api/dashboard', [PlatformDashboardController::class, 'data'])
+        ->middleware(['auth', 'throttle:30,1'])
+        ->name('platform.api.dashboard');
     Route::post('/platform/search', PlatformSearchController::class)
         ->middleware(['auth', 'throttle:30,1'])
         ->name('platform.search');

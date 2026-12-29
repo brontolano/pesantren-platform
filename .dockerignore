@@ -1,5 +1,10 @@
 vendor/
 node_modules/
+frontend/central/node_modules/
+frontend/central/.next/
+frontend/central/out/
+frontend/central/src/app/template.css
+frontend/central/.env*
 .git/
 .env
 storage/logs/*
