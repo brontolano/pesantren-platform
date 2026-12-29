@@ -11,6 +11,7 @@ export default defineConfig({
                 "resources/css/platform-base.css",
                 "resources/js/app.js",
                 "resources/css/public-home.css",
+                "resources/css/template-reference.css",
                 "resources/css/brand-loading.css",
                 "resources/js/public-home.js",
                 "resources/js/central-chat.js",
