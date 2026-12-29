@@ -115,6 +115,39 @@
 [data-platform-theme="pesantren-default"] .platform-icon-button { border: 0; background: transparent; color: var(--po-default-text); }
 [data-platform-theme="pesantren-default"] .platform-topbar-user { color: var(--po-default-ink); }
 
+/* Next.js template contract shared by every central module shell. */
+[data-platform-theme="pesantren-default"] {
+    --techwind-primary: var(--po-color-primary);
+    --techwind-primary-soft: var(--po-default-soft);
+    --techwind-ink: var(--po-color-text);
+    --techwind-muted: var(--po-color-text-muted);
+    --techwind-line: var(--po-color-border);
+    --techwind-canvas: var(--po-default-canvas);
+}
+
+[data-platform-theme="pesantren-default"] .platform-dashboard-titlebar {
+    background: linear-gradient(120deg, var(--po-color-primary) 0%, var(--po-color-primary-strong) 68%, #12382d 100%);
+    box-shadow: var(--po-default-shadow);
+}
+
+[data-platform-theme="pesantren-default"] .platform-dashboard-titlecopy p,
+[data-platform-theme="pesantren-default"] .platform-dashboard-titlecopy > span {
+    color: #d4efe0;
+}
+
+[data-platform-theme="pesantren-default"] .platform-nav a.is-active,
+[data-platform-theme="pesantren-default"] .platform-nav a:hover,
+[data-platform-theme="pesantren-default"] .platform-command-trigger:hover {
+    background: var(--po-default-soft);
+    color: var(--po-color-primary);
+}
+
+[data-platform-theme="pesantren-default"] .platform-button-primary,
+[data-platform-theme="pesantren-default"] .platform-primary-action {
+    background: var(--po-color-primary);
+    color: #ffffff;
+}
+
 [data-platform-theme="pesantren-default"] .platform-content { max-width: 1580px; padding: 30px 36px 64px; }
 [data-platform-theme="pesantren-default"] .platform-page-heading {
     align-items: flex-end;

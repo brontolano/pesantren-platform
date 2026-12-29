@@ -3205,3 +3205,56 @@ body,
 .institution-heading-actions { display:flex; align-items:center; gap:10px; }
 .institution-heading { display:grid; grid-template-columns:104px minmax(0,1fr) auto; align-items:stretch; gap:18px; }.institution-heading-actions { height:auto; align-self:stretch; flex-direction:column; align-items:flex-end; justify-content:space-between; }
 
+/* Canonical Pesantren Online token contract. This source is copied into the
+   Next.js app during prepare.mjs and must remain the final cascade layer. */
+:root,
+.dashboard-shell,
+.dashboard-shell.theme-dark {
+    --po-color-primary: #087a58;
+    --po-color-primary-strong: #075542;
+    --po-color-secondary: #d8a43a;
+    --po-color-surface: #ffffff;
+    --po-color-surface-muted: #f7f8fa;
+    --po-color-text: #14213d;
+    --po-color-text-muted: #667085;
+    --po-color-border: #e4e7ec;
+    --po-color-success: #16a56b;
+    --po-color-warning: #d97706;
+    --po-color-danger: #dc4b4b;
+    --po-font-body: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --background: var(--po-color-surface-muted);
+    --foreground: var(--po-color-text);
+    --card: var(--po-color-surface);
+    --card-foreground: var(--po-color-text);
+    --popover: var(--po-color-surface);
+    --popover-foreground: var(--po-color-text);
+    --primary: var(--po-color-primary);
+    --primary-foreground: #ffffff;
+    --secondary: #f0f7f3;
+    --secondary-foreground: var(--po-color-primary-strong);
+    --muted: #f2f4f7;
+    --muted-foreground: var(--po-color-text-muted);
+    --accent: #e9f7ef;
+    --accent-foreground: var(--po-color-primary-strong);
+    --destructive: var(--po-color-danger);
+    --border: var(--po-color-border);
+    --input: #d0d5dd;
+    --ring: var(--po-color-primary);
+    --sidebar: var(--po-color-surface);
+    --sidebar-foreground: #344054;
+    --sidebar-primary: var(--po-color-primary);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f0f7f3;
+    --sidebar-accent-foreground: var(--po-color-primary);
+    --sidebar-border: var(--po-color-border);
+    --sidebar-ring: var(--po-color-primary);
+    --font-heading: var(--po-font-body);
+    --font-body: var(--po-font-body);
+}
+
+.dashboard-shell {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+}
+
