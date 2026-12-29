@@ -3258,3 +3258,38 @@ body,
     font-family: var(--font-body);
 }
 
+/* Landing frame: keep navigation and hero in normal flow. */
+.home-shell .home-nav {
+    position: relative;
+    z-index: 10;
+    width: min(1180px, calc(100% - 48px));
+    margin: 20px auto 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 96%) !important;
+    box-shadow: var(--po-shadow-md);
+}
+
+.home-shell .home-hero-image {
+    min-height: 620px;
+    margin-top: 16px;
+    padding: 108px 24px 96px;
+}
+
+.home-shell .home-hero-image .home-hero-copy {
+    width: min(1180px, 100%);
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.home-shell .home-hero-image .home-hero-copy h1 {
+    max-width: 620px;
+    font-size: clamp(3.2rem, 6vw, 5.7rem);
+    line-height: .96;
+}
+
+@media (max-width: 800px) {
+    .home-shell .home-nav { width: calc(100% - 28px); margin-top: 14px; border-radius: 18px; }
+    .home-shell .home-hero-image { min-height: 580px; margin-top: 12px; padding: 78px 18px 72px; }
+    .home-shell .home-hero-image .home-hero-copy h1 { font-size: clamp(2.8rem, 14vw, 4.5rem); }
+}
+
