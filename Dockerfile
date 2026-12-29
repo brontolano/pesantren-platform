@@ -21,7 +21,9 @@ RUN npm run build
 # Stage 2: PHP application with FrankenPHP
 FROM dunglas/frankenphp:latest-php8.3
 
-# Install PHP extensions
+# Install PHP extensions. Redis 6.4 enables phpser by default, but the PHP
+# 8.3 build in the current FrankenPHP image does not ship php_phpser_api.h.
+# Keep the serializer-free Redis 6.3 line until the image/toolchain supports it.
 RUN install-php-extensions \
     pdo_pgsql \
     pgsql \
@@ -29,7 +31,7 @@ RUN install-php-extensions \
     intl \
     bcmath \
     pcntl \
-    redis \
+    redis-6.3.0 \
     gd \
     opcache
 
