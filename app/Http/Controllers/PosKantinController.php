@@ -9,8 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Inertia\Inertia;
-use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Models\Tabungan;
 use Modules\Keuangan\Models\TabunganTransaksi;
@@ -58,12 +57,12 @@ class PosKantinController extends Controller
             ->get();
     }
 
-    public function beranda(): Response
+    public function beranda(Request $request): Response|JsonResponse
     {
         $hariIni = $this->transaksiHariIni();
         $belanja = $hariIni->where('tipe', 'belanja_kantin');
 
-        return Inertia::render('PosKantin/Beranda', [
+        $payload = [
             'userName' => Auth::user()?->name,
             'omzetHariIni' => (float) $belanja->sum('nominal'),
             'stats' => [
@@ -76,10 +75,10 @@ class PosKantinController extends Controller
                 'waktu' => $t->created_at->format('H:i'),
             ])->values(),
             'navigation' => $this->nav(),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/pos-kantin/index.html'));
     }
 
-    public function kasir(Request $request): Response
+    public function kasir(Request $request): Response|JsonResponse
     {
         $santri = null;
         $nis = trim((string) $request->query('nis', ''));
@@ -95,11 +94,11 @@ class PosKantinController extends Controller
             }
         }
 
-        return Inertia::render('PosKantin/Kasir', [
+        $payload = [
             'santri' => $santri,
             'nisDicari' => $nis,
             'navigation' => $this->nav(),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/pos-kantin-kasir/index.html'));
     }
 
     public function cariSantri(Request $request): JsonResponse
@@ -122,7 +121,7 @@ class PosKantinController extends Controller
         ]);
     }
 
-    public function belanja(Request $request): RedirectResponse
+    public function belanja(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'santri_id' => ['required', 'integer', 'exists:santri,id'],
@@ -139,14 +138,15 @@ class PosKantinController extends Controller
                 'created_by' => Auth::id(),
             ]);
         } catch (Throwable $e) {
-            return back()->withErrors(['pin' => $e->getMessage()]);
+            return $request->expectsJson() ? response()->json(['message'=>$e->getMessage()],422) : back()->withErrors(['pin' => $e->getMessage()]);
         }
 
+        if ($request->expectsJson()) return response()->json(['message'=>'Belanja berhasil.', 'saldo' => $trx->saldo_sesudah]);
         return redirect()->route('tenant.pos-kantin.kasir')
             ->with('success', 'Belanja Rp '.number_format((float) $trx->nominal, 0, ',', '.').' tercatat. Sisa saldo Rp '.number_format((float) $trx->saldo_sesudah, 0, ',', '.').'.');
     }
 
-    public function tabungan(): Response
+    public function tabungan(Request $request): Response|JsonResponse
     {
         $mutasi = TabunganTransaksi::whereIn('tipe', ['belanja_kantin', 'refund_kantin', 'setoran', 'setor_keliling'])
             ->with('tabungan.santri')
@@ -161,20 +161,20 @@ class PosKantinController extends Controller
                 'waktu' => $t->created_at->translatedFormat('d M, H:i'),
             ]);
 
-        return Inertia::render('PosKantin/Tabungan', [
+        $payload = [
             'saldoTotal' => (float) Tabungan::sum('saldo'),
             'jumlahSantri' => Tabungan::where('saldo', '>', 0)->count(),
             'mutasi' => $mutasi,
             'navigation' => $this->nav(),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/pos-kantin-tabungan/index.html'));
     }
 
-    public function riwayat(): Response
+    public function riwayat(Request $request): Response|JsonResponse
     {
         $hariIni = $this->transaksiHariIni();
         $belanja = $hariIni->where('tipe', 'belanja_kantin');
 
-        return Inertia::render('PosKantin/Riwayat', [
+        $payload = [
             'sesi' => [
                 'label' => 'Sesi Hari Ini',
                 'kasir' => Auth::user()?->name ?? 'Kasir Kantin',
@@ -188,6 +188,6 @@ class PosKantinController extends Controller
                 'waktu' => $t->created_at->format('H:i'),
             ])->values(),
             'navigation' => $this->nav(),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/pos-kantin-riwayat/index.html'));
     }
 }
