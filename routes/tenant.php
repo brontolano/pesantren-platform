@@ -405,6 +405,7 @@ Route::middleware([
         Route::get('/kelas', [AkademikAppController::class, 'kelas'])->name('kelas');
         Route::get('/kelas/data', [AkademikAppController::class, 'kelasData'])->name('kelas.data');
         Route::get('/kelas/{kelas}', [AkademikAppController::class, 'kelasDetail'])->name('kelas.detail');
+        Route::get('/kelas/{kelas}/data', [AkademikAppController::class, 'kelasDetailData'])->name('kelas.detail.data');
         Route::get('/presensi', [AkademikAppController::class, 'presensi'])->name('presensi');
     });
 

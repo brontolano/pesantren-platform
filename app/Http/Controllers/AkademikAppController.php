@@ -6,8 +6,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\PresensiSantri;
 use Modules\Kesantrian\Models\Alumni;
@@ -52,9 +50,17 @@ class AkademikAppController extends Controller
     }
 
     /** Isi kelas (detail): daftar santri satu kelas. */
-    public function kelasDetail(Kelas $kelas): Response
+    public function kelasDetail(Kelas $kelas): SymfonyResponse
     {
-        return Inertia::render('AkademikApp/KelasDetail', [
+        $page = base_path('frontend/central/out/akademik-kelas-detail/index.html');
+        abort_unless(is_file($page), 503, 'Next.js akademik-kelas-detail export is missing.');
+
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function kelasDetailData(Kelas $kelas): JsonResponse
+    {
+        return response()->json([
             'kelas' => [
                 'id' => $kelas->id,
                 'nama' => $kelas->nama_kelas,
