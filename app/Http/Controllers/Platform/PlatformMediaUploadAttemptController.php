@@ -26,31 +26,6 @@ final class PlatformMediaUploadAttemptController extends Controller
         $user = $this->guard($request);
         $page=base_path('frontend/central/out/platform/media-attempts/index.html'); if(is_file($page)){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private,no-store'); }
         abort(404, 'Next media attempts export is missing.');
-        $search = trim($request->string('q')->toString());
-        $status = $request->string('status')->toString();
-        $query = CentralMediaUploadAttempt::query()
-            ->whereIn('status', self::STATUSES)
-            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
-                $nested->where('original_name', 'like', '%'.$search.'%')->orWhere('failure_reason', 'like', '%'.$search.'%');
-            }))
-            ->when(in_array($status, self::STATUSES, true), fn ($query) => $query->where('status', $status))
-            ->latest('created_at');
-
-        $attempts = $query->paginate(20)->withQueryString();
-        $attempts->setCollection($attempts->getCollection()->map(fn (CentralMediaUploadAttempt $attempt): array => $this->mapAttempt($attempt)));
-
-        return Inertia::render('Platform/MediaUploadAttempts', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('blog', $user),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl($user),
-            'filters' => ['q' => $search, 'status' => in_array($status, self::STATUSES, true) ? $status : 'all'],
-            'summary' => [
-                'all' => CentralMediaUploadAttempt::query()->whereIn('status', self::STATUSES)->count(),
-                'retryable' => CentralMediaUploadAttempt::query()->where('status', CentralMediaUploadAttempt::STATUS_FAILED)->count(),
-            ],
-            'attempts' => $attempts,
-            'actions' => ['library' => url('/platform/central-media-files')],
-        ]);
     }
 
     public function data(Request $request): JsonResponse
