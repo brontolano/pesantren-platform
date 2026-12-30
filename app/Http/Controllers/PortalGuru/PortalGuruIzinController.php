@@ -10,8 +10,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Payroll\Models\Cuti;
 use Modules\Payroll\Models\Employee;
@@ -29,7 +27,7 @@ class PortalGuruIzinController extends Controller
 
     public function __construct(private readonly IzinPegawaiService $izinService) {}
 
-    public function index(Request $request): SymfonyResponse|JsonResponse|Response
+    public function index(Request $request): SymfonyResponse|JsonResponse
     {
         if (! $request->expectsJson()) {
             return response()->file(base_path('frontend/central/out/portal-guru-izin/index.html'));
@@ -55,7 +53,7 @@ class PortalGuruIzinController extends Controller
                 ->map(fn (Cuti $c): array => $this->formatIzin($c))->values(),
         ];
         if ($request->expectsJson()) return response()->json($props);
-        return Inertia::render('PortalGuru/Izin', $props);
+        return response()->json($props);
     }
 
     public function store(Request $request): RedirectResponse|JsonResponse

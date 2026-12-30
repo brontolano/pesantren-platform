@@ -9,8 +9,6 @@ use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\CapaianKitab;
 use Modules\Akademik\Models\KajianKitab;
@@ -27,7 +25,7 @@ class PortalGuruKitabController extends Controller
 
     public function __construct(private readonly CapaianKitabService $capaianService) {}
 
-    public function index(Request $request): SymfonyResponse|JsonResponse|Response
+    public function index(Request $request): SymfonyResponse|JsonResponse
     {
         if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-kitab/index.html'));
         $guru = $this->currentGuru($request);
@@ -50,10 +48,10 @@ class PortalGuruKitabController extends Controller
             ...$this->sharedProps($request),
             'kajian' => $kajian,
         ];
-        return $request->expectsJson() ? response()->json($props) : Inertia::render('PortalGuru/KitabIndex', $props);
+        return response()->json($props);
     }
 
-    public function form(Request $request, int $kajian): SymfonyResponse|JsonResponse|Response
+    public function form(Request $request, int $kajian): SymfonyResponse|JsonResponse
     {
         if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-kitab-form/index.html'));
         $guru = $this->currentGuru($request);
@@ -86,7 +84,7 @@ class PortalGuruKitabController extends Controller
                     ->map(fn ($rows) => $rows->take(5)->map(fn (CapaianKitab $c): array => $this->riwayatRow($c))->values())
                 : [],
         ];
-        return $request->expectsJson() ? response()->json($props) : Inertia::render('PortalGuru/KitabForm', $props);
+        return response()->json($props);
     }
 
     public function store(Request $request, int $kajian): RedirectResponse|JsonResponse
