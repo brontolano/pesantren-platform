@@ -10,26 +10,17 @@ use App\Support\CentralBlogAccess;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformMenuSettingsController extends Controller
 {
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $operator = $request->user();
         abort_unless($operator instanceof User && CentralBlogAccess::canEnterPanel($operator), 403);
         $page = base_path('frontend/central/out/platform/menu-settings/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
-            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
-            return response($html)->header('Cache-Control', 'private, no-store');
-        }
-
-        return Inertia::render('Platform/MenuSettings', [
-            'operator' => PlatformNavigation::operator($operator),
-            'navigation' => PlatformNavigation::items('menu-settings', $operator),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl($operator),
-        ]);
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
     }
 
     public function data(Request $request): JsonResponse
