@@ -11,6 +11,7 @@ use App\Services\PortalWali\PortalWaliIdentifierResolver;
 use App\Services\PortalWali\WaliAccountService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -18,6 +19,7 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\PPDB\Models\UserOtp;
 use Modules\PPDB\Services\PesertaOtpService;
 
@@ -33,15 +35,14 @@ class PortalWaliAuthController extends Controller
         private readonly PortalWaliBrandingService $brandingService,
     ) {}
 
-    public function showLogin(Request $request): Response|RedirectResponse
+    public function showLogin(Request $request): SymfonyResponse|JsonResponse|RedirectResponse
     {
         if ($redirect = $this->redirectIfWali($request)) {
             return $redirect;
         }
 
-        return Inertia::render('PortalWali/Auth/Login', [
-            'branding' => $this->brandingService->resolve(),
-        ]);
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-wali-login/index.html'));
+        return response()->json(['branding' => $this->brandingService->resolve()]);
     }
 
     public function showAktivasi(Request $request): Response|RedirectResponse
