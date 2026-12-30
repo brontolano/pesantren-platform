@@ -407,6 +407,7 @@ Route::middleware([
         Route::get('/kelas/{kelas}', [AkademikAppController::class, 'kelasDetail'])->name('kelas.detail');
         Route::get('/kelas/{kelas}/data', [AkademikAppController::class, 'kelasDetailData'])->name('kelas.detail.data');
         Route::get('/presensi', [AkademikAppController::class, 'presensi'])->name('presensi');
+        Route::get('/presensi/data', [AkademikAppController::class, 'presensiData'])->name('presensi.data');
     });
 
     // PWA native Izin Santri — gate view_kegiatan; tulis manage_kegiatan (controller).

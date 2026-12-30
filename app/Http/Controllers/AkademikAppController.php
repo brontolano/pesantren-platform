@@ -105,7 +105,14 @@ class AkademikAppController extends Controller
     }
 
     /** Rekap presensi santri per tanggal (default hari ini). */
-    public function presensi(Request $request): Response
+    public function presensi(Request $request): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/akademik-presensi/index.html');
+        abort_unless(is_file($page), 503, 'Next.js akademik-presensi export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function presensiData(Request $request): JsonResponse
     {
         $tanggal = (string) $request->query('tanggal', now()->toDateString());
 
@@ -123,7 +130,7 @@ class AkademikAppController extends Controller
             }
         }
 
-        return Inertia::render('AkademikApp/Presensi', [
+        return response()->json([
             'tanggal' => $tanggal,
             'ringkas' => $ringkas,
             'rows' => $rows->map(fn (PresensiSantri $p): array => [
