@@ -31,6 +31,11 @@ final class PlatformBlogController extends Controller
     {
         $user = $request->user();
         abort_unless($this->canList($user), 403);
+        $page = base_path('frontend/central/out/platform/blog/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
 
         $status = $request->string('status')->toString();
         $search = trim($request->string('q')->toString());
@@ -78,6 +83,13 @@ final class PlatformBlogController extends Controller
                 'media' => url('/platform/central-media-files'),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user=$request->user(); abort_unless($this->canList($user),403); $base=CentralArticle::query();
+        $rows=(clone $base)->with(['featuredMedia','draftFeaturedMedia'])->latest('updated_at')->limit(100)->get()->map(fn(CentralArticle $article):array=>$this->mapArticle($article))->values();
+        return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>['all'=>$base->count(),'draft'=>(clone $base)->where('status','draft')->count(),'scheduled'=>(clone $base)->where('status','scheduled')->count(),'published'=>(clone $base)->where('status','published')->count()]]])->header('Cache-Control','private,no-store');
     }
 
     public function createEditor(Request $request): Response
