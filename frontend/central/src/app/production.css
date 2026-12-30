@@ -169,6 +169,32 @@ button {
     background: #fbfcfa;
     color: #14213d;
 }
+
+/* Accessibility link stays available to keyboard users without occupying the
+   landing layout during normal browsing. */
+.skip-link {
+    position: fixed;
+    z-index: 100;
+    top: 12px;
+    left: 12px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    border-radius: 8px;
+    background: #14213d;
+    color: #fff;
+    white-space: nowrap;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+}
+.skip-link:focus {
+    width: auto;
+    height: auto;
+    padding: 10px 14px;
+    clip: auto;
+    clip-path: none;
+}
 .home-shell .home-nav {
     z-index: 20;
     width: min(1280px, calc(100% - 48px));
