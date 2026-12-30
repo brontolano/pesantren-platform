@@ -156,14 +156,22 @@ class KepegawaianController extends Controller
         ]);
     }
 
-    public function absensi(): Response
+    public function absensi(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/kepegawaian-absensi/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend absensi belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function absensiData(): JsonResponse
     {
         $hariIni = PresensiStaf::with('employee')
             ->whereDate('tanggal', now()->toDateString())
             ->get();
 
-        return Inertia::render('Kepegawaian/Absensi', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'ringkasan' => [
                 'hadir' => $hariIni->where('status', 'hadir')->count(),
                 'izin' => $hariIni->where('status', 'izin')->count(),
