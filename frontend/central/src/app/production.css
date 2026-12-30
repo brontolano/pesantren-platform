@@ -170,6 +170,9 @@ button {
     background: #034642;
     color: #14213d;
 }
+body:has(.home-shell) {
+    background: #034642 !important;
+}
 
 /* Accessibility link stays available to keyboard users without occupying the
    landing layout during normal browsing. */
