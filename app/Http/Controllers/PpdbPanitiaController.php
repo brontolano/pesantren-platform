@@ -272,7 +272,11 @@ class PpdbPanitiaController extends Controller
      * harus buka JadwalUjianResource di admin). Model flat sederhana, tak
      * ada service khusus.
      */
-    public function jadwalUjian(): Response
+    public function jadwalUjian(): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/ppdb-panitia-jadwal/index.html'));
+    }
+    public function jadwalUjianData(): JsonResponse
     {
         $jadwal = JadwalUjian::orderBy('tanggal')->orderBy('waktu_mulai')->get()
             ->map(fn (JadwalUjian $j): array => [
@@ -285,10 +289,7 @@ class PpdbPanitiaController extends Controller
                 'keterangan' => $j->keterangan,
             ]);
 
-        return Inertia::render('PpdbPanitia/JadwalUjian', [
-            'jadwal' => $jadwal,
-            'navigation' => $this->nav(),
-        ]);
+        return response()->json(['jadwal' => $jadwal]);
     }
 
     public function jadwalUjianStore(Request $request): RedirectResponse
@@ -307,7 +308,11 @@ class PpdbPanitiaController extends Controller
         return back()->with('success', 'Jadwal ujian dibuat.');
     }
 
-    public function hasil(): Response
+    public function hasil(): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/ppdb-panitia-hasil/index.html'));
+    }
+    public function hasilData(): JsonResponse
     {
         $hasil = CalonSantri::whereIn('status_pendaftaran', ['lulus', 'cadangan', 'ditolak'])
             ->orderByDesc('tanggal_keputusan')
@@ -323,9 +328,6 @@ class PpdbPanitiaController extends Controller
                 'tanggal' => optional($c->tanggal_keputusan)->translatedFormat('d M Y') ?? '—',
             ]);
 
-        return Inertia::render('PpdbPanitia/Hasil', [
-            'hasil' => $hasil,
-            'navigation' => $this->nav(),
-        ]);
+        return response()->json(['hasil' => $hasil]);
     }
 }

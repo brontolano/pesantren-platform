@@ -392,8 +392,10 @@ Route::middleware([
         Route::post('/keputusan/{calonSantri}', [PpdbPanitiaController::class, 'simpanKeputusan'])->name('keputusan.store');
         Route::post('/nilai-ujian/{calonSantri}', [PpdbPanitiaController::class, 'nilaiUjianStore'])->name('nilai-ujian.store');
         Route::get('/jadwal-ujian', [PpdbPanitiaController::class, 'jadwalUjian'])->name('jadwal-ujian');
+        Route::get('/jadwal-ujian/data', [PpdbPanitiaController::class, 'jadwalUjianData'])->name('jadwal-ujian.data');
         Route::post('/jadwal-ujian', [PpdbPanitiaController::class, 'jadwalUjianStore'])->name('jadwal-ujian.store');
         Route::get('/hasil', [PpdbPanitiaController::class, 'hasil'])->name('hasil');
+        Route::get('/hasil/data', [PpdbPanitiaController::class, 'hasilData'])->name('hasil.data');
     });
 
     Route::middleware(['auth', 'can:operate_pos'])->prefix('pos-kantin')->name('tenant.pos-kantin.')->group(function () {
