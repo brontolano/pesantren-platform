@@ -24,6 +24,26 @@ use Spatie\Permission\Models\Role;
 
 final class PlatformAccessController extends Controller
 {
+    public function editorPage(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $this->guard($request, $request->query('type') === 'role' ? 'manage_roles' : 'manage_users');
+        $page = base_path('frontend/central/out/platform/access-editor/index.html');
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function editorData(Request $request): JsonResponse
+    {
+        $type = $request->query('type') === 'role' ? 'role' : 'user';
+        $actor = $this->guard($request, $type === 'role' ? 'manage_roles' : 'manage_users');
+        if ($type === 'role') {
+            $record = $request->filled('id') ? Role::query()->where('guard_name', 'web')->findOrFail($request->integer('id')) : null;
+            return response()->json(['ok' => true, 'data' => ['record' => $record ? ['id' => $record->getKey(), 'name' => $record->name, 'permissions' => $record->permissions()->where('guard_name', 'web')->pluck('name')->values()] : null, 'permissions' => Permission::query()->where('guard_name', 'web')->whereIn('name', $this->delegablePermissionNames($actor))->orderBy('name')->get(['name'])->map(fn (Permission $p): array => ['name' => $p->name, 'label' => $this->permissionLabel($p->name)])->values()]]);
+        }
+        $record = $request->filled('id') ? User::withoutGlobalScopes()->whereNull('tenant_id')->findOrFail($request->integer('id')) : null;
+        return response()->json(['ok' => true, 'data' => ['record' => $record ? ['id' => $record->getKey(), 'name' => $record->name, 'email' => $record->email, 'roles' => $record->roles()->where('guard_name', 'web')->pluck('name')->values()] : null, 'roles' => $this->roleOptions($actor)]]);
+    }
     /** @var list<string> */
     private const HIDDEN_ROLE_NAMES = ['santri', 'wali', 'jemaah', 'peserta', 'keuangan'];
 
@@ -77,13 +97,15 @@ final class PlatformAccessController extends Controller
         return response()->json(['ok'=>true,'data'=>['users'=>$query->orderBy('name')->limit(100)->get()->map(fn(User $u):array=>$this->userRow($u))->values(),'roles'=>$this->roleOptions($actor)]])->header('Cache-Control','private,no-store');
     }
 
-    public function createUser(Request $request): Response
+    public function createUser(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=user'));
         return $this->userEditor($request, null);
     }
 
-    public function editUser(Request $request, int $user): Response
+    public function editUser(Request $request, int $user): Response|\Symfony\Component\HttpFoundation\Response
     {
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=user&id='.$user));
         $actor = $this->guard($request, 'manage_users');
         $record = User::withoutGlobalScopes()->whereNull('tenant_id')->findOrFail($user);
         $this->assertManageableUser($actor, $record);
@@ -207,13 +229,15 @@ final class PlatformAccessController extends Controller
         return response()->json(['ok'=>true,'data'=>['roles'=>$query->orderBy('name')->limit(100)->get()->map(fn(Role $r):array=>$this->roleRow($r))->values()]])->header('Cache-Control','private,no-store');
     }
 
-    public function createRole(Request $request): Response
+    public function createRole(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=role'));
         return $this->roleEditor($request, null);
     }
 
-    public function editRole(Request $request, int $role): Response
+    public function editRole(Request $request, int $role): Response|\Symfony\Component\HttpFoundation\Response
     {
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=role&id='.$role));
         $actor = $this->guard($request, 'manage_roles');
         $record = Role::query()->where('guard_name', 'web')->whereNotIn('name', self::HIDDEN_ROLE_NAMES)->findOrFail($role);
         $this->assertManageableRole($actor, $record);

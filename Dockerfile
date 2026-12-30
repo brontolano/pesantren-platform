@@ -97,6 +97,7 @@ COPY --from=central /app/frontend/central/out/platform/notifications/index.html 
 COPY --from=central /app/frontend/central/out/platform/module-activation/index.html frontend/central/out/platform/module-activation/index.html
 COPY --from=central /app/frontend/central/out/platform/sessions/index.html frontend/central/out/platform/sessions/index.html
 COPY --from=central /app/frontend/central/out/platform/users/index.html frontend/central/out/platform/users/index.html
+COPY --from=central /app/frontend/central/out/platform/access-editor/index.html frontend/central/out/platform/access-editor/index.html
 COPY --from=central /app/frontend/central/out/platform/roles/index.html frontend/central/out/platform/roles/index.html
 COPY --from=central /app/frontend/central/out/platform/menu-settings/index.html frontend/central/out/platform/menu-settings/index.html
 COPY --from=central /app/frontend/central/out/platform/chat/index.html frontend/central/out/platform/chat/index.html
