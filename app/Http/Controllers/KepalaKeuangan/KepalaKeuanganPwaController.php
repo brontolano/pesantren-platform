@@ -7,8 +7,9 @@ namespace App\Http\Controllers\KepalaKeuangan;
 use App\Http\Controllers\Controller;
 use App\Services\KepalaKeuangan\KepalaKeuanganBrandingService;
 use Illuminate\Support\Facades\Auth;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * PWA Kepala Keuangan — 13 layar Inertia (Vue).
@@ -48,115 +49,123 @@ class KepalaKeuanganPwaController extends Controller
         ];
     }
 
+    private function page(Request $request, string $route): Response|JsonResponse
+    {
+        $payload = $this->baseProps();
+        return $request->expectsJson()
+            ? response()->json($payload)
+            : response()->file(base_path("frontend/central/out/{$route}/index.html"));
+    }
+
     // ── 01 Beranda ──────────────────────────────────────────────
 
-    public function beranda(): Response
+    public function beranda(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Beranda', $this->baseProps());
+        return $this->page($request, 'keuangan');
     }
 
     // ── 02 Penerimaan ───────────────────────────────────────────
 
-    public function tagihan(): Response
+    public function tagihan(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Penerimaan/Tagihan', $this->baseProps());
+        return $this->page($request, 'keuangan-penerimaan-tagihan');
     }
 
-    public function verifikasi(): Response
+    public function verifikasi(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Penerimaan/Verifikasi', $this->baseProps());
+        return $this->page($request, 'keuangan-penerimaan-verifikasi');
     }
 
-    public function loket(): Response
+    public function loket(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Penerimaan/Loket', $this->baseProps());
+        return $this->page($request, 'keuangan-penerimaan-loket');
     }
 
     // ── 03 Kas Harian ───────────────────────────────────────────
 
-    public function tabungan(): Response
+    public function tabungan(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/KasHarian/Tabungan', $this->baseProps());
+        return $this->page($request, 'keuangan-kas-tabungan');
     }
 
-    public function pos(): Response
+    public function pos(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/KasHarian/Pos', $this->baseProps());
+        return $this->page($request, 'keuangan-kas-pos');
     }
 
     // ── 04 Pengeluaran ──────────────────────────────────────────
 
-    public function approval(): Response
+    public function approval(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Pengeluaran/Approval', $this->baseProps());
+        return $this->page($request, 'keuangan-pengeluaran-approval');
     }
 
-    public function payroll(): Response
+    public function payroll(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Pengeluaran/Payroll', $this->baseProps());
+        return $this->page($request, 'keuangan-pengeluaran-payroll');
     }
 
     // ── 05 Ledger ───────────────────────────────────────────────
 
-    public function jurnal(): Response
+    public function jurnal(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Ledger/Jurnal', $this->baseProps());
+        return $this->page($request, 'keuangan-ledger-jurnal');
     }
 
-    public function anggaran(): Response
+    public function anggaran(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Ledger/Anggaran', $this->baseProps());
+        return $this->page($request, 'keuangan-ledger-anggaran');
     }
 
     // ── 06 Pusat Laporan ────────────────────────────────────────
 
-    public function laporan(): Response
+    public function laporan(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/Index', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan');
     }
 
-    public function neracaLr(): Response
+    public function neracaLr(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/NeracaLR', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-neraca-lr');
     }
 
-    public function arusKas(): Response
+    public function arusKas(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/ArusKas', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-arus-kas');
     }
 
-    public function laporanOperasional(): Response
+    public function laporanOperasional(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/Operasional', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-operasional');
     }
 
-    public function laporanDana(): Response
+    public function laporanDana(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/Dana', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-dana');
     }
 
-    public function laporanNeracaSaldo(): Response
+    public function laporanNeracaSaldo(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/NeracaSaldo', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-neraca-saldo');
     }
 
-    public function pajak(): Response
+    public function pajak(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Pajak/Index', $this->baseProps());
+        return $this->page($request, 'keuangan-pajak');
     }
 
-    public function laporanPsak109(): Response
+    public function laporanPsak109(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/Psak109', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-psak109');
     }
 
-    public function laporanIsak35(): Response
+    public function laporanIsak35(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/Isak35', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-isak35');
     }
 
-    public function rekapTahunan(): Response
+    public function rekapTahunan(Request $request): Response|JsonResponse
     {
-        return Inertia::render('KepalaKeuangan/Laporan/RekapTahunan', $this->baseProps());
+        return $this->page($request, 'keuangan-laporan-rekap-tahunan');
     }
 }
