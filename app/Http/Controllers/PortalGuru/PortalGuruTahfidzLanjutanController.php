@@ -10,8 +10,10 @@ use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\PeriodeAkademik;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Tahfidz\Models\HalaqahSantri;
@@ -32,15 +34,17 @@ class PortalGuruTahfidzLanjutanController extends Controller
 {
     use ResolvesPortalGuruContext;
 
-    public function simaanForm(Request $request): Response
+    public function simaanForm(Request $request): SymfonyResponse|JsonResponse|Response
     {
-        return Inertia::render('PortalGuru/Simaan', [
+        $props = [
             ...$this->sharedProps($request),
             'santri' => $this->santriPilihan($this->currentGuru($request)),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/portal-guru-simaan/index.html'));
     }
 
-    public function simaanStore(Request $request): RedirectResponse
+    public function simaanStore(Request $request): RedirectResponse|JsonResponse
     {
         $guru = $this->currentGuru($request);
 
@@ -65,6 +69,7 @@ class PortalGuruTahfidzLanjutanController extends Controller
                 409, 'client_ref sudah dipakai record lain — muat ulang form.',
             );
 
+            if ($request->expectsJson()) return response()->json(['message' => 'Sima\'an tercatat.']);
             return back()->with('success', 'Sima\'an tercatat.');
         }
 
@@ -74,12 +79,13 @@ class PortalGuruTahfidzLanjutanController extends Controller
             // Race retry paralel: baris pertama sudah masuk — tetap sukses.
         }
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Sima\'an tercatat.'], 201);
         return back()->with('success', 'Sima\'an tercatat.');
     }
 
-    public function munaqasyahForm(Request $request): Response
+    public function munaqasyahForm(Request $request): SymfonyResponse|JsonResponse|Response
     {
-        return Inertia::render('PortalGuru/Munaqasyah', [
+        $props = [
             ...$this->sharedProps($request),
             'santri' => $this->santriPilihan($this->currentGuru($request)),
             'periode' => PeriodeAkademik::query()
@@ -88,10 +94,12 @@ class PortalGuruTahfidzLanjutanController extends Controller
                 ->get()
                 ->map(fn (PeriodeAkademik $p): array => ['id' => $p->id, 'nama' => $p->nama])
                 ->values(),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/portal-guru-munaqasyah/index.html'));
     }
 
-    public function munaqasyahStore(Request $request): RedirectResponse
+    public function munaqasyahStore(Request $request): RedirectResponse|JsonResponse
     {
         $guru = $this->currentGuru($request);
 
@@ -114,6 +122,7 @@ class PortalGuruTahfidzLanjutanController extends Controller
                 409, 'client_ref sudah dipakai record lain — muat ulang form.',
             );
 
+            if ($request->expectsJson()) return response()->json(['message' => 'Hasil munaqasyah tercatat.']);
             return back()->with('success', 'Hasil munaqasyah tercatat.');
         }
 
@@ -124,6 +133,7 @@ class PortalGuruTahfidzLanjutanController extends Controller
             // Race retry paralel — baris pertama menang, tetap sukses.
         }
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Hasil munaqasyah tercatat.'], 201);
         return back()->with('success', 'Hasil munaqasyah tercatat.');
     }
 
