@@ -8,69 +8,22 @@ use App\Http\Controllers\Controller;
 use App\Models\PlatformVisitSchedule;
 use App\Models\User;
 use App\Services\PlatformVisitService;
-use App\Support\PlatformNavigation;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformVisitController extends Controller
 {
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $this->guard($request);
+        $this->guard($request);
         $page = base_path('frontend/central/out/platform/visits/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next visits export is missing.');
-        $status = $request->string('status')->toString();
-        $status = in_array($status, ['waiting_contact', 'coordinating', 'scheduled', 'completed', 'cancelled'], true) ? $status : 'all';
-        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
-        $view = $request->string('view')->toString() === 'week' ? 'week' : 'month';
-        $month = $this->month($request->string('month')->toString());
-        $base = PlatformVisitSchedule::query();
-        $query = (clone $base)->with(['tenant', 'officer', 'reports'])
-            ->when($status !== 'all', fn ($builder) => $builder->where('status', $status))
-            ->when($search !== '', fn ($builder) => $builder->where(function ($nested) use ($search): void {
-                $nested->whereHas('tenant', fn ($tenant) => $tenant->where('name', 'like', '%'.$search.'%'))
-                    ->orWhere('type', 'like', '%'.$search.'%');
-            }))
-            ->orderByRaw("CASE status WHEN 'waiting_contact' THEN 0 WHEN 'coordinating' THEN 1 WHEN 'scheduled' THEN 2 WHEN 'completed' THEN 3 ELSE 4 END")
-            ->orderByRaw('scheduled_at IS NULL DESC')
-            ->orderBy('scheduled_at')
-            ->orderByDesc('created_at')
-            ->limit(100)
-            ->get();
-
-        return Inertia::render('Platform/Visits', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('visits'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => ['status' => $status, 'q' => $search, 'view' => $view, 'month' => $month->format('Y-m')],
-            'summary' => [
-                'all' => (clone $base)->count(),
-                'waiting_contact' => (clone $base)->where('status', 'waiting_contact')->count(),
-                'coordinating' => (clone $base)->where('status', 'coordinating')->count(),
-                'scheduled' => (clone $base)->where('status', 'scheduled')->count(),
-                'completed' => (clone $base)->where('status', 'completed')->count(),
-                'cancelled' => (clone $base)->where('status', 'cancelled')->count(),
-            ],
-            'visits' => $query->map(fn (PlatformVisitSchedule $visit): array => $this->mapVisit($visit))->values(),
-            'calendar' => $this->calendar($query, $month, $view),
-            'staff' => $this->staff()->map(fn (User $staff): array => ['id' => $staff->getKey(), 'name' => $staff->name])->values(),
-            'actions' => [
-                'index' => url('/platform/platform-visit-schedules'),
-                'reschedule_base' => url('/platform/platform-visit-schedules'),
-                'confirm_base' => url('/platform/platform-visit-schedules'),
-                'report_base' => url('/platform/platform-visit-schedules'),
-                'follow_up_base' => url('/platform/platform-visit-schedules'),
-                'cancel_base' => url('/platform/platform-visit-schedules'),
-            ],
-        ]);
     }
 
     public function data(Request $request): JsonResponse
