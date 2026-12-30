@@ -441,6 +441,7 @@ Route::middleware([
     // dicek manage_kegiatan di controller.
     Route::middleware(['auth', 'can:view_kegiatan'])->prefix('kegiatan-app')->name('tenant.kegiatan-app.')->group(function () {
         Route::get('/', [KegiatanAppController::class, 'index'])->name('index');
+        Route::get('/data', [KegiatanAppController::class, 'data'])->name('data');
         Route::post('/', [KegiatanAppController::class, 'store'])->name('store');
         Route::post('/{kegiatan}/status', [KegiatanAppController::class, 'ubahStatus'])->name('status');
     });

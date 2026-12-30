@@ -7,8 +7,8 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\Kegiatan;
 
 /**
@@ -28,7 +28,14 @@ class KegiatanAppController extends Controller
 
     private const STATUS = ['terjadwal', 'berlangsung', 'selesai', 'dibatalkan'];
 
-    public function index(Request $request): Response
+    public function index(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/kegiatan/index.html');
+        abort_unless(is_file($page), 503, 'Next.js kegiatan export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function data(Request $request): JsonResponse
     {
         $q = trim((string) $request->query('q', ''));
 
@@ -50,7 +57,7 @@ class KegiatanAppController extends Controller
                 'deskripsi' => $k->deskripsi,
             ])->values()->all();
 
-        return Inertia::render('KegiatanApp/Index', [
+        return response()->json([
             'daftar' => $daftar,
             'q' => $q,
             'bolehTulis' => $request->user()->can('manage_kegiatan'),
