@@ -578,6 +578,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/central-media-settings', [PlatformMediaSettingsController::class, 'edit'])
         ->middleware('auth')
         ->name('filament.admin.pages.platform-media-storage-settings');
+    Route::get('/platform/api/media-settings', [PlatformMediaSettingsController::class, 'data'])->middleware('auth')->name('platform.media-settings.data');
     Route::patch('/platform/central-media-settings', [PlatformMediaSettingsController::class, 'update'])
         ->middleware(['auth', 'platform.recovery-access'])
         ->name('platform.media-settings.update');

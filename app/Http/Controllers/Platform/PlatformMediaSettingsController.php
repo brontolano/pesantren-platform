@@ -11,6 +11,7 @@ use App\Services\CentralMediaQuotaService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -22,6 +23,7 @@ final class PlatformMediaSettingsController extends Controller
     public function edit(Request $request, CentralMediaQuotaService $quota): Response
     {
         $user = $this->guard($request);
+        $page=base_path('frontend/central/out/platform/media-settings/index.html'); if(is_file($page)&&!$request->header('X-Inertia')){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private, no-store'); }
         $usage = $this->measureUsage($quota);
         $quotaGb = $quota->quotaGb();
         $quotaBytes = $quotaGb * 1073741824;
@@ -48,6 +50,12 @@ final class PlatformMediaSettingsController extends Controller
                 'media' => route('filament.admin.resources.central-media-files.index'),
             ],
         ]);
+    }
+
+    public function data(Request $request, CentralMediaQuotaService $quota): JsonResponse
+    {
+        $this->guard($request); $usage=$this->measureUsage($quota); $gb=$quota->quotaGb(); $bytes=$gb*1073741824;
+        return response()->json(['ok'=>true,'data'=>['quota_gb'=>$gb,'used_label'=>$usage['label'],'remaining_label'=>$usage['bytes']===null?'Belum ada data':$this->humanBytes(max(0,$bytes-$usage['bytes'])),'usage_percent'=>$usage['bytes']===null?null:min(100,round($usage['bytes']/$bytes*100,1)),'max_file_mb'=>(int)config('central_media.max_file_mb',50),'orphan_retention_days'=>(int)config('central_media.orphan_retention_days',30)]])->header('Cache-Control','private,no-store');
     }
 
     public function update(Request $request, CentralMediaQuotaService $quota): RedirectResponse
