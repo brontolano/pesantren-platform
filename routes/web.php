@@ -242,6 +242,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/security/sessions', [PlatformOperatorSessionController::class, 'index'])
         ->middleware('auth')
         ->name('platform.security.sessions');
+    Route::get('/platform/api/security/sessions', [PlatformOperatorSessionController::class, 'data'])->middleware('auth')->name('platform.security.sessions.data');
     Route::post('/platform/security/sessions/revoke-others', [PlatformOperatorSessionController::class, 'revokeOthers'])
         ->middleware(['auth', 'platform.step-up'])
         ->name('platform.security.sessions.revoke-others');
