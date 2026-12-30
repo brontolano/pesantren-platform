@@ -10,109 +10,23 @@ use App\Models\PlatformSupportTicket;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\PlatformSupportAccessService;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformSupportController extends Controller
 {
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $this->guard($request);
+        $this->guard($request);
         $page = base_path('frontend/central/out/platform/support-desk/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next support desk export is missing.');
-        $status = $request->string('status')->toString();
-        $status = in_array($status, ['open', 'waiting', 'closed'], true) ? $status : 'all';
-        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
-        $selectedId = $request->integer('ticket') ?: null;
-
-        $metadataColumns = ['id', 'ticket_number', 'tenant_id', 'assigned_to_user_id', 'category', 'impact', 'priority', 'status', 'status_updated_at', 'last_reply_at', 'created_at', 'updated_at'];
-        $base = PlatformSupportTicket::query()->select($metadataColumns);
-        $tickets = (clone $base)
-            ->with(['tenant', 'assignedTo'])
-            ->withCount('replies')
-            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
-                $nested->where('ticket_number', 'like', '%'.$search.'%')
-                    ->orWhereHas('tenant', fn ($tenant) => $tenant->where('name', 'like', '%'.$search.'%'));
-            }))
-            ->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'waiting' THEN 1 ELSE 2 END")
-            ->orderByDesc('last_reply_at')
-            ->orderByDesc('created_at')
-            ->limit(100)
-            ->get();
-
-        app(AuditLogger::class)->log('support.ticket.queue.viewed', $user, null, [
-            'result_count' => $tickets->count(),
-            'ticket_ids' => $tickets->modelKeys(),
-            'tenant_ids' => $tickets->pluck('tenant_id')->filter()->unique()->values()->all(),
-            'access_channel' => 'platform_support_tickets',
-        ]);
-
-        $selected = $selectedId !== null
-            ? PlatformSupportTicket::query()->select($metadataColumns)->with(['tenant', 'assignedTo'])->withCount('replies')->find($selectedId)
-            : $tickets->first();
-        $access = app(PlatformSupportAccessService::class);
-        $sessionId = $request->session()->getId();
-        $activeGrant = $access->activeFor($user, $sessionId);
-        $canReadContent = $selected instanceof PlatformSupportTicket
-            && $activeGrant?->scope === PlatformSupportAccessService::SCOPE_TICKET_CONTENT_READ_ONLY
-            && (int) $activeGrant->ticket_id === (int) $selected->getKey()
-            && (string) $activeGrant->tenant_id === (string) $selected->tenant_id
-            && (int) $selected->assigned_to_user_id === (int) $user->getKey();
-
-        if ($canReadContent) {
-            $activeGrant = $access->authorizeTicketContent($user, $selected, $sessionId);
-            $selected = PlatformSupportTicket::query()
-                ->with(['tenant', 'assignedTo', 'attachments', 'statusChanges' => fn ($query) => $query->orderByDesc('id'), 'replies' => fn ($query) => $query->orderBy('created_at')])
-                ->find($selected->getKey());
-            if ($selected instanceof PlatformSupportTicket) {
-                $activeGrant = $access->authorizeTicketContent($user, $selected, $sessionId);
-                $access->recordTicketContentView($user, $activeGrant);
-            } else {
-                $canReadContent = false;
-            }
-        }
-        if ($selected) {
-            if ($canReadContent) {
-                app(AuditLogger::class)->log('support.ticket.content.viewed', $user, $selected, [
-                    'tenant_id' => $selected->tenant_id !== null ? (string) $selected->tenant_id : null,
-                    'ticket_id' => (int) $selected->getKey(),
-                    'access_channel' => 'platform_support_tickets',
-                ]);
-            }
-        }
-
-        return Inertia::render('Platform/SupportTickets', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('tickets'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => ['status' => $status, 'q' => $search, 'ticket' => $selected?->getKey()],
-            'summary' => [
-                'all' => (clone $base)->count(),
-                'open' => (clone $base)->where('status', 'open')->count(),
-                'waiting' => (clone $base)->where('status', 'waiting')->count(),
-                'closed' => (clone $base)->where('status', 'closed')->count(),
-            ],
-            'tickets' => $tickets->map(fn (PlatformSupportTicket $ticket): array => $this->mapTicket($ticket))->values(),
-            'selected' => $selected ? $this->mapTicket($selected, $canReadContent, $user, $activeGrant) : null,
-            'staff' => $this->staff()->map(fn (User $staff): array => ['id' => $staff->getKey(), 'name' => $staff->name])->values(),
-            'actions' => [
-                'index' => url('/platform/support-desk'),
-                'update_base' => url('/platform/support-desk'),
-                'reply_base' => url('/platform/support-desk'),
-                'content_access_base' => url('/platform/support-desk'),
-            ],
-        ]);
     }
 
     public function data(Request $request): JsonResponse
