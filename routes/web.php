@@ -224,6 +224,7 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')
         ->where('tenant', '[A-Za-z0-9_-]+')
         ->name('filament.admin.resources.tenants.view');
+    Route::get('/platform/api/tenants/{tenant}', [PlatformTenantController::class, 'detailData'])->middleware('auth')->where('tenant', '[A-Za-z0-9_-]+')->name('platform.tenants.detail.data');
     Route::post('/platform/tenants/{tenant}/domains/{domain}/verify', [PlatformTenantController::class, 'verifyDomain'])
         ->middleware(['auth', 'platform.step-up'])
         ->where('tenant', '[A-Za-z0-9_-]+')

@@ -23,6 +23,7 @@ use App\Services\PlatformSupportAccessService;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
@@ -38,6 +39,23 @@ use Stancl\Tenancy\Database\Models\Domain;
 
 final class PlatformTenantController extends Controller
 {
+    public function detailPage(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $this->guard($request->user());
+        $page = base_path('frontend/central/out/platform/tenant-detail/index.html');
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function detailData(Request $request, Tenant $tenant): JsonResponse
+    {
+        $this->guard($request->user());
+        $tenant->load(['domains']);
+        $this->loadOperationalRelations($tenant);
+        $modules = TenantModule::query()->where('tenant_id', $tenant->getKey())->where('is_active', true)->orderBy('module_name')->get(['module_name', 'installed_at'])->map(fn (TenantModule $module): array => ['name' => $module->module_name, 'installed_at' => $module->installed_at?->toIso8601String()])->values();
+        return response()->json(['ok' => true, 'data' => ['tenant' => $this->mapTenant($tenant, $modules), 'modules' => $modules, 'contact' => ['person'=>$tenant->getAttribute('contact_person'),'email'=>$tenant->getAttribute('contact_email'),'phone'=>$tenant->getAttribute('contact_phone'),'address'=>$tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address')]]])->header('Cache-Control', 'private, no-store');
+    }
     public function create(Request $request): Response
     {
         $user = $request->user();
@@ -182,6 +200,7 @@ final class PlatformTenantController extends Controller
     {
         $user = $request->user();
         $this->guard($user);
+        if (is_file(base_path('frontend/central/out/platform/tenant-detail/index.html')) && ! $request->header('X-Inertia')) return $this->detailPage($request);
         $tenant->load(['domains']);
         $this->loadOperationalRelations($tenant);
 

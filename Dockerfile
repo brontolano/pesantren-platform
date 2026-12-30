@@ -81,6 +81,7 @@ COPY --from=central /app/frontend/central/out/_next/static public/_next/static
 COPY --from=central /app/frontend/central/out/index.html frontend/central/out/index.html
 COPY --from=central /app/frontend/central/out/platform/index.html frontend/central/out/platform/index.html
 COPY --from=central /app/frontend/central/out/platform/tenants/index.html frontend/central/out/platform/tenants/index.html
+COPY --from=central /app/frontend/central/out/platform/tenant-detail/index.html frontend/central/out/platform/tenant-detail/index.html
 COPY --from=central /app/frontend/central/out/platform/tenant-installation/index.html frontend/central/out/platform/tenant-installation/index.html
 COPY --from=central /app/frontend/central/out/platform/server/index.html frontend/central/out/platform/server/index.html
 COPY --from=central /app/frontend/central/out/platform/module-catalog/index.html frontend/central/out/platform/module-catalog/index.html
