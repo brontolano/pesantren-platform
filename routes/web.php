@@ -204,6 +204,7 @@ Route::middleware('auth.session')->group(function (): void {
 
     Route::get('/platform/roles', [PlatformAccessController::class, 'roles'])
         ->middleware('auth')->name('platform.roles.index');
+    Route::get('/platform/api/roles', [PlatformAccessController::class, 'rolesData'])->middleware('auth')->name('platform.roles.data');
     Route::get('/platform/roles/create', [PlatformAccessController::class, 'createRole'])
         ->middleware('auth')->name('platform.roles.create');
     Route::post('/platform/roles', [PlatformAccessController::class, 'storeRole'])

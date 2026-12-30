@@ -176,6 +176,11 @@ final class PlatformAccessController extends Controller
     public function roles(Request $request): Response
     {
         $actor = $this->guard($request, 'manage_roles');
+        $page = base_path('frontend/central/out/platform/roles/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $search = trim((string) $request->query('q', ''));
         $query = Role::query()->where('guard_name', 'web')->with(['permissions' => fn ($permissions) => $permissions->where('guard_name', 'web')])->withCount('users');
         if ($search !== '') {
@@ -194,6 +199,12 @@ final class PlatformAccessController extends Controller
             'filters' => ['q' => $search], 'roles' => $roles,
             'actions' => ['create' => url('/platform/roles/create'), 'edit_base' => url('/platform/roles')],
         ]);
+    }
+
+    public function rolesData(Request $request): JsonResponse
+    {
+        $actor=$this->guard($request,'manage_roles'); $search=trim((string)$request->query('q','')); $query=Role::query()->where('guard_name','web')->with(['permissions'=>fn($p)=>$p->where('guard_name','web')])->withCount('users')->whereNotIn('name',self::HIDDEN_ROLE_NAMES)->when($search!=='',fn($q)=>$q->where('name','ilike','%'.$search.'%'));
+        return response()->json(['ok'=>true,'data'=>['roles'=>$query->orderBy('name')->limit(100)->get()->map(fn(Role $r):array=>$this->roleRow($r))->values()]])->header('Cache-Control','private,no-store');
     }
 
     public function createRole(Request $request): Response
