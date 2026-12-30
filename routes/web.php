@@ -113,7 +113,7 @@ Route::get('/', function () {
             return response($html)->header('Cache-Control', 'private, no-store');
         }
 
-        return view('landing-template', compact('landingArticles'));
+        abort(503, 'Central Next.js export is not available.');
     }
 
     $domainType = Domain::query()
