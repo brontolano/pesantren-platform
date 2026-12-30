@@ -8,19 +8,22 @@ use App\Http\Requests\PortalWali\StorePortalWaliIzinRequest;
 use App\Services\PortalWali\PortalWaliService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class PortalWaliIzinController extends Controller
 {
     use ResolvesPortalWaliContext;
 
-    public function index(Request $request, PortalWaliService $portalWaliService): Response
+    public function index(Request $request, PortalWaliService $portalWaliService): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-wali-izin/index.html'));
         $wali = $this->currentWali($request);
         $dashboard = $portalWaliService->getDashboardPayload($wali);
 
-        return Inertia::render('PortalWali/Izin', [
+        return response()->json([
             'wali' => [
                 'id' => $wali->id,
                 'name' => $wali->name,
