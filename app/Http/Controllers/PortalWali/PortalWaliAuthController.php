@@ -45,27 +45,22 @@ class PortalWaliAuthController extends Controller
         return response()->json(['branding' => $this->brandingService->resolve()]);
     }
 
-    public function showAktivasi(Request $request): Response|RedirectResponse
+    public function showAktivasi(Request $request): Response|RedirectResponse|SymfonyResponse
     {
         if ($redirect = $this->redirectIfWali($request)) {
             return $redirect;
         }
 
-        return Inertia::render('PortalWali/Auth/Aktivasi', [
-            'branding' => $this->brandingService->resolve(),
-            'identifier' => (string) $request->query('identifier', ''),
-        ]);
+        return response()->file(base_path('frontend/central/out/portal-wali-aktivasi/index.html'));
     }
 
-    public function showLupaPassword(Request $request): Response|RedirectResponse
+    public function showLupaPassword(Request $request): Response|RedirectResponse|SymfonyResponse
     {
         if ($redirect = $this->redirectIfWali($request)) {
             return $redirect;
         }
 
-        return Inertia::render('PortalWali/Auth/LupaPassword', [
-            'branding' => $this->brandingService->resolve(),
-        ]);
+        return response()->file(base_path('frontend/central/out/portal-wali-lupa-password/index.html'));
     }
 
     public function aktivasi(Request $request): RedirectResponse
