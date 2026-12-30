@@ -256,6 +256,9 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/katalog-modul', [PlatformModuleCatalogController::class, 'index'])
         ->middleware('auth')
         ->name('platform.module-catalog');
+    Route::get('/platform/api/module-catalog', [PlatformModuleCatalogController::class, 'data'])
+        ->middleware('auth')
+        ->name('platform.module-catalog.data');
     Route::patch('/platform/katalog-modul/{module}', [PlatformModuleCatalogController::class, 'update'])
         ->middleware(['auth', 'platform.recovery-access'])
         ->whereNumber('module')

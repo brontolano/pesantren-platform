@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ModuleRegistry;
 use App\Services\PlatformModuleCatalogService;
 use App\Support\PlatformNavigation;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,9 +18,17 @@ use Inertia\Response;
 
 final class PlatformModuleCatalogController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
+        $page = base_path('frontend/central/out/platform/module-catalog/index.html');
+        if (is_file($page)) {
+            if ($request->header('X-Inertia')) {
+                return Inertia::location($request->fullUrl());
+            }
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $service = app(PlatformModuleCatalogService::class);
 
         return Inertia::render('Platform/ModuleCatalog', [
@@ -32,6 +41,21 @@ final class PlatformModuleCatalogController extends Controller
                 'updateBase' => url('/platform/katalog-modul'),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user = $this->guard($request);
+        $service = app(PlatformModuleCatalogService::class);
+
+        return response()->json([
+            'ok' => true,
+            'data' => [
+                'operator' => ['id' => $user->getKey(), 'name' => $user->name],
+                'modules' => $service->catalog(),
+                'statuses' => $service->statusOptions(),
+            ],
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function update(Request $request, ModuleRegistry $module): RedirectResponse
