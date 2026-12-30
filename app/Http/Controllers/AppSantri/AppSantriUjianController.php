@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\SesiUjianAkademik;
 use Modules\Akademik\Services\UjianAkademikService;
 use Modules\Kesantrian\Models\Santri;
@@ -27,7 +28,7 @@ class AppSantriUjianController extends Controller
 {
     public function __construct(private readonly UjianAkademikService $ujian) {}
 
-    public function index(): Response|RedirectResponse
+    public function index(Request $request): SymfonyResponse|JsonResponse|Response|RedirectResponse
     {
         $santri = $this->santriSaatIni();
         if ($santri === null) {
@@ -62,13 +63,15 @@ class AppSantriUjianController extends Controller
                 ];
             })->values();
 
-        return Inertia::render('AppSantri/UjianList', [
+        $props = [
             'nama' => $santri->nama,
             'sesi' => $sesi,
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/santri-app-ujian/index.html'));
     }
 
-    public function mulai(SesiUjianAkademik $sesi): RedirectResponse
+    public function mulai(Request $request, SesiUjianAkademik $sesi): RedirectResponse|JsonResponse
     {
         $santri = $this->santriSaatIni();
         abort_if($santri === null, 403);
@@ -82,10 +85,11 @@ class AppSantriUjianController extends Controller
                 ->withErrors(['sesi' => $e->getMessage()]);
         }
 
+        if ($request->expectsJson()) return response()->json(['redirect' => "/app/ujian/{$sesi->id}"]);
         return redirect()->route('tenant.app-santri.ujian.kerjakan', ['tenant' => tenant('id'), 'sesi' => $sesi->id]);
     }
 
-    public function kerjakan(SesiUjianAkademik $sesi): Response|RedirectResponse
+    public function kerjakan(Request $request, SesiUjianAkademik $sesi): SymfonyResponse|JsonResponse|Response|RedirectResponse
     {
         $santri = $this->santriSaatIni();
         abort_if($santri === null, 403);
@@ -107,7 +111,7 @@ class AppSantriUjianController extends Controller
                 // KUNCI TIDAK PERNAH dikirim ke klien.
             ])->values();
 
-        return Inertia::render('AppSantri/UjianKerjakan', [
+        $props = [
             'sesi' => ['id' => $sesi->id, 'nama' => $sesi->nama ?: $sesi->paket?->nama],
             'attempt' => [
                 'id' => $attempt->id,
@@ -118,7 +122,9 @@ class AppSantriUjianController extends Controller
                 'nilai_final' => $attempt->nilai_final,
             ],
             'soal' => $soal,
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/santri-app-ujian-kerjakan/index.html'));
     }
 
     public function jawab(Request $request, SesiUjianAkademik $sesi): JsonResponse
@@ -143,7 +149,7 @@ class AppSantriUjianController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    public function selesai(SesiUjianAkademik $sesi): RedirectResponse
+    public function selesai(Request $request, SesiUjianAkademik $sesi): RedirectResponse|JsonResponse
     {
         $santri = $this->santriSaatIni();
         abort_if($santri === null, 403);
@@ -153,6 +159,7 @@ class AppSantriUjianController extends Controller
 
         $this->ujian->selesaikan($attempt);
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Ujian selesai dikumpulkan.', 'redirect' => '/app/ujian']);
         return redirect()->route('tenant.app-santri.ujian.index', ['tenant' => tenant('id')])
             ->with('sukses', 'Ujian selesai dikumpulkan.');
     }
