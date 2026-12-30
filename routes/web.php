@@ -616,17 +616,17 @@ Route::get('/jelajahi-platform', function () {
         return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
     }
 
-    return view('platform-explore');
+    abort(503, 'Central Next.js export is not available.');
 })->name('public.platform.explore');
 
 if (! function_exists('centralNextPage')) {
-    function centralNextPage(string $slug, Closure $fallback): mixed
+    function centralNextPage(string $slug): mixed
     {
         $page = base_path('frontend/central/out/'.$slug.'/index.html');
 
         return is_file($page)
             ? response(file_get_contents($page))->header('Cache-Control', 'private, no-store')
-            : $fallback();
+            : abort(503, 'Central Next.js export is not available.');
     }
 }
 Route::get('/chat', function () {
@@ -666,9 +666,9 @@ foreach (PublicModulePaths::SLUGS as $modulePath) {
         return redirect()->to($canonicalPath, 301);
     })->name('public.module.catalog.'.$modulePath);
 }
-Route::get('/tentang', fn () => centralNextPage('tentang', fn () => app(PublicPlatformController::class)->page('tentang')))->name('public.about');
-Route::get('/kontak', fn () => centralNextPage('kontak', fn () => app(PublicPlatformController::class)->page('kontak')))->name('public.contact');
-Route::get('/keamanan-privasi', fn () => centralNextPage('keamanan-privasi', fn () => app(PublicPlatformController::class)->page('keamanan')))->name('public.security');
+Route::get('/tentang', fn () => centralNextPage('tentang'))->name('public.about');
+Route::get('/kontak', fn () => centralNextPage('kontak'))->name('public.contact');
+Route::get('/keamanan-privasi', fn () => centralNextPage('keamanan-privasi'))->name('public.security');
 Route::get('/privasi', fn () => redirect()->route('legal.privacy', [], 301))->name('public.privacy');
 Route::get('/ketentuan', fn () => redirect()->route('legal.terms', [], 301))->name('public.terms');
 Route::get('/daftar', [PublicPlatformController::class, 'register'])->name('public.register');
