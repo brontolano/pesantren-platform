@@ -9,8 +9,10 @@ use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Tahfidz\Models\Halaqah;
 use Modules\Tahfidz\Services\TahfidzService;
@@ -29,12 +31,13 @@ class PortalGuruSetoranController extends Controller
         private readonly TahfidzService $tahfidzService,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-setoran/index.html'));
         $guru = $this->currentGuru($request);
         $halaqah = $this->halaqahKu($guru);
 
-        return Inertia::render('PortalGuru/Setoran', [
+        return response()->json([
             ...$this->sharedProps($request),
             'halaqah' => $halaqah->map(fn ($h): array => [
                 'id' => $h->id,
@@ -49,12 +52,13 @@ class PortalGuruSetoranController extends Controller
         ]);
     }
 
-    public function form(Request $request, int $halaqah): Response
+    public function form(Request $request, int $halaqah): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-setoran-form/index.html'));
         $guru = $this->currentGuru($request);
         $binaan = $this->resolveHalaqahMilikku($halaqah, $guru->id);
 
-        return Inertia::render('PortalGuru/SetoranForm', [
+        return response()->json([
             ...$this->sharedProps($request),
             'halaqah' => [
                 'id' => $binaan->id,
