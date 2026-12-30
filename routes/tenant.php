@@ -485,6 +485,7 @@ Route::middleware([
         Route::get('/sesi', [KonselorController::class, 'sesi'])->name('sesi');
         Route::get('/sesi/data', [KonselorController::class, 'sesiData'])->name('sesi.data');
         Route::get('/catat', [KonselorController::class, 'catat'])->name('catat');
+        Route::get('/catat/data', [KonselorController::class, 'catatData'])->name('catat.data');
         Route::post('/catat', [KonselorController::class, 'simpan'])->name('catat.store');
     });
 

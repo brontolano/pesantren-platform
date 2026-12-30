@@ -105,7 +105,14 @@ class KonselorController extends Controller
         ]);
     }
 
-    public function catat(): Response
+    public function catat(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/konselor-catat/index.html');
+        abort_unless(is_file($page), 503, 'Next.js konselor-catat export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function catatData(): JsonResponse
     {
         $santriOptions = Santri::query()
             ->where('status', 'aktif')
@@ -113,8 +120,7 @@ class KonselorController extends Controller
             ->get(['id', 'nama'])
             ->map(fn (Santri $s): array => ['value' => $s->id, 'label' => $s->nama]);
 
-        return Inertia::render('Konselor/CatatSesi', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'santriOptions' => $santriOptions,
         ]);
     }
