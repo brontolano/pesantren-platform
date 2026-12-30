@@ -413,6 +413,7 @@ Route::middleware([
     // PWA native Izin Santri — gate view_kegiatan; tulis manage_kegiatan (controller).
     Route::middleware(['auth', 'can:view_kegiatan'])->prefix('perizinan-app')->name('tenant.perizinan-app.')->group(function () {
         Route::get('/', [PerizinanAppController::class, 'index'])->name('index');
+        Route::get('/data', [PerizinanAppController::class, 'data'])->name('data');
         Route::post('/', [PerizinanAppController::class, 'store'])->name('store');
         Route::post('/{izin}/kembali', [PerizinanAppController::class, 'kembali'])->name('kembali');
     });

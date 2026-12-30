@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\IzinSantri;
 use Modules\Kesantrian\Models\Santri;
 
@@ -23,7 +23,14 @@ class PerizinanAppController extends Controller
 
     private const STATUS = ['diajukan', 'disetujui', 'ditolak'];
 
-    public function index(Request $request): Response
+    public function index(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/perizinan/index.html');
+        abort_unless(is_file($page), 503, 'Next.js perizinan export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function data(Request $request): JsonResponse
     {
         $daftar = IzinSantri::with('santri.kelas')
             ->orderByDesc('tanggal_mulai')
@@ -41,7 +48,7 @@ class PerizinanAppController extends Controller
                 'sudah_kembali' => (bool) $i->sudah_kembali,
             ])->values()->all();
 
-        return Inertia::render('PerizinanApp/Index', [
+        return response()->json([
             'daftar' => $daftar,
             'bolehTulis' => $request->user()->can('manage_kegiatan'),
             'opsiJenis' => self::JENIS,
