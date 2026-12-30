@@ -421,7 +421,10 @@ Route::middleware([
     });
 
     // PWA native Data Santri BACA-SAJA — gate view_santri (pemegang manage_santri → /tu/santri).
-    Route::middleware(['auth', 'can:view_santri'])->get('/santri-info', [SantriInfoController::class, 'index'])->name('tenant.santri-info');
+    Route::middleware(['auth', 'can:view_santri'])->group(function (): void {
+        Route::get('/santri-info', [SantriInfoController::class, 'index'])->name('tenant.santri-info');
+        Route::get('/santri-info/data', [SantriInfoController::class, 'data'])->name('tenant.santri-info.data');
+    });
 
     // PWA native Alumni (view) — gate view_alumni (sama AlumniResource).
     Route::middleware(['auth', 'can:view_alumni'])->get('/akademik-app/alumni', [AkademikAppController::class, 'alumni'])->name('tenant.akademik-app.alumni');

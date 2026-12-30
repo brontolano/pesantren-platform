@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 
 /**
@@ -16,7 +16,15 @@ use Modules\Kesantrian\Models\Santri;
  */
 class SantriInfoController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/santri-info/index.html');
+        abort_unless(is_file($page), 503, 'Next.js santri-info export is missing.');
+
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function data(Request $request): JsonResponse
     {
         $q = trim((string) $request->query('q', ''));
 
@@ -37,6 +45,6 @@ class SantriInfoController extends Controller
                 'jk' => $s->jenis_kelamin,
             ])->values()->all();
 
-        return Inertia::render('SantriInfo/Index', ['daftar' => $daftar, 'q' => $q]);
+        return response()->json(['daftar' => $daftar, 'q' => $q]);
     }
 }
