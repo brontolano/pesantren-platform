@@ -493,6 +493,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/knowledge-resmi', [PlatformKnowledgeController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.pages.knowledge-resmi');
+    Route::get('/platform/api/knowledge', [PlatformKnowledgeController::class, 'data'])->middleware('auth')->name('platform.knowledge.data');
     Route::post('/platform/knowledge-resmi', [PlatformKnowledgeController::class, 'storeDraft'])
         ->middleware('auth')
         ->name('platform.knowledge.store');

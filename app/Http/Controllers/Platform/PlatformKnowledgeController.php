@@ -10,6 +10,7 @@ use App\Support\PlatformNavigation;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -26,6 +27,11 @@ final class PlatformKnowledgeController extends Controller
         $user = $request->user();
 
         abort_unless(CentralChatKnowledgeAccess::can($user), 403);
+        $page = base_path('frontend/central/out/platform/knowledge/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
 
         return Inertia::render('Platform/Knowledge', [
             'operator' => PlatformNavigation::operator($user),
@@ -33,6 +39,12 @@ final class PlatformKnowledgeController extends Controller
             'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
             'sources' => $this->sources(),
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user=$request->user(); abort_unless(CentralChatKnowledgeAccess::can($user),403);
+        return response()->json(['ok'=>true,'data'=>['sources'=>$this->sources()]])->header('Cache-Control','private,no-store');
     }
 
     public function storeDraft(Request $request, PlatformKnowledgeApprovalService $service): RedirectResponse
