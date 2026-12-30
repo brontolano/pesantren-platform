@@ -7,9 +7,12 @@ namespace App\Http\Controllers\PortalGuru;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\JenisPelanggaran;
+use Modules\Kesantrian\Models\PelanggaranSantri;
 use Modules\Kesantrian\Models\Santri;
+use Modules\Kesantrian\Services\DisiplinService;
 
 /**
  * WP-24 — Portal Guru Disiplin pages (Vue/Inertia).
@@ -17,6 +20,7 @@ use Modules\Kesantrian\Models\Santri;
  */
 class PortalGuruDisiplinController extends Controller
 {
+    public function __construct(private readonly DisiplinService $disiplinService) {}
     /**
      * GET /guru/disiplin/daftar — Daftar pelanggaran.
      */
@@ -27,8 +31,26 @@ class PortalGuruDisiplinController extends Controller
             'hari' => now()->translatedFormat('l'),
             'tanggal' => now()->translatedFormat('j F Y'),
             'istilah' => $this->resolveIstilah(),
-            'pelanggaran' => [],
+            'pelanggaran' => PelanggaranSantri::query()->whereBetween('waktu_kejadian', [now()->startOfMonth(), now()->endOfMonth()])
+                ->with(['santri:id,nama,nis', 'jenis:id,nama,poin'])->latest('waktu_kejadian')->limit(100)->get()
+                ->map(fn (PelanggaranSantri $p): array => ['id'=>$p->id, 'santri'=>$p->santri?->nama, 'jenis'=>$p->jenis?->nama, 'poin'=>$p->jenis?->poin, 'status'=>$p->status, 'waktu'=>$p->waktu_kejadian?->translatedFormat('d M Y H:i')])->values(),
         ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'santri_id' => ['required', 'integer'],
+            'jenis_pelanggaran_id' => ['required', 'integer'],
+            'alasan' => ['required', 'string', 'min:5', 'max:2000'],
+            'lokasi' => ['nullable', 'string', 'max:255'],
+        ]);
+        $santri = Santri::where('tenant_id', tenant('id'))->where('status', 'aktif')->findOrFail($data['santri_id']);
+        $jenis = JenisPelanggaran::where('tenant_id', tenant('id'))->where('aktif', true)->findOrFail($data['jenis_pelanggaran_id']);
+        $pelanggaran = $this->disiplinService->catat($santri, $jenis, Auth::user(), [
+            'kronologi' => $data['alasan'], 'lokasi' => $data['lokasi'] ?? null,
+        ], paksaVerifikasiManual: true);
+        return response()->json(['message' => 'Pelanggaran tercatat dan menunggu verifikasi.', 'id' => $pelanggaran->id], 201);
     }
 
     /**

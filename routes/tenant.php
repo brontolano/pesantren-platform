@@ -748,6 +748,7 @@ Route::middleware([
         // WP-24 — PWA Guru Disiplin (kepengasuhan mode)
         Route::get('/disiplin/daftar', [PortalGuruDisiplinController::class, 'daftarPelanggaran'])->name('disiplin.daftar');
         Route::get('/disiplin/catat', [PortalGuruDisiplinController::class, 'formCatatPelanggaran'])->name('disiplin.catat');
+        Route::post('/disiplin/catat', [PortalGuruDisiplinController::class, 'store'])->name('disiplin.catat.store');
         Route::get('/disiplin/poin', [PortalGuruDisiplinController::class, 'poinView'])->name('disiplin.poin');
 
         // WP-17 — Izin Pegawai Harian (ajukan + antrean approver)
