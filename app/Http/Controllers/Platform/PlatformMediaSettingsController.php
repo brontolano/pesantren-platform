@@ -23,7 +23,7 @@ final class PlatformMediaSettingsController extends Controller
     public function edit(Request $request, CentralMediaQuotaService $quota): Response
     {
         $user = $this->guard($request);
-        $page=base_path('frontend/central/out/platform/media-settings/index.html'); if(is_file($page)&&!$request->header('X-Inertia')){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private, no-store'); }
+        $page=base_path('frontend/central/out/platform/media-settings/index.html'); if(is_file($page)){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private, no-store'); }
         $usage = $this->measureUsage($quota);
         $quotaGb = $quota->quotaGb();
         $quotaBytes = $quotaGb * 1073741824;
