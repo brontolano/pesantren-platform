@@ -338,7 +338,7 @@ final class PlatformAccessController extends Controller
     /** @param array<string, mixed> $extra */
     private function page(string $component, User $actor, string $active, array $extra): Response
     {
-        return Inertia::render($component, ['operator' => PlatformNavigation::operator($actor), 'navigation' => PlatformNavigation::items($active, $actor), 'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl($actor), ...$extra]);
+        abort(404, 'Next access screen export is missing.');
     }
 
     /** @return array{id: int|string, name: string, email: string, roles: list<string>} */
