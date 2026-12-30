@@ -105,6 +105,7 @@ COPY --from=central /app/frontend/central/out/platform/chat/index.html frontend/
 COPY --from=central /app/frontend/central/out/platform/knowledge/index.html frontend/central/out/platform/knowledge/index.html
 COPY --from=central /app/frontend/central/out/platform/media/index.html frontend/central/out/platform/media/index.html
 COPY --from=central /app/frontend/central/out/platform/blog/index.html frontend/central/out/platform/blog/index.html
+COPY --from=central /app/frontend/central/out/platform/blog-editor/index.html frontend/central/out/platform/blog-editor/index.html
 COPY --from=central /app/frontend/central/out/platform/chat-statistics/index.html frontend/central/out/platform/chat-statistics/index.html
 COPY --from=central /app/frontend/central/out/platform/media-settings/index.html frontend/central/out/platform/media-settings/index.html
 COPY --from=central /app/frontend/central/out/platform/media-attempts/index.html frontend/central/out/platform/media-attempts/index.html

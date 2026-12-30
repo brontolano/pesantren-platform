@@ -538,6 +538,8 @@ Route::middleware('auth.session')->group(function (): void {
         // Nama resource lama dipertahankan agar komponen Filament bridge tidak
         // gagal membangun breadcrumb saat masih diuji secara langsung.
         ->name('filament.admin.resources.central-articles.index');
+    Route::get('/platform/blog-editor', [PlatformBlogController::class, 'editorPage'])->middleware('auth')->name('platform.blog.editor');
+    Route::get('/platform/api/blog-editor', [PlatformBlogController::class, 'editorData'])->middleware('auth')->name('platform.blog.editor.data');
     Route::get('/platform/api/blog', [PlatformBlogController::class, 'data'])->middleware('auth')->name('platform.blog.data');
     Route::get('/platform/central-articles/create', [PlatformBlogController::class, 'createEditor'])
         ->middleware('auth')
