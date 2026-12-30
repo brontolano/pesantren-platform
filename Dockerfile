@@ -1,5 +1,4 @@
-# Stage 0: Composer deps (vendor/) — dibutuhkan stage frontend karena tema Filament
-# custom meng-@import 'vendor/filament/.../theme.css' & @source memindai app/Filament.
+# Stage 0: Composer deps (vendor/) untuk runtime Laravel.
 FROM composer:latest AS vendor
 WORKDIR /app
 COPY composer.json composer.lock ./
@@ -64,6 +63,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 
 COPY . .
+# Keep the checked-in legacy public asset bundle available to Laravel routes.
+# The central panel itself is built and served from Next.js below.
+COPY public/build public/build
 COPY --from=central /app/frontend/central/out/_next/static public/_next/static
 COPY --from=central /app/frontend/central/out/index.html frontend/central/out/index.html
 COPY --from=central /app/frontend/central/out/platform/index.html frontend/central/out/platform/index.html
