@@ -22,7 +22,15 @@ use Modules\Kesantrian\Models\Kelas;
  */
 class AkademikAppController extends Controller
 {
-    public function kelas(): Response
+    public function kelas(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/akademik-kelas/index.html');
+        abort_unless(is_file($page), 503, 'Next.js akademik-kelas export is missing.');
+
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function kelasData(): JsonResponse
     {
         $daftar = Kelas::query()
             ->withCount('santri')
@@ -40,7 +48,7 @@ class AkademikAppController extends Controller
                 'wali' => $k->waliKelas?->name,
             ])->values()->all();
 
-        return Inertia::render('AkademikApp/Kelas', ['daftar' => $daftar]);
+        return response()->json(['daftar' => $daftar]);
     }
 
     /** Isi kelas (detail): daftar santri satu kelas. */

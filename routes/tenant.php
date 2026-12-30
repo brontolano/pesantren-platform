@@ -403,6 +403,7 @@ Route::middleware([
     // view_akademik, sama gerbang KelasResource/PresensiSantriResource panel.
     Route::middleware(['auth', 'can:view_akademik'])->prefix('akademik-app')->name('tenant.akademik-app.')->group(function () {
         Route::get('/kelas', [AkademikAppController::class, 'kelas'])->name('kelas');
+        Route::get('/kelas/data', [AkademikAppController::class, 'kelasData'])->name('kelas.data');
         Route::get('/kelas/{kelas}', [AkademikAppController::class, 'kelasDetail'])->name('kelas.detail');
         Route::get('/presensi', [AkademikAppController::class, 'presensi'])->name('presensi');
     });
