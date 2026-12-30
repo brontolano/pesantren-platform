@@ -13,7 +13,6 @@ use App\Services\CentralArticleConcurrencyGuard;
 use App\Services\CentralArticleRevisionService;
 use App\Services\CentralMediaLibrary;
 use App\Support\CentralBlogAccess;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,8 +21,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformBlogController extends Controller
 {
@@ -61,16 +58,14 @@ final class PlatformBlogController extends Controller
         return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>['all'=>$base->count(),'draft'=>(clone $base)->where('status','draft')->count(),'scheduled'=>(clone $base)->where('status','scheduled')->count(),'published'=>(clone $base)->where('status','published')->count()]]])->header('Cache-Control','private,no-store');
     }
 
-    public function createEditor(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function createEditor(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/blog-editor/index.html'))) return redirect()->to(url('/platform/blog-editor'));
-        return $this->editorResponse($request, null);
+        return redirect()->to(url('/platform/blog-editor'));
     }
 
-    public function editEditor(Request $request, CentralArticle $article): Response|\Symfony\Component\HttpFoundation\Response
+    public function editEditor(Request $request, CentralArticle $article): \Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/blog-editor/index.html'))) return redirect()->to(url('/platform/blog-editor?id='.$article->getKey()));
-        return $this->editorResponse($request, $article);
+        return redirect()->to(url('/platform/blog-editor?id='.$article->getKey()));
     }
 
     public function store(Request $request): RedirectResponse
@@ -331,68 +326,6 @@ final class PlatformBlogController extends Controller
             'public_url' => $isPublic ? route('public.blog.show', $article->slug) : null,
             'preview_url' => route('public.blog.preview', $article->getKey()),
         ];
-    }
-
-    private function editorResponse(Request $request, ?CentralArticle $article): Response
-    {
-        $user = $this->guard($request, $article === null ? CentralBlogAccess::WRITE : CentralBlogAccess::PREVIEW);
-        if ($article !== null) {
-            abort_unless(CentralBlogAccess::can($user, CentralBlogAccess::WRITE) || CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW), 403);
-            $article->load(['featuredMedia', 'draftFeaturedMedia']);
-        }
-
-        $payload = $article === null ? [
-            'title' => '', 'slug' => '', 'excerpt' => '', 'content' => '<p></p>',
-            'featured_image_url' => null, 'featured_alt_text' => '', 'featured_media_id' => null,
-            'meta_title' => '', 'meta_description' => '', 'category' => '', 'tags' => [],
-        ] : ($article->status === 'published' ? $article->draftPayload() : [
-            'title' => $article->title,
-            'slug' => $article->slug,
-            'excerpt' => $article->excerpt,
-            'content' => $article->content,
-            'featured_image_url' => $article->featured_image_url,
-            'featured_alt_text' => $article->featured_alt_text,
-            'featured_media_id' => $article->featured_media_id,
-            'meta_title' => $article->meta_title,
-            'meta_description' => $article->meta_description,
-            'category' => $article->category,
-            'tags' => $article->tags ?? [],
-        ]);
-
-        return Inertia::render('Platform/BlogEditor', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('blog'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'article' => $article === null ? null : [
-                'id' => $article->getKey(),
-                'status' => $article->status,
-                'status_label' => $article->status === 'published' ? 'Terbit' : ($article->status === 'scheduled' ? 'Terjadwal' : 'Draf'),
-                'has_draft_changes' => $article->hasDraftChanges(),
-                'editor_loaded_at' => app(CentralArticleConcurrencyGuard::class)->token($article),
-                'public_url' => $article->isPubliclyAvailable() ? route('public.blog.show', $article->slug) : null,
-                'preview_url' => route('public.blog.preview', $article->getKey()),
-                'edit_url' => $this->editorUrl($article),
-            ],
-            'form' => $payload,
-            'media' => CentralMediaFile::query()
-                ->whereIn('status', ['ready', 'scanning'])
-                ->latest('created_at')
-                ->limit(48)
-                ->get()
-                ->map(fn (CentralMediaFile $media): array => $this->mapMedia($media))
-                ->values()
-                ->all(),
-            'permissions' => [
-                'write' => CentralBlogAccess::can($user, CentralBlogAccess::WRITE),
-                'preview' => CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW),
-                'publish' => CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH),
-            ],
-            'actions' => [
-                'store' => url('/platform/central-articles'),
-                'list' => url('/platform/central-articles'),
-                'upload_media' => url('/platform/central-articles/media'),
-            ],
-        ]);
     }
 
     /** @return array<string, mixed> */
