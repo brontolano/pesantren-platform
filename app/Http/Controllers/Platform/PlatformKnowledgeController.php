@@ -6,15 +6,12 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Support\CentralChatKnowledgeAccess;
-use App\Support\PlatformNavigation;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 use Modules\AI\Models\PlatformKnowledgeSource;
 use Modules\AI\Services\PlatformKnowledgeApprovalService;
 use RuntimeException;
@@ -22,23 +19,15 @@ use Throwable;
 
 final class PlatformKnowledgeController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
 
         abort_unless(CentralChatKnowledgeAccess::can($user), 403);
         $page = base_path('frontend/central/out/platform/knowledge/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
-            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
-            return response($html)->header('Cache-Control', 'private, no-store');
-        }
-
-        return Inertia::render('Platform/Knowledge', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('knowledge'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'sources' => $this->sources(),
-        ]);
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
     }
 
     public function data(Request $request): JsonResponse
