@@ -188,6 +188,7 @@ Route::middleware('auth.session')->group(function (): void {
     // data pengguna tenant atau mengandalkan penyembunyian menu.
     Route::get('/platform/users', [PlatformAccessController::class, 'users'])
         ->middleware('auth')->name('platform.users.index');
+    Route::get('/platform/api/users', [PlatformAccessController::class, 'usersData'])->middleware('auth')->name('platform.users.data');
     Route::get('/platform/pengaturan-menu', [PlatformMenuSettingsController::class, 'index'])
         ->middleware('auth')->name('platform.menu-settings');
     Route::get('/platform/users/create', [PlatformAccessController::class, 'createUser'])

@@ -11,6 +11,7 @@ use App\Support\PlatformNavigation;
 use App\Support\RoleLabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -37,6 +38,11 @@ final class PlatformAccessController extends Controller
     public function users(Request $request): Response
     {
         $actor = $this->guard($request, 'manage_users');
+        $page = base_path('frontend/central/out/platform/users/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $query = User::withoutGlobalScopes()->whereNull('tenant_id')->with(['roles' => fn ($roles) => $roles->where('guard_name', 'web')]);
         if (! $actor->isPlatformSuperAdmin()) {
             $assignableRoleNames = $this->assignableRoles($actor)->pluck('name')->all();
@@ -62,6 +68,13 @@ final class PlatformAccessController extends Controller
             'roles' => $this->roleOptions($actor),
             'actions' => ['create' => url('/platform/users/create'), 'edit_base' => url('/platform/users')],
         ]);
+    }
+
+    public function usersData(Request $request): JsonResponse
+    {
+        $actor=$this->guard($request,'manage_users'); $search=trim((string)$request->query('q','')); $role=trim((string)$request->query('role','')); $query=User::withoutGlobalScopes()->whereNull('tenant_id')->with(['roles'=>fn($roles)=>$roles->where('guard_name','web')]);
+        if($search!=='')$query->where(fn($q)=>$q->where('name','ilike','%'.$search.'%')->orWhere('email','ilike','%'.$search.'%')); if($role!=='')$query->whereHas('roles',fn($q)=>$q->where('guard_name','web')->where('name',$role));
+        return response()->json(['ok'=>true,'data'=>['users'=>$query->orderBy('name')->limit(100)->get()->map(fn(User $u):array=>$this->userRow($u))->values(),'roles'=>$this->roleOptions($actor)]])->header('Cache-Control','private,no-store');
     }
 
     public function createUser(Request $request): Response
