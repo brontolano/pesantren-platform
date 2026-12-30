@@ -26,7 +26,7 @@ final class PlatformAuditController extends Controller
     {
         $user = $this->authorizePlatformAudit($request);
         $page = base_path('frontend/central/out/platform/audit/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
