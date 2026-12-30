@@ -33,6 +33,7 @@ use Illuminate\Validation\Rule;
 use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Stancl\Tenancy\Database\Models\Domain;
 
 final class PlatformTenantController extends Controller
@@ -106,10 +107,21 @@ final class PlatformTenantController extends Controller
             ->with('success', 'Profil mitra diperbarui.');
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|HttpResponse
     {
         $user = $request->user();
         $this->guard($user);
+
+        $nextPage = base_path('frontend/central/out/platform/tenants/index.html');
+        if (is_file($nextPage) && ! $request->header('X-Inertia')) {
+            $html = str_replace(
+                '</head>',
+                '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',
+                file_get_contents($nextPage),
+            );
+
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
 
         $status = $request->string('status')->toString();
         $status = in_array($status, ['registered', 'active', 'suspended', 'inactive'], true) ? $status : 'all';
