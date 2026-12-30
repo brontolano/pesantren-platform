@@ -18,11 +18,11 @@ use Inertia\Response;
 
 final class PlatformTenantModuleActivationController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
         $page = base_path('frontend/central/out/platform/module-activation/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
@@ -39,10 +39,14 @@ final class PlatformTenantModuleActivationController extends Controller
         return response()->json(['ok'=>true,'data'=>['tenants'=>$tenants,'tenant'=>$tenant?['id'=>(string)$tenant->getKey(),'name'=>(string)$tenant->name,'status'=>(string)($tenant->status?:'registered')]:null,'modules'=>$tenant?app(PlatformTenantModuleActivationService::class)->catalog($tenant):[]]])->header('Cache-Control','private,no-store');
     }
 
-    public function show(Request $request, Tenant $tenant): Response
+    public function show(Request $request, Tenant $tenant): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
 
+        $page = base_path('frontend/central/out/platform/module-activation/index.html');
+        if (is_file($page)) {
+            return redirect()->to(url('/platform/aktivasi-modul-tenant?tenant='.$tenant->getKey()));
+        }
         return $this->render($user, $tenant);
     }
 
