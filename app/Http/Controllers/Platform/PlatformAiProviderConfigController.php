@@ -46,31 +46,15 @@ final class PlatformAiProviderConfigController extends Controller
         return response()->json(['ok' => true, 'data' => $configs])->header('Cache-Control', 'private, no-store');
     }
 
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $this->guard($request);
+        $this->guard($request);
         $page = base_path('frontend/central/out/platform/platform-ai-provider-configs/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next AI provider export is missing.');
-        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
-        $configs = AiTenantProviderConfig::query()
-            ->with('tenant')
-            ->when($search !== '', fn ($query) => $query->whereHas('tenant', fn ($tenant) => $tenant->where('name', 'like', '%'.$search.'%')))
-            ->orderBy('tenant_id')
-            ->paginate(12)
-            ->withQueryString();
-        $configs->setCollection($configs->getCollection()->map(fn (AiTenantProviderConfig $config): array => $this->mapConfig($config)));
-
-        return Inertia::render('Platform/AiProviderConfigs', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('ai'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'mode' => 'list', 'filters' => ['q' => $search], 'configs' => $configs, 'record' => null,
-            'tenants' => [], 'actions' => $this->actions(),
-        ]);
     }
 
     public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
