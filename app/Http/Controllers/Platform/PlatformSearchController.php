@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Platform;
 
-use App\Filament\Resources\Tenants\TenantResource;
 use App\Http\Controllers\Controller;
 use App\Models\CentralArticle;
 use App\Models\PlatformDomainHealth;
@@ -41,7 +40,7 @@ final class PlatformSearchController extends Controller
         $like = '%'.strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
         $results = [];
 
-        if (TenantResource::canRecovery($user)) {
+        if ($user->tenant_id === null && $user->hasRole('super_admin')) {
             Tenant::query()
                 ->select(['id', 'name', 'status'])
                 ->where(function ($query) use ($like): void {
