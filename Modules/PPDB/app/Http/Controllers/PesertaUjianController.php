@@ -6,8 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\PaketSoal;
 use Modules\PPDB\Models\Soal;
@@ -23,8 +22,9 @@ class PesertaUjianController extends Controller
 {
     public function __construct(private readonly UjianOnlineService $ujian) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-ujian/index.html'));
         $calon = $this->calon($request);
         $attempts = UjianAttempt::query()
             ->where('calon_santri_id', $calon->id)
@@ -48,7 +48,7 @@ class PesertaUjianController extends Controller
                 ];
             })->values();
 
-        return Inertia::render('PPDB/Portal/Ujian', ['paket' => $paket]);
+        return response()->json(['paket' => $paket]);
     }
 
     public function mulai(Request $request, int $paket): RedirectResponse
@@ -59,7 +59,7 @@ class PesertaUjianController extends Controller
         return redirect()->route('tenant.spmb.ujian.kerjakan', ['tenant' => tenant('id') ?? $request->route('tenant'), 'paket' => $paket]);
     }
 
-    public function kerjakan(Request $request, int $paket): Response|RedirectResponse
+    public function kerjakan(Request $request, int $paket): Response|RedirectResponse|JsonResponse
     {
         $calon = $this->calon($request);
         $attempt = $this->attemptMilik($calon, $paket);
@@ -70,7 +70,8 @@ class PesertaUjianController extends Controller
 
         $soal = Soal::query()->whereIn('id', (array) $attempt->soal_tampil)->get()->keyBy('id');
 
-        return Inertia::render('PPDB/Portal/UjianKerjakan', [
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-ujian-kerjakan/index.html'));
+        return response()->json([
             'attemptId' => $attempt->id,
             'paketId' => $paket,
             'paketNama' => $attempt->paket->nama,

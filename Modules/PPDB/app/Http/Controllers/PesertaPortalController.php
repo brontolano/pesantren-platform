@@ -11,8 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\Notifikasi\Services\NotifDispatcher;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\JadwalUjian;
@@ -32,13 +32,14 @@ class PesertaPortalController extends Controller
         private readonly PpdbStatusTrackingService $statusTrackingService,
     ) {}
 
-    public function dashboard(Request $request): Response
+    public function dashboard(Request $request): Response|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb/index.html'));
         $calon = $this->resolveOwnedCandidate($request->user());
         $fieldConfiguration = $this->fieldConfigurationService->getConfiguration();
         $tracking = $this->statusTrackingService->issueTrackingLink($calon);
 
-        return Inertia::render('PPDB/Portal/Dashboard', [
+        return response()->json([
             'candidate' => $this->buildCandidatePayload($calon, $fieldConfiguration),
             'fieldConfiguration' => $fieldConfiguration,
             'biodataSections' => PpdbBiodataFields::SECTIONS,
@@ -60,12 +61,13 @@ class PesertaPortalController extends Controller
      * Halaman pengisian Biodata TERPISAH (wizard bertahap) — layar fokus, lepas
      * dari Beranda agar tidak padat. Memakai payload & konfigurasi field yang sama.
      */
-    public function biodata(Request $request): Response
+    public function biodata(Request $request): Response|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-biodata/index.html'));
         $calon = $this->resolveOwnedCandidate($request->user());
         $fieldConfiguration = $this->fieldConfigurationService->getConfiguration();
 
-        return Inertia::render('PPDB/Portal/Biodata', [
+        return response()->json([
             'candidate' => $this->buildCandidatePayload($calon, $fieldConfiguration),
             'fieldConfiguration' => $fieldConfiguration,
             'biodataSections' => PpdbBiodataFields::SECTIONS,
@@ -122,8 +124,9 @@ class PesertaPortalController extends Controller
      * Hanya-baca: menampilkan tipe dokumen wajib/opsional + status verifikasi
      * tiap dokumen yang sudah diunggah. (Aksi unggah ditangani alur upload tim.)
      */
-    public function berkas(Request $request): Response
+    public function berkas(Request $request): Response|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-berkas/index.html'));
         $calon = $this->resolveOwnedCandidate($request->user());
         $uploaded = $calon->dokumen()->get()->keyBy('jenis_dokumen');
 
@@ -145,7 +148,7 @@ class PesertaPortalController extends Controller
 
         $kurangWajib = PpdbDocumentTypes::missingRequired($uploaded->keys()->all());
 
-        return Inertia::render('PPDB/Portal/Berkas', [
+        return response()->json([
             'nomorPendaftaran' => (string) $calon->nomor_pendaftaran,
             'items' => $items,
             'kurangWajib' => array_map(
@@ -206,8 +209,9 @@ class PesertaPortalController extends Controller
      * keputusan (lulus/cadangan/belum lulus) bila sudah dipublikasikan, atau
      * status proses bila belum. Memakai interpretasi status yang sama dgn dashboard.
      */
-    public function pengumuman(Request $request): Response
+    public function pengumuman(Request $request): Response|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-pengumuman/index.html'));
         $calon = $this->resolveOwnedCandidate($request->user());
         $status = (string) $calon->status_pendaftaran;
 
@@ -218,7 +222,7 @@ class PesertaPortalController extends Controller
             default => null,
         };
 
-        return Inertia::render('PPDB/Portal/Pengumuman', [
+        return response()->json([
             'nomorPendaftaran' => (string) $calon->nomor_pendaftaran,
             'nama' => (string) $calon->nama,
             'sudahAda' => $keputusan !== null,
@@ -234,8 +238,9 @@ class PesertaPortalController extends Controller
      * peserta (TagihanPpdb) + ringkasan total/lunas/sisa. Aksi bayar & unggah
      * bukti ditangani alur pembayaran tim.
      */
-    public function tagihan(Request $request): Response
+    public function tagihan(Request $request): Response|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-tagihan/index.html'));
         $calon = $this->resolveOwnedCandidate($request->user());
         $tagihan = $calon->tagihanPpdb()->orderBy('jatuh_tempo')->get();
 
@@ -253,7 +258,7 @@ class PesertaPortalController extends Controller
         $totalTagihan = (float) $tagihan->sum('nominal');
         $totalLunas = (float) $tagihan->where('status', 'lunas')->sum('nominal');
 
-        return Inertia::render('PPDB/Portal/Tagihan', [
+        return response()->json([
             'nomorPendaftaran' => (string) $calon->nomor_pendaftaran,
             'items' => $items,
             'totalTagihan' => $totalTagihan,
@@ -308,8 +313,9 @@ class PesertaPortalController extends Controller
      * Kartu peserta ujian digital (F3/EXAM-2): identitas + jadwal ujian + QR.
      * Read-only; QR (nomor pendaftaran) dirender client-side di Vue.
      */
-    public function kartuUjian(Request $request): Response
+    public function kartuUjian(Request $request): Response|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-kartu-ujian/index.html'));
         $calon = $this->resolveOwnedCandidate($request->user());
 
         $jadwal = JadwalUjian::query()
@@ -325,7 +331,7 @@ class PesertaPortalController extends Controller
                 'keterangan' => (string) ($j->keterangan ?? ''),
             ])->values()->all();
 
-        return Inertia::render('PPDB/Portal/KartuUjian', [
+        return response()->json([
             'pesantren' => tenant()?->name ?? 'Pesantren',
             'nomorPendaftaran' => (string) $calon->nomor_pendaftaran,
             'nama' => (string) $calon->nama,
@@ -337,7 +343,7 @@ class PesertaPortalController extends Controller
      * Halaman daftar ulang (F3/REREG-1) — hanya peserta LULUS. Ringkasan data
      * + tombol konfirmasi yang memicu konversi ke Santri.
      */
-    public function daftarUlang(Request $request): Response|RedirectResponse
+    public function daftarUlang(Request $request): Response|RedirectResponse|JsonResponse
     {
         $calon = $this->resolveOwnedCandidate($request->user());
 
@@ -349,7 +355,8 @@ class PesertaPortalController extends Controller
             return redirect('/spmb')->with('info', 'Daftar ulang dibuka setelah Anda dinyatakan lulus.');
         }
 
-        return Inertia::render('PPDB/Portal/DaftarUlang', [
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/spmb-daftar-ulang/index.html'));
+        return response()->json([
             'nomorPendaftaran' => (string) $calon->nomor_pendaftaran,
             'nama' => (string) $calon->nama,
             'asalSekolah' => (string) ($calon->asal_sekolah ?? ''),
