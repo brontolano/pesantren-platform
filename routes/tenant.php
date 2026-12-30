@@ -322,6 +322,7 @@ Route::middleware([
         Route::post('/rujukan/{kunjungan}', [UksController::class, 'rujukanUpdateStore'])
             ->middleware('can:manage_kesehatan')->name('rujukan.update');
         Route::get('/riwayat', [UksController::class, 'riwayat'])->name('riwayat');
+        Route::get('/riwayat/data', [UksController::class, 'riwayatData'])->name('riwayat.data');
     });
 
     Route::middleware(['auth', 'can:manage_santri'])->prefix('tu')->name('tenant.tu.')->group(function () {

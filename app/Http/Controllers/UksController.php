@@ -340,7 +340,16 @@ class UksController extends Controller
         return back()->with('success', 'Detail rujukan diperbarui.');
     }
 
-    public function riwayat(): Response
+    public function riwayat(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/uks-riwayat/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend UKS riwayat belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function riwayatData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -361,10 +370,9 @@ class UksController extends Controller
                 'jam' => optional($k->jam_masuk)->format('H:i') ?? '-',
             ]);
 
-        return Inertia::render('Uks/Riwayat', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'can' => $this->can(),
-            'riwayat' => $riwayat,
+            'riwayat' => $riwayat->values(),
         ]);
     }
 }
