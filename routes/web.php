@@ -397,6 +397,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/log-gangguan', [PlatformIncidentController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.pages.log-gangguan');
+    Route::get('/platform/api/incidents', [PlatformIncidentController::class, 'data'])->middleware('auth')->name('platform.incidents.data');
     Route::get('/platform/audit', [PlatformAuditController::class, 'index'])
         ->middleware('auth')
         ->name('platform.audit.index');

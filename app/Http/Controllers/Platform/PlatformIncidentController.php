@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -21,10 +22,15 @@ use Inertia\Response;
 
 final class PlatformIncidentController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
+        $page = base_path('frontend/central/out/platform/incidents/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $status = $request->string('status')->toString();
         $status = in_array($status, ['active', 'recovering', 'recovered'], true) ? $status : 'all';
         $component = $request->string('component')->toString();
@@ -81,6 +87,15 @@ final class PlatformIncidentController extends Controller
                 ->values()
                 ->all(),
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user = $request->user(); abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
+        $status = $request->string('status')->toString(); $status = in_array($status, ['active','recovering','recovered'], true) ? $status : 'all';
+        $rows = PlatformIncident::query()->with('tenant:id,name')->when($status !== 'all', fn ($q) => $q->where('status', $status))->orderByRaw("CASE status WHEN 'active' THEN 0 WHEN 'recovering' THEN 1 ELSE 2 END")->orderByDesc('started_at')->limit(100)->get()->map(fn (PlatformIncident $incident): array => $this->mapIncident($incident, collect()))->values();
+        $base = PlatformIncident::query();
+        return response()->json(['ok' => true, 'data' => ['rows' => $rows, 'summary' => ['all' => $base->count(), 'active' => (clone $base)->where('status','active')->count(), 'recovering' => (clone $base)->where('status','recovering')->count(), 'recovered' => (clone $base)->where('status','recovered')->count()]]])->header('Cache-Control', 'private, no-store');
     }
 
     public function updateAnnouncement(Request $request, PlatformIncident $incident): RedirectResponse
