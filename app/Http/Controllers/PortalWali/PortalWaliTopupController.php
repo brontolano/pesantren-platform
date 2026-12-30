@@ -8,8 +8,10 @@ use App\Http\Requests\PortalWali\StoreTopupCheckoutRequest;
 use App\Services\PortalWali\PortalWaliService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Models\TabunganTopup;
 use Modules\Keuangan\Services\KeuanganNotifikasiService;
@@ -46,7 +48,7 @@ class PortalWaliTopupController extends Controller
     /**
      * GET — halaman checkout: pilih nominal + metode pembayaran.
      */
-    public function checkout(Request $request, PortalWaliService $portalWaliService, TabunganService $tabunganService): Response
+    public function checkout(Request $request, PortalWaliService $portalWaliService, TabunganService $tabunganService): SymfonyResponse|JsonResponse|Response
     {
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
@@ -54,7 +56,7 @@ class PortalWaliTopupController extends Controller
         $dashboard = $portalWaliService->getDashboardPayload($wali);
         $financial = $portalWaliService->getFinancialPayload($child);
 
-        return Inertia::render('PortalWali/Topup/Checkout', [
+        $props = [
             'wali' => $this->waliProps($wali),
             'children' => $dashboard['children'],
             'navigation' => $this->navigationItems($dashboard['children'], $child->id),
@@ -64,7 +66,9 @@ class PortalWaliTopupController extends Controller
             'presets' => self::PRESETS,
             'nominalMin' => StoreTopupCheckoutRequest::NOMINAL_MIN,
             'nominalMax' => StoreTopupCheckoutRequest::NOMINAL_MAX,
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/portal-wali-topup/index.html'));
     }
 
     /**
@@ -75,7 +79,7 @@ class PortalWaliTopupController extends Controller
         PortalWaliService $portalWaliService,
         TopupService $topupService,
         TabunganService $tabunganService,
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
 
@@ -97,17 +101,19 @@ class PortalWaliTopupController extends Controller
         app(KeuanganNotifikasiService::class)
             ->buktiMasuk('Setor saldo tabungan', $child->nama, (float) $validated['nominal']);
 
-        return redirect()->route('tenant.portal-wali.topup.instruksi', [
+        $redirect = route('tenant.portal-wali.topup.instruksi', [
             'tenant' => tenant('id') ?? $request->route('tenant'),
             'santri' => $child->id,
             'topup' => $topup->id,
         ]);
+        if ($request->expectsJson()) return response()->json(['redirect' => $redirect, 'id' => $topup->id], 201);
+        return redirect()->to($redirect);
     }
 
     /**
      * GET — instruksi pembayaran sesuai metode (VA/QRIS/retail/e-wallet/kartu).
      */
-    public function instruksi(Request $request, PortalWaliService $portalWaliService): Response
+    public function instruksi(Request $request, PortalWaliService $portalWaliService): SymfonyResponse|JsonResponse|Response
     {
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
@@ -118,7 +124,7 @@ class PortalWaliTopupController extends Controller
 
         $dashboard = $portalWaliService->getDashboardPayload($wali);
 
-        return Inertia::render('PortalWali/Topup/Instruksi', [
+        $props = [
             'wali' => $this->waliProps($wali),
             'children' => $dashboard['children'],
             'navigation' => $this->navigationItems($dashboard['children'], $child->id),
@@ -126,7 +132,9 @@ class PortalWaliTopupController extends Controller
             'topup' => $this->topupProps($topup),
             'payment' => $detail,
             'alreadyPaid' => $topup->status === 'disetujui',
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/portal-wali-topup-instruksi/index.html'));
     }
 
     /**
@@ -137,7 +145,7 @@ class PortalWaliTopupController extends Controller
         Request $request,
         PortalWaliService $portalWaliService,
         TopupService $topupService,
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
         $topup = $this->resolveTopup($request, $child);
@@ -146,17 +154,19 @@ class PortalWaliTopupController extends Controller
             $topupService->setujui($topup, $wali->id);
         }
 
-        return redirect()->route('tenant.portal-wali.topup.sukses', [
+        $redirect = route('tenant.portal-wali.topup.sukses', [
             'tenant' => tenant('id') ?? $request->route('tenant'),
             'santri' => $child->id,
             'topup' => $topup->id,
         ]);
+        if ($request->expectsJson()) return response()->json(['redirect' => $redirect, 'message' => 'Top up berhasil dikonfirmasi.']);
+        return redirect()->to($redirect);
     }
 
     /**
      * GET — halaman sukses: ringkasan topup + saldo terbaru.
      */
-    public function sukses(Request $request, PortalWaliService $portalWaliService, TabunganService $tabunganService): Response
+    public function sukses(Request $request, PortalWaliService $portalWaliService, TabunganService $tabunganService): SymfonyResponse|JsonResponse|Response
     {
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
@@ -165,7 +175,7 @@ class PortalWaliTopupController extends Controller
         $dashboard = $portalWaliService->getDashboardPayload($wali);
         $saldoBaru = $tabunganService->getSaldo($child->id);
 
-        return Inertia::render('PortalWali/Topup/Sukses', [
+        $props = [
             'wali' => $this->waliProps($wali),
             'children' => $dashboard['children'],
             'navigation' => $this->navigationItems($dashboard['children'], $child->id),
@@ -176,7 +186,9 @@ class PortalWaliTopupController extends Controller
                 'tenant' => tenant('id') ?? $request->route('tenant'),
                 'santri' => $child->id,
             ]),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/portal-wali-topup-sukses/index.html'));
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
