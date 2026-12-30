@@ -10,7 +10,6 @@ use Modules\PPDB\Http\Controllers\PpdbFileController;
 use Modules\PPDB\Http\Controllers\PublicPpdbController;
 use Modules\PPDB\Http\Controllers\WilayahController;
 use Modules\PPDB\Http\Middleware\FrameAncestorsPpdb;
-use Modules\PPDB\Http\Middleware\ShareSpmbPageData;
 use Stancl\Tenancy\Middleware\InitializeTenancyByDomain;
 use Stancl\Tenancy\Middleware\InitializeTenancyBySubdomain;
 use Stancl\Tenancy\Middleware\PreventAccessFromCentralDomains;
@@ -65,7 +64,6 @@ Route::middleware([
     'web',
     InitializeTenancyByDomain::class,
     PreventAccessFromCentralDomains::class,
-    ShareSpmbPageData::class, // F1.2.1 — branding white-label + flash utk semua halaman /spmb
 ])->prefix('spmb')->name('spmb.')->group(function () {
     Route::get('/manifest.json', [PesertaPwaController::class, 'manifest'])
         ->name('manifest');

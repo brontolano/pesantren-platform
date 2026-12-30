@@ -9,7 +9,6 @@ use App\Http\Middleware\EnsureCentralPlatformOperatorSession;
 use App\Http\Middleware\EnsurePlatformArticlePublicationStepUp;
 use App\Http\Middleware\EnsurePlatformRecoveryAccess;
 use App\Http\Middleware\EnsurePlatformStepUp;
-use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InitializeTenancyForApiRequests;
 use App\Http\Middleware\InitializeTenancyForWebRequests;
 use App\Http\Middleware\NoindexDemoTenant;
@@ -74,7 +73,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 // Terapkan batas waktu dan pencabutan sesi operator pusat pada
                 // panel Filament, halaman Inertia, dan request Livewire terkait.
                 EnsureCentralPlatformOperatorSession::class,
-                HandleInertiaRequests::class,
                 NoindexDemoTenant::class,
                 // Header keamanan global aman (nosniff/HSTS/Referrer-Policy).
                 SecurityHeaders::class,
