@@ -28,9 +28,9 @@ final class PlatformNavigation
         $items = [
             ['key' => 'home', 'label' => 'Beranda', 'icon' => 'home', 'href' => url('/platform'), 'group' => 'utama'],
             ['key' => 'tenants', 'label' => 'Mitra', 'icon' => 'users', 'href' => url('/platform/tenants'), 'group' => 'mitra'],
+            ['key' => 'module-catalog', 'label' => 'Katalog Modul', 'icon' => 'layers', 'href' => url('/platform/katalog-modul'), 'group' => 'mitra'],
             ['key' => 'leads', 'label' => 'Pendaftaran', 'icon' => 'clipboard', 'href' => url('/platform/platform-institution-leads'), 'group' => 'mitra'],
             ['key' => 'domains', 'label' => 'Domain & Website', 'icon' => 'globe', 'href' => url('/platform/domain-website'), 'group' => 'mitra'],
-            ['key' => 'module-catalog', 'label' => 'Katalog Modul', 'icon' => 'layers', 'href' => url('/platform/katalog-modul'), 'group' => 'mitra'],
             ['key' => 'chat', 'label' => 'Customer Service', 'icon' => 'chat', 'href' => url('/platform/central-chat-conversations'), 'group' => 'dukungan'],
             ['key' => 'tickets', 'label' => 'Tiket Sistem', 'icon' => 'ticket', 'href' => url('/platform/support-desk'), 'group' => 'dukungan'],
             ['key' => 'visits', 'label' => 'Pendampingan', 'icon' => 'calendar', 'href' => url('/platform/platform-visit-schedules'), 'group' => 'dukungan'],

@@ -106,6 +106,7 @@ class PlatformTenantsTest extends TestCase
             'contact_phone' => '081234567890',
             'contact_address' => 'Jl. Detail No. 1',
         ])]);
+        $this->authenticateSensitiveActions($admin);
         TenantModule::query()->create(['tenant_id' => $tenant->id, 'module_name' => 'cms', 'is_active' => true, 'installed_at' => now()]);
         $tenant->domains()->create([
             'domain' => 'custom-'.$this->runId.'.example.test',
@@ -191,6 +192,7 @@ class PlatformTenantsTest extends TestCase
                 ->where('tenant.id', $tenant->id)
                 ->where('tenant.primary_domain', 'lama-'.$this->runId.'.pesantren.online'));
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/tenants/'.$tenant->id, [
                 'name' => 'Mitra Baru '.$this->runId,
@@ -226,6 +228,7 @@ class PlatformTenantsTest extends TestCase
             ]);
         });
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/tenants', [
                 'id' => 'mitra-baru-'.$this->runId,
@@ -268,6 +271,7 @@ class PlatformTenantsTest extends TestCase
     {
         $admin = $this->makeUser('mitra-domain-duplicate-'.$this->runId.'@pesantren.test', null, 'super_admin');
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/tenants', [
                 'id' => 'mitra-domain-duplicate-'.$this->runId,
@@ -311,5 +315,12 @@ class PlatformTenantsTest extends TestCase
         $user->assignRole($role);
 
         return $user;
+    }
+
+    private function authenticateSensitiveActions(User $operator): void
+    {
+        $this->from('/platform')->actingAs($operator)->withTestingCsrfToken()
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect('/platform');
     }
 }

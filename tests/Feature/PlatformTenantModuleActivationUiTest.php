@@ -21,11 +21,11 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $this->withoutVite();
         $this->ensurePpdbTestingSchemaReady([
             'users', 'roles', 'permissions', 'model_has_roles', 'role_has_permissions',
-            'tenants', 'tenant_modules', 'module_registry', 'audit_logs',
+            'tenants', 'tenant_modules', 'module_registry', 'audit_logs', 'platform_operator_sessions',
         ]);
         $this->truncatePpdbTables([
             'tenant_modules', 'module_registry', 'model_has_roles', 'role_has_permissions',
-            'tenants', 'users', 'roles', 'permissions', 'audit_logs',
+            'tenants', 'users', 'roles', 'permissions', 'audit_logs', 'platform_operator_sessions',
         ]);
         $this->seed(RolesAndPermissionsSeeder::class);
         $this->seed(ModuleRegistrySeeder::class);
@@ -62,6 +62,7 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $admin = $this->makeUser('modules-save-admin-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'super_admin');
         $tenant = $this->makeTenant('modules-save-'.bin2hex(random_bytes(3)), 'Mitra Simpan Modul');
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/tenants/'.$tenant->getKey().'/modules', [
             'modules' => [
                 'ppdb' => true,
@@ -85,6 +86,8 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $operator = $this->makeUser('modules-operator-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'customer_service');
 
         $this->actingAs($tenantUser)->get('/platform/tenants/'.$tenant->getKey().'/modules')->assertForbidden();
+        $this->app['session']->invalidate();
+        $this->app['session']->regenerateToken();
         $this->withTestingCsrfToken()->actingAs($operator)->patch('/platform/tenants/'.$tenant->getKey().'/modules', ['modules' => ['ppdb' => true]])->assertForbidden();
     }
 
@@ -93,6 +96,7 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $admin = $this->makeUser('modules-toggle-admin-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'super_admin');
         $tenant = $this->makeTenant('modules-toggle-'.bin2hex(random_bytes(3)), 'Mitra Toggle Modul');
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)->patch('/platform/tenants/'.$tenant->getKey().'/modules', ['modules' => ['ppdb' => true]])->assertRedirect();
         $installedAt = TenantModule::query()->where('tenant_id', $tenant->getKey())->where('module_name', 'ppdb')->firstOrFail()->installed_at?->toIso8601String();
         $this->assertNotNull($installedAt);
@@ -107,6 +111,7 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $admin = $this->makeUser('modules-dependency-admin-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'super_admin');
         $tenant = $this->makeTenant('modules-dependency-'.bin2hex(random_bytes(3)), 'Mitra Dependency Modul');
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/tenants/'.$tenant->getKey().'/modules', ['modules' => ['pajak' => true]])
             ->assertRedirect('/platform/tenants/'.$tenant->getKey().'/modules')
@@ -135,6 +140,7 @@ class PlatformTenantModuleActivationUiTest extends TestCase
             ]);
         }
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/tenants/'.$tenant->getKey().'/modules', [
                 'modules' => ['ledger' => false, 'pajak' => true],
@@ -177,5 +183,12 @@ class PlatformTenantModuleActivationUiTest extends TestCase
         $user->assignRole($role);
 
         return $user;
+    }
+
+    private function authenticateSensitiveActions(User $operator): void
+    {
+        $this->from('/platform')->actingAs($operator)->withTestingCsrfToken()
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect('/platform');
     }
 }

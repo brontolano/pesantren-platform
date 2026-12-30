@@ -49,3 +49,25 @@ tests/e2e/testsprite/tmp/config.json
 # Cache bytecode dari utility Python pemeriksaan lokal.
 __pycache__/
 *.pyc
+
+/.opencode/*
+!/.opencode/skills/
+/.opencode/skills/*
+!/.opencode/skills/loop-triage/
+/.opencode/skills/loop-triage/*
+!/.opencode/skills/loop-triage/SKILL.md
+!/.opencode/skills/loop-constraints/
+/.opencode/skills/loop-constraints/*
+!/.opencode/skills/loop-constraints/SKILL.md
+
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/loop-triage/
+/.agents/skills/loop-triage/*
+!/.agents/skills/loop-triage/SKILL.md
+!/.agents/skills/loop-constraints/
+/.agents/skills/loop-constraints/*
+!/.agents/skills/loop-constraints/SKILL.md
+
+/design-plan/*

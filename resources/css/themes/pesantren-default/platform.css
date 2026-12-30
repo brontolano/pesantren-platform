@@ -389,6 +389,13 @@
 [data-platform-theme="pesantren-default"] .platform-button:hover, [data-platform-theme="pesantren-default"] .platform-primary-button:hover, [data-platform-theme="pesantren-default"] button[type="submit"]:hover { background: #075e54; }
 [data-platform-theme="pesantren-default"] .platform-muted, [data-platform-theme="pesantren-default"] small { color: var(--techwind-muted); }
 [data-platform-theme="pesantren-default"] .platform-status.is-ok, [data-platform-theme="pesantren-default"] .platform-health-indicator.is-ok { color: #059669; }
+[data-platform-theme="pesantren-default"] .platform-status.is-active,
+[data-platform-theme="pesantren-default"] .platform-status.is-success { color: var(--po-status-success); }
+[data-platform-theme="pesantren-default"] .platform-status.is-inactive,
+[data-platform-theme="pesantren-default"] .platform-status.is-unknown { color: var(--po-status-neutral); }
+[data-platform-theme="pesantren-default"] .platform-status.is-warning { color: var(--po-status-warning); }
+[data-platform-theme="pesantren-default"] .platform-status.is-error,
+[data-platform-theme="pesantren-default"] .platform-status.is-danger { color: var(--po-status-danger); }
 [data-platform-theme="pesantren-default"] .platform-badge, [data-platform-theme="pesantren-default"] .platform-chip { border-radius: 4px; }
 [data-platform-theme="pesantren-default"] .platform-empty, [data-platform-theme="pesantren-default"] .platform-state { border: 1px dashed #cbd5e1; border-radius: 6px; background: #f8f9fc; }
 [data-platform-theme="pesantren-default"] .platform-tenants-page, [data-platform-theme="pesantren-default"] .platform-leads-page, [data-platform-theme="pesantren-default"] .platform-access-page, [data-platform-theme="pesantren-default"] .platform-blog-page, [data-platform-theme="pesantren-default"] .platform-module-catalog-page, [data-platform-theme="pesantren-default"] .platform-server-page, [data-platform-theme="pesantren-default"] .platform-audit-page { padding-top: 28px; }

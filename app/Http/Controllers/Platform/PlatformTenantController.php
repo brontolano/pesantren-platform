@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Platform;
 
 use App\Filament\Resources\Tenants\TenantResource;
+use App\Filament\Pages\SetupPesantren;
 use App\Http\Controllers\Controller;
 use App\Models\PlatformAnnouncement;
 use App\Models\PlatformSupportTicket;
@@ -29,6 +30,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
 use Stancl\Tenancy\Database\Models\Domain;
@@ -75,7 +77,11 @@ final class PlatformTenantController extends Controller
         $data = $this->validateForm($request);
         $result = app(PlatformTenantManagementService::class)->create($data, $user);
         $credentials = $result['credentials'];
-        $managedSubdomain = $result['tenant']->domains()->where('type', 'subdomain')->value('domain');
+        // The service has already validated and persisted primary_domain. Use
+        // that canonical input as a safe fallback when a just-created relation
+        // is not visible through a stale model/connection relation immediately.
+        $managedSubdomain = $result['tenant']->domains()->where('type', 'subdomain')->value('domain')
+            ?: ($data['primary_domain'] ?? null);
         if (filled($managedSubdomain)) {
             $credentials['admin_url'] = 'https://'.$managedSubdomain.'/admin';
         }
@@ -180,6 +186,7 @@ final class PlatformTenantController extends Controller
 
         $row = $this->mapTenant($tenant, $modules);
         $overview = $this->tenantOverview($tenant, $modules);
+        $primaryAdmin = $this->primaryTenantAdmin($tenant);
         $history = Schema::connection($this->centralConnection())->hasTable('platform_tenant_location_histories')
             ? app(PlatformTenantLocationHistoryService::class)->historyLines($tenant)
             : [];
@@ -210,6 +217,7 @@ final class PlatformTenantController extends Controller
                     'phone' => $tenant->getAttribute('contact_phone'),
                     'address' => $tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address'),
                 ],
+                'primary_admin' => $primaryAdmin,
                 'location' => [
                     'coordinates' => TenantResource::locationCoordinates($tenant),
                     'maps_url' => TenantResource::googleMapsUrl($tenant),
@@ -232,6 +240,44 @@ final class PlatformTenantController extends Controller
                 'support_access_start' => url('/platform/tenants/'.$tenant->getKey().'/support-access'),
             ],
         ]);
+    }
+
+    /**
+     * Resolve the tenant's canonical onboarding owner without querying a
+     * tenant database from the central connection. The registry PIC remains a
+     * deliberate fallback for tenants that predate the onboarding setting.
+     *
+     * @return array{name: ?string, email: ?string, phone: ?string, source: string}
+     */
+    private function primaryTenantAdmin(Tenant $tenant): array
+    {
+        $fallback = [
+            'name' => $tenant->getAttribute('contact_person'),
+            'email' => $tenant->getAttribute('contact_email'),
+            'phone' => $tenant->getAttribute('contact_phone'),
+            'source' => 'registry_pic',
+        ];
+
+        try {
+            $admin = $tenant->run(function (): ?array {
+                $owner = SetupPesantren::penanggungJawab();
+
+                return $owner?->only(['name', 'email', 'phone']);
+            });
+        } catch (Throwable) {
+            return $fallback;
+        }
+
+        if (! is_array($admin) || blank($admin['name'] ?? null)) {
+            return $fallback;
+        }
+
+        return [
+            'name' => $admin['name'],
+            'email' => $admin['email'] ?? null,
+            'phone' => $admin['phone'] ?? null,
+            'source' => 'tenant_setup',
+        ];
     }
 
     public function verifyDomain(Request $request, Tenant $tenant, int $domain): RedirectResponse
@@ -623,6 +669,7 @@ final class PlatformTenantController extends Controller
             ->map(fn ($ticket): array => [
                 'id' => $ticket->getKey(),
                 'ticket_number' => $ticket->ticket_number,
+                'subject' => $ticket->subject,
                 'status' => $ticket->status,
                 'priority' => $ticket->priority,
                 'last_activity_at' => optional($ticket->last_reply_at ?? $ticket->updated_at ?? $ticket->created_at)?->toIso8601String(),
@@ -823,7 +870,7 @@ final class PlatformTenantController extends Controller
         })->values()->all();
     }
 
-    /** @return array{email:string,password:string}|null */
+    /** @return array{email:string,password:string,admin_url?:string}|null */
     private function pullTenantCredentials(Request $request): ?array
     {
         $ciphertext = $request->session()->pull('tenant_credentials_ciphertext');
@@ -837,7 +884,11 @@ final class PlatformTenantController extends Controller
             if (is_array($credentials)
                 && is_string($credentials['email'] ?? null)
                 && is_string($credentials['password'] ?? null)) {
-                return ['email' => $credentials['email'], 'password' => $credentials['password']];
+                return array_filter([
+                    'email' => $credentials['email'],
+                    'password' => $credentials['password'],
+                    'admin_url' => is_string($credentials['admin_url'] ?? null) ? $credentials['admin_url'] : null,
+                ], static fn (mixed $value): bool => $value !== null);
             }
 
             return null;
@@ -848,7 +899,11 @@ final class PlatformTenantController extends Controller
         if (is_array($legacy)
             && is_string($legacy['email'] ?? null)
             && is_string($legacy['password'] ?? null)) {
-            return ['email' => $legacy['email'], 'password' => $legacy['password']];
+            return array_filter([
+                'email' => $legacy['email'],
+                'password' => $legacy['password'],
+                'admin_url' => is_string($legacy['admin_url'] ?? null) ? $legacy['admin_url'] : null,
+            ], static fn (mixed $value): bool => $value !== null);
         }
 
         return null;

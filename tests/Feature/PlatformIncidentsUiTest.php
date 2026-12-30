@@ -91,6 +91,7 @@ class PlatformIncidentsUiTest extends TestCase
             'published_at' => now(),
         ]);
 
+        $this->authenticateSensitiveActions($admin);
         $this->actingAs($admin)
             ->patch('/platform/log-gangguan/'.$incident->id.'/announcement', ['announcement_id' => $matching->id])
             ->assertRedirect('/platform/log-gangguan')
@@ -131,5 +132,12 @@ class PlatformIncidentsUiTest extends TestCase
         $admin->assignRole('super_admin');
 
         return $admin;
+    }
+
+    private function authenticateSensitiveActions(User $operator): void
+    {
+        $this->from('/platform')->actingAs($operator)->withTestingCsrfToken()
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect('/platform');
     }
 }

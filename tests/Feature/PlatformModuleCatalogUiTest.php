@@ -71,6 +71,7 @@ class PlatformModuleCatalogUiTest extends TestCase
     {
         $admin = $this->makeUser('catalog-confirm-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'super_admin');
         $module = ModuleRegistry::query()->where('key', 'ppdb')->firstOrFail();
+        $this->authenticateSensitiveActions($admin);
 
         $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/katalog-modul/'.$module->getKey(), [
@@ -96,6 +97,7 @@ class PlatformModuleCatalogUiTest extends TestCase
             'installed_at' => now(),
             'configured_at' => now(),
         ]);
+        $this->authenticateSensitiveActions($admin);
 
         $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/katalog-modul/'.$module->getKey(), [
@@ -127,6 +129,7 @@ class PlatformModuleCatalogUiTest extends TestCase
     {
         $admin = $this->makeUser('catalog-core-'.bin2hex(random_bytes(3)).'@pesantren.test', null, 'super_admin');
         $module = ModuleRegistry::query()->where('key', 'core')->firstOrFail();
+        $this->authenticateSensitiveActions($admin);
 
         $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/katalog-modul/'.$module->getKey(), [
@@ -146,6 +149,7 @@ class PlatformModuleCatalogUiTest extends TestCase
         $tenant = $this->makeTenant('catalog-pilot-'.bin2hex(random_bytes(3)), 'Mitra Pilot Nyata');
         $sandbox = $this->makeTenant('demo', 'Sandbox Demo');
         $module = ModuleRegistry::query()->where('key', 'ppdb')->firstOrFail();
+        $this->authenticateSensitiveActions($admin);
 
         $this->withTestingCsrfToken()->actingAs($admin)
             ->patch('/platform/katalog-modul/'.$module->getKey(), [
@@ -190,5 +194,12 @@ class PlatformModuleCatalogUiTest extends TestCase
         $user->assignRole($role);
 
         return $user;
+    }
+
+    private function authenticateSensitiveActions(User $operator): void
+    {
+        $this->from('/platform')->actingAs($operator)->withTestingCsrfToken()
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect('/platform');
     }
 }

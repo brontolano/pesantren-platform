@@ -4,6 +4,7 @@ import { Head, Link } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
 import PlatformState from '@/Components/Platform/PlatformState.vue';
+import PlatformStatusBadge from '@/Components/Platform/PlatformStatusBadge.vue';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -116,6 +117,16 @@ function selectSection(section) {
     window.history.replaceState({}, '', url);
 }
 
+function handleSectionKey(event) {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const sections = ['semua', 'attention'];
+    const current = sections.indexOf(activeSection.value);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? sections.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + sections.length) % sections.length;
+    selectSection(sections[next]);
+    requestAnimationFrame(() => document.getElementById(`platform-${sections[next] === 'semua' ? 'tenants' : 'attention'}-tab`)?.focus());
+}
+
 </script>
 
 <template>
@@ -216,8 +227,8 @@ function selectSection(section) {
                         <div class="platform-panel-header">
                             <div><p class="platform-eyebrow">Peta mitra</p><h2>Yang perlu perhatian</h2></div>
                             <div class="platform-segmented" role="tablist" aria-label="Filter mitra">
-                                <button id="platform-tenants-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'semua'" :class="{ 'is-active': activeSection === 'semua' }" @click="selectSection('semua')">Semua mitra</button>
-                                <button id="platform-attention-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'attention'" :class="{ 'is-active': activeSection === 'attention' }" @click="selectSection('attention')">Perlu perhatian</button>
+                                <button id="platform-tenants-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'semua'" :tabindex="activeSection === 'semua' ? 0 : -1" :class="{ 'is-active': activeSection === 'semua' }" @click="selectSection('semua')" @keydown="handleSectionKey">Semua mitra</button>
+                                <button id="platform-attention-tab" type="button" role="tab" aria-controls="platform-tenant-list" :aria-selected="activeSection === 'attention'" :tabindex="activeSection === 'attention' ? 0 : -1" :class="{ 'is-active': activeSection === 'attention' }" @click="selectSection('attention')" @keydown="handleSectionKey">Perlu perhatian</button>
                             </div>
                         </div>
                         <div id="platform-tenant-list" class="platform-table-wrap platform-dashboard-tenant-table-wrap" role="tabpanel" :aria-labelledby="activeSection === 'semua' ? 'platform-tenants-tab' : 'platform-attention-tab'">
@@ -234,7 +245,7 @@ function selectSection(section) {
                                 <tbody>
                                     <tr v-for="tenant in displayedTenants.slice(0, 8)" :key="tenant.id">
                                         <td data-label="Mitra"><div class="platform-tenant-name"><span class="platform-avatar platform-avatar--tenant">{{ tenant.name?.slice(0, 1) }}</span><strong>{{ tenant.name }}</strong></div></td>
-                                        <td data-label="Status"><span class="platform-status" :class="tenant.status === 'active' ? 'is-ok' : 'is-neutral'"><i></i>{{ tenant.status_label }}</span></td>
+                                        <td data-label="Status"><PlatformStatusBadge :status="tenant.status === 'active' ? 'active' : 'inactive'" :label="tenant.status_label" /></td>
                                         <td data-label="Domain"><span class="platform-domain">{{ tenant.primary_domain || 'Belum ada domain' }}</span></td>
                                         <td data-label="Kendala"><span v-if="tenant.issues?.length" class="platform-issue-summary"><strong>{{ tenant.issues.length }} kendala</strong><small>{{ issueLabel(tenant.issues[0]) }}</small></span><span v-else class="platform-muted">Tidak ada</span></td>
                                         <td data-label="Kunjungan"><span v-if="tenant.next_visit">{{ formatDate(tenant.next_visit.scheduled_at) }}</span><span v-else class="platform-muted">Belum dijadwalkan</span></td>

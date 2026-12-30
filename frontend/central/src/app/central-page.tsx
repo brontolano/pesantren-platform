@@ -1,4 +1,5 @@
 import { ArrowUpRight, Check, ShieldCheck, Users, Workflow } from "lucide-react";
+import Link from "next/link";
 
 const content = {
     explore: {
@@ -48,11 +49,11 @@ export default function CentralPage({ kind }: { kind: keyof typeof content }) {
     return (
         <main className="home-shell central-info-page">
             <header className="home-nav">
-                <a className="home-nav-brand" href="/">
+                <Link className="home-nav-brand" href="/">
                     <img src="/logo/logo-primary.png" alt="Pesantren Online" width={180} height={45} />
-                </a>
+                </Link>
                 <nav aria-label="Navigasi utama">
-                    <a href="/">Beranda</a>
+                    <Link href="/">Beranda</Link>
                     <a href="/jelajahi-platform">Platform</a>
                     <a href="/blog">Blog</a>
                 </nav>

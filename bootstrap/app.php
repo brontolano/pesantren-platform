@@ -7,6 +7,7 @@ use App\Http\Middleware\EnsureUserIsWali;
 use App\Http\Middleware\EnsureCentralPlatformHost;
 use App\Http\Middleware\EnsureCentralPlatformOperatorSession;
 use App\Http\Middleware\EnsurePlatformArticlePublicationStepUp;
+use App\Http\Middleware\EnsurePlatformRecoveryAccess;
 use App\Http\Middleware\EnsurePlatformStepUp;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\InitializeTenancyForApiRequests;
@@ -99,6 +100,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'jemaah' => EnsureUserIsJemaah::class,
             'api.key' => AuthenticateTenantApiKey::class,
             'platform.step-up' => EnsurePlatformStepUp::class,
+            'platform.recovery-access' => EnsurePlatformRecoveryAccess::class,
             'platform.article-publication-step-up' => EnsurePlatformArticlePublicationStepUp::class,
         ]);
 

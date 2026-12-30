@@ -157,14 +157,14 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')
         ->name('filament.admin.resources.tenants.create');
     Route::post('/platform/tenants', [PlatformTenantController::class, 'store'])
-        ->middleware(['auth', 'platform.step-up'])
+        ->middleware(['auth', 'platform.recovery-access'])
         ->name('platform.tenants.store');
     Route::get('/platform/tenants/{tenant}/edit', [PlatformTenantController::class, 'edit'])
         ->middleware('auth')
         ->where('tenant', '[A-Za-z0-9_-]+')
         ->name('filament.admin.resources.tenants.edit');
     Route::patch('/platform/tenants/{tenant}', [PlatformTenantController::class, 'update'])
-        ->middleware(['auth', 'platform.step-up'])
+        ->middleware(['auth', 'platform.recovery-access'])
         ->where('tenant', '[A-Za-z0-9_-]+')
         ->name('platform.tenants.update');
 
@@ -174,7 +174,7 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')
         ->name('platform.tenant-installation.create');
     Route::post('/platform/instalasi-tenant', [PlatformTenantInstallationController::class, 'store'])
-        ->middleware(['auth', 'platform.step-up'])
+        ->middleware(['auth', 'platform.recovery-access'])
         ->name('platform.tenant-installation.store');
     Route::post('/platform/instalasi-tenant/draft', [PlatformTenantInstallationController::class, 'saveDraft'])
         ->middleware('auth')
@@ -236,7 +236,7 @@ Route::middleware('auth.session')->group(function (): void {
         ->whereNumber('grant')
         ->name('platform.support-access.show');
     Route::post('/platform/support-access/{grant}/end', [PlatformSupportAccessController::class, 'end'])
-        ->middleware('auth')
+        ->middleware(['auth', 'platform.step-up'])
         ->whereNumber('grant')
         ->name('platform.support-access.end');
     Route::get('/platform/security/sessions', [PlatformOperatorSessionController::class, 'index'])
@@ -257,7 +257,7 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')
         ->name('platform.module-catalog');
     Route::patch('/platform/katalog-modul/{module}', [PlatformModuleCatalogController::class, 'update'])
-        ->middleware(['auth', 'platform.step-up'])
+        ->middleware(['auth', 'platform.recovery-access'])
         ->whereNumber('module')
         ->name('platform.module-catalog.update');
     Route::get('/platform/aktivasi-modul-tenant', [PlatformTenantModuleActivationController::class, 'index'])
@@ -268,7 +268,7 @@ Route::middleware('auth.session')->group(function (): void {
         ->where('tenant', '[A-Za-z0-9_-]+')
         ->name('platform.tenants.modules');
     Route::patch('/platform/tenants/{tenant}/modules', [PlatformTenantModuleActivationController::class, 'update'])
-        ->middleware(['auth', 'platform.step-up'])
+        ->middleware(['auth', 'platform.recovery-access'])
         ->where('tenant', '[A-Za-z0-9_-]+')
         ->name('platform.tenants.modules.update');
 
@@ -554,7 +554,7 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')
         ->name('filament.admin.pages.platform-media-storage-settings');
     Route::patch('/platform/central-media-settings', [PlatformMediaSettingsController::class, 'update'])
-        ->middleware(['auth', 'platform.step-up'])
+        ->middleware(['auth', 'platform.recovery-access'])
         ->name('platform.media-settings.update');
 });
 

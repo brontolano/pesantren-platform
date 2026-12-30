@@ -54,6 +54,10 @@ class PlatformTenantInstallationUiTest extends TestCase
         $admin = $this->makeUser('installation-ui-validation-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
 
         $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect();
+
+        $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/instalasi-tenant', [
                 'name' => 'Lembaga Validasi',
                 'slug' => 'platform',
@@ -69,6 +73,10 @@ class PlatformTenantInstallationUiTest extends TestCase
         $admin = $this->makeUser('installation-ui-managed-domain-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
         $slug = 'pondok-'.str()->lower(str()->random(5));
         $managedSubdomain = PlatformTenantDomain::subdomain($slug);
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect();
 
         $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/instalasi-tenant', [
@@ -124,16 +132,22 @@ class PlatformTenantInstallationUiTest extends TestCase
         });
 
         $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect();
+
+        $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/instalasi-tenant', [
                 'name' => 'Lembaga Uji',
                 'slug' => $slug,
                 'admin_email' => 'admin@lembaga.test',
                 'sistem_domain' => 'sistem.lembaga.test',
             ])
-            ->assertRedirect('/platform/instalasi-tenant')
-            ->assertSessionHas('installation_result', fn (array $result): bool => $result['admin_url'] === 'https://'.PlatformTenantDomain::subdomain($slug).'/admin'
-                && $result['pending_custom_domains'] === ['sistem.lembaga.test']
-            );
+            ->assertRedirect('/platform/instalasi-tenant');
+
+        $this->actingAs($admin)->get('/platform/instalasi-tenant')
+            ->assertInertia(fn ($page) => $page
+                ->where('result.admin_url', 'https://'.PlatformTenantDomain::subdomain($slug).'/admin')
+                ->where('result.pending_custom_domains', ['sistem.lembaga.test']));
     }
 
     public function test_draft_wizard_tersimpan_dan_dimunculkan_saat_kembali(): void
@@ -171,6 +185,10 @@ class PlatformTenantInstallationUiTest extends TestCase
         $admin = $this->makeUser('installation-ui-domain-'.bin2hex(random_bytes(3)).'@pesantren.test', 'super_admin');
         $existing = $this->createTestTenant('installation-existing-'.bin2hex(random_bytes(3)), 'Tenant Domain Existing');
         $existing->domains()->create(['domain' => 'existing.example.test', 'type' => 'website', 'is_primary' => true]);
+
+        $this->withTestingCsrfToken()->actingAs($admin)
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect();
 
         $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/instalasi-tenant', [

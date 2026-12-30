@@ -1,27 +1,74 @@
 /* Tema default Pesantren Online. Shared by the central workspace and tenant panel. */
+/* Canonical values follow design-plan/pesantren-online/src/assets/scss/_theme-tokens.scss */
 :is([data-platform-theme="pesantren-default"], body.fi-panel-tenant) {
-    --po-default-canvas: #f7f8f6;
-    --po-default-paper: #ffffff;
-    --po-default-ink: #18372d;
-    --po-default-text: #40574b;
-    --po-default-muted: #64776b;
-    --po-default-line: #e3eae4;
-    --po-default-soft: #f1f4f1;
-    --po-default-mint: #eaf5ee;
-    --po-default-leaf: #0b6e4f;
-    --po-default-leaf-deep: #07543d;
-    --po-default-gold: #c69b43;
-    --po-default-warning: #a56824;
-    --po-default-danger: #b04e43;
+    --po-color-primary: #087a58;
+    --po-color-primary-strong: #075542;
+    --po-color-secondary: #d8a43a;
+    --po-color-surface: #ffffff;
+    --po-color-surface-muted: #f7f8fa;
+    --po-color-text: #14213d;
+    --po-color-text-muted: #667085;
+    --po-color-border: #e4e7ec;
+    --po-color-success: #16a56b;
+    --po-color-warning: #d97706;
+    --po-color-danger: #dc4b4b;
+
+    /* Dashboard pusat semantic tokens. */
+    --po-status-info: #2563eb;
+    --po-status-neutral: #667085;
+    --po-status-success: var(--po-color-success);
+    --po-status-warning: var(--po-color-warning);
+    --po-status-danger: var(--po-color-danger);
+    --po-status-info-soft: #eff6ff;
+    --po-status-neutral-soft: #f2f4f7;
+    --po-status-success-soft: #ecfdf3;
+    --po-status-warning-soft: #fffaeb;
+    --po-status-danger-soft: #fef3f2;
+
+    --po-space-1: 0.25rem;
+    --po-space-2: 0.5rem;
+    --po-space-3: 0.75rem;
+    --po-space-4: 1rem;
+    --po-space-5: 1.25rem;
+    --po-space-6: 1.5rem;
+    --po-space-8: 2rem;
+    --po-space-10: 2.5rem;
+    --po-space-12: 3rem;
+
+    --po-text-xs: 0.6875rem;
+    --po-text-sm: 0.8125rem;
+    --po-text-md: 0.9375rem;
+    --po-text-lg: 1.125rem;
+    --po-text-xl: 1.5rem;
+    --po-text-2xl: clamp(1.75rem, 2.2vw, 2.25rem);
+    --po-leading-tight: 1.2;
+    --po-leading-normal: 1.55;
+    --po-leading-relaxed: 1.7;
+    --po-focus-ring: 0 0 0 3px rgb(8 122 88 / 28%);
+
+    --po-default-canvas: var(--po-color-surface-muted);
+    --po-default-paper: var(--po-color-surface);
+    --po-default-ink: var(--po-color-text);
+    --po-default-text: #344054;
+    --po-default-muted: var(--po-color-text-muted);
+    --po-default-line: var(--po-color-border);
+    --po-default-soft: #f0f7f3;
+    --po-default-mint: rgb(8 122 88 / 12%);
+    --po-default-leaf: var(--po-color-primary);
+    --po-default-leaf-deep: var(--po-color-primary-strong);
+    --po-default-gold: var(--po-color-secondary);
+    --po-default-warning: var(--po-color-warning);
+    --po-default-danger: var(--po-color-danger);
     --po-default-radius: 13px;
-    --po-default-shadow: 0 14px 38px -30px rgb(24 55 45 / 27%);
+    --po-default-shadow: 0 14px 38px -30px rgb(20 33 61 / 24%);
     --po-default-font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --po-default-display-font: 'Cormorant Garamond', Georgia, serif;
 }
 
 /* Existing tenant color presets continue to control the main accent. */
 html:not(.dark) body.fi-panel-tenant {
-    --po-default-leaf: var(--tema-active-fg, #0b6e4f);
-    --po-default-leaf-deep: color-mix(in srgb, var(--po-default-leaf) 78%, #18372d);
+    --po-default-leaf: var(--tema-active-fg, #087a58);
+    --po-default-leaf-deep: color-mix(in srgb, var(--po-default-leaf) 78%, #14213d);
 }
 
 html.dark body.fi-panel-tenant {

@@ -109,6 +109,7 @@ class PlatformNotificationsUiTest extends TestCase
             'ends_at' => now()->addDay()->addHour(),
         ], $admin);
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-broadcasts/'.$broadcast->id.'/publish', [
             'confirm_recipient' => '1',
         ])->assertRedirect();
@@ -226,6 +227,7 @@ class PlatformNotificationsUiTest extends TestCase
                 ->where('broadcasts.data.0.delivery_processing_count', 1)
                 ->where('broadcasts.data.0.retry_dispatch_available', false));
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/platform-broadcasts/'.$broadcast->id.'/retry')
             ->assertRedirect()
@@ -275,6 +277,7 @@ class PlatformNotificationsUiTest extends TestCase
             'failure_reason' => 'Uji retry.',
         ]);
 
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)
             ->post('/platform/platform-broadcasts/'.$broadcast->id.'/retry')
             ->assertRedirect('/platform/platform-broadcasts')
@@ -296,6 +299,7 @@ class PlatformNotificationsUiTest extends TestCase
 
         $this->actingAs($admin)->get('/platform/platform-broadcasts/create')
             ->assertOk()->assertInertia(fn ($page) => $page->component('Platform/NotificationEditor')->where('kind', 'broadcasts')->where('mode', 'create'));
+        $this->authenticateSensitiveActions($admin);
         $this->withTestingCsrfToken()->actingAs($admin)->post('/platform/platform-broadcasts', $broadcastPayload)->assertRedirect();
         $broadcast = PlatformBroadcast::query()->where('title', 'Draf pesan baru')->firstOrFail();
         $this->assertSame(PlatformBroadcast::STATUS_DRAFT, $broadcast->status);
@@ -362,5 +366,12 @@ class PlatformNotificationsUiTest extends TestCase
         $admin->givePermissionTo(PlatformBroadcastAccess::SEND);
 
         return $admin;
+    }
+
+    private function authenticateSensitiveActions(User $operator): void
+    {
+        $this->from('/platform')->actingAs($operator)->withTestingCsrfToken()
+            ->post('/platform/security/step-up/verify', ['current_password' => 'kata-sandi-uji'])
+            ->assertRedirect('/platform');
     }
 }

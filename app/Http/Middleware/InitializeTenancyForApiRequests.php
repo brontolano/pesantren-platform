@@ -22,6 +22,13 @@ class InitializeTenancyForApiRequests
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Ruang kerja pusat berjalan di database pusat dan sengaja tidak
+        // membutuhkan konteks tenant. Host serta role platform tetap
+        // diverifikasi ulang oleh PlatformWorkspaceApiController.
+        if ($request->is('api/platform', 'api/platform/*')) {
+            return $next($request);
+        }
+
         if (! in_array($request->getHost(), config('tenancy.central_domains', []), true)) {
             TenantLoginDomain::resolve($request);
         }
