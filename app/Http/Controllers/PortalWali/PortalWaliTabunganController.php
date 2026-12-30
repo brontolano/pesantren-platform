@@ -10,8 +10,10 @@ use App\Models\Setting;
 use App\Services\PortalWali\PortalWaliService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Keuangan\Models\Tabungan;
 use Modules\Keuangan\Models\Tagihan;
 use Modules\Keuangan\Services\BayarDariSaldoService;
@@ -25,8 +27,10 @@ class PortalWaliTabunganController extends Controller
     /**
      * GET — halaman tabungan: saldo, mutasi, tagihan belum lunas (untuk bayar-dari-saldo).
      */
-    public function show(Request $request, PortalWaliService $portalWaliService): Response
+    public function show(Request $request, PortalWaliService $portalWaliService): SymfonyResponse|JsonResponse
     {
+        $isJson = $request->expectsJson();
+        if (! $isJson) return response()->file(base_path('frontend/central/out/portal-wali-tabungan/index.html'));
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
 
@@ -38,7 +42,7 @@ class PortalWaliTabunganController extends Controller
             ->first();
         $batasDefault = Setting::getTenantValue('kantin.batas_belanja_default');
 
-        return Inertia::render('PortalWali/Tabungan', [
+        return response()->json([
             // Batas belanja kantin harian anak (2b): null = ikut default
             // pesantren; 0 = blokir belanja.
             'batasBelanja' => $tabungan?->batas_belanja_harian !== null
