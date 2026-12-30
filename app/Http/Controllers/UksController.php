@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesehatan\Models\KunjunganUks;
 use Modules\Kesehatan\Models\Obat;
@@ -60,7 +62,14 @@ class UksController extends Controller
         ];
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/uks/index.html');
+        abort_unless(is_file($page), 503, 'Next.js uks export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function berandaData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -98,10 +107,7 @@ class UksController extends Controller
                 ];
             });
 
-        return Inertia::render('Uks/Beranda', [
-            'navigation' => $this->nav(),
-            'can' => $this->can(),
-            'userName' => Auth::user()?->name ?? 'Petugas UKS',
+        return response()->json([
             'stats' => [
                 ['key' => 'kunjungan', 'label' => 'Kunjungan Hari Ini', 'value' => (string) $kunjunganHariIni, 'hint' => "{$istirahat} sedang ditangani", 'icon' => 'check-circle', 'tone' => 'emerald'],
                 ['key' => 'istirahat', 'label' => 'Santri Istirahat', 'value' => (string) $istirahat, 'hint' => 'di kamar pemulihan', 'icon' => 'heart', 'tone' => 'amber'],

@@ -305,6 +305,7 @@ Route::middleware([
      */
     Route::middleware(['auth', 'can:view_kesehatan'])->prefix('uks')->name('tenant.uks.')->group(function () {
         Route::get('/', [UksController::class, 'beranda'])->name('beranda');
+        Route::get('/data', [UksController::class, 'berandaData'])->name('beranda.data');
         Route::get('/kunjungan', [UksController::class, 'kunjungan'])->name('kunjungan');
         Route::get('/kunjungan/catat', [UksController::class, 'catatKunjunganForm'])->name('kunjungan.catat');
         Route::post('/kunjungan/catat', [UksController::class, 'catatKunjunganStore'])
