@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\JadwalPelajaran;
 use Modules\Akademik\Models\Pelajaran;
 use Modules\Akademik\Services\NilaiGridService;
@@ -28,8 +29,9 @@ class PortalGuruNilaiController extends Controller
     public function __construct(private readonly NilaiGridService $gridService) {}
 
     /** Pilihan kelas × pelajaran dari jadwal yang KU-ampu. */
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-nilai/index.html'));
         $guru = $this->currentGuru($request);
 
         $kombinasi = JadwalPelajaran::query()
@@ -46,14 +48,16 @@ class PortalGuruNilaiController extends Controller
             ])
             ->values();
 
-        return Inertia::render('PortalGuru/NilaiIndex', [
+        $props = [
             ...$this->sharedProps($request),
             'kombinasi' => $kombinasi,
-        ]);
+        ];
+        return response()->json($props);
     }
 
-    public function grid(Request $request, int $kelas, int $pelajaran): Response
+    public function grid(Request $request, int $kelas, int $pelajaran): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-nilai-grid/index.html'));
         $guru = $this->currentGuru($request);
         $mapel = $this->resolvePelajaranMilikku($pelajaran, $guru->id, $kelas);
         $periode = $this->gridService->periodeAktif(Kelas::find($kelas));
@@ -61,7 +65,7 @@ class PortalGuruNilaiController extends Controller
 
         $grid = $this->gridService->dataGrid($kelas, $pelajaran, $periode->id);
 
-        return Inertia::render('PortalGuru/NilaiGrid', [
+        $props = [
             ...$this->sharedProps($request),
             'kelas_id' => $kelas,
             'kelas' => $mapel->jadwal_kelas_nama,
@@ -70,7 +74,8 @@ class PortalGuruNilaiController extends Controller
             'periode' => ['id' => $periode->id, 'nama' => $periode->nama],
             'komponen' => $grid['komponen'],
             'baris' => $grid['baris'],
-        ]);
+        ];
+        return response()->json($props);
     }
 
     /** Autosave satu baris — idempoten (upsert santri+pelajaran+periode). */
