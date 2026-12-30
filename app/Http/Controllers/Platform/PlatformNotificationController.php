@@ -18,6 +18,7 @@ use App\Support\PlatformBroadcastAccess;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -160,6 +161,11 @@ final class PlatformNotificationController extends Controller
     public function broadcasts(Request $request): Response
     {
         $user = $this->broadcastGuard($request);
+        $page = base_path('frontend/central/out/platform/notifications/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $status = $this->status($request, ['draft', 'published', 'withdrawn']);
         $search = $this->search($request);
         $base = PlatformBroadcast::query();
@@ -210,6 +216,13 @@ final class PlatformNotificationController extends Controller
             'permissions' => ['broadcast' => PlatformBroadcastAccess::can($user), 'maintenance' => $user->isPlatformSuperAdmin()],
             'actions' => $this->tabActions('broadcasts'),
         ]));
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user=$this->broadcastGuard($request); $base=PlatformBroadcast::query();
+        $rows=(clone $base)->with('tenant')->latest('created_at')->limit(100)->get()->map(fn(PlatformBroadcast $broadcast):array=>$this->mapBroadcast($broadcast,collect()))->values();
+        return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>$this->broadcastSummary($base)]])->header('Cache-Control','private,no-store');
     }
 
     public function maintenance(Request $request): Response

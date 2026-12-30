@@ -308,6 +308,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/platform-broadcasts', [PlatformNotificationController::class, 'broadcasts'])
         ->middleware('auth')
         ->name('filament.admin.resources.platform-broadcasts.index');
+    Route::get('/platform/api/notifications', [PlatformNotificationController::class, 'data'])->middleware('auth')->name('platform.notifications.data');
     Route::get('/platform/platform-broadcasts/create', [PlatformNotificationController::class, 'createBroadcast'])
         ->middleware('auth')->name('filament.admin.resources.platform-broadcasts.create');
     Route::post('/platform/platform-broadcasts', [PlatformNotificationController::class, 'storeBroadcast'])
