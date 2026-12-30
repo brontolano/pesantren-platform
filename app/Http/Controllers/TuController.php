@@ -184,18 +184,11 @@ class TuController extends Controller
         ]);
     }
 
-    public function catatSurat(): Response
+    public function catatSurat(): SymfonyResponse
     {
-        return Inertia::render('Tu/CatatSurat', [
-            'userName' => Auth::user()?->name ?? 'Staf TU',
-            'jenisOptions' => [
-                ['value' => 'Keterangan', 'label' => 'Keterangan'],
-                ['value' => 'Pengantar', 'label' => 'Pengantar'],
-                ['value' => 'Balasan', 'label' => 'Balasan'],
-                ['value' => 'Surat Tugas', 'label' => 'Surat Tugas'],
-            ],
-            'navigation' => $this->nav(),
-        ]);
+        $page = base_path('frontend/central/out/tu-catat-surat/index.html');
+        abort_unless(is_file($page), 503, 'Next.js tu-catat-surat export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
     }
 
     public function simpanSurat(Request $request): RedirectResponse

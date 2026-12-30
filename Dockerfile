@@ -138,6 +138,7 @@ COPY --from=central /app/frontend/central/out/humas-galeri/index.html frontend/c
 COPY --from=central /app/frontend/central/out/tu/index.html frontend/central/out/tu/index.html
 COPY --from=central /app/frontend/central/out/tu-santri/index.html frontend/central/out/tu-santri/index.html
 COPY --from=central /app/frontend/central/out/tu-surat/index.html frontend/central/out/tu-surat/index.html
+COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 
 # Override FrankenPHP default Caddyfile dengan konfigurasi on-demand TLS kita
 COPY Caddyfile /etc/caddy/Caddyfile
