@@ -162,6 +162,86 @@ button {
 .dashboard-shell .dashboard-content {
     background: var(--background);
 }
+
+/* Landing composition: keep the template artwork responsive and readable. */
+.home-shell {
+    overflow-x: clip;
+    background: #fbfcfa;
+    color: #14213d;
+}
+.home-shell .home-nav {
+    z-index: 20;
+    width: min(1280px, calc(100% - 48px));
+    min-height: 72px;
+    margin: 16px auto 0;
+    padding: 10px 20px;
+    border: 1px solid rgb(20 33 61 / 18%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 94%);
+    box-shadow: 0 16px 40px rgb(20 33 61 / 12%);
+    backdrop-filter: blur(14px);
+}
+.home-shell .home-nav-brand img { width: 166px; height: auto; }
+.home-shell .home-nav nav { gap: 28px; }
+.home-shell .home-nav nav a,
+.home-shell .home-nav-login,
+.home-shell .home-nav-register { color: #14213d; font-size: 14px; font-weight: 650; }
+.home-shell .home-nav nav a.active { color: #14213d; border-color: #14213d; }
+.home-shell .home-hero-image {
+    min-height: min(760px, 86vh);
+    margin-top: -88px;
+    padding: 188px 24px 104px;
+    background-image: linear-gradient(90deg, rgb(3 70 66 / 80%) 0%, rgb(3 70 66 / 46%) 45%, rgb(3 70 66 / 8%) 100%), url('/images/hero-workspace-social.jpg') !important;
+    background-position: center center !important;
+    background-size: cover !important;
+}
+.home-shell .home-hero-image .home-hero-copy {
+    width: min(1180px, calc(100% - 48px)) !important;
+    max-width: 1180px !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+}
+.home-shell .home-hero-copy h1 {
+    max-width: 620px;
+    margin: 24px 0 20px;
+    color: #fff;
+    font-size: clamp(48px, 6.5vw, 88px);
+    line-height: .96;
+    letter-spacing: -.065em;
+}
+.home-shell .home-hero-copy h1 em { color: #fff; }
+.home-shell .home-hero-copy > p:not(.sh-badge) {
+    max-width: 540px;
+    color: rgb(255 255 255 / 88%);
+    font-size: 18px;
+    line-height: 1.6;
+}
+.home-shell .benefit-video {
+    overflow: hidden;
+    border-radius: 22px;
+    background: #14213d;
+    box-shadow: 0 18px 45px rgb(20 33 61 / 12%);
+}
+.home-shell .benefit-video video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+}
+@media (max-width: 800px) {
+    .home-shell .home-nav { width: calc(100% - 24px); margin-top: 12px; padding-inline: 14px; }
+    .home-shell .home-nav nav { display: none; }
+    .home-shell .home-nav-brand img { width: 138px; }
+    .home-shell .home-hero-image {
+        min-height: 680px;
+        margin-top: -76px;
+        padding: 162px 20px 72px;
+        background-position: 62% center !important;
+    }
+    .home-shell .home-hero-image .home-hero-copy { width: 100% !important; }
+    .home-shell .home-hero-copy h1 { font-size: clamp(44px, 13vw, 68px); }
+    .home-shell .home-hero-copy > p:not(.sh-badge) { font-size: 16px; }
+}
 .dashboard-sidebar.is-collapsed .central-account span {
     display: none;
 }
