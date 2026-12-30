@@ -6,4 +6,3 @@
 <meta property="og:image" content="{{ asset('images/hero-workspace-social.jpg') }}">
 <meta name="twitter:card" content="summary_large_image">
 @include('partials.public-structured-data', ['name' => 'pesantren.online · Platform digital untuk pesantren dan lembaga Islam', 'description' => 'Pendamping digital dengan ruang kerja modular dan isolasi data per lembaga yang bertumbuh sesuai kesiapan.', 'url' => url('/')])
-@vite('resources/css/public-home.css')
