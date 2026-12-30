@@ -365,6 +365,7 @@ Route::middleware([
         Route::get('/', [KepegawaianController::class, 'beranda'])->name('beranda');
         Route::get('/data', [KepegawaianController::class, 'berandaData'])->name('beranda.data');
         Route::get('/pegawai', [KepegawaianController::class, 'pegawai'])->name('pegawai');
+        Route::get('/pegawai/data', [KepegawaianController::class, 'pegawaiData'])->name('pegawai.data');
         Route::get('/pegawai/{id}', [KepegawaianController::class, 'detailPegawai'])->name('detail-pegawai');
         Route::get('/absensi', [KepegawaianController::class, 'absensi'])->name('absensi');
         Route::get('/slip', [KepegawaianController::class, 'slip'])->name('slip');

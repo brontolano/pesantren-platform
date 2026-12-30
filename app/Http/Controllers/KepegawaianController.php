@@ -91,7 +91,16 @@ class KepegawaianController extends Controller
         ]);
     }
 
-    public function pegawai(): Response
+    public function pegawai(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/kepegawaian-pegawai/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend data pegawai belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function pegawaiData(): JsonResponse
     {
         $pegawai = Employee::query()
             ->orderBy('nama')
@@ -106,10 +115,7 @@ class KepegawaianController extends Controller
             ])
             ->values();
 
-        return Inertia::render('Kepegawaian/Pegawai', [
-            'navigation' => $this->nav(),
-            'pegawai' => $pegawai,
-        ]);
+        return response()->json(['pegawai' => $pegawai]);
     }
 
     public function detailPegawai(int $id): Response
