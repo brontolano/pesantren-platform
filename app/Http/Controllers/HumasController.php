@@ -6,8 +6,10 @@ namespace App\Http\Controllers;
 
 use App\Support\StafNav;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\CMS\Models\Article;
 use Modules\CMS\Models\Gallery;
 
@@ -72,7 +74,14 @@ class HumasController extends Controller
         ];
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/humas/index.html');
+        abort_unless(is_file($page), 503, 'Next.js humas export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function berandaData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -88,7 +97,7 @@ class HumasController extends Controller
             ->get()
             ->map(fn (Article $a): array => $this->mapArtikel($a));
 
-        return Inertia::render('Humas/Beranda', [
+        return response()->json([
             'userName' => Auth::user()?->name,
             'navigation' => $this->nav(),
             'stats' => [
