@@ -12,6 +12,7 @@ use App\Services\PlatformTenantModuleActivationService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,10 +21,22 @@ final class PlatformTenantModuleActivationController extends Controller
     public function index(Request $request): Response
     {
         $user = $this->guard($request);
+        $page = base_path('frontend/central/out/platform/module-activation/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $selectedId = trim($request->string('tenant')->toString());
         $tenant = $selectedId !== '' ? Tenant::query()->findOrFail($selectedId) : null;
 
         return $this->render($user, $tenant);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user=$this->guard($request); $selectedId=trim($request->string('tenant')->toString()); $tenant=$selectedId!==''?Tenant::query()->findOrFail($selectedId):null;
+        $tenants=Tenant::query()->orderBy('name')->limit(500)->get(['id','name','status'])->map(fn(Tenant $t):array=>['id'=>(string)$t->getKey(),'name'=>(string)$t->name,'status'=>(string)($t->status?:'registered')])->values();
+        return response()->json(['ok'=>true,'data'=>['tenants'=>$tenants,'tenant'=>$tenant?['id'=>(string)$tenant->getKey(),'name'=>(string)$tenant->name,'status'=>(string)($tenant->status?:'registered')]:null,'modules'=>$tenant?app(PlatformTenantModuleActivationService::class)->catalog($tenant):[]]])->header('Cache-Control','private,no-store');
     }
 
     public function show(Request $request, Tenant $tenant): Response

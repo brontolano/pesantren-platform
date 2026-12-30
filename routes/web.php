@@ -266,6 +266,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/aktivasi-modul-tenant', [PlatformTenantModuleActivationController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.pages.aktivasi-modul-tenant');
+    Route::get('/platform/api/module-activation', [PlatformTenantModuleActivationController::class, 'data'])->middleware('auth')->name('platform.module-activation.data');
     Route::get('/platform/tenants/{tenant}/modules', [PlatformTenantModuleActivationController::class, 'show'])
         ->middleware('auth')
         ->where('tenant', '[A-Za-z0-9_-]+')
