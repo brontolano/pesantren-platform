@@ -54,38 +54,13 @@ final class PlatformAccessController extends Controller
 
     public function users(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $actor = $this->guard($request, 'manage_users');
+        $this->guard($request, 'manage_users');
         $page = base_path('frontend/central/out/platform/users/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next users export is missing.');
-        $query = User::withoutGlobalScopes()->whereNull('tenant_id')->with(['roles' => fn ($roles) => $roles->where('guard_name', 'web')]);
-        if (! $actor->isPlatformSuperAdmin()) {
-            $assignableRoleNames = $this->assignableRoles($actor)->pluck('name')->all();
-            $query->whereDoesntHave('roles', fn ($roles) => $roles->where('guard_name', 'web')->whereNotIn('name', $assignableRoleNames));
-        }
-        $search = trim((string) $request->query('q', ''));
-        $role = trim((string) $request->query('role', ''));
-
-        if ($search !== '') {
-            $query->where(static function ($builder) use ($search): void {
-                $builder->where('name', 'ilike', '%'.$search.'%')->orWhere('email', 'ilike', '%'.$search.'%');
-            });
-        }
-        if ($role !== '') {
-            $query->whereHas('roles', static fn ($builder) => $builder->where('guard_name', 'web')->where('name', $role));
-        }
-
-        $users = $query->orderBy('name')->paginate(20)->withQueryString()->through(fn (User $user): array => $this->userRow($user));
-
-        return $this->page('Platform/Users', $actor, 'users', [
-            'filters' => ['q' => $search, 'role' => $role],
-            'users' => $users,
-            'roles' => $this->roleOptions($actor),
-            'actions' => ['create' => url('/platform/users/create'), 'edit_base' => url('/platform/users')],
-        ]);
     }
 
     public function usersData(Request $request): JsonResponse
@@ -191,31 +166,13 @@ final class PlatformAccessController extends Controller
 
     public function roles(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $actor = $this->guard($request, 'manage_roles');
+        $this->guard($request, 'manage_roles');
         $page = base_path('frontend/central/out/platform/roles/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next roles export is missing.');
-        $search = trim((string) $request->query('q', ''));
-        $query = Role::query()->where('guard_name', 'web')->with(['permissions' => fn ($permissions) => $permissions->where('guard_name', 'web')])->withCount('users');
-        if ($search !== '') {
-            $query->where('name', 'ilike', '%'.$search.'%');
-        }
-
-        if (! $actor->isPlatformSuperAdmin()) {
-            $delegablePermissions = $this->delegablePermissionNames($actor);
-            $query->whereNotIn('name', array_keys(RoleLabel::LABELS))
-                ->whereDoesntHave('permissions', fn ($permissions) => $permissions->where('guard_name', '!=', 'web')->orWhereNotIn('name', $delegablePermissions));
-        }
-
-        $roles = $query->whereNotIn('name', self::HIDDEN_ROLE_NAMES)->orderBy('name')->paginate(20)->withQueryString()->through(fn (Role $role): array => $this->roleRow($role));
-
-        return $this->page('Platform/Roles', $actor, 'roles', [
-            'filters' => ['q' => $search], 'roles' => $roles,
-            'actions' => ['create' => url('/platform/roles/create'), 'edit_base' => url('/platform/roles')],
-        ]);
     }
 
     public function rolesData(Request $request): JsonResponse
