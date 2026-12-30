@@ -191,6 +191,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/api/users', [PlatformAccessController::class, 'usersData'])->middleware('auth')->name('platform.users.data');
     Route::get('/platform/pengaturan-menu', [PlatformMenuSettingsController::class, 'index'])
         ->middleware('auth')->name('platform.menu-settings');
+    Route::get('/platform/api/menu-settings', [PlatformMenuSettingsController::class, 'data'])->middleware('auth')->name('platform.menu-settings.data');
     Route::get('/platform/users/create', [PlatformAccessController::class, 'createUser'])
         ->middleware('auth')->name('platform.users.create');
     Route::post('/platform/users', [PlatformAccessController::class, 'storeUser'])
