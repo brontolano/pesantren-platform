@@ -173,6 +173,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/instalasi-tenant', [PlatformTenantInstallationController::class, 'create'])
         ->middleware('auth')
         ->name('platform.tenant-installation.create');
+    Route::get('/platform/api/tenant-installation', [PlatformTenantInstallationController::class, 'data'])->middleware('auth')->name('platform.tenant-installation.data');
     Route::post('/platform/instalasi-tenant', [PlatformTenantInstallationController::class, 'store'])
         ->middleware(['auth', 'platform.recovery-access'])
         ->name('platform.tenant-installation.store');

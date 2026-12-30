@@ -13,6 +13,7 @@ use App\Services\PlatformTenantInstallationService;
 use App\Support\PlatformNavigation;
 use App\Support\PlatformTenantDomain;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\DB;
@@ -26,8 +27,25 @@ use Throwable;
 
 final class PlatformTenantInstallationController extends Controller
 {
-    public function create(Request $request): Response
+    public function page(Request $request): \Symfony\Component\HttpFoundation\Response
     {
+        $this->guard($request->user());
+        $page = base_path('frontend/central/out/platform/tenant-installation/index.html');
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user = $this->guard($request->user());
+        $draft = $this->loadDraftData($request, $user);
+        return response()->json(['ok' => true, 'data' => ['draft' => $draft['data'], 'draft_step' => $draft['step'], 'reserved_slugs' => PlatformTenantInstallationService::RESERVED_SLUGS, 'subdomain_suffix' => PlatformTenantDomain::SUFFIX]])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    {
+        if (is_file(base_path('frontend/central/out/platform/tenant-installation/index.html')) && ! $request->header('X-Inertia')) return $this->page($request);
         $user = $this->guard($request->user());
         $centralConnection = config('tenancy.database.central_connection', config('database.default'));
         $installationAttempts = Schema::connection($centralConnection)->hasTable('platform_tenant_installation_attempts')
