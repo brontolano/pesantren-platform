@@ -3,8 +3,14 @@ import { useEffect, useState } from "react";
 export default function Page() {
     const [d, setD] = useState<any>();
     useEffect(() => {
-        fetch("/akuntan/data", { headers: { Accept: "application/json" }, cache: "no-store" })
-            .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+        fetch("/akuntan/data", {
+            headers: { Accept: "application/json" },
+            cache: "no-store",
+        })
+            .then((r) => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
             .then(setD)
             .catch(() => setD({ error: true }));
     }, []);
@@ -16,7 +22,9 @@ export default function Page() {
                     <p className="dashboard-eyebrow">AKUNTANSI</p>
                     <h1>Ringkasan Akuntan</h1>
                     {d?.error ? (
-                        <p role="alert">Data akuntansi tidak tersedia. Silakan coba lagi.</p>
+                        <p role="alert">
+                            Data akuntansi tidak tersedia. Silakan coba lagi.
+                        </p>
                     ) : !d ? (
                         <p>Memuat…</p>
                     ) : (

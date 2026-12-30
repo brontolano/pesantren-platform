@@ -8,7 +8,10 @@ export default function Page() {
             headers: { Accept: "application/json" },
             cache: "no-store",
         })
-            .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+            .then((r) => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
             .then(setD)
             .catch(() => setD({ error: true }));
     }, []);
@@ -20,7 +23,9 @@ export default function Page() {
                     <p className="dashboard-eyebrow">LEDGER</p>
                     <h1>Jurnal</h1>
                     {d?.error ? (
-                        <p role="alert">Data jurnal tidak tersedia. Silakan coba lagi.</p>
+                        <p role="alert">
+                            Data jurnal tidak tersedia. Silakan coba lagi.
+                        </p>
                     ) : !d ? (
                         <p>Memuat…</p>
                     ) : d.jurnal?.length ? (
