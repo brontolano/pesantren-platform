@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\PPDB\Models\UserOtp;
 use Modules\PPDB\Services\PesertaOtpService;
 
@@ -40,49 +40,49 @@ class JemaahAuthController extends Controller
         private readonly JemaahBrandingService $brandingService,
     ) {}
 
-    public function showLogin(Request $request): Response|RedirectResponse
+    public function showLogin(Request $request): Response|RedirectResponse|JsonResponse
     {
         if ($redirect = $this->redirectIfJemaah($request)) {
             return $redirect;
         }
 
-        return Inertia::render('Jemaah/Auth/Login', [
+        $payload = [
             'branding' => $this->brandingService->resolve(),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/jemaah-login/index.html'));
     }
 
-    public function showDaftar(Request $request): Response|RedirectResponse
+    public function showDaftar(Request $request): Response|RedirectResponse|JsonResponse
     {
         if ($redirect = $this->redirectIfJemaah($request)) {
             return $redirect;
         }
 
-        return Inertia::render('Jemaah/Auth/Daftar', [
+        $payload = [
             'branding' => $this->brandingService->resolve(),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/jemaah-daftar/index.html'));
     }
 
-    public function showAktivasi(Request $request): Response|RedirectResponse
+    public function showAktivasi(Request $request): Response|RedirectResponse|JsonResponse
     {
         if ($redirect = $this->redirectIfJemaah($request)) {
             return $redirect;
         }
 
-        return Inertia::render('Jemaah/Auth/Aktivasi', [
+        $payload = [
             'branding' => $this->brandingService->resolve(),
             'identifier' => (string) $request->query('identifier', ''),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/jemaah-aktivasi/index.html'));
     }
 
-    public function showLupaPassword(Request $request): Response|RedirectResponse
+    public function showLupaPassword(Request $request): Response|RedirectResponse|JsonResponse
     {
         if ($redirect = $this->redirectIfJemaah($request)) {
             return $redirect;
         }
 
-        return Inertia::render('Jemaah/Auth/LupaPassword', [
+        $payload = [
             'branding' => $this->brandingService->resolve(),
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/jemaah-lupa-password/index.html'));
     }
 
     public function daftar(Request $request): RedirectResponse
