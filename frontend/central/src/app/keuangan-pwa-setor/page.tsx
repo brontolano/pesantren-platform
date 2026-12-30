@@ -1,0 +1,1 @@
+export default function Page(){return <main className="dashboard-shell"><section className="dashboard-content"><a href="/admin/keuangan/pwa">← Keuangan</a><div className="dashboard-panel"><p className="dashboard-eyebrow">TABUNGAN</p><h1>Setor keliling</h1><p>Alur setor tabungan akan dimuat dari API Laravel.</p></div></section></main>}

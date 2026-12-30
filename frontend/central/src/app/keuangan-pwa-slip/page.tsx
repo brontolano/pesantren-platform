@@ -1,0 +1,1 @@
+export default function Page(){return <main className="dashboard-shell"><section className="dashboard-content"><a href="/admin/keuangan/pwa">← Keuangan</a><div className="dashboard-panel"><p className="dashboard-eyebrow">PAYROLL</p><h1>Slip saya</h1><p>Slip gaji akan dimuat dari API Laravel.</p></div></section></main>}

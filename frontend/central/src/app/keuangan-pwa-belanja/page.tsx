@@ -1,0 +1,1 @@
+export default function Page(){return <main className="dashboard-shell"><section className="dashboard-content"><a href="/admin/keuangan/pwa">← Keuangan</a><div className="dashboard-panel"><p className="dashboard-eyebrow">KEUANGAN</p><h1>Catat belanja</h1><p>Form belanja Next.js siap diintegrasikan ke API transaksi keuangan.</p></div></section></main>}

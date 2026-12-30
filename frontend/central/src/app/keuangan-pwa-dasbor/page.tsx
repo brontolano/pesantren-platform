@@ -1,0 +1,1 @@
+export default function Page(){return <main className="dashboard-shell"><section className="dashboard-content"><a href="/admin/keuangan/pwa">← Keuangan</a><div className="dashboard-panel"><p className="dashboard-eyebrow">LAPORAN</p><h1>Dasbor pimpinan</h1><p>Ringkasan laporan keuangan akan dimuat dari API Laravel.</p></div></section></main>}
