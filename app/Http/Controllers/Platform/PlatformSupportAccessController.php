@@ -9,13 +9,10 @@ use App\Models\PlatformSupportAccessGrant;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PlatformSupportAccessService;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformSupportAccessController extends Controller
 {
@@ -41,33 +38,11 @@ final class PlatformSupportAccessController extends Controller
             ->with('success', 'Akses diagnostik JIT aktif selama maksimal 30 menit.');
     }
 
-    public function show(Request $request, PlatformSupportAccessGrant $grant, PlatformSupportAccessService $access): Response
+    public function show(Request $request, PlatformSupportAccessGrant $grant, PlatformSupportAccessService $access): RedirectResponse
     {
         $operator = $this->guard($request);
-        $grant = $access->authorize($operator, $grant, $request->session()->getId());
-        $diagnostics = $access->diagnostics($grant);
-        // Fail closed if the timebox or ticket eligibility changed while the
-        // read-only diagnostics were being collected.
-        $grant = $access->authorize($operator, $grant, $request->session()->getId());
-        $access->recordDiagnosticView($operator, $grant);
-
-        return Inertia::render('Platform/SupportAccess', [
-            'operator' => PlatformNavigation::operator($operator),
-            'navigation' => PlatformNavigation::items('tenants'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'grant' => [
-                'id' => $grant->getKey(),
-                'scope' => PlatformSupportAccessService::SCOPE_DIAGNOSTICS_READ_ONLY,
-                'ticket_number' => $grant->ticket_number,
-                'justification' => $grant->justification,
-                'started_at' => $grant->started_at?->toIso8601String(),
-                'expires_at' => $grant->expires_at?->toIso8601String(),
-            ],
-            'diagnostics' => $diagnostics,
-            'actions' => [
-                'end' => route('platform.support-access.end', $grant),
-            ],
-        ]);
+        $access->authorize($operator, $grant, $request->session()->getId());
+        return redirect()->to(url('/platform/support-access-view?grant='.$grant->getKey()));
     }
 
     public function data(Request $request, PlatformSupportAccessService $access): JsonResponse
