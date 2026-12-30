@@ -69,6 +69,41 @@ button {
 }
 
 /* Production dashboard controls, service states, and narrow layouts. */
+:root {
+    --background: #f7f8fc;
+    --foreground: #14213d;
+    --card: #ffffff;
+    --card-foreground: #14213d;
+    --muted: #f1f3f8;
+    --muted-foreground: #718096;
+    --primary: #5141f5;
+    --primary-foreground: #ffffff;
+    --accent: #edeaff;
+    --accent-foreground: #3930b8;
+    --border: #dfe4ee;
+    --input: #d5dce8;
+    --ring: #5141f5;
+    --sidebar: #1d2a41;
+    --sidebar-foreground: #d7deeb;
+    --sidebar-primary: #5141f5;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #5141f5;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #33425d;
+}
+
+.dashboard-shell.theme-dark {
+    --background: #111827;
+    --foreground: #f8fafc;
+    --card: #182235;
+    --card-foreground: #f8fafc;
+    --muted: #202c42;
+    --muted-foreground: #aeb9cb;
+    --border: #33425d;
+    --sidebar: #0f172a;
+    --sidebar-border: #26344e;
+}
+
 .dashboard-shell {
     font-size: 14px;
 }
@@ -111,6 +146,21 @@ button {
     margin: 3px 0;
     padding: 8px 12px;
     border-radius: 9px;
+}
+.dashboard-shell .dashboard-nav-group a.active {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+    box-shadow: 0 8px 18px rgb(81 65 245 / 22%);
+}
+.dashboard-shell .dashboard-nav-group a:hover:not(.active) {
+    background: #2b3a56;
+    color: #fff;
+}
+.dashboard-shell .dashboard-topbar {
+    border-bottom: 1px solid var(--border);
+}
+.dashboard-shell .dashboard-content {
+    background: var(--background);
 }
 .dashboard-sidebar.is-collapsed .central-account span {
     display: none;
