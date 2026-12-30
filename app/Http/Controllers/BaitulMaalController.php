@@ -76,8 +76,9 @@ class BaitulMaalController extends Controller
         ]);
     }
 
-    public function donasi(): Response
+    public function donasi(): SymfonyResponse|JsonResponse
     {
+        if (! request()->expectsJson()) return response()->file(base_path('frontend/central/out/baitul-maal-donasi/index.html'));
         $tenantId = tenant('id');
 
         $donasi = Donasi::where('tenant_id', $tenantId)
@@ -95,7 +96,7 @@ class BaitulMaalController extends Controller
                 'tanggal' => $d->created_at?->translatedFormat('d M Y H:i'),
             ]);
 
-        return Inertia::render('BaitulMaal/Donasi', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'donasi' => $donasi->items(),

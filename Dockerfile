@@ -170,6 +170,7 @@ COPY --from=central /app/frontend/central/out/portal-wali-lupa-password/index.ht
 COPY --from=central /app/frontend/central/out/portal-wali-notifikasi/index.html frontend/central/out/portal-wali-notifikasi/index.html
 COPY --from=central /app/frontend/central/out/akun/index.html frontend/central/out/akun/index.html
 COPY --from=central /app/frontend/central/out/baitul-maal/index.html frontend/central/out/baitul-maal/index.html
+COPY --from=central /app/frontend/central/out/baitul-maal-donasi/index.html frontend/central/out/baitul-maal-donasi/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html
