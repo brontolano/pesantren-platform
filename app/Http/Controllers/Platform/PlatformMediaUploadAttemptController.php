@@ -8,12 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Models\CentralMediaUploadAttempt;
 use App\Services\CentralMediaLibrary;
 use App\Support\CentralBlogAccess;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformMediaUploadAttemptController extends Controller
 {
@@ -24,10 +21,10 @@ final class PlatformMediaUploadAttemptController extends Controller
         CentralMediaUploadAttempt::STATUS_EXPIRED,
     ];
 
-    public function index(Request $request): Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
-        $page=base_path('frontend/central/out/platform/media-attempts/index.html'); if(is_file($page)&&!$request->header('X-Inertia')){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private,no-store'); }
+        $page=base_path('frontend/central/out/platform/media-attempts/index.html'); if(is_file($page)){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private,no-store'); }
         $search = trim($request->string('q')->toString());
         $status = $request->string('status')->toString();
         $query = CentralMediaUploadAttempt::query()
