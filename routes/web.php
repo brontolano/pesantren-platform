@@ -558,6 +558,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/central-media-files', [PlatformMediaController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.resources.central-media-files.index');
+    Route::get('/platform/api/media', [PlatformMediaController::class, 'data'])->middleware('auth')->name('platform.media.data');
     Route::post('/platform/central-media-files', [PlatformMediaController::class, 'upload'])
         ->middleware('auth')
         ->name('platform.media.upload');

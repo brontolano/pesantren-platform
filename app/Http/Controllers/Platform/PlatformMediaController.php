@@ -25,6 +25,11 @@ final class PlatformMediaController extends Controller
     public function index(Request $request): Response
     {
         $user = $this->guard($request, CentralBlogAccess::PREVIEW);
+        $page = base_path('frontend/central/out/platform/media/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $query = CentralMediaFile::query()->withCount('references')->latest('created_at');
         $search = trim($request->string('q')->toString());
         $kind = $request->string('kind')->toString();
@@ -71,6 +76,13 @@ final class PlatformMediaController extends Controller
                 'failed_uploads' => url('/platform/central-media-upload-attempts'),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $this->guard($request, CentralBlogAccess::PREVIEW); $base=CentralMediaFile::query();
+        $rows=(clone $base)->withCount('references')->latest('created_at')->limit(100)->get()->map(fn(CentralMediaFile $media):array=>$this->mapMedia($media))->values();
+        return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>['all'=>$base->count(),'ready'=>(clone $base)->where('status','ready')->count(),'scanning'=>(clone $base)->where('status','scanning')->count(),'used'=>(clone $base)->whereHas('references')->count()]]])->header('Cache-Control','private,no-store');
     }
 
     public function upload(Request $request, CentralMediaLibrary $library): JsonResponse
