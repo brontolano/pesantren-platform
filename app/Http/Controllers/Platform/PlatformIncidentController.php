@@ -10,83 +10,23 @@ use App\Models\PlatformIncident;
 use App\Models\PlatformMaintenanceWindow;
 use App\Models\User;
 use App\Services\AuditLogger;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformIncidentController extends Controller
 {
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         abort_unless($user instanceof User && $user->isPlatformSuperAdmin(), 403);
         $page = base_path('frontend/central/out/platform/incidents/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
-            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
-            return response($html)->header('Cache-Control', 'private, no-store');
-        }
-        $status = $request->string('status')->toString();
-        $status = in_array($status, ['active', 'recovering', 'recovered'], true) ? $status : 'all';
-        $component = $request->string('component')->toString();
-        $components = ['dns', 'https', 'website', 'database', 'application', 'storage'];
-        $component = in_array($component, $components, true) ? $component : 'all';
-        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
-        $base = PlatformIncident::query();
-        $incidents = (clone $base)->with([
-            'tenant', 'ticket', 'resolver', 'announcement',
-            'maintenanceWindow:id,title,status,target_scope,tenant_id,starts_at,ends_at',
-        ])
-            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
-            ->when($component !== 'all', fn ($query) => $query->where('component', $component))
-            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
-                $nested->where('incident_key', 'like', '%'.$search.'%')
-                    ->orWhereHas('tenant', fn ($tenant) => $tenant->where('name', 'like', '%'.$search.'%'));
-            }))
-            ->orderByRaw("CASE status WHEN 'active' THEN 0 WHEN 'recovering' THEN 1 ELSE 2 END")
-            ->orderByRaw("CASE impact WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END")
-            ->orderByDesc('started_at')
-            ->paginate(15)
-            ->withQueryString();
-        $maintenanceOptions = $this->maintenanceOptions($incidents->getCollection());
-        $incidents->setCollection($incidents->getCollection()->map(
-            fn (PlatformIncident $incident): array => $this->mapIncident($incident, $maintenanceOptions),
-        ));
-
-        return Inertia::render('Platform/Incidents', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('incidents'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => ['status' => $status, 'component' => $component, 'q' => $search],
-            'summary' => [
-                'all' => (clone $base)->count(),
-                'active' => (clone $base)->where('status', 'active')->count(),
-                'recovering' => (clone $base)->where('status', 'recovering')->count(),
-                'recovered' => (clone $base)->where('status', 'recovered')->count(),
-            ],
-            'incidents' => $incidents,
-            'components' => array_map(fn (string $value): array => ['key' => $value, 'label' => ucfirst($value)], $components),
-            'announcementOptions' => PlatformAnnouncement::query()
-                ->with('tenant:id,name')
-                ->whereIn('status', ['draft', 'published'])
-                ->latest('created_at')
-                ->get()
-                ->map(fn (PlatformAnnouncement $announcement): array => [
-                    'id' => $announcement->getKey(),
-                    'title' => $announcement->title,
-                    'status' => $announcement->status,
-                    'target_scope' => $announcement->target_scope,
-                    'tenant_id' => $announcement->tenant_id,
-                    'tenant' => $announcement->tenant?->name,
-                ])
-                ->values()
-                ->all(),
-        ]);
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
     }
 
     public function data(Request $request): JsonResponse
