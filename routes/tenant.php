@@ -307,6 +307,7 @@ Route::middleware([
         Route::get('/', [UksController::class, 'beranda'])->name('beranda');
         Route::get('/data', [UksController::class, 'berandaData'])->name('beranda.data');
         Route::get('/kunjungan', [UksController::class, 'kunjungan'])->name('kunjungan');
+        Route::get('/kunjungan/data', [UksController::class, 'kunjunganData'])->name('kunjungan.data');
         Route::get('/kunjungan/catat', [UksController::class, 'catatKunjunganForm'])->name('kunjungan.catat');
         Route::post('/kunjungan/catat', [UksController::class, 'catatKunjunganStore'])
             ->middleware('can:manage_kesehatan')->name('kunjungan.catat.store');

@@ -118,7 +118,16 @@ class UksController extends Controller
         ]);
     }
 
-    public function kunjungan(): Response
+    public function kunjungan(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/uks-kunjungan/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend UKS kunjungan belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function kunjunganData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -138,8 +147,7 @@ class UksController extends Controller
                 'ditutup' => $k->jam_keluar !== null,
             ]);
 
-        return Inertia::render('Uks/Kunjungan', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'can' => $this->can(),
             'kunjungan' => $kunjungan->items(),
             'meta' => [
