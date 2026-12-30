@@ -26,6 +26,7 @@ final class PlatformVisitController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next visits export is missing.');
         $status = $request->string('status')->toString();
         $status = in_array($status, ['waiting_contact', 'coordinating', 'scheduled', 'completed', 'cancelled'], true) ? $status : 'all';
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);

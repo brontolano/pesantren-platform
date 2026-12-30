@@ -32,6 +32,7 @@ final class PlatformLeadController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next leads export is missing.');
 
         $status = $request->string('status')->toString();
         $status = in_array($status, ['new', 'processing', 'accepted', 'rejected'], true) ? $status : 'all';
@@ -100,6 +101,7 @@ final class PlatformLeadController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next lead detail export is missing.');
         $lead->load(['processor', 'previousLead', 'activationTokens']);
 
         return Inertia::render('Platform/LeadDetail', [

@@ -30,6 +30,7 @@ final class PlatformAuditController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next audit export is missing.');
         $filters = $this->validatedFilters($request);
         $query = $this->filteredQuery($filters);
         $logs = (clone $query)

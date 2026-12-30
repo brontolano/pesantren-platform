@@ -29,6 +29,7 @@ final class PlatformSupportController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next support desk export is missing.');
         $status = $request->string('status')->toString();
         $status = in_array($status, ['open', 'waiting', 'closed'], true) ? $status : 'all';
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
