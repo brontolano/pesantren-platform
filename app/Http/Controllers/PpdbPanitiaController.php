@@ -99,11 +99,16 @@ class PpdbPanitiaController extends Controller
         ]);
     }
 
-    public function detail(CalonSantri $calonSantri): Response
+    public function detail(CalonSantri $calonSantri): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/ppdb-panitia-detail/index.html'));
+    }
+
+    public function detailData(CalonSantri $calonSantri): JsonResponse
     {
         $calonSantri->load('hasilUjian', 'dokumen');
 
-        return Inertia::render('PpdbPanitia/Detail', [
+        return response()->json([
             'calon' => [
                 'id' => $calonSantri->id,
                 'no' => $calonSantri->nomor_pendaftaran,
