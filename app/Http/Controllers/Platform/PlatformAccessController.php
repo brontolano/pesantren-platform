@@ -7,7 +7,6 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
-use App\Support\PlatformNavigation;
 use App\Support\RoleLabel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,8 +16,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -55,7 +52,7 @@ final class PlatformAccessController extends Controller
         'central_chat.operator',
     ];
 
-    public function users(Request $request): Response
+    public function users(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $actor = $this->guard($request, 'manage_users');
         $page = base_path('frontend/central/out/platform/users/index.html');
@@ -98,22 +95,16 @@ final class PlatformAccessController extends Controller
         return response()->json(['ok'=>true,'data'=>['users'=>$query->orderBy('name')->limit(100)->get()->map(fn(User $u):array=>$this->userRow($u))->values(),'roles'=>$this->roleOptions($actor)]])->header('Cache-Control','private,no-store');
     }
 
-    public function createUser(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function createUser(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=user'));
         abort(404, 'Next access editor export is missing.');
-        return $this->userEditor($request, null);
     }
 
-    public function editUser(Request $request, int $user): Response|\Symfony\Component\HttpFoundation\Response
+    public function editUser(Request $request, int $user): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=user&id='.$user));
         abort(404, 'Next access editor export is missing.');
-        $actor = $this->guard($request, 'manage_users');
-        $record = User::withoutGlobalScopes()->whereNull('tenant_id')->findOrFail($user);
-        $this->assertManageableUser($actor, $record);
-
-        return $this->userEditor($request, $record);
     }
 
     public function storeUser(Request $request): RedirectResponse
@@ -198,7 +189,7 @@ final class PlatformAccessController extends Controller
         return redirect()->to(url('/platform/users'))->with('success', 'Pengguna pusat dihapus.');
     }
 
-    public function roles(Request $request): Response
+    public function roles(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $actor = $this->guard($request, 'manage_roles');
         $page = base_path('frontend/central/out/platform/roles/index.html');
@@ -233,22 +224,16 @@ final class PlatformAccessController extends Controller
         return response()->json(['ok'=>true,'data'=>['roles'=>$query->orderBy('name')->limit(100)->get()->map(fn(Role $r):array=>$this->roleRow($r))->values()]])->header('Cache-Control','private,no-store');
     }
 
-    public function createRole(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function createRole(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=role'));
         abort(404, 'Next access editor export is missing.');
-        return $this->roleEditor($request, null);
     }
 
-    public function editRole(Request $request, int $role): Response|\Symfony\Component\HttpFoundation\Response
+    public function editRole(Request $request, int $role): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=role&id='.$role));
         abort(404, 'Next access editor export is missing.');
-        $actor = $this->guard($request, 'manage_roles');
-        $record = Role::query()->where('guard_name', 'web')->whereNotIn('name', self::HIDDEN_ROLE_NAMES)->findOrFail($role);
-        $this->assertManageableRole($actor, $record);
-
-        return $this->roleEditor($request, $record);
     }
 
     public function storeRole(Request $request): RedirectResponse
@@ -309,42 +294,6 @@ final class PlatformAccessController extends Controller
         });
 
         return redirect()->to(url('/platform/roles'))->with('success', 'Peran dihapus.');
-    }
-
-    private function userEditor(Request $request, ?User $record): Response
-    {
-        $actor = $this->guard($request, 'manage_users');
-        if ($record !== null) {
-            $this->assertManageableUser($actor, $record);
-        }
-
-        return $this->page('Platform/UserEditor', $actor, 'users', [
-            'mode' => $record ? 'edit' : 'create',
-            'record' => $record ? ['id' => $record->getKey(), 'name' => $record->name, 'email' => $record->email, 'roles' => $record->roles()->where('guard_name', 'web')->pluck('name')->values()->all()] : null,
-            'roles' => $this->roleOptions($actor),
-            'actions' => ['list' => url('/platform/users'), 'store' => url('/platform/users'), 'update' => $record ? url('/platform/users/'.$record->getKey()) : null],
-        ]);
-    }
-
-    private function roleEditor(Request $request, ?Role $record): Response
-    {
-        $actor = $this->guard($request, 'manage_roles');
-        if ($record !== null) {
-            $this->assertManageableRole($actor, $record);
-        }
-
-        return $this->page('Platform/RoleEditor', $actor, 'roles', [
-            'mode' => $record ? 'edit' : 'create',
-            'record' => $record ? ['id' => $record->getKey(), 'name' => $record->name, 'permissions' => $record->permissions()->where('guard_name', 'web')->pluck('name')->values()->all()] : null,
-            'permissions' => Permission::query()->where('guard_name', 'web')->whereIn('name', $this->delegablePermissionNames($actor))->orderBy('name')->get(['id', 'name'])->map(fn (Permission $permission): array => ['id' => $permission->getKey(), 'name' => $permission->name, 'label' => $this->permissionLabel($permission->name)])->values()->all(),
-            'actions' => ['list' => url('/platform/roles'), 'store' => url('/platform/roles'), 'update' => $record ? url('/platform/roles/'.$record->getKey()) : null],
-        ]);
-    }
-
-    /** @param array<string, mixed> $extra */
-    private function page(string $component, User $actor, string $active, array $extra): Response
-    {
-        abort(404, 'Next access screen export is missing.');
     }
 
     /** @return array{id: int|string, name: string, email: string, roles: list<string>} */
