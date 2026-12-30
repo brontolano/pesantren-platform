@@ -385,6 +385,7 @@ Route::middleware([
         Route::get('/detail/{calonSantri}', [PpdbPanitiaController::class, 'detail'])->name('detail');
         Route::get('/detail/{calonSantri}/data', [PpdbPanitiaController::class, 'detailData'])->name('detail.data');
         Route::get('/verifikasi/{calonSantri}', [PpdbPanitiaController::class, 'verifikasi'])->name('verifikasi');
+        Route::get('/verifikasi/{calonSantri}/data', [PpdbPanitiaController::class, 'verifikasiData'])->name('verifikasi.data');
         Route::post('/verifikasi/dokumen/{dokumen}', [PpdbPanitiaController::class, 'verifikasiDokumen'])->name('verifikasi.dokumen');
         Route::get('/keputusan/{calonSantri}', [PpdbPanitiaController::class, 'keputusan'])->name('keputusan');
         Route::post('/keputusan/{calonSantri}', [PpdbPanitiaController::class, 'simpanKeputusan'])->name('keputusan.store');

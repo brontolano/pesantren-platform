@@ -166,11 +166,15 @@ class PpdbPanitiaController extends Controller
         return redirect()->route('tenant.ppdb-panitia.detail', $calonSantri)->with('success', 'Nilai ujian tersimpan.');
     }
 
-    public function verifikasi(CalonSantri $calonSantri): Response
+    public function verifikasi(CalonSantri $calonSantri): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/ppdb-panitia-verifikasi/index.html'));
+    }
+    public function verifikasiData(CalonSantri $calonSantri): JsonResponse
     {
         $calonSantri->load('dokumen');
 
-        return Inertia::render('PpdbPanitia/Verifikasi', [
+        return response()->json([
             'calon' => [
                 'id' => $calonSantri->id,
                 'no' => $calonSantri->nomor_pendaftaran,
