@@ -57,9 +57,6 @@ final class PlatformNotificationController extends Controller
     {
         if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?id='.$broadcast->getKey()));
         abort(404, 'Next notification editor export is missing.');
-        $user = $this->broadcastGuard($request);
-        abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
-
     }
 
     public function storeBroadcast(Request $request): RedirectResponse
@@ -123,9 +120,6 @@ final class PlatformNotificationController extends Controller
     {
         if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?kind=maintenance&id='.$window->getKey()));
         abort(404, 'Next notification editor export is missing.');
-        $user = $this->maintenanceGuard($request);
-        abort_unless(in_array($window->status, [PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED], true), 403);
-
     }
 
     public function storeMaintenance(Request $request): RedirectResponse
