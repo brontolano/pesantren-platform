@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Inertia\Inertia;
 use Modules\Akademik\Models\PresensiSantri;
 use Modules\Core\Models\ApprovalRequest;
 use Modules\Core\Services\ApprovalService;
@@ -29,11 +28,11 @@ use RuntimeException;
  */
 class PimpinanPwaController extends Controller
 {
-    public function beranda()
+    public function beranda(): \Symfony\Component\HttpFoundation\Response
     {
-        return Inertia::render('Pimpinan/Pimpinan', [
-            'userName' => Auth::user()?->name,
-        ]);
+        $page = base_path('frontend/central/out/pimpinan/index.html');
+        abort_unless(is_file($page), 503, 'Next.js pimpinan export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
     }
 
     public function ringkasan(LaporanService $laporan, BukuBesarService $bukuBesar): JsonResponse
