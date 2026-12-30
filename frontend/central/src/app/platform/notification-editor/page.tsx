@@ -18,7 +18,8 @@ export default function NotificationEditor() {
             tenant_id: "",
             channels: ["inbox"],
         }),
-        [busy, setBusy] = useState(false);
+        [busy, setBusy] = useState(false),
+        [error, setError] = useState("");
     useEffect(() => {
         const query = new URLSearchParams(location.search);
         const nextKind =
@@ -33,18 +34,23 @@ export default function NotificationEditor() {
                 cache: "no-store",
             },
         )
-            .then((r) => r.json())
+            .then((r) => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
             .then((j) => {
                 setTenants(j.data?.tenants ?? []);
                 if (j.data?.record) {
                     setRecord(j.data.record);
                     setForm((f: any) => ({ ...f, ...j.data.record }));
                 }
-            });
+            })
+            .catch(() => setError("Data notifikasi gagal dimuat."));
     }, []);
     const save = async (e: React.FormEvent) => {
         e.preventDefault();
         setBusy(true);
+        setError("");
         const token =
             document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
                 ?.content ?? "";
@@ -67,7 +73,10 @@ export default function NotificationEditor() {
                 kind === "maintenance"
                     ? "/platform/notifications?tab=maintenance"
                     : "/platform/notifications";
-        else setBusy(false);
+        else {
+            setError("Notifikasi gagal disimpan.");
+            setBusy(false);
+        }
     };
     const set = (key: string, value: string) =>
         setForm((f: any) => ({ ...f, [key]: value }));
@@ -84,6 +93,11 @@ export default function NotificationEditor() {
                 </div>
                 <section className="dashboard-heading">
                     <div>
+                        {error && (
+                            <p role="alert" style={{ color: "#b42318" }}>
+                                {error}
+                            </p>
+                        )}
                         <p className="dashboard-eyebrow">AI &amp; KONTEN</p>
                         <h1>
                             {record ? "Edit" : "Buat"}{" "}

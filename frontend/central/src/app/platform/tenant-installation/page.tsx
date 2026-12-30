@@ -18,6 +18,7 @@ export default function TenantInstallation() {
             longitude: "",
         }),
         [busy, setBusy] = useState(false),
+        [error, setError] = useState(""),
         [suffix, setSuffix] = useState(".pesantren.online");
     useEffect(() => {
         fetch("/platform/api/tenant-installation", {
@@ -25,17 +26,22 @@ export default function TenantInstallation() {
             headers: { Accept: "application/json" },
             cache: "no-store",
         })
-            .then((r) => r.json())
+            .then((r) => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
             .then((j) => {
                 setSuffix(j.data?.subdomain_suffix ?? suffix);
                 setForm((f: any) => ({ ...f, ...(j.data?.draft ?? {}) }));
-            });
+            })
+            .catch(() => setError("Data instalasi tenant gagal dimuat."));
     }, []);
     const set = (k: string, v: string) =>
         setForm((f: any) => ({ ...f, [k]: v }));
     const submit = async (e: React.FormEvent) => {
         e.preventDefault();
         setBusy(true);
+        setError("");
         const token =
             document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')
                 ?.content ?? "";
@@ -50,11 +56,19 @@ export default function TenantInstallation() {
             body: JSON.stringify(form),
         });
         if (r.ok || r.redirected) location.href = "/platform/tenants";
-        else setBusy(false);
+        else {
+            setError("Instalasi tenant gagal disimpan.");
+            setBusy(false);
+        }
     };
     return (
         <main className="dashboard-shell">
             <div className="dashboard-content">
+                {error && (
+                    <p role="alert" style={{ color: "#b42318" }}>
+                        {error}
+                    </p>
+                )}
                 <div className="dashboard-breadcrumb">
                     <Link href="/platform/tenants">Mitra</Link>
                     <span>/</span>
