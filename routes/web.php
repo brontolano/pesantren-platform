@@ -153,6 +153,8 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/tenants', [PlatformTenantController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.resources.tenants.index');
+    Route::get('/platform/tenant-editor', [PlatformTenantController::class, 'editorPage'])->middleware('auth')->name('platform.tenant.editor');
+    Route::get('/platform/api/tenant-editor/{tenant?}', [PlatformTenantController::class, 'editorData'])->middleware('auth')->where('tenant', '[A-Za-z0-9_-]+')->name('platform.tenant.editor.data');
     Route::get('/platform/tenants/create', [PlatformTenantController::class, 'create'])
         ->middleware('auth')
         ->name('filament.admin.resources.tenants.create');

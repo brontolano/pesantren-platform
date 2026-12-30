@@ -39,6 +39,20 @@ use Stancl\Tenancy\Database\Models\Domain;
 
 final class PlatformTenantController extends Controller
 {
+    public function editorPage(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $this->guard($request->user());
+        $page = base_path('frontend/central/out/platform/tenant-editor/index.html');
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function editorData(Request $request, ?Tenant $tenant = null): JsonResponse
+    {
+        $user = $this->guard($request->user());
+        return response()->json(['ok' => true, 'data' => ['tenant' => $tenant ? $this->formTenant($tenant->load('domains')) : null, 'actions' => ['store'=>url('/platform/tenants'),'update'=>$tenant?url('/platform/tenants/'.$tenant->getKey()):null], 'editor' => $this->editorProps($user)]])->header('Cache-Control', 'private, no-store');
+    }
     public function detailPage(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $this->guard($request->user());
@@ -56,10 +70,11 @@ final class PlatformTenantController extends Controller
         $modules = TenantModule::query()->where('tenant_id', $tenant->getKey())->where('is_active', true)->orderBy('module_name')->get(['module_name', 'installed_at'])->map(fn (TenantModule $module): array => ['name' => $module->module_name, 'installed_at' => $module->installed_at?->toIso8601String()])->values();
         return response()->json(['ok' => true, 'data' => ['tenant' => $this->mapTenant($tenant, $modules), 'modules' => $modules, 'contact' => ['person'=>$tenant->getAttribute('contact_person'),'email'=>$tenant->getAttribute('contact_email'),'phone'=>$tenant->getAttribute('contact_phone'),'address'=>$tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address')]]])->header('Cache-Control', 'private, no-store');
     }
-    public function create(Request $request): Response
+    public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         $this->guard($user);
+        if (is_file(base_path('frontend/central/out/platform/tenant-editor/index.html'))) return redirect()->to(url('/platform/tenant-editor'));
 
         return Inertia::render('Platform/TenantEditor', [
             ...$this->editorProps($user),
@@ -72,10 +87,11 @@ final class PlatformTenantController extends Controller
         ]);
     }
 
-    public function edit(Request $request, Tenant $tenant): Response
+    public function edit(Request $request, Tenant $tenant): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         $this->guard($user);
+        if (is_file(base_path('frontend/central/out/platform/tenant-editor/index.html'))) return redirect()->to(url('/platform/tenant-editor?id='.$tenant->getKey()));
         $tenant->load('domains');
 
         return Inertia::render('Platform/TenantEditor', [
