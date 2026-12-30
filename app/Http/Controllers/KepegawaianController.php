@@ -118,12 +118,20 @@ class KepegawaianController extends Controller
         return response()->json(['pegawai' => $pegawai]);
     }
 
-    public function detailPegawai(int $id): Response
+    public function detailPegawai(int $id): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/kepegawaian-detail/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend detail pegawai belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function detailPegawaiData(int $id): JsonResponse
     {
         $pegawai = Employee::with(['penugasan.jabatan', 'penugasan.lembaga', 'sertifikasi'])->findOrFail($id);
 
-        return Inertia::render('Kepegawaian/DetailPegawai', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'pegawai' => [
                 'id' => $pegawai->id,
                 'nama' => $pegawai->nama,
