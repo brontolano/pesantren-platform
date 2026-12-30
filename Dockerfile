@@ -214,6 +214,7 @@ COPY --from=central /app/frontend/central/out/keuangan-pwa-pemasukan/index.html 
 COPY --from=central /app/frontend/central/out/keuangan-pwa-dasbor/index.html frontend/central/out/keuangan-pwa-dasbor/index.html
 COPY --from=central /app/frontend/central/out/keuangan-pwa-slip/index.html frontend/central/out/keuangan-pwa-slip/index.html
 COPY --from=central /app/frontend/central/out/keuangan-pwa-setor/index.html frontend/central/out/keuangan-pwa-setor/index.html
+COPY --from=central /app/frontend/central/out/pengabdian/index.html frontend/central/out/pengabdian/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html

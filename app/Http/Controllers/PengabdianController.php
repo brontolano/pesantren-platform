@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\Kegiatan;
 use Modules\Kegiatan\Models\PresensiKegiatan;
 use Modules\Kesantrian\Models\Santri;
@@ -95,8 +98,9 @@ class PengabdianController extends Controller
             ->values();
     }
 
-    public function beranda(): Response
+    public function beranda(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian/index.html'));
         $santri = $this->santriLogin();
         $presensi = $this->presensiSantri($santri);
 
@@ -109,7 +113,7 @@ class PengabdianController extends Controller
         $total = $presensi->count();
         $persenHadir = $total > 0 ? round($hadir / $total * 100).'%' : '—';
 
-        return Inertia::render('Pengabdian/Beranda', [
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'penugasan' => $santri === null ? null : [
