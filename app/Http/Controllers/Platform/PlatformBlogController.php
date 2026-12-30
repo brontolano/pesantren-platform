@@ -43,63 +43,15 @@ final class PlatformBlogController extends Controller
         $payload = $article ? ($article->status === 'published' ? $article->draftPayload() : ['title'=>$article->title,'slug'=>$article->slug,'excerpt'=>$article->excerpt,'content'=>$article->content,'category'=>$article->category,'tags'=>$article->tags ?? [],'meta_title'=>$article->meta_title,'meta_description'=>$article->meta_description,'featured_image_url'=>$article->featured_image_url,'featured_alt_text'=>$article->featured_alt_text,'featured_media_id'=>$article->featured_media_id]) : ['title'=>'','slug'=>'','excerpt'=>'','content'=>'<p></p>','category'=>'','tags'=>[],'meta_title'=>'','meta_description'=>'','featured_image_url'=>null,'featured_alt_text'=>'','featured_media_id'=>null];
         return response()->json(['ok'=>true,'data'=>['article'=>$article ? ['id'=>$article->getKey(),'status'=>$article->status,'editor_loaded_at'=>app(CentralArticleConcurrencyGuard::class)->token($article)] : null,'form'=>$payload,'media'=>CentralMediaFile::query()->whereIn('status',['ready','scanning'])->latest('created_at')->limit(48)->get()->map(fn(CentralMediaFile $m):array=>$this->mapMedia($m))->values(),'permissions'=>['write'=>CentralBlogAccess::can($user,CentralBlogAccess::WRITE),'publish'=>CentralBlogAccess::can($user,CentralBlogAccess::PUBLISH)]]])->header('Cache-Control','private,no-store');
     }
-    public function index(Request $request): Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $request->user();
-        abort_unless($this->canList($user), 403);
+        abort_unless($this->canList($request->user()), 403);
         $page = base_path('frontend/central/out/platform/blog/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next blog export is missing.');
-
-        $status = $request->string('status')->toString();
-        $search = trim($request->string('q')->toString());
-
-        $baseQuery = CentralArticle::query();
-        $query = (clone $baseQuery)
-            ->with(['featuredMedia', 'draftFeaturedMedia'])
-            ->when(in_array($status, ['draft', 'scheduled', 'published'], true), fn ($query) => $query->where('status', $status))
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($nested) use ($search): void {
-                    $nested
-                        ->where('title', 'like', '%'.$search.'%')
-                        ->orWhere('slug', 'like', '%'.$search.'%')
-                        ->orWhere('excerpt', 'like', '%'.$search.'%');
-                });
-            })
-            ->orderByDesc('updated_at')
-            ->orderByDesc('id');
-
-        $paginator = $query->paginate(12)->withQueryString();
-        $paginator->setCollection($paginator->getCollection()->map(fn (CentralArticle $article): array => $this->mapArticle($article)));
-
-        return Inertia::render('Platform/Blog', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('blog'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => [
-                'status' => in_array($status, ['draft', 'scheduled', 'published'], true) ? $status : 'all',
-                'q' => $search,
-            ],
-            'summary' => [
-                'all' => (clone $baseQuery)->count(),
-                'draft' => (clone $baseQuery)->where('status', 'draft')->count(),
-                'scheduled' => (clone $baseQuery)->where('status', 'scheduled')->count(),
-                'published' => (clone $baseQuery)->where('status', 'published')->count(),
-            ],
-            'articles' => $paginator,
-            'permissions' => [
-                'create' => CentralBlogAccess::can($user, CentralBlogAccess::WRITE),
-                'preview' => CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW),
-                'publish' => CentralBlogAccess::can($user, CentralBlogAccess::PUBLISH),
-            ],
-            'actions' => [
-                'create' => url('/platform/central-articles/create'),
-                'media' => url('/platform/central-media-files'),
-            ],
-        ]);
     }
 
     public function data(Request $request): JsonResponse

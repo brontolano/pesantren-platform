@@ -23,60 +23,15 @@ use Throwable;
 
 final class PlatformLeadController extends Controller
 {
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $request->user();
-        $this->guard($user);
+        $this->guard($request->user());
         $page = base_path('frontend/central/out/platform/leads/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next leads export is missing.');
-
-        $status = $request->string('status')->toString();
-        $status = in_array($status, ['new', 'processing', 'accepted', 'rejected'], true) ? $status : 'all';
-        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
-
-        $base = PlatformInstitutionLead::query();
-        $query = (clone $base)
-            ->select([
-                'id', 'reference', 'organization', 'institution_type', 'contact_name',
-                'email', 'whatsapp', 'location', 'status', 'processed_by_user_id',
-                'previous_lead_id', 'created_at',
-            ])
-            ->with('processor:id,name')
-            ->when($status !== 'all', fn ($builder) => $builder->where('status', $status))
-            ->when($search !== '', fn ($builder) => $builder->search($search))
-            ->orderByRaw("CASE status WHEN 'new' THEN 0 WHEN 'processing' THEN 1 WHEN 'accepted' THEN 2 WHEN 'rejected' THEN 3 ELSE 4 END")
-            ->orderByDesc('created_at');
-
-        $leads = $query->paginate(12)->withQueryString();
-        $leads->setCollection($leads->getCollection()->map(fn (PlatformInstitutionLead $lead): array => $this->mapLead($lead)));
-        $summary = (clone $base)->selectRaw(
-            "COUNT(*) AS all_count,
-             SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) AS new_count,
-             SUM(CASE WHEN status = 'processing' THEN 1 ELSE 0 END) AS processing_count,
-             SUM(CASE WHEN status = 'accepted' THEN 1 ELSE 0 END) AS accepted_count,
-             SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) AS rejected_count"
-        )->first();
-
-        return Inertia::render('Platform/Leads', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('leads'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => ['status' => $status, 'q' => $search],
-            'summary' => [
-                'all' => (int) ($summary?->all_count ?? 0),
-                'new' => (int) ($summary?->new_count ?? 0),
-                'processing' => (int) ($summary?->processing_count ?? 0),
-                'accepted' => (int) ($summary?->accepted_count ?? 0),
-                'rejected' => (int) ($summary?->rejected_count ?? 0),
-            ],
-            'leads' => $leads,
-            'permissions' => ['manage' => true],
-            'actions' => ['detail_base' => url('/platform/platform-institution-leads')],
-        ]);
     }
 
     public function data(Request $request): JsonResponse
@@ -92,32 +47,15 @@ final class PlatformLeadController extends Controller
         return response()->json(['ok' => true, 'data' => ['filters' => ['status' => $status, 'q' => $search], 'summary' => ['all' => (int) ($summary?->all_count ?? 0), 'new' => (int) ($summary?->new_count ?? 0), 'processing' => (int) ($summary?->processing_count ?? 0), 'accepted' => (int) ($summary?->accepted_count ?? 0), 'rejected' => (int) ($summary?->rejected_count ?? 0)], 'leads' => $leads]])->header('Cache-Control', 'private, no-store');
     }
 
-    public function show(Request $request, PlatformInstitutionLead $lead): Response
+    public function show(Request $request, PlatformInstitutionLead $lead): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $request->user();
-        $this->guard($user);
+        $this->guard($request->user());
         $page = base_path('frontend/central/out/platform/leads/[id]/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next lead detail export is missing.');
-        $lead->load(['processor', 'previousLead', 'activationTokens']);
-
-        return Inertia::render('Platform/LeadDetail', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('leads'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'lead' => $this->mapLead($lead, true),
-            'permissions' => ['manage' => true],
-            'actions' => [
-                'list' => url('/platform/platform-institution-leads'),
-                'process' => url('/platform/platform-institution-leads/'.$lead->getKey().'/process'),
-                'accept' => url('/platform/platform-institution-leads/'.$lead->getKey().'/accept'),
-                'reject' => url('/platform/platform-institution-leads/'.$lead->getKey().'/reject'),
-                'resend' => url('/platform/platform-institution-leads/'.$lead->getKey().'/resend'),
-            ],
-        ]);
     }
 
     public function detailData(Request $request, PlatformInstitutionLead $lead): JsonResponse
