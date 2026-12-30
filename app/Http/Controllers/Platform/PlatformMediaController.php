@@ -11,71 +11,21 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\CentralMediaLibrary;
 use App\Support\CentralBlogAccess;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformMediaController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request, CentralBlogAccess::PREVIEW);
         $page = base_path('frontend/central/out/platform/media/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
-            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
-            return response($html)->header('Cache-Control', 'private, no-store');
-        }
-        $query = CentralMediaFile::query()->withCount('references')->latest('created_at');
-        $search = trim($request->string('q')->toString());
-        $kind = $request->string('kind')->toString();
-        $status = $request->string('status')->toString();
-
-        $query
-            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
-                $nested->where('original_name', 'like', '%'.$search.'%')->orWhere('alt_text', 'like', '%'.$search.'%');
-            }))
-            ->when(in_array($kind, ['image', 'document', 'audio', 'video'], true), fn ($query) => $query->where('mime_type', 'like', $kind === 'document' ? 'application/%' : $kind.'/%'))
-            ->when(in_array($status, ['ready', 'scanning', 'rejected'], true), fn ($query) => $query->where('status', $status));
-
-        $paginator = $query->paginate(24)->withQueryString();
-        $paginator->setCollection($paginator->getCollection()->map(fn (CentralMediaFile $media): array => $this->mapMedia($media)));
-        $base = CentralMediaFile::query();
-
-        return Inertia::render('Platform/Media', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('blog'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => ['q' => $search, 'kind' => $kind ?: 'all', 'status' => $status ?: 'all'],
-            'summary' => [
-                'all' => (clone $base)->count(),
-                'ready' => (clone $base)->where('status', 'ready')->count(),
-                'scanning' => (clone $base)->where('status', 'scanning')->count(),
-                'used' => (clone $base)->whereHas('references')->count(),
-                'failed_uploads' => CentralMediaUploadAttempt::query()->whereIn('status', [
-                    CentralMediaUploadAttempt::STATUS_FAILED,
-                    CentralMediaUploadAttempt::STATUS_REJECTED,
-                    CentralMediaUploadAttempt::STATUS_EXHAUSTED,
-                    CentralMediaUploadAttempt::STATUS_EXPIRED,
-                ])->count(),
-            ],
-            'media' => $paginator,
-            'permissions' => [
-                'write' => CentralBlogAccess::can($user, CentralBlogAccess::WRITE),
-                'preview' => CentralBlogAccess::can($user, CentralBlogAccess::PREVIEW),
-                'settings' => $user->isPlatformSuperAdmin(),
-            ],
-            'actions' => [
-                'upload' => url('/platform/central-media-files'),
-                'list' => url('/platform/central-articles'),
-                'settings' => route('filament.admin.pages.platform-media-storage-settings'),
-                'failed_uploads' => url('/platform/central-media-upload-attempts'),
-            ],
-        ]);
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
     }
 
     public function data(Request $request): JsonResponse
