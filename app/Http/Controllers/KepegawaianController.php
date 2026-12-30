@@ -223,7 +223,12 @@ class KepegawaianController extends Controller
         ]);
     }
 
-    public function cuti(): Response
+    public function cuti(): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/kepegawaian-cuti/index.html'));
+    }
+
+    public function cutiData(): JsonResponse
     {
         $pengajuan = Cuti::with('employee')
             ->orderByDesc('id')
@@ -242,9 +247,6 @@ class KepegawaianController extends Controller
             ])
             ->values();
 
-        return Inertia::render('Kepegawaian/Cuti', [
-            'navigation' => $this->nav(),
-            'pengajuan' => $pengajuan,
-        ]);
+        return response()->json(['pengajuan' => $pengajuan]);
     }
 }

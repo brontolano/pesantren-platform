@@ -373,6 +373,7 @@ Route::middleware([
         Route::get('/slip', [KepegawaianController::class, 'slip'])->name('slip');
         Route::get('/slip/data', [KepegawaianController::class, 'slipData'])->name('slip.data');
         Route::get('/cuti', [KepegawaianController::class, 'cuti'])->name('cuti');
+        Route::get('/cuti/data', [KepegawaianController::class, 'cutiData'])->name('cuti.data');
     });
 
     Route::middleware(['auth', 'can:manage_ppdb'])->prefix('ppdb-panitia')->name('tenant.ppdb-panitia.')->group(function () {
