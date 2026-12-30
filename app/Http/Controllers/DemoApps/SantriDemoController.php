@@ -133,9 +133,10 @@ class SantriDemoController extends Controller
         ]);
     }
 
-    public function hafalan()
+    public function hafalan(): SymfonyResponse|\Illuminate\Http\JsonResponse
     {
-        return Inertia::render('SantriApp/Hafalan', [
+        if (! request()->expectsJson()) return response()->file(base_path('frontend/central/out/santri-app-hafalan/index.html'));
+        return response()->json([
             'navigation' => $this->nav(),
             'progress' => [
                 'juz' => 5,
@@ -153,9 +154,10 @@ class SantriDemoController extends Controller
         ]);
     }
 
-    public function keuangan()
+    public function keuangan(): SymfonyResponse|\Illuminate\Http\JsonResponse
     {
-        return Inertia::render('SantriApp/Keuangan', [
+        if (! request()->expectsJson()) return response()->file(base_path('frontend/central/out/santri-app-keuangan/index.html'));
+        return response()->json([
             'navigation' => $this->nav(),
             'saldo' => 750000,
             'tagihan' => [
@@ -173,9 +175,10 @@ class SantriDemoController extends Controller
         ]);
     }
 
-    public function izin()
+    public function izin(): SymfonyResponse|\Illuminate\Http\JsonResponse
     {
-        return Inertia::render('SantriApp/Izin', [
+        if (! request()->expectsJson()) return response()->file(base_path('frontend/central/out/santri-app-izin/index.html'));
+        return response()->json([
             'navigation' => $this->nav(),
             'jenisOptions' => [
                 ['value' => 'pulang', 'label' => 'Pulang / Sakan'],
@@ -192,9 +195,10 @@ class SantriDemoController extends Controller
         ]);
     }
 
-    public function pengumuman()
+    public function pengumuman(): SymfonyResponse|\Illuminate\Http\JsonResponse
     {
-        return Inertia::render('SantriApp/Pengumuman', [
+        if (! request()->expectsJson()) return response()->file(base_path('frontend/central/out/santri-app-pengumuman/index.html'));
+        return response()->json([
             'navigation' => $this->nav(),
             'pengumuman' => [
                 ['id' => 1, 'judul' => 'Libur Akhir Pekan Ditiadakan', 'isi' => 'Seluruh santri tetap di pondok pekan ini untuk persiapan ujian tengah semester. Mohon tidak mengajukan izin pulang kecuali darurat.', 'tanggal' => '13 Jun 2026', 'kategori' => 'Akademik'],
