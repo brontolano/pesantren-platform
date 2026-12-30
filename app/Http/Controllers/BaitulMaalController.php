@@ -7,9 +7,11 @@ namespace App\Http\Controllers;
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Models\Beasiswa;
 use Modules\Keuangan\Models\Donasi;
@@ -47,8 +49,9 @@ class BaitulMaalController extends Controller
         return ['kelola' => (bool) Auth::user()?->can('manage_donasi')];
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse|JsonResponse
     {
+        if (! request()->expectsJson()) return response()->file(base_path('frontend/central/out/baitul-maal/index.html'));
         $tenantId = tenant('id');
 
         $menunggu = Donasi::where('tenant_id', $tenantId)->where('status', Donasi::STATUS_MENUNGGU)->count();
@@ -60,7 +63,7 @@ class BaitulMaalController extends Controller
         $programAktif = ProgramDonasi::where('tenant_id', $tenantId)->where('aktif', true)->count();
         $beasiswaAktif = Beasiswa::where('tenant_id', $tenantId)->where('aktif', true)->count();
 
-        return Inertia::render('BaitulMaal/Beranda', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'userName' => Auth::user()?->name ?? 'Bendahara',
