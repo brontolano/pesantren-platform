@@ -153,7 +153,14 @@ class TuController extends Controller
         ]);
     }
 
-    public function surat(): Response
+    public function surat(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/tu-surat/index.html');
+        abort_unless(is_file($page), 503, 'Next.js tu-surat export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function suratData(): JsonResponse
     {
         $mapper = fn (Surat $s): array => [
             'id' => $s->id,
@@ -167,15 +174,13 @@ class TuController extends Controller
         $masuk = Surat::where('jenis', 'masuk')->orderByDesc('tanggal_surat')->orderByDesc('id')->limit(50)->get()->map($mapper);
         $keluar = Surat::where('jenis', 'keluar')->orderByDesc('tanggal_surat')->orderByDesc('id')->limit(50)->get()->map($mapper);
 
-        return Inertia::render('Tu/Surat', [
-            'userName' => Auth::user()?->name ?? 'Staf TU',
+        return response()->json([
             'arahOptions' => [
                 ['value' => 'masuk', 'label' => 'Surat Masuk', 'icon' => 'arrow-down-left'],
                 ['value' => 'keluar', 'label' => 'Surat Keluar', 'icon' => 'arrow-up-right'],
             ],
             'masuk' => $masuk,
             'keluar' => $keluar,
-            'navigation' => $this->nav(),
         ]);
     }
 
