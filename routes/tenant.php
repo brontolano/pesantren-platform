@@ -615,6 +615,7 @@ Route::middleware([
         Route::post('/akun/password', [AkunController::class, 'updatePassword'])->name('tenant.akun.password');
         Route::post('/akun/pengajuan-ulang', [AkunController::class, 'resubmitApplication'])->name('tenant.akun.application.resubmit');
         Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('tenant.notifikasi.index');
+        Route::get('/notifikasi/data', [NotifikasiController::class, 'data'])->name('tenant.notifikasi.data');
     });
 
     // Switch mode tampilan panel (simple <-> advanced) — preferensi per user.

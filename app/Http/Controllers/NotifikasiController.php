@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Notifikasi\Models\LogNotifikasi;
 
 /**
@@ -16,7 +16,15 @@ use Modules\Notifikasi\Models\LogNotifikasi;
  */
 class NotifikasiController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/notifikasi/index.html');
+        abort_unless(is_file($page), 503, 'Next.js notifikasi export is missing.');
+
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function data(Request $request): JsonResponse
     {
         $user = $request->user();
 
@@ -46,15 +54,12 @@ class NotifikasiController extends Controller
             ])
             ->values();
 
-        return Inertia::render('Notifikasi/Index', [
+        return response()->json([
             'notifications' => $notifications,
             'summary' => [
                 'sentCount' => $notifications->where('status', 'sent')->count(),
                 'failedCount' => $notifications->where('status', 'failed')->count(),
             ],
-            // F6 — Web Push opt-in: kunci publik VAPID (kosong = tombol
-            // disembunyikan, sama seperti pola PortalWaliNotificationController).
-            'vapidPublicKey' => (string) config('services.webpush.public_key'),
         ]);
     }
 }
