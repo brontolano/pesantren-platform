@@ -8,14 +8,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AuditLogger;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
 use Modules\AI\Models\AiTenantProviderConfig;
 use Modules\AI\Services\Gateway\AiProviderEndpointPolicy;
 use App\Services\PlatformTenantAiProviderHealthService;
@@ -57,24 +54,15 @@ final class PlatformAiProviderConfigController extends Controller
         abort(404, 'Next AI provider export is missing.');
     }
 
-    public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function create(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html'))) return $this->editorView($request);
-        return $this->editor($request, null);
+        return $this->editorView($request);
     }
 
-    public function edit(Request $request, AiTenantProviderConfig $config): Response|\Symfony\Component\HttpFoundation\Response
+    public function edit(Request $request, AiTenantProviderConfig $config): \Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html'))) return $this->editorView($request);
-        $user = $this->guard($request);
-
-        return Inertia::render('Platform/AiProviderConfigs', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('ai'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'mode' => 'edit', 'filters' => ['q' => ''], 'configs' => null,
-            'record' => $this->mapConfig($config), 'tenants' => $this->tenants(), 'actions' => $this->actions($config),
-        ]);
+        $this->guard($request);
+        return redirect()->to(url('/platform/platform-ai-provider-config-editor?config='.$config->getKey()));
     }
 
     public function editorPage(Request $request): \Symfony\Component\HttpFoundation\Response
@@ -163,20 +151,6 @@ final class PlatformAiProviderConfigController extends Controller
     private function centralConnection(): string
     {
         return (string) config('tenancy.database.central_connection', config('database.default'));
-    }
-
-    private function editor(Request $request, ?AiTenantProviderConfig $config): Response
-    {
-        $user = $this->guard($request);
-
-        return Inertia::render('Platform/AiProviderConfigs', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('ai'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'mode' => $config ? 'edit' : 'create', 'filters' => ['q' => ''], 'configs' => null,
-            'record' => $config ? $this->mapConfig($config) : null, 'tenants' => $this->tenants(),
-            'actions' => $this->actions($config),
-        ]);
     }
 
     /** @return array<string, string> */
