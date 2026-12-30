@@ -187,6 +187,7 @@ final class PlatformNotificationController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next notifications export is missing.');
         $status = $this->status($request, ['draft', 'published', 'withdrawn']);
         $search = $this->search($request);
         $base = PlatformBroadcast::query();
@@ -254,6 +255,7 @@ final class PlatformNotificationController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next notifications export is missing.');
         $status = $this->status($request, ['draft', 'scheduled', 'active', 'completed', 'cancelled']);
         $search = $this->search($request);
         $base = PlatformMaintenanceWindow::query();

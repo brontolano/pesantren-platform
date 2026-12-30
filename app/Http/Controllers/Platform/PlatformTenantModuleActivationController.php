@@ -26,6 +26,7 @@ final class PlatformTenantModuleActivationController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next module activation export is missing.');
         $selectedId = trim($request->string('tenant')->toString());
         $tenant = $selectedId !== '' ? Tenant::query()->findOrFail($selectedId) : null;
 
@@ -47,6 +48,7 @@ final class PlatformTenantModuleActivationController extends Controller
         if (is_file($page)) {
             return redirect()->to(url('/platform/aktivasi-modul-tenant?tenant='.$tenant->getKey()));
         }
+        abort(404, 'Next module activation export is missing.');
         return $this->render($user, $tenant);
     }
 
