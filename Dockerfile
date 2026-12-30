@@ -195,6 +195,7 @@ COPY --from=central /app/frontend/central/out/portal-guru-wali-kelas-detail/inde
 COPY --from=central /app/frontend/central/out/portal-guru-gerbang/index.html frontend/central/out/portal-guru-gerbang/index.html
 COPY --from=central /app/frontend/central/out/portal-guru-simaan/index.html frontend/central/out/portal-guru-simaan/index.html
 COPY --from=central /app/frontend/central/out/portal-guru-munaqasyah/index.html frontend/central/out/portal-guru-munaqasyah/index.html
+COPY --from=central /app/frontend/central/out/santri-app-login/index.html frontend/central/out/santri-app-login/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html

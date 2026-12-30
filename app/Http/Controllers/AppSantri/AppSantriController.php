@@ -7,10 +7,12 @@ use App\Models\User;
 use App\Support\SantriLoginMethod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Keuangan\Services\TabunganService;
 
@@ -21,18 +23,21 @@ use Modules\Keuangan\Services\TabunganService;
  */
 class AppSantriController extends Controller
 {
-    public function showLogin(): Response
+    public function showLogin(): SymfonyResponse|JsonResponse|Response
     {
         if (Auth::check() && Auth::user()->hasRole('santri')) {
-            return Inertia::render('AppSantri/Home', $this->homeProps())->toResponse(request());
+            if (request()->expectsJson()) return response()->json($this->homeProps());
+            return response()->file(base_path('frontend/central/out/santri-app/index.html'));
         }
 
-        return Inertia::render('AppSantri/Login', [
+        $props = [
             'metodeLogin' => SantriLoginMethod::forLogin(),
-        ]);
+        ];
+        if (request()->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/santri-app-login/index.html'));
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'nis' => ['required', 'string', 'max:50'],
@@ -58,10 +63,11 @@ class AppSantriController extends Controller
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Login berhasil.', 'redirect' => '/app/']);
         return redirect()->route('tenant.app-santri.home', ['tenant' => tenant('id')]);
     }
 
-    public function home(Request $request): Response|RedirectResponse
+    public function home(Request $request): SymfonyResponse|JsonResponse|Response|RedirectResponse
     {
         if (! $request->user()?->hasRole('santri')) {
             Auth::logout();
@@ -69,7 +75,8 @@ class AppSantriController extends Controller
             return redirect()->route('tenant.app-santri.login', ['tenant' => tenant('id')]);
         }
 
-        return Inertia::render('AppSantri/Home', $this->homeProps());
+        if ($request->expectsJson()) return response()->json($this->homeProps());
+        return response()->file(base_path('frontend/central/out/santri-app/index.html'));
     }
 
     public function logout(Request $request): RedirectResponse
