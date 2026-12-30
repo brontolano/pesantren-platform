@@ -212,7 +212,7 @@ class PengasuhanController extends Controller
      * Reuse PenempatanAsramaService::tempatkan (idempoten — santri lama
      * otomatis dipindah 'is_current=false', kapasitas kamar dijaga).
      */
-    public function penempatan(Request $request): Response
+    public function penempatan(Request $request): SymfonyResponse|JsonResponse|Response
     {
         $tenantId = tenant('id');
         $search = trim((string) $request->query('q', ''));
@@ -252,17 +252,18 @@ class PengasuhanController extends Controller
             ])
             ->all();
 
-        return Inertia::render('Pengasuhan/Penempatan', [
+        $payload = [
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'penempatan' => $penempatan,
             'santriOptions' => $santriOptions,
             'kamarOptions' => $kamarOptions,
             'occupancy' => $this->penempatanService->occupancySummary(),
-        ]);
+        ];
+        return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/pengasuhan-penempatan/index.html'));
     }
 
-    public function penempatanStore(Request $request): RedirectResponse
+    public function penempatanStore(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'santri_id' => ['required', 'integer', 'exists:santri,id'],
@@ -275,13 +276,13 @@ class PengasuhanController extends Controller
                 'keterangan' => $data['keterangan'] ?? null,
             ]);
         } catch (ValidationException $e) {
-            return back()->withErrors($e->errors());
+            return $request->expectsJson() ? response()->json(['message' => 'Validasi penempatan gagal.', 'errors' => $e->errors()], 422) : back()->withErrors($e->errors());
         }
 
-        return redirect()->route('tenant.pengasuhan.penempatan')->with('success', 'Santri ditempatkan.');
+        return $request->expectsJson() ? response()->json(['message' => 'Santri ditempatkan.']) : redirect()->route('tenant.pengasuhan.penempatan')->with('success', 'Santri ditempatkan.');
     }
 
-    public function disiplin(): Response
+    public function disiplin(Request $request): SymfonyResponse|JsonResponse|Response
     {
         $pelanggaran = PelanggaranSantri::whereIn('status', ['dicatat', 'diverifikasi', 'sanksi_dijalankan'])
             ->whereMonth('waktu_kejadian', now()->month)
@@ -293,7 +294,7 @@ class PengasuhanController extends Controller
 
         $totalPoin = (int) $pelanggaran->sum(fn (PelanggaranSantri $p) => $p->jenis?->poin ?? 0);
 
-        return Inertia::render('Pengasuhan/Disiplin', [
+        $payload = [
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'bulan' => now()->translatedFormat('F Y'),
@@ -308,10 +309,11 @@ class PengasuhanController extends Controller
                 'tanggal' => $p->waktu_kejadian?->translatedFormat('d M Y'),
                 'status' => $p->status,
             ]),
-        ]);
+        ];
+        return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/pengasuhan-disiplin/index.html'));
     }
 
-    public function catatPelanggaranForm(): Response
+    public function catatPelanggaranForm(Request $request): SymfonyResponse|JsonResponse|Response
     {
         $tenantId = tenant('id');
 
@@ -329,15 +331,16 @@ class PengasuhanController extends Controller
             ->get()
             ->map(fn (JenisPelanggaran $j): array => ['value' => (string) $j->id, 'label' => "{$j->nama} ({$j->kategori}, {$j->poin} poin)"]);
 
-        return Inertia::render('Pengasuhan/CatatPelanggaran', [
+        $payload = [
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'santriOptions' => $santriOptions,
             'jenisOptions' => $jenisOptions,
-        ]);
+        ];
+        return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/pengasuhan-disiplin-catat/index.html'));
     }
 
-    public function catatPelanggaranStore(Request $request): RedirectResponse
+    public function catatPelanggaranStore(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'santri_id' => ['required', 'integer'],
@@ -358,10 +361,10 @@ class PengasuhanController extends Controller
                 'kronologi' => $data['kronologi'],
             ], paksaVerifikasiManual: true);
         } catch (Throwable $e) {
-            return back()->withErrors(['catat' => $e->getMessage()])->withInput();
+            return $request->expectsJson() ? response()->json(['message' => $e->getMessage()], 422) : back()->withErrors(['catat' => $e->getMessage()])->withInput();
         }
 
-        return redirect()->route('tenant.pengasuhan.disiplin')->with('success', 'Pelanggaran tercatat, menunggu verifikasi.');
+        return $request->expectsJson() ? response()->json(['message' => 'Pelanggaran tercatat, menunggu verifikasi.']) : redirect()->route('tenant.pengasuhan.disiplin')->with('success', 'Pelanggaran tercatat, menunggu verifikasi.');
     }
 
     public function izin(Request $request): SymfonyResponse|JsonResponse|Response
