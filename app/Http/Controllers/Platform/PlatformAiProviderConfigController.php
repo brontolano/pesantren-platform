@@ -50,7 +50,7 @@ final class PlatformAiProviderConfigController extends Controller
     {
         $user = $this->guard($request);
         $page = base_path('frontend/central/out/platform/platform-ai-provider-configs/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
@@ -74,13 +74,13 @@ final class PlatformAiProviderConfigController extends Controller
 
     public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html')) && ! $request->header('X-Inertia')) return $this->editorView($request);
+        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html'))) return $this->editorView($request);
         return $this->editor($request, null);
     }
 
     public function edit(Request $request, AiTenantProviderConfig $config): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html')) && ! $request->header('X-Inertia')) return $this->editorView($request);
+        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html'))) return $this->editorView($request);
         $user = $this->guard($request);
 
         return Inertia::render('Platform/AiProviderConfigs', [
