@@ -214,14 +214,18 @@ class PpdbPanitiaController extends Controller
             ->with('success', 'Status dokumen diperbarui.');
     }
 
-    public function keputusan(CalonSantri $calonSantri): Response
+    public function keputusan(CalonSantri $calonSantri): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/ppdb-panitia-keputusan/index.html'));
+    }
+    public function keputusanData(CalonSantri $calonSantri): JsonResponse
     {
         $calonSantri->load('hasilUjian', 'dokumen');
 
         $dokumenLengkap = $calonSantri->dokumen->isNotEmpty()
             && $calonSantri->dokumen->every(fn (CalonSantriDokumen $d): bool => $d->isVerified());
 
-        return Inertia::render('PpdbPanitia/Keputusan', [
+        return response()->json([
             'calon' => [
                 'id' => $calonSantri->id,
                 'no' => $calonSantri->nomor_pendaftaran,
