@@ -7,8 +7,6 @@ use App\Http\Controllers\PortalWali\Concerns\ResolvesPortalWaliContext;
 use App\Services\PortalWali\PortalWaliService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class PortalWaliAcademicController extends Controller

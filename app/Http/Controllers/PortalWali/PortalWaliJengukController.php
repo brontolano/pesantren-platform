@@ -8,8 +8,6 @@ use App\Services\PortalWali\PortalWaliService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use InvalidArgumentException;
 use Modules\Kegiatan\Models\PengajuanJenguk;
