@@ -182,6 +182,7 @@ COPY --from=central /app/frontend/central/out/portal-guru-pesan/index.html front
 COPY --from=central /app/frontend/central/out/portal-guru-disiplin/index.html frontend/central/out/portal-guru-disiplin/index.html
 COPY --from=central /app/frontend/central/out/portal-guru-disiplin-catat/index.html frontend/central/out/portal-guru-disiplin-catat/index.html
 COPY --from=central /app/frontend/central/out/portal-guru-disiplin-poin/index.html frontend/central/out/portal-guru-disiplin-poin/index.html
+COPY --from=central /app/frontend/central/out/portal-guru-izin/index.html frontend/central/out/portal-guru-izin/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html

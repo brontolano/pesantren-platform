@@ -9,8 +9,10 @@ use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Payroll\Models\Cuti;
 use Modules\Payroll\Models\Employee;
 use Modules\Payroll\Services\IzinPegawaiService;
@@ -27,8 +29,11 @@ class PortalGuruIzinController extends Controller
 
     public function __construct(private readonly IzinPegawaiService $izinService) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) {
+            return response()->file(base_path('frontend/central/out/portal-guru-izin/index.html'));
+        }
         $guru = $this->currentGuru($request);
         $employee = $this->employeeUntuk($guru->id);
 
@@ -39,7 +44,7 @@ class PortalGuruIzinController extends Controller
             ->get()
             ->map(fn (Cuti $c): array => $this->formatIzin($c));
 
-        return Inertia::render('PortalGuru/Izin', [
+        $props = [
             ...$this->sharedProps($request),
             'employee' => $employee === null ? null : ['id' => $employee->id, 'nama' => $employee->nama],
             'jenisIzin' => collect(Cuti::JENIS_IZIN_HARIAN)
@@ -48,10 +53,12 @@ class PortalGuruIzinController extends Controller
             // Antrean hanya bagi user yang ter-resolve sebagai approver.
             'antrean' => $this->izinService->antreanUntuk($guru)
                 ->map(fn (Cuti $c): array => $this->formatIzin($c))->values(),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return Inertia::render('PortalGuru/Izin', $props);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $guru = $this->currentGuru($request);
         $employee = $this->employeeUntuk($guru->id);
@@ -67,20 +74,21 @@ class PortalGuruIzinController extends Controller
 
         $this->izinService->ajukan($employee, $data, $guru->id);
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Izin diajukan.'], 201);
         return back()->with('success', 'Izin diajukan.');
     }
 
-    public function setujui(Request $request, int $cuti): RedirectResponse
+    public function setujui(Request $request, int $cuti): RedirectResponse|JsonResponse
     {
         return $this->putuskan($request, $cuti, 'setujui');
     }
 
-    public function tolak(Request $request, int $cuti): RedirectResponse
+    public function tolak(Request $request, int $cuti): RedirectResponse|JsonResponse
     {
         return $this->putuskan($request, $cuti, 'tolak');
     }
 
-    private function putuskan(Request $request, int $cutiId, string $aksi): RedirectResponse
+    private function putuskan(Request $request, int $cutiId, string $aksi): RedirectResponse|JsonResponse
     {
         $guru = $this->currentGuru($request);
         $cuti = Cuti::query()->findOrFail($cutiId);
@@ -96,7 +104,9 @@ class PortalGuruIzinController extends Controller
             abort(403, $e->getMessage());
         }
 
-        return back()->with('success', $aksi === 'setujui' ? 'Izin disetujui.' : 'Izin ditolak.');
+        $message = $aksi === 'setujui' ? 'Izin disetujui.' : 'Izin ditolak.';
+        if ($request->expectsJson()) return response()->json(['message' => $message]);
+        return back()->with('success', $message);
     }
 
     private function employeeUntuk(int $userId): ?Employee
