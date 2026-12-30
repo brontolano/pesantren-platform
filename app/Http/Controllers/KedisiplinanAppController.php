@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\JenisPelanggaran;
 
 /**
@@ -19,7 +19,14 @@ class KedisiplinanAppController extends Controller
 {
     private const KATEGORI = ['ringan', 'sedang', 'berat', 'prestasi'];
 
-    public function jenisTazir(Request $request): Response
+    public function jenisTazir(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/kedisiplinan-jenis-tazir/index.html');
+        abort_unless(is_file($page), 503, 'Next.js kedisiplinan export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function jenisTazirData(Request $request): JsonResponse
     {
         $daftar = JenisPelanggaran::query()
             ->orderBy('kategori')->orderBy('nama')
@@ -34,7 +41,7 @@ class KedisiplinanAppController extends Controller
                 'aktif' => (bool) $j->aktif,
             ])->values()->all();
 
-        return Inertia::render('KedisiplinanApp/JenisTazir', [
+        return response()->json([
             'daftar' => $daftar,
             'bolehTulis' => $request->user()->can('manage_kedisiplinan'),
             'opsiKategori' => self::KATEGORI,

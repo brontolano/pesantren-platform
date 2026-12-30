@@ -420,6 +420,7 @@ Route::middleware([
     // PWA native Jenis Ta'zir — gate view_kedisiplinan; tulis manage_kedisiplinan.
     Route::middleware(['auth', 'can:view_kedisiplinan'])->prefix('kedisiplinan-app')->name('tenant.kedisiplinan-app.')->group(function () {
         Route::get('/jenis-tazir', [KedisiplinanAppController::class, 'jenisTazir'])->name('jenis-tazir');
+        Route::get('/jenis-tazir/data', [KedisiplinanAppController::class, 'jenisTazirData'])->name('jenis-tazir.data');
         Route::post('/jenis-tazir', [KedisiplinanAppController::class, 'store'])->name('jenis-tazir.store');
     });
 
