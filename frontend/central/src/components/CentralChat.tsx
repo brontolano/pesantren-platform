@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 type Message = { sender: string; text: string };
 
@@ -12,12 +12,32 @@ export default function CentralChat() {
     const [session, setSession] = useState("");
     const [messages, setMessages] = useState<Message[]>([]);
     const csrf = () => document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')?.content;
+    const request = (url: string, body: Record<string, unknown>) => fetch(url, { method: "POST", credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-TOKEN": csrf() ?? "" }, body: JSON.stringify(body) });
+    useEffect(() => {
+        try {
+            const saved = window.localStorage.getItem("pesantren.central_chat.session");
+            if (saved) setSession(saved);
+        } catch { /* Storage may be unavailable. */ }
+    }, []);
+    useEffect(() => {
+        if (!session) return;
+        const poll = window.setInterval(async () => {
+            try {
+                const response = await request("/chat/central/status", { session_token: session, include_messages: open });
+                if (!response.ok) return;
+                const data = await response.json();
+                if (Array.isArray(data.messages)) setMessages(data.messages);
+            } catch { /* Polling is best effort; sending remains available. */ }
+        }, 20000);
+        return () => window.clearInterval(poll);
+    }, [session, open]);
     async function start() {
         if (session) return session;
-        const response = await fetch("/chat/central/session", { method: "POST", credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-TOKEN": csrf() ?? "" }, body: JSON.stringify({ consent: true }) });
+        const response = await request("/chat/central/session", { consent: true });
         if (!response.ok) throw new Error("Sesi chat belum tersedia.");
         const data = await response.json();
         setSession(data.session_token);
+        try { window.localStorage.setItem("pesantren.central_chat.session", data.session_token); } catch { /* Ignore storage failures. */ }
         if (Array.isArray(data.messages)) setMessages(data.messages);
         return data.session_token as string;
     }
@@ -29,7 +49,7 @@ export default function CentralChat() {
         try {
             const token = await start();
             setMessages((current) => [...current, { sender: "guest", text: value }]); setText("");
-            const response = await fetch("/chat/central/message", { method: "POST", credentials: "same-origin", headers: { Accept: "application/json", "Content-Type": "application/json", "X-CSRF-TOKEN": csrf() ?? "" }, body: JSON.stringify({ session_token: token, text: value }) });
+            const response = await request("/chat/central/message", { session_token: token, text: value });
             if (!response.ok) throw new Error("Pesan belum terkirim.");
             const data = await response.json();
             if (data.reply) setMessages((current) => [...current, data.reply]);
