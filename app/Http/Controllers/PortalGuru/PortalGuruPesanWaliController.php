@@ -8,8 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\PesanWali;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesantrian\Services\PesanWaliService;
@@ -27,11 +29,12 @@ class PortalGuruPesanWaliController extends Controller
 
     public function __construct(private readonly PesanWaliService $service) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-pesan/index.html'));
         $guru = $this->currentGuru($request);
 
-        return Inertia::render('PortalGuru/PesanWali', [
+        return response()->json([
             ...$this->sharedProps($request),
             'santri' => $this->service->santriBinaanQuery($guru)
                 ->orderBy('nama')
