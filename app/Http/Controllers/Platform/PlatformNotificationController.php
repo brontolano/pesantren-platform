@@ -15,15 +15,12 @@ use App\Services\PlatformBroadcastService;
 use App\Services\PlatformMaintenanceDeliveryService;
 use App\Services\PlatformMaintenanceService;
 use App\Support\PlatformBroadcastAccess;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformNotificationController extends Controller
 {
@@ -50,21 +47,19 @@ final class PlatformNotificationController extends Controller
         return response()->json(['ok' => true, 'data' => ['kind' => $kind, 'record' => $record ? $this->mapEditorRecord($record, $kind) : null, 'tenants' => Tenant::query()->orderBy('name')->get(['id', 'name'])]])->header('Cache-Control', 'private, no-store');
     }
 
-    public function createBroadcast(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function createBroadcast(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor'));
         abort(404, 'Next notification editor export is missing.');
-        return $this->editor($request, 'broadcasts');
     }
 
-    public function editBroadcast(Request $request, PlatformBroadcast $broadcast): Response|\Symfony\Component\HttpFoundation\Response
+    public function editBroadcast(Request $request, PlatformBroadcast $broadcast): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?id='.$broadcast->getKey()));
         abort(404, 'Next notification editor export is missing.');
         $user = $this->broadcastGuard($request);
         abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
 
-        return $this->editor($request, 'broadcasts', $broadcast, $user);
     }
 
     public function storeBroadcast(Request $request): RedirectResponse
@@ -118,21 +113,19 @@ final class PlatformNotificationController extends Controller
             ->with('success', 'Draf broadcast diperbarui.');
     }
 
-    public function createMaintenance(Request $request): Response
+    public function createMaintenance(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?kind=maintenance'));
         abort(404, 'Next notification editor export is missing.');
-        return $this->editor($request, 'maintenance');
     }
 
-    public function editMaintenance(Request $request, PlatformMaintenanceWindow $window): Response
+    public function editMaintenance(Request $request, PlatformMaintenanceWindow $window): \Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?kind=maintenance&id='.$window->getKey()));
         abort(404, 'Next notification editor export is missing.');
         $user = $this->maintenanceGuard($request);
         abort_unless(in_array($window->status, [PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED], true), 403);
 
-        return $this->editor($request, 'maintenance', $window, $user);
     }
 
     public function storeMaintenance(Request $request): RedirectResponse
@@ -189,65 +182,15 @@ final class PlatformNotificationController extends Controller
             ->with('success', 'Jadwal pemeliharaan diperbarui.');
     }
 
-    public function broadcasts(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function broadcasts(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $this->broadcastGuard($request);
+        $this->broadcastGuard($request);
         $page = base_path('frontend/central/out/platform/notifications/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next notifications export is missing.');
-        $status = $this->status($request, ['draft', 'published', 'withdrawn']);
-        $search = $this->search($request);
-        $base = PlatformBroadcast::query();
-        $broadcasts = (clone $base)
-            ->with('tenant')
-            ->with(['announcement' => fn ($query) => $query->withCount('reads')])
-            ->withCount([
-                'deliveries',
-                'deliveries as delivery_sent_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_SENT),
-                'deliveries as delivery_failed_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_FAILED),
-                'deliveries as delivery_skipped_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_SKIPPED),
-                'deliveries as delivery_not_configured_count' => fn ($query) => $query->where('status', PlatformBroadcastDelivery::STATUS_NOT_CONFIGURED),
-                'deliveries as retryable_failed_count' => fn ($query) => $query
-                    ->where('status', PlatformBroadcastDelivery::STATUS_FAILED)
-                    ->where('recipient_key', '!=', 'manual:one-time'),
-            ])
-            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
-                $nested->where('title', 'like', '%'.$search.'%')
-                    ->orWhere('body', 'like', '%'.$search.'%');
-            }))
-            ->latest('created_at')
-            ->paginate(12)
-            ->withQueryString();
-        $broadcastIds = $broadcasts->getCollection()->modelKeys();
-        $deliveryStats = $broadcastIds === []
-            ? collect()
-            : PlatformBroadcastDelivery::query()
-                ->select(['platform_broadcast_id', 'channel', 'status'])
-                ->selectRaw('COUNT(*) AS delivery_count')
-                ->whereIn('platform_broadcast_id', $broadcastIds)
-                ->groupBy('platform_broadcast_id', 'channel', 'status')
-                ->get()
-                ->groupBy('platform_broadcast_id');
-        $broadcasts->setCollection($broadcasts->getCollection()->map(
-            fn (PlatformBroadcast $broadcast): array => $this->mapBroadcast(
-                $broadcast,
-                $deliveryStats->get($broadcast->getKey(), collect()),
-            ),
-        ));
-
-        return Inertia::render('Platform/Notifications', $this->shared($user, [
-            'activeTab' => 'broadcasts',
-            'filters' => ['status' => $status, 'q' => $search],
-            'summary' => $this->broadcastSummary($base),
-            'broadcasts' => $broadcasts,
-            'maintenance' => null,
-            'permissions' => ['broadcast' => PlatformBroadcastAccess::can($user), 'maintenance' => $user->isPlatformSuperAdmin()],
-            'actions' => $this->tabActions('broadcasts'),
-        ]));
     }
 
     public function data(Request $request): JsonResponse
@@ -257,41 +200,15 @@ final class PlatformNotificationController extends Controller
         return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>$this->broadcastSummary($base)]])->header('Cache-Control','private,no-store');
     }
 
-    public function maintenance(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function maintenance(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        $user = $this->maintenanceGuard($request);
+        $this->maintenanceGuard($request);
         $page = base_path('frontend/central/out/platform/notifications/index.html');
         if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next notifications export is missing.');
-        $status = $this->status($request, ['draft', 'scheduled', 'active', 'completed', 'cancelled']);
-        $search = $this->search($request);
-        $base = PlatformMaintenanceWindow::query();
-        $windows = (clone $base)
-            ->with('tenant')
-            ->withCount('deliveries')
-            ->when($status !== 'all', fn ($query) => $query->where('status', $status))
-            ->when($search !== '', fn ($query) => $query->where(function ($nested) use ($search): void {
-                $nested->where('title', 'like', '%'.$search.'%')
-                    ->orWhere('service_label', 'like', '%'.$search.'%');
-            }))
-            ->orderByRaw("CASE status WHEN 'active' THEN 0 WHEN 'scheduled' THEN 1 WHEN 'draft' THEN 2 WHEN 'completed' THEN 3 WHEN 'cancelled' THEN 4 ELSE 5 END")
-            ->orderBy('starts_at')
-            ->paginate(12)
-            ->withQueryString();
-        $windows->setCollection($windows->getCollection()->map(fn (PlatformMaintenanceWindow $window): array => $this->mapMaintenance($window)));
-
-        return Inertia::render('Platform/Notifications', $this->shared($user, [
-            'activeTab' => 'maintenance',
-            'filters' => ['status' => $status, 'q' => $search],
-            'summary' => $this->maintenanceSummary($base),
-            'broadcasts' => null,
-            'maintenance' => $windows,
-            'permissions' => ['broadcast' => PlatformBroadcastAccess::can($user), 'maintenance' => $user->isPlatformSuperAdmin()],
-            'actions' => $this->tabActions('maintenance'),
-        ]));
     }
 
     public function publish(Request $request, PlatformBroadcast $broadcast): RedirectResponse
@@ -373,49 +290,6 @@ final class PlatformNotificationController extends Controller
         app(PlatformMaintenanceDeliveryService::class)->queueEvent($cancelled, PlatformMaintenanceDeliveryService::EVENT_CANCELLED);
 
         return redirect()->to(url('/platform/platform-maintenance-windows'))->with('success', 'Jadwal pemeliharaan dibatalkan dan notifikasi masuk antrean.');
-    }
-
-    /** @return array<string, mixed> */
-    private function shared(User $user, array $props): array
-    {
-        return [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('notifications'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            ...$props,
-        ];
-    }
-
-    /** @return array<string, string> */
-    private function tabActions(string $tab): array
-    {
-        return [
-            'broadcasts' => url('/platform/platform-broadcasts'),
-            'maintenance' => url('/platform/platform-maintenance-windows'),
-            'create_broadcast' => url('/platform/platform-broadcasts/create'),
-            'create_maintenance' => url('/platform/platform-maintenance-windows/create'),
-            'publish_base' => url('/platform/platform-broadcasts'),
-            'maintenance_base' => url('/platform/platform-maintenance-windows'),
-            'active_tab' => $tab,
-        ];
-    }
-
-    private function editor(Request $request, string $kind, PlatformBroadcast|PlatformMaintenanceWindow|null $record = null, ?User $user = null): Response
-    {
-        $user ??= $kind === 'broadcasts' ? $this->broadcastGuard($request) : $this->maintenanceGuard($request);
-
-        return Inertia::render('Platform/NotificationEditor', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('notifications'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'kind' => $kind,
-            'mode' => $record ? 'edit' : 'create',
-            'record' => $record ? $this->mapEditorRecord($record, $kind) : null,
-            'tenants' => Tenant::query()->orderBy('name')->get(['id', 'name'])->map(fn (Tenant $tenant): array => ['id' => $tenant->getKey(), 'name' => $tenant->name])->values(),
-            'actions' => $kind === 'broadcasts'
-                ? ['list' => url('/platform/platform-broadcasts'), 'save' => $record ? url('/platform/platform-broadcasts/'.$record->getKey()) : url('/platform/platform-broadcasts')]
-                : ['list' => url('/platform/platform-maintenance-windows'), 'save' => $record ? url('/platform/platform-maintenance-windows/'.$record->getKey()) : url('/platform/platform-maintenance-windows')],
-        ]);
     }
 
     /** @return array<string, mixed> */
