@@ -89,7 +89,14 @@ class TuController extends Controller
         ]);
     }
 
-    public function santri(Request $request): Response
+    public function santri(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/tu-santri/index.html');
+        abort_unless(is_file($page), 503, 'Next.js tu-santri export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function santriData(Request $request): JsonResponse
     {
         $tenantId = tenant('id');
         $kelas = (string) $request->query('kelas', 'semua');
@@ -115,11 +122,9 @@ class TuController extends Controller
                 ->values()
                 ->all();
 
-        return Inertia::render('Tu/Santri', [
-            'userName' => Auth::user()?->name ?? 'Staf TU',
+        return response()->json([
             'kelasOptions' => array_values($kelasOptions),
             'santri' => $daftar,
-            'navigation' => $this->nav(),
         ]);
     }
 
