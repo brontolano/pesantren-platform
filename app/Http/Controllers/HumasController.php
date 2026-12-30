@@ -7,8 +7,6 @@ namespace App\Http\Controllers;
 use App\Support\StafNav;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\CMS\Models\Article;
 use Modules\CMS\Models\Gallery;
