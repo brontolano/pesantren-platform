@@ -7,10 +7,12 @@ namespace App\Http\Controllers;
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Asrama\Models\KamarAsrama;
 use Modules\Asrama\Models\PenempatanAsrama;
 use Modules\Asrama\Services\PenempatanAsramaService;
@@ -61,8 +63,9 @@ class PengasuhanController extends Controller
         return Auth::user()?->name ?: 'Ustadz Musyrif';
     }
 
-    public function beranda(): Response
+    public function beranda(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengasuhan/index.html'));
         $tenantId = tenant('id');
 
         $santriBinaan = PenempatanAsrama::where('tenant_id', $tenantId)->where('is_current', true)->count();
@@ -105,7 +108,7 @@ class PengasuhanController extends Controller
                 ];
             });
 
-        return Inertia::render('Pengasuhan/Beranda', [
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'ringkasan' => [
