@@ -7,8 +7,10 @@ namespace App\Http\Controllers\PortalGuru;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\JadwalPelajaran;
 
 /**
@@ -20,8 +22,9 @@ class PortalGuruBerandaController extends Controller
 {
     use ResolvesPortalGuruContext;
 
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru/index.html'));
         $guru = $this->currentGuru($request);
         $hari = self::hariIni();
 
@@ -52,7 +55,7 @@ class PortalGuruBerandaController extends Controller
             ])
             ->values();
 
-        return Inertia::render('PortalGuru/Beranda', [
+        return response()->json([
             ...$this->sharedProps($request),
             'hari' => $hari,
             'tanggal' => now()->toDateString(),

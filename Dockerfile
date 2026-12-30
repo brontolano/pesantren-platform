@@ -173,6 +173,7 @@ COPY --from=central /app/frontend/central/out/baitul-maal/index.html frontend/ce
 COPY --from=central /app/frontend/central/out/baitul-maal-donasi/index.html frontend/central/out/baitul-maal-donasi/index.html
 COPY --from=central /app/frontend/central/out/baitul-maal-program/index.html frontend/central/out/baitul-maal-program/index.html
 COPY --from=central /app/frontend/central/out/baitul-maal-beasiswa/index.html frontend/central/out/baitul-maal-beasiswa/index.html
+COPY --from=central /app/frontend/central/out/portal-guru/index.html frontend/central/out/portal-guru/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html
