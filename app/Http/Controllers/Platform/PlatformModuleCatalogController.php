@@ -8,39 +8,22 @@ use App\Filament\Resources\Tenants\TenantResource;
 use App\Http\Controllers\Controller;
 use App\Models\ModuleRegistry;
 use App\Services\PlatformModuleCatalogService;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformModuleCatalogController extends Controller
 {
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
         $page = base_path('frontend/central/out/platform/module-catalog/index.html');
         if (is_file($page)) {
-            if ($request->header('X-Inertia')) {
-                return Inertia::location($request->fullUrl());
-            }
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
-        $service = app(PlatformModuleCatalogService::class);
-
-        return Inertia::render('Platform/ModuleCatalog', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('module-catalog', $user),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl($user),
-            'modules' => $service->catalog(),
-            'statuses' => $service->statusOptions(),
-            'actions' => [
-                'updateBase' => url('/platform/katalog-modul'),
-            ],
-        ]);
+        abort(404, 'Next module catalog export is missing.');
     }
 
     public function data(Request $request): JsonResponse
