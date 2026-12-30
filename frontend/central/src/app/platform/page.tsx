@@ -265,7 +265,7 @@ export default function DashboardPage() {
                 </nav>
                 {data && (
                     <div className="central-account">
-                        <a href="/platform/profile" aria-label="Profil akun">
+                        <a href="/akun" aria-label="Profil akun">
                             <Shield size={16} />
                             <span>{data.operator.name}</span>
                         </a>
@@ -325,7 +325,7 @@ export default function DashboardPage() {
                         </button>
                         {data && (
                             <a
-                                href="/platform/central-chat-conversations"
+                                href="/platform/chat"
                                 aria-label="Customer Service"
                             >
                                 <MessageCircle size={19} />
@@ -378,7 +378,7 @@ export default function DashboardPage() {
                             <a
                                 className="dashboard-profile-icon"
                                 aria-label="Profil dan keamanan akun"
-                                href="/platform/profile"
+                                href="/akun"
                             >
                                 {data.operator.name.slice(0, 1)}
                             </a>

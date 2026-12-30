@@ -22,12 +22,12 @@ const apps: [string, string, LucideIcon][] = [
     ],
     ["/platform/katalog-modul", "Modul untuk mitra", Layers],
     [
-        "/platform/central-chat-conversations",
+        "/platform/chat",
         "Percakapan dengan mitra",
         Headset,
     ],
-    ["/platform/platform-visit-schedules", "Agenda kunjungan", CalendarDays],
-    ["/platform/central-articles", "Artikel website pusat", BookOpen],
+    ["/platform/visits", "Agenda kunjungan", CalendarDays],
+    ["/platform/blog", "Artikel website pusat", BookOpen],
 ];
 const serviceNames: Record<string, string> = {
     ok: "Berjalan",
@@ -70,13 +70,13 @@ export default function Overview({ data }: { data: Dashboard }) {
             "Pendampingan",
             ok("mentoring") ? s.mentoring.scheduled : null,
             "Kunjungan terjadwal",
-            "/platform/platform-visit-schedules",
+            "/platform/visits",
         ],
         [
             "Antrean petugas",
             s.chat.handoff_count,
             "Percakapan menunggu respons",
-            "/platform/central-chat-conversations",
+            "/platform/chat",
         ],
     ] as const;
     const focus = [
@@ -96,13 +96,13 @@ export default function Overview({ data }: { data: Dashboard }) {
             ok("mentoring") ? s.mentoring.waiting_contact : null,
             "Pendampingan menunggu kontak",
             "Atur jadwal",
-            "/platform/platform-visit-schedules",
+            "/platform/visits",
         ],
         [
             ok("incidents") ? s.active_incidents.length : null,
             "Gangguan aktif",
             "Buka gangguan",
-            "/platform/log-gangguan",
+            "/platform/incidents",
         ],
     ] as const;
     const activity = [
@@ -114,12 +114,12 @@ export default function Overview({ data }: { data: Dashboard }) {
         ...s.active_incidents.map((a) => ({
             time: a.started_at,
             title: a.service_scope + " terganggu",
-            href: "/platform/log-gangguan",
+            href: "/platform/incidents",
         })),
         ...s.recovered_incidents.map((a) => ({
             time: a.resolved_at,
             title: "Layanan kembali normal",
-            href: "/platform/log-gangguan",
+            href: "/platform/incidents",
         })),
     ]
         .filter((a) => a.time)
