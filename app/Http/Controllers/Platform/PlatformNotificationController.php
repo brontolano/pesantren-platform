@@ -27,13 +27,32 @@ use Inertia\Response;
 
 final class PlatformNotificationController extends Controller
 {
-    public function createBroadcast(Request $request): Response
+    public function editorPage(Request $request): \Symfony\Component\HttpFoundation\Response
     {
+        $this->broadcastGuard($request);
+        $page = base_path('frontend/central/out/platform/notification-editor/index.html');
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function editorData(Request $request): JsonResponse
+    {
+        $this->broadcastGuard($request);
+        $record = $request->filled('id') ? PlatformBroadcast::query()->findOrFail($request->integer('id')) : null;
+        abort_if($record && $record->status !== PlatformBroadcast::STATUS_DRAFT, 403);
+        return response()->json(['ok' => true, 'data' => ['record' => $record ? $this->mapEditorRecord($record, 'broadcasts') : null, 'tenants' => Tenant::query()->orderBy('name')->get(['id', 'name'])]])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function createBroadcast(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    {
+        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/notification-editor'));
         return $this->editor($request, 'broadcasts');
     }
 
-    public function editBroadcast(Request $request, PlatformBroadcast $broadcast): Response
+    public function editBroadcast(Request $request, PlatformBroadcast $broadcast): Response|\Symfony\Component\HttpFoundation\Response
     {
+        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/notification-editor?id='.$broadcast->getKey()));
         $user = $this->broadcastGuard($request);
         abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
 

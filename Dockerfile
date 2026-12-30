@@ -94,6 +94,7 @@ COPY --from=central /app/frontend/central/out/platform/ai-platform/index.html fr
 COPY --from=central /app/frontend/central/out/platform/platform-ai-provider-configs/index.html frontend/central/out/platform/platform-ai-provider-configs/index.html
 COPY --from=central /app/frontend/central/out/platform/platform-ai-provider-config-editor/index.html frontend/central/out/platform/platform-ai-provider-config-editor/index.html
 COPY --from=central /app/frontend/central/out/platform/notifications/index.html frontend/central/out/platform/notifications/index.html
+COPY --from=central /app/frontend/central/out/platform/notification-editor/index.html frontend/central/out/platform/notification-editor/index.html
 COPY --from=central /app/frontend/central/out/platform/module-activation/index.html frontend/central/out/platform/module-activation/index.html
 COPY --from=central /app/frontend/central/out/platform/sessions/index.html frontend/central/out/platform/sessions/index.html
 COPY --from=central /app/frontend/central/out/platform/users/index.html frontend/central/out/platform/users/index.html
