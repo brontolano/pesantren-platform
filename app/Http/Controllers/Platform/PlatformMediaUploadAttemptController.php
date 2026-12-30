@@ -25,6 +25,7 @@ final class PlatformMediaUploadAttemptController extends Controller
     {
         $user = $this->guard($request);
         $page=base_path('frontend/central/out/platform/media-attempts/index.html'); if(is_file($page)){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private,no-store'); }
+        abort(404, 'Next media attempts export is missing.');
         $search = trim($request->string('q')->toString());
         $status = $request->string('status')->toString();
         $query = CentralMediaUploadAttempt::query()
