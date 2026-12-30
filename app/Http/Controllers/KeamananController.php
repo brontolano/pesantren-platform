@@ -10,7 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\IzinSantri;
 use Modules\Kegiatan\Models\KunjunganWali;
 use Modules\Kegiatan\Models\LogGerbang;
@@ -66,7 +67,14 @@ class KeamananController extends Controller
         ];
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/keamanan/index.html');
+        abort_unless(is_file($page), 503, 'Next.js keamanan export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function berandaData(): JsonResponse
     {
         $today = Carbon::today();
 
@@ -122,7 +130,7 @@ class KeamananController extends Controller
                 'status' => $log->is_tanpa_izin ? 'ditolak' : 'aktif',
             ])->values()->all();
 
-        return Inertia::render('Keamanan/Beranda', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'userName' => Auth::user()?->name,

@@ -387,6 +387,7 @@ Route::middleware([
 
     Route::middleware(['auth', 'can:view_kegiatan'])->prefix('keamanan')->name('tenant.keamanan.')->group(function () {
         Route::get('/', [KeamananController::class, 'beranda'])->name('beranda');
+        Route::get('/data', [KeamananController::class, 'berandaData'])->name('beranda.data');
         Route::get('/gerbang', [KeamananController::class, 'gerbang'])->name('gerbang');
         Route::post('/gerbang/catat', [KeamananController::class, 'catatGerbang'])->name('gerbang.catat');
         Route::get('/tamu', [KeamananController::class, 'tamu'])->name('tamu');
