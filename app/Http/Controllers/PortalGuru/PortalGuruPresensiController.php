@@ -8,8 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\JadwalPelajaran;
 use Modules\Akademik\Models\JurnalMengajar;
 use Modules\Akademik\Models\PresensiSantri;
@@ -29,8 +31,9 @@ class PortalGuruPresensiController extends Controller
         private readonly PresensiService $presensiService,
     ) {}
 
-    public function show(Request $request, int $jadwal): Response
+    public function show(Request $request, int $jadwal): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-presensi/index.html'));
         $guru = $this->currentGuru($request);
         $sesi = $this->resolveJadwalMilikku($jadwal, $guru->id);
         $tanggal = now()->toDateString();
@@ -51,7 +54,7 @@ class PortalGuruPresensiController extends Controller
             ])
             ->values();
 
-        return Inertia::render('PortalGuru/Presensi', [
+        return response()->json([
             ...$this->sharedProps($request),
             'sesi' => [
                 'id' => $sesi->id,
