@@ -150,6 +150,7 @@ COPY --from=central /app/frontend/central/out/uks-rujukan/index.html frontend/ce
 COPY --from=central /app/frontend/central/out/uks-riwayat/index.html frontend/central/out/uks-riwayat/index.html
 COPY --from=central /app/frontend/central/out/sarpras/index.html frontend/central/out/sarpras/index.html
 COPY --from=central /app/frontend/central/out/sarpras-kerusakan/index.html frontend/central/out/sarpras-kerusakan/index.html
+COPY --from=central /app/frontend/central/out/sarpras-piket/index.html frontend/central/out/sarpras-piket/index.html
 
 # Override FrankenPHP default Caddyfile dengan konfigurasi on-demand TLS kita
 COPY Caddyfile /etc/caddy/Caddyfile

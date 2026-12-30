@@ -501,6 +501,7 @@ Route::middleware([
         Route::get('/kerusakan/data', [SarprasController::class, 'kerusakanData'])->name('kerusakan.data');
         Route::post('/kerusakan/{laporan}/status', [SarprasController::class, 'ubahStatus'])->name('kerusakan.status');
         Route::get('/piket', [SarprasController::class, 'piket'])->name('piket');
+        Route::get('/piket/data', [SarprasController::class, 'piketData'])->name('piket.data');
         Route::post('/piket/scan', [SarprasController::class, 'scanPiket'])->name('piket.scan');
     });
 

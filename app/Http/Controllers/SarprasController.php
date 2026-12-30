@@ -143,7 +143,16 @@ class SarprasController extends Controller
         return redirect()->route('tenant.sarpras.kerusakan')->with('success', 'Status laporan diperbarui.');
     }
 
-    public function piket(): Response
+    public function piket(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/sarpras-piket/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend Sarpras piket belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function piketData(): JsonResponse
     {
         $area = AreaPiket::query()->where('aktif', true)->orderBy('nama')->get(['id', 'nama', 'kode_qr']);
 
@@ -160,10 +169,9 @@ class SarprasController extends Controller
                 'jam' => $c->jam?->format('H:i'),
             ]);
 
-        return Inertia::render('Sarpras/Piket', [
-            'navigation' => $this->nav(),
-            'areaOptions' => $area,
-            'ceklisHariIni' => $hariIni,
+        return response()->json([
+            'areaOptions' => $area->values(),
+            'ceklisHariIni' => $hariIni->values(),
         ]);
     }
 
