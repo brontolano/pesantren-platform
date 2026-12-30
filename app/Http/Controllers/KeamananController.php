@@ -7,10 +7,10 @@ namespace App\Http\Controllers;
 use App\Support\StafNav;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
-use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\IzinSantri;
 use Modules\Kegiatan\Models\KunjunganWali;
@@ -149,7 +149,14 @@ class KeamananController extends Controller
         ]);
     }
 
-    public function gerbang(Request $request): Response
+    public function gerbang(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/keamanan-gerbang/index.html');
+        abort_unless(is_file($page), 503, 'Next.js keamanan-gerbang export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function gerbangData(Request $request): JsonResponse
     {
         $nis = trim((string) $request->query('nis', ''));
         $santriCard = null;
@@ -180,7 +187,7 @@ class KeamananController extends Controller
             }
         }
 
-        return Inertia::render('Keamanan/Gerbang', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'nis' => $nis,
