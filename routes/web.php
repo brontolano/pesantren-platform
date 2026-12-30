@@ -571,6 +571,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/central-media-upload-attempts', [PlatformMediaUploadAttemptController::class, 'index'])
         ->middleware('auth')
         ->name('platform.media-upload-attempts.index');
+    Route::get('/platform/api/media-attempts', [PlatformMediaUploadAttemptController::class, 'data'])->middleware('auth')->name('platform.media-attempts.data');
     Route::post('/platform/central-media-upload-attempts/{attempt}/retry', [PlatformMediaUploadAttemptController::class, 'retry'])
         ->middleware('auth')
         ->whereNumber('attempt')

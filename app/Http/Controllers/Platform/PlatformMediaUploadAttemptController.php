@@ -11,6 +11,7 @@ use App\Support\CentralBlogAccess;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,6 +27,7 @@ final class PlatformMediaUploadAttemptController extends Controller
     public function index(Request $request): Response
     {
         $user = $this->guard($request);
+        $page=base_path('frontend/central/out/platform/media-attempts/index.html'); if(is_file($page)&&!$request->header('X-Inertia')){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private,no-store'); }
         $search = trim($request->string('q')->toString());
         $status = $request->string('status')->toString();
         $query = CentralMediaUploadAttempt::query()
@@ -51,6 +53,12 @@ final class PlatformMediaUploadAttemptController extends Controller
             'attempts' => $attempts,
             'actions' => ['library' => url('/platform/central-media-files')],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $this->guard($request); $base=CentralMediaUploadAttempt::query()->whereIn('status',self::STATUSES); $rows=(clone $base)->latest('created_at')->limit(100)->get()->map(fn(CentralMediaUploadAttempt $a):array=>$this->mapAttempt($a))->values();
+        return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>['all'=>$base->count(),'retryable'=>(clone $base)->where('status',CentralMediaUploadAttempt::STATUS_FAILED)->count()]]])->header('Cache-Control','private,no-store');
     }
 
     public function retry(Request $request, CentralMediaUploadAttempt $attempt, CentralMediaLibrary $library): RedirectResponse
