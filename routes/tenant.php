@@ -363,6 +363,7 @@ Route::middleware([
 
     Route::middleware(['auth', 'can:run_payroll'])->prefix('kepegawaian')->name('tenant.kepegawaian.')->group(function () {
         Route::get('/', [KepegawaianController::class, 'beranda'])->name('beranda');
+        Route::get('/data', [KepegawaianController::class, 'berandaData'])->name('beranda.data');
         Route::get('/pegawai', [KepegawaianController::class, 'pegawai'])->name('pegawai');
         Route::get('/pegawai/{id}', [KepegawaianController::class, 'detailPegawai'])->name('detail-pegawai');
         Route::get('/absensi', [KepegawaianController::class, 'absensi'])->name('absensi');

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Support\StafNav;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,6 +13,7 @@ use Modules\Payroll\Models\Cuti;
 use Modules\Payroll\Models\Employee;
 use Modules\Payroll\Models\PresensiStaf;
 use Modules\Payroll\Models\SlipGaji;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * PWA "Kepegawaian" — menggantikan KepegawaianDemoController (data dummy
@@ -48,7 +50,16 @@ class KepegawaianController extends Controller
         return StafNav::items();
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/kepegawaian/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend Kepegawaian belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function berandaData(): JsonResponse
     {
         $kontrakSegera = Employee::query()
             ->where('aktif', true)
@@ -68,8 +79,7 @@ class KepegawaianController extends Controller
 
         $periodeTerbaru = SlipGaji::query()->max('periode');
 
-        return Inertia::render('Kepegawaian/Beranda', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'userName' => Auth::user()?->name,
             'stats' => [
                 'pegawai_aktif' => Employee::query()->where('aktif', true)->count(),
