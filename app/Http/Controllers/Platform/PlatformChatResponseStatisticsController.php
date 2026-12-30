@@ -11,14 +11,16 @@ use App\Support\CentralChatAccess;
 use App\Support\PlatformNavigation;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class PlatformChatResponseStatisticsController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
+        $page=base_path('frontend/central/out/platform/chat-statistics/index.html'); if(is_file($page)&&!$request->header('X-Inertia')){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private, no-store'); }
         $month = $this->month($request->string('month')->toString());
 
         return Inertia::render('Platform/ChatResponseStatistics', [
@@ -33,6 +35,11 @@ final class PlatformChatResponseStatisticsController extends Controller
                 'pdf' => url('/platform/statistik-respons-cs/export.pdf'),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $this->guard($request); return response()->json(['ok'=>true,'data'=>['report'=>app(CentralChatResponseStatistics::class)->forMonth($this->month($request->string('month')->toString()))]])->header('Cache-Control','private,no-store');
     }
 
     public function exportCsv(Request $request)

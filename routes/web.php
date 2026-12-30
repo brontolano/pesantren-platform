@@ -446,6 +446,7 @@ Route::middleware('auth.session')->group(function (): void {
     // dan format ekspor tetap dipakai agar definisi metrik tidak berubah.
     Route::get('/platform/statistik-respons-cs', [PlatformChatResponseStatisticsController::class, 'index'])
         ->middleware('auth')->name('filament.admin.pages.statistik-respons-cs');
+    Route::get('/platform/api/chat-statistics', [PlatformChatResponseStatisticsController::class, 'data'])->middleware('auth')->name('platform.chat.statistics.data');
     Route::get('/platform/statistik-respons-cs/export.csv', [PlatformChatResponseStatisticsController::class, 'exportCsv'])
         ->middleware('auth')->name('platform.chat-statistics.csv');
     Route::get('/platform/statistik-respons-cs/export.pdf', [PlatformChatResponseStatisticsController::class, 'exportPdf'])
