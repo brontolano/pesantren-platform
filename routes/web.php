@@ -401,6 +401,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/audit', [PlatformAuditController::class, 'index'])
         ->middleware('auth')
         ->name('platform.audit.index');
+    Route::get('/platform/api/audit', [PlatformAuditController::class, 'data'])->middleware('auth')->name('platform.audit.data');
     Route::get('/platform/audit/export', [PlatformAuditController::class, 'export'])
         ->middleware(['auth', 'platform.step-up', 'throttle:10,1'])
         ->name('platform.audit.export');

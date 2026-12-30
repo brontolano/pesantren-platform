@@ -12,6 +12,7 @@ use App\Services\AuditLogger;
 use App\Support\PlatformNavigation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -21,9 +22,14 @@ final class PlatformAuditController extends Controller
 {
     private const MAX_EXPORT_ROWS = 5000;
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->authorizePlatformAudit($request);
+        $page = base_path('frontend/central/out/platform/audit/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $filters = $this->validatedFilters($request);
         $query = $this->filteredQuery($filters);
         $logs = (clone $query)
@@ -64,6 +70,14 @@ final class PlatformAuditController extends Controller
                 'last_24_hours' => AuditLog::query()->whereNull('tenant_id')->where('created_at', '>=', now()->subDay())->count(),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $this->authorizePlatformAudit($request); $filters = $this->validatedFilters($request);
+        $logs = $this->filteredQuery($filters)->with('user:id,name')->latest('audit_logs.created_at')->limit(100)->get()->map(fn (AuditLog $log): array => ['id'=>$log->getKey(),'action'=>$log->action,'subject'=>$this->subjectLabel($log->subject_type,$log->subject_id),'actor'=>$log->user?->name ?: 'Sistem','created_at'=>$log->created_at?->toIso8601String()])->values();
+        $base = AuditLog::query()->whereNull('tenant_id');
+        return response()->json(['ok'=>true,'data'=>['logs'=>$logs,'summary'=>['total'=>$base->count(),'last_24_hours'=>(clone $base)->where('created_at','>=',now()->subDay())->count()]]])->header('Cache-Control','private, no-store');
     }
 
     public function export(Request $request): StreamedResponse
