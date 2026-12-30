@@ -285,6 +285,8 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')
         ->whereNumber('lead')
         ->name('platform.leads.show');
+    Route::get('/platform/api/leads/{lead}', [PlatformLeadController::class, 'detailData'])
+        ->middleware('auth')->whereNumber('lead')->name('platform.leads.data.detail');
     Route::post('/platform/platform-institution-leads/{lead}/process', [PlatformLeadController::class, 'process'])
         ->middleware('auth')
         ->whereNumber('lead')

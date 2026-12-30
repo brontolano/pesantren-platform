@@ -95,6 +95,11 @@ final class PlatformLeadController extends Controller
     {
         $user = $request->user();
         $this->guard($user);
+        $page = base_path('frontend/central/out/platform/leads/[id]/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $lead->load(['processor', 'previousLead', 'activationTokens']);
 
         return Inertia::render('Platform/LeadDetail', [
@@ -111,6 +116,13 @@ final class PlatformLeadController extends Controller
                 'resend' => url('/platform/platform-institution-leads/'.$lead->getKey().'/resend'),
             ],
         ]);
+    }
+
+    public function detailData(Request $request, PlatformInstitutionLead $lead): JsonResponse
+    {
+        $this->guard($request->user());
+        $lead->load(['processor', 'previousLead', 'activationTokens']);
+        return response()->json(['ok' => true, 'data' => ['lead' => $this->mapLead($lead, true)]])->header('Cache-Control', 'private, no-store');
     }
 
     public function process(Request $request, PlatformInstitutionLead $lead): RedirectResponse
@@ -239,7 +251,7 @@ final class PlatformLeadController extends Controller
             'accepted_at' => $lead->accepted_at?->toIso8601String(),
             'rejected_at' => $lead->rejected_at?->toIso8601String(),
             'rejection_reason' => $lead->rejection_reason,
-            'detail_url' => url('/platform/platform-institution-leads/'.$lead->getKey()),
+            'detail_url' => url('/platform/lead-detail?id='.$lead->getKey()),
         ];
 
         if ($detail) {
