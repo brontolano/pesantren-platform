@@ -177,11 +177,11 @@ final class PlatformNotificationController extends Controller
             ->with('success', 'Jadwal pemeliharaan diperbarui.');
     }
 
-    public function broadcasts(Request $request): Response
+    public function broadcasts(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->broadcastGuard($request);
         $page = base_path('frontend/central/out/platform/notifications/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
@@ -244,9 +244,14 @@ final class PlatformNotificationController extends Controller
         return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>$this->broadcastSummary($base)]])->header('Cache-Control','private,no-store');
     }
 
-    public function maintenance(Request $request): Response
+    public function maintenance(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->maintenanceGuard($request);
+        $page = base_path('frontend/central/out/platform/notifications/index.html');
+        if (is_file($page)) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $status = $this->status($request, ['draft', 'scheduled', 'active', 'completed', 'cancelled']);
         $search = $this->search($request);
         $base = PlatformMaintenanceWindow::query();
