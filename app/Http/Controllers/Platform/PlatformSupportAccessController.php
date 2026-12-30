@@ -12,12 +12,17 @@ use App\Services\PlatformSupportAccessService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class PlatformSupportAccessController extends Controller
 {
+    public function view(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $this->guard($request); $page=base_path('frontend/central/out/platform/support-access-view/index.html'); abort_unless(is_file($page),404); $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private,no-store');
+    }
     public function start(Request $request, Tenant $tenant, PlatformSupportAccessService $access): RedirectResponse
     {
         $operator = $this->guard($request);
@@ -32,7 +37,7 @@ final class PlatformSupportAccessController extends Controller
 
         $grant = $access->start($operator, $tenant, (int) $data['ticket_id'], $reason, $request->session()->getId());
 
-        return redirect()->route('platform.support-access.show', $grant)
+        return redirect()->to(url('/platform/support-access-view?grant='.$grant->getKey()))
             ->with('success', 'Akses diagnostik JIT aktif selama maksimal 30 menit.');
     }
 
@@ -63,6 +68,12 @@ final class PlatformSupportAccessController extends Controller
                 'end' => route('platform.support-access.end', $grant),
             ],
         ]);
+    }
+
+    public function data(Request $request, PlatformSupportAccessService $access): JsonResponse
+    {
+        $operator=$this->guard($request); $grantId=$request->integer('grant'); $grant=PlatformSupportAccessGrant::query()->findOrFail($grantId); $grant=$access->authorize($operator,$grant,$request->session()->getId()); $diagnostics=$access->diagnostics($grant);
+        return response()->json(['ok'=>true,'data'=>['grant'=>['id'=>$grant->getKey(),'ticket_number'=>$grant->ticket_number,'justification'=>$grant->justification,'expires_at'=>$grant->expires_at?->toIso8601String()],'diagnostics'=>$diagnostics]])->header('Cache-Control','private,no-store');
     }
 
     public function end(Request $request, PlatformSupportAccessGrant $grant, PlatformSupportAccessService $access): RedirectResponse

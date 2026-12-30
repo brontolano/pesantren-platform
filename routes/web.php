@@ -238,6 +238,8 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')
         ->whereNumber('grant')
         ->name('platform.support-access.show');
+    Route::get('/platform/api/support-access', [PlatformSupportAccessController::class, 'data'])->middleware('auth')->name('platform.support-access.data');
+    Route::get('/platform/support-access-view', [PlatformSupportAccessController::class, 'view'])->middleware('auth')->name('platform.support-access.view');
     Route::post('/platform/support-access/{grant}/end', [PlatformSupportAccessController::class, 'end'])
         ->middleware(['auth', 'platform.step-up'])
         ->whereNumber('grant')
