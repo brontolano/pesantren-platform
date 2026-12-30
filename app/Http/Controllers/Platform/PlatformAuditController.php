@@ -9,20 +9,17 @@ use App\Models\AuditLog;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\AuditLogger;
-use App\Support\PlatformNavigation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class PlatformAuditController extends Controller
 {
     private const MAX_EXPORT_ROWS = 5000;
 
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $this->authorizePlatformAudit($request);
         $page = base_path('frontend/central/out/platform/audit/index.html');
@@ -31,46 +28,6 @@ final class PlatformAuditController extends Controller
             return response($html)->header('Cache-Control', 'private, no-store');
         }
         abort(404, 'Next audit export is missing.');
-        $filters = $this->validatedFilters($request);
-        $query = $this->filteredQuery($filters);
-        $logs = (clone $query)
-            ->with('user:id,name')
-            ->latest('audit_logs.created_at')
-            ->paginate(25)
-            ->withQueryString();
-
-        $logs->setCollection($logs->getCollection()->map(fn (AuditLog $log): array => [
-            'id' => $log->getKey(),
-            'action' => $log->action,
-            'subject' => $this->subjectLabel($log->subject_type, $log->subject_id),
-            'actor' => $log->user?->name ?: 'Sistem',
-            'created_at' => $log->created_at?->toIso8601String(),
-        ]));
-
-        $filterQuery = array_filter($filters, static fn (mixed $value): bool => $value !== null && $value !== '');
-
-        return Inertia::render('Platform/Audit', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('audit'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => $filters,
-            'actions' => AuditLog::query()->whereNull('tenant_id')->select('action')->distinct()->orderBy('action')->pluck('action')->values(),
-            'operators' => $this->operatorOptions(),
-            'tenants' => Tenant::query()
-                ->orderBy('name')
-                ->get(['id', 'name', 'public_name'])
-                ->map(fn (Tenant $tenant): array => [
-                    'id' => (string) $tenant->getKey(),
-                    'name' => (string) ($tenant->public_name ?: $tenant->name),
-                ])
-                ->values(),
-            'exportUrl' => route('platform.audit.export', $filterQuery),
-            'logs' => $logs,
-            'summary' => [
-                'total' => AuditLog::query()->whereNull('tenant_id')->count(),
-                'last_24_hours' => AuditLog::query()->whereNull('tenant_id')->where('created_at', '>=', now()->subDay())->count(),
-            ],
-        ]);
     }
 
     public function data(Request $request): JsonResponse
