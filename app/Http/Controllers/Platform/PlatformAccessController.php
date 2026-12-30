@@ -59,7 +59,7 @@ final class PlatformAccessController extends Controller
     {
         $actor = $this->guard($request, 'manage_users');
         $page = base_path('frontend/central/out/platform/users/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
@@ -99,13 +99,13 @@ final class PlatformAccessController extends Controller
 
     public function createUser(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=user'));
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=user'));
         return $this->userEditor($request, null);
     }
 
     public function editUser(Request $request, int $user): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=user&id='.$user));
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=user&id='.$user));
         $actor = $this->guard($request, 'manage_users');
         $record = User::withoutGlobalScopes()->whereNull('tenant_id')->findOrFail($user);
         $this->assertManageableUser($actor, $record);
@@ -199,7 +199,7 @@ final class PlatformAccessController extends Controller
     {
         $actor = $this->guard($request, 'manage_roles');
         $page = base_path('frontend/central/out/platform/roles/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
@@ -231,13 +231,13 @@ final class PlatformAccessController extends Controller
 
     public function createRole(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=role'));
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=role'));
         return $this->roleEditor($request, null);
     }
 
     public function editRole(Request $request, int $role): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/access-editor?type=role&id='.$role));
+        if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=role&id='.$role));
         $actor = $this->guard($request, 'manage_roles');
         $record = Role::query()->where('guard_name', 'web')->whereNotIn('name', self::HIDDEN_ROLE_NAMES)->findOrFail($role);
         $this->assertManageableRole($actor, $record);
