@@ -382,6 +382,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/platform-visit-schedules', [PlatformVisitController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.resources.platform-visit-schedules.index');
+    Route::get('/platform/api/visits', [PlatformVisitController::class, 'data'])->middleware('auth')->name('platform.visits.data');
     Route::post('/platform/platform-visit-schedules/{visit}/reschedule', [PlatformVisitController::class, 'reschedule'])
         ->middleware('auth')->whereNumber('visit')->name('platform.visits.reschedule');
     Route::post('/platform/platform-visit-schedules/{visit}/confirm', [PlatformVisitController::class, 'confirm'])

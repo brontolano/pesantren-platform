@@ -12,14 +12,20 @@ use App\Support\PlatformNavigation;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 final class PlatformVisitController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
+        $page = base_path('frontend/central/out/platform/visits/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $status = $request->string('status')->toString();
         $status = in_array($status, ['waiting_contact', 'coordinating', 'scheduled', 'completed', 'cancelled'], true) ? $status : 'all';
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
@@ -64,6 +70,12 @@ final class PlatformVisitController extends Controller
                 'cancel_base' => url('/platform/platform-visit-schedules'),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user=$this->guard($request); $base=PlatformVisitSchedule::query(); $rows=(clone $base)->with(['tenant','officer','reports'])->orderBy('scheduled_at')->limit(100)->get()->map(fn(PlatformVisitSchedule $visit):array=>$this->mapVisit($visit))->values();
+        return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>['all'=>$base->count(),'waiting_contact'=>(clone $base)->where('status','waiting_contact')->count(),'coordinating'=>(clone $base)->where('status','coordinating')->count(),'scheduled'=>(clone $base)->where('status','scheduled')->count(),'completed'=>(clone $base)->where('status','completed')->count()]]])->header('Cache-Control','private, no-store');
     }
 
     public function reschedule(Request $request, PlatformVisitSchedule $visit): RedirectResponse
