@@ -7,8 +7,6 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\Kegiatan;
 use Modules\Kegiatan\Models\PresensiKegiatan;
@@ -98,7 +96,7 @@ class PengabdianController extends Controller
             ->values();
     }
 
-    public function beranda(Request $request): SymfonyResponse|JsonResponse|Response
+    public function beranda(Request $request): SymfonyResponse|JsonResponse
     {
         if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian/index.html'));
         $santri = $this->santriLogin();
@@ -135,7 +133,7 @@ class PengabdianController extends Controller
         ]);
     }
 
-    public function jadwal(Request $request): SymfonyResponse|JsonResponse|Response
+    public function jadwal(Request $request): SymfonyResponse|JsonResponse
     {
         if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian-jadwal/index.html'));
         $santri = $this->santriLogin();
@@ -163,7 +161,7 @@ class PengabdianController extends Controller
         ]);
     }
 
-    public function presensi(Request $request): SymfonyResponse|JsonResponse|Response
+    public function presensi(Request $request): SymfonyResponse|JsonResponse
     {
         if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian-presensi/index.html'));
         $santri = $this->santriLogin();
@@ -190,12 +188,13 @@ class PengabdianController extends Controller
      * draft/menunggu/terverifikasi; versi nyata ini hanya menampilkan
      * ringkasan presensi yang benar-benar tercatat.
      */
-    public function laporan(): Response
+    public function laporan(Request $request): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian-laporan/index.html'));
         $santri = $this->santriLogin();
         $presensi = $this->presensiSantri($santri);
 
-        return Inertia::render('Pengabdian/Laporan', [
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'laporan' => $presensi->map(fn (PresensiKegiatan $p): array => [
@@ -208,14 +207,15 @@ class PengabdianController extends Controller
         ]);
     }
 
-    public function profil(): Response
+    public function profil(Request $request): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian-profil/index.html'));
         $santri = $this->santriLogin();
         $presensi = $this->presensiSantri($santri);
 
         $rekap = $presensi->groupBy('status')->map->count();
 
-        return Inertia::render('Pengabdian/Profil', [
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'profil' => $santri === null ? null : [
