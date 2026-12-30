@@ -121,7 +121,7 @@ class PengasuhanController extends Controller
         ]);
     }
 
-    public function presensiAsrama(Request $request): Response
+    public function presensiAsrama(Request $request): SymfonyResponse|JsonResponse|Response
     {
         $tenantId = tenant('id');
         $kamarId = $request->query('kamar_id');
@@ -162,7 +162,7 @@ class PengasuhanController extends Controller
                 ->all();
         }
 
-        return Inertia::render('Pengasuhan/PresensiAsrama', [
+        $props = [
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'kamarId' => $kamar?->id,
@@ -170,10 +170,12 @@ class PengasuhanController extends Controller
             'slot' => $slot,
             'slotOptions' => $slotOptions,
             'santri' => $santri,
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/pengasuhan-presensi/index.html'));
     }
 
-    public function simpanPresensi(Request $request): RedirectResponse
+    public function simpanPresensi(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'kamar_id' => ['required', 'integer'],
@@ -195,9 +197,11 @@ class PengasuhanController extends Controller
                 Auth::user(),
             );
         } catch (Throwable $e) {
+            if ($request->expectsJson()) return response()->json(['message' => $e->getMessage()], 422);
             return back()->withErrors(['presensi' => $e->getMessage()]);
         }
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Presensi tersimpan.']);
         return redirect()->route('tenant.pengasuhan.presensi', ['kamar_id' => $kamar->id, 'slot' => $data['slot']])
             ->with('success', 'Presensi tersimpan.');
     }
