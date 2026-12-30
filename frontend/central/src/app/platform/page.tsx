@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
     Activity,
@@ -73,9 +74,13 @@ export default function DashboardPage() {
     const [busy, setBusy] = useState(true);
     const [error, setError] = useState("");
     const [denied, setDenied] = useState(false);
-    const [dark, setDark] = useState(false);
+    const [dark, setDark] = useState(() =>
+        typeof window !== "undefined" && preference("central.dark"),
+    );
     const [open, setOpen] = useState(false);
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(() =>
+        typeof window !== "undefined" && preference(sidebarKey),
+    );
     const [query, setQuery] = useState("");
     const [fullscreen, setFullscreen] = useState(false);
     const dialog = useRef<HTMLDialogElement>(null);
@@ -131,9 +136,7 @@ export default function DashboardPage() {
     }
     useEffect(() => {
         document.title = "Tim Pusat · Pesantren Online";
-        setCollapsed(preference(sidebarKey));
-        setDark(preference("central.dark"));
-        void refresh();
+        const initialRefresh = window.setTimeout(() => void refresh(), 0);
         const onKeys = (e: KeyboardEvent) => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
                 e.preventDefault();
@@ -152,6 +155,7 @@ export default function DashboardPage() {
         document.addEventListener("fullscreenchange", sync);
         window.addEventListener("pageshow", restore);
         return () => {
+            window.clearTimeout(initialRefresh);
             current.current?.abort();
             document.removeEventListener("keydown", onKeys);
             document.removeEventListener("fullscreenchange", sync);
@@ -206,7 +210,7 @@ export default function DashboardPage() {
                 >
                     <X size={18} />
                 </button>
-                <a href="/" className="dashboard-logo">
+                <Link href="/" className="dashboard-logo">
                     <Image
                         className="dashboard-logo-wide"
                         src="/logo/logo-primary.png"
@@ -221,7 +225,7 @@ export default function DashboardPage() {
                         width={38}
                         height={38}
                     />
-                </a>
+                </Link>
                 <nav
                     className="dashboard-nav dashboard-nav-grouped"
                     aria-label="Navigasi pusat"
