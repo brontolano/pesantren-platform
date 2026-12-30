@@ -135,8 +135,9 @@ class PengabdianController extends Controller
         ]);
     }
 
-    public function jadwal(): Response
+    public function jadwal(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian-jadwal/index.html'));
         $santri = $this->santriLogin();
         $presensi = $this->presensiSantri($santri);
         $sekarang = now();
@@ -154,7 +155,7 @@ class PengabdianController extends Controller
             'catatan' => $p->kegiatan->deskripsi ?? '-',
         ];
 
-        return Inertia::render('Pengabdian/Jadwal', [
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'mendatang' => $mendatang->map($mapKegiatan)->values(),
@@ -162,13 +163,14 @@ class PengabdianController extends Controller
         ]);
     }
 
-    public function presensi(): Response
+    public function presensi(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengabdian-presensi/index.html'));
         $santri = $this->santriLogin();
         $presensi = $this->presensiSantri($santri);
         $hariIni = $presensi->filter(fn (PresensiKegiatan $p) => $p->kegiatan?->mulai?->isToday());
 
-        return Inertia::render('Pengabdian/Presensi', [
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'kegiatanHariIni' => $hariIni->map(fn (PresensiKegiatan $p): array => [
