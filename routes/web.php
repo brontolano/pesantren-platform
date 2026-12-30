@@ -632,7 +632,7 @@ if (! function_exists('centralNextPage')) {
 Route::get('/chat', function () {
     abort_unless(CentralChatPublicAccess::allows(request()), 404);
 
-    return view('public.chat');
+    return centralNextPage('chat');
 })->name('public.chat.central.full');
 Route::get('/blog', [CentralBlogController::class, 'index'])->name('public.blog.index');
 Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
