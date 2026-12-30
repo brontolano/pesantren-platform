@@ -396,6 +396,7 @@ Route::middleware([
         Route::post('/tamu/{pengajuan}/hadir', [KeamananController::class, 'jengukHadir'])->name('tamu.hadir');
         Route::post('/tamu/walk-in', [KeamananController::class, 'jengukWalkIn'])->name('tamu.walk-in');
         Route::get('/log', [KeamananController::class, 'log'])->name('log');
+        Route::get('/log/data', [KeamananController::class, 'logData'])->name('log.data');
         // Catatan: layar "Ronda Malam" (checklist titik patroli) demo lama
         // sengaja TIDAK diportal — tak ada model/tabel patroli/ronda apa pun
         // di sistem ini. Memaksakan akan jadi data palsu. Lihat docblock

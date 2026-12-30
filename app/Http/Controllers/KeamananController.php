@@ -288,7 +288,14 @@ class KeamananController extends Controller
         return back()->with('success', 'Kunjungan walk-in tercatat.');
     }
 
-    public function log(): Response
+    public function log(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/keamanan-log/index.html');
+        abort_unless(is_file($page), 503, 'Next.js keamanan-log export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function logData(): JsonResponse
     {
         $log = LogGerbang::query()
             ->with('santri:id,nis,nama,kelas_id')
@@ -306,7 +313,7 @@ class KeamananController extends Controller
                 'ket' => $l->is_tanpa_izin ? 'Tanpa izin' : ($l->catatan ?: ($l->izin?->jenis_izin ?? '—')),
             ])->values()->all();
 
-        return Inertia::render('Keamanan/Log', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'log' => $log,
