@@ -71,7 +71,7 @@
             </script>
         @endif
     @endif
-    <title inertia>{{ tenant()?->name ?? config('app.name', '') }}</title>
+    <title>{{ tenant()?->name ?? config('app.name', '') }}</title>
     @if (request()->is('platform', 'platform/*'))
         @vite(['resources/css/platform-base.css', 'resources/js/app.js'])
     @else
@@ -150,10 +150,8 @@
     @if (request()->is('platform', 'platform/*'))
         @vite('resources/css/themes/pesantren-default/platform.css')
     @endif
-    @inertiaHead
 </head>
 <body class="font-sans antialiased">
-    @inertia
     {{-- Tombol tema mengambang "Nur" — hadir di semua halaman Vue tanpa mengedit
          tiap layout. Vanilla JS (di luar Vue), persist localStorage 'nur-theme'.
          AlbaKids dikecualikan (dark-nya di-reset di app.css). Shell pusat memiliki

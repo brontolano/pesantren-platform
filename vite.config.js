@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import laravel from "laravel-vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
-import vue from "@vitejs/plugin-vue";
 
 export default defineConfig({
     plugins: [
@@ -9,7 +8,6 @@ export default defineConfig({
             input: [
                 "resources/css/app.css",
                 "resources/css/platform-base.css",
-                "resources/js/app.js",
                 "resources/css/public-home.css",
                 "resources/css/template-reference.css",
                 "resources/css/brand-loading.css",
@@ -51,14 +49,6 @@ export default defineConfig({
                 "resources/css/filament/pesantren/theme-neobrutalism.css",
             ],
             refresh: true,
-        }),
-        vue({
-            template: {
-                transformAssetUrls: {
-                    base: null,
-                    includeAbsolute: false,
-                },
-            },
         }),
         tailwindcss(),
     ],
