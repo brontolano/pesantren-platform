@@ -48,7 +48,7 @@ final class PlatformBlogController extends Controller
         $user = $request->user();
         abort_unless($this->canList($user), 403);
         $page = base_path('frontend/central/out/platform/blog/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
@@ -110,13 +110,13 @@ final class PlatformBlogController extends Controller
 
     public function createEditor(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/blog-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/blog-editor'));
+        if (is_file(base_path('frontend/central/out/platform/blog-editor/index.html'))) return redirect()->to(url('/platform/blog-editor'));
         return $this->editorResponse($request, null);
     }
 
     public function editEditor(Request $request, CentralArticle $article): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/blog-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/blog-editor?id='.$article->getKey()));
+        if (is_file(base_path('frontend/central/out/platform/blog-editor/index.html'))) return redirect()->to(url('/platform/blog-editor?id='.$article->getKey()));
         return $this->editorResponse($request, $article);
     }
 
