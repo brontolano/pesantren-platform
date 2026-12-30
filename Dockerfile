@@ -149,6 +149,7 @@ COPY --from=central /app/frontend/central/out/ppdb-panitia-verifikasi/index.html
 COPY --from=central /app/frontend/central/out/ppdb-panitia-keputusan/index.html frontend/central/out/ppdb-panitia-keputusan/index.html
 COPY --from=central /app/frontend/central/out/ppdb-panitia-jadwal/index.html frontend/central/out/ppdb-panitia-jadwal/index.html
 COPY --from=central /app/frontend/central/out/ppdb-panitia-hasil/index.html frontend/central/out/ppdb-panitia-hasil/index.html
+COPY --from=central /app/frontend/central/out/santri-app/index.html frontend/central/out/santri-app/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html

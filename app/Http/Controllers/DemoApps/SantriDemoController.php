@@ -5,6 +5,7 @@ namespace App\Http\Controllers\DemoApps;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Demo PWA "Aplikasi Santri" (Vue/Inertia) — persona santri yang boleh bawa HP.
@@ -45,9 +46,14 @@ class SantriDemoController extends Controller
             ->all();
     }
 
-    public function beranda()
+    public function beranda(): SymfonyResponse
     {
-        return Inertia::render('SantriApp/Beranda', [
+        return response()->file(base_path('frontend/central/out/santri-app/index.html'));
+    }
+
+    public function berandaData(): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => Auth::user()?->name ?? 'Santri Demo',
             'stats' => [
