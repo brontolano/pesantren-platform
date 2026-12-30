@@ -70,7 +70,14 @@ class KonselorController extends Controller
         ]);
     }
 
-    public function sesi(Request $request): Response
+    public function sesi(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/konselor-sesi/index.html');
+        abort_unless(is_file($page), 503, 'Next.js konselor-sesi export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function sesiData(Request $request): JsonResponse
     {
         $status = $request->query('status', 'semua');
 
@@ -92,8 +99,7 @@ class KonselorController extends Controller
             'status' => $s->status,
         ]);
 
-        return Inertia::render('Konselor/Sesi', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'sesi' => $sesi,
             'statusAktif' => $status,
         ]);
