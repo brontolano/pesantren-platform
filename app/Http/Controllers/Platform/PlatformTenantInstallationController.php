@@ -6,11 +6,9 @@ namespace App\Http\Controllers\Platform;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlatformTenantInstallationDraft;
-use App\Models\PlatformTenantInstallationAttempt;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\PlatformTenantInstallationService;
-use App\Support\PlatformNavigation;
 use App\Support\PlatformTenantDomain;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
@@ -21,8 +19,6 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
 use Throwable;
 
 final class PlatformTenantInstallationController extends Controller
@@ -43,56 +39,9 @@ final class PlatformTenantInstallationController extends Controller
         return response()->json(['ok' => true, 'data' => ['draft' => $draft['data'], 'draft_step' => $draft['step'], 'reserved_slugs' => PlatformTenantInstallationService::RESERVED_SLUGS, 'subdomain_suffix' => PlatformTenantDomain::SUFFIX]])->header('Cache-Control', 'private, no-store');
     }
 
-    public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function create(Request $request): \Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/tenant-installation/index.html'))) return $this->page($request);
-        abort(404, 'Next tenant installation export is missing.');
-        $user = $this->guard($request->user());
-        $centralConnection = config('tenancy.database.central_connection', config('database.default'));
-        $installationAttempts = Schema::connection($centralConnection)->hasTable('platform_tenant_installation_attempts')
-            ? PlatformTenantInstallationAttempt::on($centralConnection)
-                ->with('actor:id,name')
-                ->latest('created_at')
-                ->limit(8)
-                ->get()
-                ->map(fn (PlatformTenantInstallationAttempt $attempt): array => [
-                    'id' => (string) $attempt->getKey(),
-                    'tenant_id' => (string) $attempt->tenant_id,
-                    'status' => $attempt->status,
-                    'status_label' => match ($attempt->status) {
-                        PlatformTenantInstallationAttempt::STATUS_COMPLETED => 'Selesai',
-                        PlatformTenantInstallationAttempt::STATUS_NEEDS_MANUAL_REVIEW => 'Perlu ditinjau',
-                        default => 'Belum terkonfirmasi',
-                    },
-                    'stage_label' => $this->stageLabel($attempt->stage),
-                    'operator' => $attempt->actor?->name ?? 'Operator tidak tersedia',
-                    'started_at' => $attempt->started_at?->toIso8601String(),
-                    'finished_at' => $attempt->finished_at?->toIso8601String(),
-                ])
-                ->all()
-            : [];
-        $draft = $this->loadDraftData($request, $user);
-
-        return Inertia::render('Platform/TenantInstallation', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('tenants', $user),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl($user),
-            'result' => $this->pullInstallationResult($request),
-            'draft' => $draft['data'],
-            'draftStep' => $draft['step'],
-            'hasDraft' => $draft['data'] !== [],
-            'draftPersistent' => $this->draftStorageReady(),
-            'draftSaved' => (bool) $request->session()->pull('installation_draft_saved', false),
-            'installationAttempts' => $installationAttempts,
-            'reservedSlugs' => PlatformTenantInstallationService::RESERVED_SLUGS,
-            'subdomainSuffix' => PlatformTenantDomain::SUFFIX,
-            'actions' => [
-                'store' => url('/platform/instalasi-tenant'),
-                'draft' => url('/platform/instalasi-tenant/draft'),
-                'clear_draft' => url('/platform/instalasi-tenant/draft'),
-                'list' => url('/platform/tenants'),
-            ],
-        ]);
+        return $this->page($request);
     }
 
     public function store(Request $request): RedirectResponse
