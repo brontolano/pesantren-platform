@@ -162,6 +162,7 @@ COPY --from=central /app/frontend/central/out/portal-wali-izin/index.html fronte
 COPY --from=central /app/frontend/central/out/portal-wali-hafalan/index.html frontend/central/out/portal-wali-hafalan/index.html
 COPY --from=central /app/frontend/central/out/portal-wali-kegiatan/index.html frontend/central/out/portal-wali-kegiatan/index.html
 COPY --from=central /app/frontend/central/out/portal-wali-kesehatan/index.html frontend/central/out/portal-wali-kesehatan/index.html
+COPY --from=central /app/frontend/central/out/portal-wali-profil/index.html frontend/central/out/portal-wali-profil/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html
