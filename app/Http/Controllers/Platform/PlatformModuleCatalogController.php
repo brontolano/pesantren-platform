@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Platform;
 
-use App\Filament\Resources\Tenants\TenantResource;
 use App\Http\Controllers\Controller;
 use App\Models\ModuleRegistry;
 use App\Services\PlatformModuleCatalogService;
@@ -76,7 +75,9 @@ final class PlatformModuleCatalogController extends Controller
     private function guard(Request $request): \App\Models\User
     {
         $user = $request->user();
-        abort_unless($user instanceof \App\Models\User && TenantResource::canRecovery($user), 403);
+        abort_unless($user instanceof \App\Models\User
+            && $user->tenant_id === null
+            && $user->hasRole('super_admin'), 403);
 
         return $user;
     }
