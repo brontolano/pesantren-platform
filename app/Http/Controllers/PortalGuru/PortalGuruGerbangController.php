@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\LogGerbang;
 use Modules\Kegiatan\Models\PengajuanJenguk;
 use Modules\Kegiatan\Services\GerbangService;
@@ -33,8 +34,9 @@ class PortalGuruGerbangController extends Controller
         private readonly PenjengukanService $penjengukan,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-gerbang/index.html'));
         $nis = trim((string) $request->query('nis', ''));
         $santriCard = null;
         $jengukHariIni = [];
@@ -81,7 +83,7 @@ class PortalGuruGerbangController extends Controller
             }
         }
 
-        return Inertia::render('PortalGuru/Gerbang', [
+        return response()->json([
             ...$this->sharedProps($request),
             'nis' => $nis,
             'santriCard' => $santriCard,
@@ -109,7 +111,7 @@ class PortalGuruGerbangController extends Controller
             ])->values()->all();
     }
 
-    public function catat(Request $request): RedirectResponse
+    public function catat(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'santri_id' => ['required', 'integer', 'exists:santri,id'],
@@ -124,6 +126,7 @@ class PortalGuruGerbangController extends Controller
             ? 'Dicatat KELUAR TANPA IZIN — pengasuhan dinotifikasi.'
             : "Dicatat: {$santri->nama} {$data['arah']}.";
 
+        if ($request->expectsJson()) return response()->json(['message' => $pesan, 'id' => $log->id], 201);
         return back()->with('success', $pesan);
     }
 
@@ -137,7 +140,7 @@ class PortalGuruGerbangController extends Controller
     }
 
     /** WP-30 — tandai hadir pengajuan jenguk dikonfirmasi hari ini. */
-    public function jengukHadir(Request $request, int $pengajuan): RedirectResponse
+    public function jengukHadir(Request $request, int $pengajuan): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'nama_pengunjung' => ['nullable', 'string', 'max:255'],
@@ -147,11 +150,12 @@ class PortalGuruGerbangController extends Controller
         $row = PengajuanJenguk::findOrFail($pengajuan);
         $this->penjengukan->tandaiHadir($row, $data['nama_pengunjung'] ?? null, $data['hubungan'] ?? null);
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Tamu ditandai hadir & kunjungan tercatat.']);
         return back()->with('success', 'Tamu ditandai hadir & kunjungan tercatat.');
     }
 
     /** WP-30 — registrasi tamu walk-in (tanpa pengajuan). */
-    public function jengukWalkIn(Request $request): RedirectResponse
+    public function jengukWalkIn(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'santri_id' => ['required', 'integer', 'exists:santri,id'],
@@ -163,6 +167,7 @@ class PortalGuruGerbangController extends Controller
         $santri = Santri::findOrFail($data['santri_id']);
         $this->penjengukan->walkIn($santri, $data['nama_pengunjung'], $data['hubungan'], $data['keperluan'] ?? null);
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Kunjungan walk-in tercatat.'], 201);
         return back()->with('success', 'Kunjungan walk-in tercatat.');
     }
 }

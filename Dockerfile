@@ -192,6 +192,7 @@ COPY --from=central /app/frontend/central/out/portal-guru-ujian-pengawas/index.h
 COPY --from=central /app/frontend/central/out/portal-guru-ujian-koreksi/index.html frontend/central/out/portal-guru-ujian-koreksi/index.html
 COPY --from=central /app/frontend/central/out/portal-guru-wali-kelas/index.html frontend/central/out/portal-guru-wali-kelas/index.html
 COPY --from=central /app/frontend/central/out/portal-guru-wali-kelas-detail/index.html frontend/central/out/portal-guru-wali-kelas-detail/index.html
+COPY --from=central /app/frontend/central/out/portal-guru-gerbang/index.html frontend/central/out/portal-guru-gerbang/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html
