@@ -33,7 +33,7 @@ class TenantLandingPageController extends Controller
         return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/index.html'));
     }
 
-    public function preview(string $tenantKey, TenantWebsiteService $websiteService): Response
+    public function preview(Request $request, string $tenantKey, TenantWebsiteService $websiteService): Response|JsonResponse
     {
         $user = auth()->user();
         abort_unless(
@@ -48,12 +48,8 @@ class TenantLandingPageController extends Controller
         $draft = WebsiteSetting::getTenantValue('website_builder_draft');
         abort_unless(is_array($draft) && is_array($draft['sections'] ?? null), 404);
 
-        return Inertia::render(
-            TenantCustomizationRegistry::landingComponent(
-                is_string($draft['theme'] ?? null) ? $draft['theme'] : null
-            ),
-            $this->payload($websiteService, $draft, previewMode: true)
-        );
+        $payload = $this->payload($websiteService, $draft, previewMode: true);
+        return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/preview-website/index.html'));
     }
 
     /** Props bersama landing (kontrak komponen: tenant, website, blog, ibadah). */
