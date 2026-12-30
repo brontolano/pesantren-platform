@@ -8,8 +8,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesehatan\Models\KunjunganUks;
@@ -168,7 +166,7 @@ class UksController extends Controller
         return back()->with('success', 'Kunjungan ditutup.');
     }
 
-    public function catatKunjunganForm(Request $request): Response
+    public function catatKunjunganForm(Request $request): SymfonyResponse|JsonResponse
     {
         $tenantId = tenant('id');
         $search = trim((string) $request->query('q', ''));
@@ -194,14 +192,16 @@ class UksController extends Controller
             ])
             ->all();
 
-        return Inertia::render('Uks/CatatKunjungan', [
+        $props = [
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'santriOptions' => $santriOptions,
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/uks-catat/index.html'));
     }
 
-    public function catatKunjunganStore(Request $request): RedirectResponse
+    public function catatKunjunganStore(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'santri_id' => ['required', 'integer', 'exists:santri,id'],
@@ -223,6 +223,7 @@ class UksController extends Controller
             ]
         );
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Kunjungan berhasil dicatat.'], 201);
         return redirect()->route('tenant.uks.kunjungan')->with('success', 'Kunjungan berhasil dicatat.');
     }
 
