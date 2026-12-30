@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Akademik\Models\SesiUjianAkademik;
@@ -31,8 +32,9 @@ class PortalGuruUjianController extends Controller
 
     public function __construct(private readonly UjianAkademikService $ujian) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-ujian/index.html'));
         $guru = $this->currentGuru($request);
 
         $sesi = $this->sesiUntuk($guru)
@@ -51,18 +53,19 @@ class PortalGuruUjianController extends Controller
                     ->map(fn ($k): array => ['id' => $k->id, 'nama' => $k->nama])->values(),
             ])->values();
 
-        return Inertia::render('PortalGuru/UjianIndex', [
+        return response()->json([
             ...$this->sharedProps($request),
             'sesi' => $sesi,
         ]);
     }
 
     /** Mode pengawas: layar + data attempt live (polling JSON). */
-    public function pengawas(Request $request, SesiUjianAkademik $sesi): Response
+    public function pengawas(Request $request, SesiUjianAkademik $sesi): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-ujian-pengawas/index.html'));
         $this->pastikanSesiMilikku($this->currentGuru($request), $sesi);
 
-        return Inertia::render('PortalGuru/UjianPengawas', [
+        return response()->json([
             ...$this->sharedProps($request),
             'sesi' => [
                 'id' => $sesi->id,
@@ -83,8 +86,9 @@ class PortalGuruUjianController extends Controller
     }
 
     /** Antrean koreksi essay: attempt menunggu_nilai pada sesi ampuanku. */
-    public function koreksi(Request $request): Response
+    public function koreksi(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-ujian-koreksi/index.html'));
         $guru = $this->currentGuru($request);
         $sesiIds = $this->sesiUntuk($guru)->pluck('id');
 
@@ -117,7 +121,7 @@ class PortalGuruUjianController extends Controller
                 ];
             })->values();
 
-        return Inertia::render('PortalGuru/UjianKoreksi', [
+        return response()->json([
             ...$this->sharedProps($request),
             'antrean' => $antrean,
         ]);
@@ -143,7 +147,7 @@ class PortalGuruUjianController extends Controller
     }
 
     /** Tarik nilai final sesi → komponen nilai terpilih (idempoten). */
-    public function tarikNilai(Request $request, SesiUjianAkademik $sesi): RedirectResponse
+    public function tarikNilai(Request $request, SesiUjianAkademik $sesi): RedirectResponse|JsonResponse
     {
         $data = $request->validate(['komponen_id' => ['required', 'integer']]);
 
@@ -163,6 +167,7 @@ class PortalGuruUjianController extends Controller
             return back()->withErrors(['komponen_id' => $e->getMessage()]);
         }
 
+        if ($request->expectsJson()) return response()->json(['message' => "Nilai {$jumlah} santri ditarik ke komponen."]);
         return back()->with('sukses', "Nilai {$jumlah} santri ditarik ke komponen.");
     }
 
