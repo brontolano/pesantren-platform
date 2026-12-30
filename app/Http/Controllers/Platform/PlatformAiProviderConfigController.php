@@ -34,6 +34,10 @@ final class PlatformAiProviderConfigController extends Controller
     public function data(Request $request): JsonResponse
     {
         $this->guard($request);
+        if ($request->filled('config')) {
+            $config = AiTenantProviderConfig::query()->with('tenant')->findOrFail($request->integer('config'));
+            return response()->json(['ok' => true, 'data' => ['record' => $this->mapConfig($config), 'tenants' => $this->tenants()]])->header('Cache-Control', 'private, no-store');
+        }
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
         $configs = AiTenantProviderConfig::query()->with('tenant')
             ->when($search !== '', fn ($query) => $query->whereHas('tenant', fn ($tenant) => $tenant->where('name', 'like', '%'.$search.'%')))
@@ -68,13 +72,15 @@ final class PlatformAiProviderConfigController extends Controller
         ]);
     }
 
-    public function create(Request $request): Response
+    public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
+        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html')) && ! $request->header('X-Inertia')) return $this->editorView($request);
         return $this->editor($request, null);
     }
 
-    public function edit(Request $request, AiTenantProviderConfig $config): Response
+    public function edit(Request $request, AiTenantProviderConfig $config): Response|\Symfony\Component\HttpFoundation\Response
     {
+        if (is_file(base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html')) && ! $request->header('X-Inertia')) return $this->editorView($request);
         $user = $this->guard($request);
 
         return Inertia::render('Platform/AiProviderConfigs', [
@@ -84,6 +90,20 @@ final class PlatformAiProviderConfigController extends Controller
             'mode' => 'edit', 'filters' => ['q' => ''], 'configs' => null,
             'record' => $this->mapConfig($config), 'tenants' => $this->tenants(), 'actions' => $this->actions($config),
         ]);
+    }
+
+    public function editorPage(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        return $this->editorView($request);
+    }
+
+    private function editorView(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $this->guard($request);
+        $page = base_path('frontend/central/out/platform/platform-ai-provider-config-editor/index.html');
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
     }
 
     public function store(Request $request): RedirectResponse

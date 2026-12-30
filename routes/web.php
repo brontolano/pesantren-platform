@@ -462,6 +462,8 @@ Route::middleware('auth.session')->group(function (): void {
         ->middleware('auth')->name('platform.ai-providers.data');
     Route::get('/platform/platform-ai-provider-configs-view', [PlatformAiProviderConfigController::class, 'view'])
         ->middleware('auth')->name('platform.ai-providers.view');
+    Route::get('/platform/platform-ai-provider-config-editor', [PlatformAiProviderConfigController::class, 'editorPage'])
+        ->middleware('auth')->name('platform.ai-providers.editor');
     Route::get('/platform/platform-ai-provider-configs/create', [PlatformAiProviderConfigController::class, 'create'])
         ->middleware('auth')->name('filament.admin.resources.platform-ai-provider-configs.create');
     Route::post('/platform/platform-ai-provider-configs', [PlatformAiProviderConfigController::class, 'store'])
