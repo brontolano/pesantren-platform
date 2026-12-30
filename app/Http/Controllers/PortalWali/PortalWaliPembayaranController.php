@@ -8,8 +8,10 @@ use App\Http\Requests\PortalWali\StorePortalWaliPembayaranRequest;
 use App\Services\PortalWali\PortalWaliService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Keuangan\Models\MetodePembayaran;
 use Modules\Keuangan\Models\Tagihan;
 use Modules\Keuangan\Services\KeuanganNotifikasiService;
@@ -22,7 +24,7 @@ class PortalWaliPembayaranController extends Controller
     /**
      * GET — halaman detail tagihan + form unggah bukti bayar.
      */
-    public function create(Request $request, PortalWaliService $portalWaliService): Response
+    public function create(Request $request, PortalWaliService $portalWaliService): SymfonyResponse|JsonResponse|Response
     {
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
@@ -33,7 +35,7 @@ class PortalWaliPembayaranController extends Controller
 
         $dashboard = $portalWaliService->getDashboardPayload($wali);
 
-        return Inertia::render('PortalWali/UploadBukti', [
+        $props = [
             'wali' => [
                 'id' => $wali->id,
                 'name' => $wali->name,
@@ -72,7 +74,9 @@ class PortalWaliPembayaranController extends Controller
                     'gambarUrl' => self::tenantAssetUrl($m->gambar),
                 ])
                 ->values(),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/portal-wali-bayar/index.html'));
     }
 
     /**
@@ -99,7 +103,7 @@ class PortalWaliPembayaranController extends Controller
         StorePortalWaliPembayaranRequest $request,
         PortalWaliService $portalWaliService,
         PembayaranService $pembayaranService,
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $wali = $this->currentWali($request);
         $child = $this->accessibleSantri($request, $portalWaliService, (string) $request->route('santri'));
 
@@ -124,6 +128,7 @@ class PortalWaliPembayaranController extends Controller
         app(KeuanganNotifikasiService::class)
             ->buktiMasuk('Bukti pembayaran tagihan', $child->nama, (float) $validated['nominal']);
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Bukti pembayaran terkirim. Menunggu verifikasi bendahara.'], 201);
         return redirect()
             ->route('tenant.portal-wali.pembayaran.index', ['tenant' => tenant('id') ?? $request->route('tenant')])
             ->with('success', 'Bukti pembayaran terkirim. Menunggu verifikasi bendahara.');
@@ -132,7 +137,7 @@ class PortalWaliPembayaranController extends Controller
     /**
      * GET — "Pembayaran Saya": status seluruh pembayaran lintas anak.
      */
-    public function index(Request $request, PortalWaliService $portalWaliService): Response
+    public function index(Request $request, PortalWaliService $portalWaliService): SymfonyResponse|JsonResponse|Response
     {
         $wali = $this->currentWali($request);
         $dashboard = $portalWaliService->getDashboardPayload($wali);
@@ -150,7 +155,7 @@ class PortalWaliPembayaranController extends Controller
             ->sortByDesc('tanggalPembayaran')
             ->values();
 
-        return Inertia::render('PortalWali/PembayaranSaya', [
+        $props = [
             'wali' => [
                 'id' => $wali->id,
                 'name' => $wali->name,
@@ -159,6 +164,8 @@ class PortalWaliPembayaranController extends Controller
             'children' => $dashboard['children'],
             'navigation' => $this->navigationItems($dashboard['children']),
             'payments' => $payments,
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/portal-wali-pembayaran/index.html'));
     }
 }
