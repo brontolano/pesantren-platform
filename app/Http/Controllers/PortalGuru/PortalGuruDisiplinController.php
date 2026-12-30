@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers\PortalGuru;
 
 use App\Http\Controllers\Controller;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\JenisPelanggaran;
 use Modules\Kesantrian\Models\Santri;
 
@@ -19,19 +20,21 @@ class PortalGuruDisiplinController extends Controller
     /**
      * GET /guru/disiplin/daftar — Daftar pelanggaran.
      */
-    public function daftarPelanggaran(): Response
+    public function daftarPelanggaran(Request $request): SymfonyResponse|JsonResponse
     {
-        return Inertia::render('PortalGuru/Disiplin/DaftarPelanggaran', [
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-disiplin/index.html'));
+        return response()->json([
             'hari' => now()->translatedFormat('l'),
             'tanggal' => now()->translatedFormat('j F Y'),
             'istilah' => $this->resolveIstilah(),
+            'pelanggaran' => [],
         ]);
     }
 
     /**
      * GET /guru/disiplin/catat — Form catat pelanggaran.
      */
-    public function formCatatPelanggaran(): Response
+    public function formCatatPelanggaran(Request $request): SymfonyResponse|JsonResponse
     {
         $santri = Santri::query()
             ->where('status', 'aktif')
@@ -53,7 +56,8 @@ class PortalGuruDisiplinController extends Controller
             ->orderBy('nama')
             ->get();
 
-        return Inertia::render('PortalGuru/Disiplin/FormCatatPelanggaran', [
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-disiplin-catat/index.html'));
+        return response()->json([
             'hari' => now()->translatedFormat('l'),
             'tanggal' => now()->translatedFormat('j F Y'),
             'santriList' => $santri,
@@ -65,12 +69,14 @@ class PortalGuruDisiplinController extends Controller
     /**
      * GET /guru/disiplin/poin — Poin terbaru.
      */
-    public function poinView(): Response
+    public function poinView(Request $request): SymfonyResponse|JsonResponse
     {
-        return Inertia::render('PortalGuru/Disiplin/PoinView', [
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-disiplin-poin/index.html'));
+        return response()->json([
             'hari' => now()->translatedFormat('l'),
             'tanggal' => now()->translatedFormat('j F Y'),
             'istilah' => $this->resolveIstilah(),
+            'poin' => [],
         ]);
     }
 
