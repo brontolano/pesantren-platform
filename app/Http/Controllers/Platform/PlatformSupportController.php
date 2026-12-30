@@ -119,7 +119,22 @@ final class PlatformSupportController extends Controller
     {
         $user = $this->guard($request); $base = PlatformSupportTicket::query();
         $rows = (clone $base)->with(['tenant','assignedTo'])->withCount('replies')->orderByDesc('last_reply_at')->limit(100)->get()->map(fn (PlatformSupportTicket $ticket): array => $this->mapTicket($ticket))->values();
-        return response()->json(['ok'=>true,'data'=>['tickets'=>$rows,'summary'=>['all'=>$base->count(),'open'=>(clone $base)->where('status','open')->count(),'waiting'=>(clone $base)->where('status','waiting')->count(),'closed'=>(clone $base)->where('status','closed')->count()],'staff'=>$this->staff()->map(fn (User $staff): array => ['id'=>$staff->getKey(),'name'=>$staff->name])->values()]]])->header('Cache-Control','private, no-store');
+        return response()->json([
+            'ok' => true,
+            'data' => [
+                'tickets' => $rows,
+                'summary' => [
+                    'all' => $base->count(),
+                    'open' => (clone $base)->where('status', 'open')->count(),
+                    'waiting' => (clone $base)->where('status', 'waiting')->count(),
+                    'closed' => (clone $base)->where('status', 'closed')->count(),
+                ],
+                'staff' => $this->staff()->map(fn (User $staff): array => [
+                    'id' => $staff->getKey(),
+                    'name' => $staff->name,
+                ])->values(),
+            ],
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function startContentAccess(Request $request, PlatformSupportTicket $ticket, PlatformSupportAccessService $access): RedirectResponse
