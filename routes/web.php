@@ -362,6 +362,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/support-desk', [PlatformSupportController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.pages.support-desk');
+    Route::get('/platform/api/support-desk', [PlatformSupportController::class, 'data'])->middleware('auth')->name('platform.support-desk.data');
     Route::post('/platform/support-desk/{ticket}/update', [PlatformSupportController::class, 'update'])
         ->middleware('auth')
         ->whereNumber('ticket')

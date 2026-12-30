@@ -13,6 +13,7 @@ use App\Services\PlatformSupportAccessService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -20,9 +21,14 @@ use Inertia\Response;
 
 final class PlatformSupportController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
+        $page = base_path('frontend/central/out/platform/support-desk/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $status = $request->string('status')->toString();
         $status = in_array($status, ['open', 'waiting', 'closed'], true) ? $status : 'all';
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
@@ -106,6 +112,13 @@ final class PlatformSupportController extends Controller
                 'content_access_base' => url('/platform/support-desk'),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user = $this->guard($request); $base = PlatformSupportTicket::query();
+        $rows = (clone $base)->with(['tenant','assignedTo'])->withCount('replies')->orderByDesc('last_reply_at')->limit(100)->get()->map(fn (PlatformSupportTicket $ticket): array => $this->mapTicket($ticket))->values();
+        return response()->json(['ok'=>true,'data'=>['tickets'=>$rows,'summary'=>['all'=>$base->count(),'open'=>(clone $base)->where('status','open')->count(),'waiting'=>(clone $base)->where('status','waiting')->count(),'closed'=>(clone $base)->where('status','closed')->count()]]])->header('Cache-Control','private, no-store');
     }
 
     public function startContentAccess(Request $request, PlatformSupportTicket $ticket, PlatformSupportAccessService $access): RedirectResponse
