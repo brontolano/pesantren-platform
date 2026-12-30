@@ -427,7 +427,10 @@ Route::middleware([
     });
 
     // PWA native Alumni (view) — gate view_alumni (sama AlumniResource).
-    Route::middleware(['auth', 'can:view_alumni'])->get('/akademik-app/alumni', [AkademikAppController::class, 'alumni'])->name('tenant.akademik-app.alumni');
+    Route::middleware(['auth', 'can:view_alumni'])->group(function (): void {
+        Route::get('/akademik-app/alumni', [AkademikAppController::class, 'alumni'])->name('tenant.akademik-app.alumni');
+        Route::get('/akademik-app/alumni/data', [AkademikAppController::class, 'alumniData'])->name('tenant.akademik-app.alumni.data');
+    });
 
     // PWA native Kegiatan — alur linear menu staf HP: list + form input (owner
     // 2026-07-06). Gate baca = view_kegiatan (sama KegiatanResource); tulis

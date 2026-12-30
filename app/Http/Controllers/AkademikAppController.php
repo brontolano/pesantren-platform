@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\PresensiSantri;
 use Modules\Kesantrian\Models\Alumni;
 use Modules\Kesantrian\Models\Kelas;
@@ -58,7 +60,15 @@ class AkademikAppController extends Controller
     }
 
     /** Alumni (view) — gate route terpisah can:view_alumni (sama AlumniResource). */
-    public function alumni(Request $request): Response
+    public function alumni(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/akademik-alumni/index.html');
+        abort_unless(is_file($page), 503, 'Next.js akademik-alumni export is missing.');
+
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function alumniData(Request $request): JsonResponse
     {
         $q = trim((string) $request->query('q', ''));
 
@@ -77,7 +87,7 @@ class AkademikAppController extends Controller
                 'lanjutan' => $a->status_lanjutan,
             ])->values()->all();
 
-        return Inertia::render('AkademikApp/Alumni', ['daftar' => $daftar, 'q' => $q]);
+        return response()->json(['daftar' => $daftar, 'q' => $q]);
     }
 
     /** Rekap presensi santri per tanggal (default hari ini). */
