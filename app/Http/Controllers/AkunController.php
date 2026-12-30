@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Services\PlatformDemoApplicantService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * F4 — Halaman akun lintas-peran (/akun): profil + ubah password.
@@ -18,12 +20,12 @@ use Inertia\Response;
  */
 class AkunController extends Controller
 {
-    public function profil(Request $request): Response
+    public function profil(Request $request): SymfonyResponse|JsonResponse
     {
         $user = $request->user();
         $this->pastikanUserTenant($user);
 
-        return Inertia::render('Akun/Profil', [
+        $payload = [
             'user' => [
                 'id' => $user->id,
                 'name' => $user->name,
@@ -35,7 +37,9 @@ class AkunController extends Controller
             // F6 — Web Push opt-in: kunci publik VAPID (kosong = tombol
             // disembunyikan, sama seperti pola PortalWaliNotificationController).
             'vapidPublicKey' => (string) config('services.webpush.public_key'),
-        ]);
+        ];
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/akun/index.html'));
+        return response()->json($payload);
     }
 
     public function updatePassword(Request $request): RedirectResponse
