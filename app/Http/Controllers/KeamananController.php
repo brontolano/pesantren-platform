@@ -213,7 +213,14 @@ class KeamananController extends Controller
         return back()->with('success', $pesan);
     }
 
-    public function tamu(): Response
+    public function tamu(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/keamanan-tamu/index.html');
+        abort_unless(is_file($page), 503, 'Next.js keamanan-tamu export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function tamuData(): JsonResponse
     {
         $tamu = KunjunganWali::query()
             ->with('santri:id,nis,nama,kelas_id')
@@ -244,7 +251,7 @@ class KeamananController extends Controller
                 'catatan' => $p->catatan,
             ])->values()->all();
 
-        return Inertia::render('Keamanan/Tamu', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'tamu' => $tamu,

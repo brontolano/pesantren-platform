@@ -392,6 +392,7 @@ Route::middleware([
         Route::get('/gerbang/data', [KeamananController::class, 'gerbangData'])->name('gerbang.data');
         Route::post('/gerbang/catat', [KeamananController::class, 'catatGerbang'])->name('gerbang.catat');
         Route::get('/tamu', [KeamananController::class, 'tamu'])->name('tamu');
+        Route::get('/tamu/data', [KeamananController::class, 'tamuData'])->name('tamu.data');
         Route::post('/tamu/{pengajuan}/hadir', [KeamananController::class, 'jengukHadir'])->name('tamu.hadir');
         Route::post('/tamu/walk-in', [KeamananController::class, 'jengukWalkIn'])->name('tamu.walk-in');
         Route::get('/log', [KeamananController::class, 'log'])->name('log');
