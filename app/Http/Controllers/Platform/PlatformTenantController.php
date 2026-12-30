@@ -32,8 +32,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Throwable;
-use Inertia\Inertia;
-use Inertia\Response;
 use Symfony\Component\HttpFoundation\Response as HttpResponse;
 use Stancl\Tenancy\Database\Models\Domain;
 
@@ -70,41 +68,21 @@ final class PlatformTenantController extends Controller
         $modules = TenantModule::query()->where('tenant_id', $tenant->getKey())->where('is_active', true)->orderBy('module_name')->get(['module_name', 'installed_at'])->map(fn (TenantModule $module): array => ['name' => $module->module_name, 'installed_at' => $module->installed_at?->toIso8601String()])->values();
         return response()->json(['ok' => true, 'data' => ['tenant' => $this->mapTenant($tenant, $modules), 'modules' => $modules, 'contact' => ['person'=>$tenant->getAttribute('contact_person'),'email'=>$tenant->getAttribute('contact_email'),'phone'=>$tenant->getAttribute('contact_phone'),'address'=>$tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address')]]])->header('Cache-Control', 'private, no-store');
     }
-    public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function create(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         $this->guard($user);
         if (is_file(base_path('frontend/central/out/platform/tenant-editor/index.html'))) return redirect()->to(url('/platform/tenant-editor'));
         abort(404, 'Next tenant editor export is missing.');
 
-        return Inertia::render('Platform/TenantEditor', [
-            ...$this->editorProps($user),
-            'mode' => 'create',
-            'tenant' => null,
-            'actions' => [
-                'list' => url('/platform/tenants'),
-                'save' => url('/platform/tenants'),
-            ],
-        ]);
     }
 
-    public function edit(Request $request, Tenant $tenant): Response|\Symfony\Component\HttpFoundation\Response
+    public function edit(Request $request, Tenant $tenant): \Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         $this->guard($user);
         if (is_file(base_path('frontend/central/out/platform/tenant-editor/index.html'))) return redirect()->to(url('/platform/tenant-editor?id='.$tenant->getKey()));
         abort(404, 'Next tenant editor export is missing.');
-        $tenant->load('domains');
-
-        return Inertia::render('Platform/TenantEditor', [
-            ...$this->editorProps($user),
-            'mode' => 'edit',
-            'tenant' => $this->formTenant($tenant),
-            'actions' => [
-                'list' => url('/platform/tenants'),
-                'save' => url('/platform/tenants/'.$tenant->getKey()),
-            ],
-        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -143,7 +121,7 @@ final class PlatformTenantController extends Controller
             ->with('success', 'Profil mitra diperbarui.');
     }
 
-    public function index(Request $request): Response|HttpResponse
+    public function index(Request $request): HttpResponse
     {
         $user = $request->user();
         $this->guard($user);
@@ -159,136 +137,14 @@ final class PlatformTenantController extends Controller
             return response($html)->header('Cache-Control', 'private, no-store');
         }
 
-        $status = $request->string('status')->toString();
-        $status = in_array($status, ['registered', 'active', 'suspended', 'inactive'], true) ? $status : 'all';
-        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
-        $issue = $request->string('issue')->toString();
-        $issue = in_array($issue, ['all', 'active', 'attention'], true) ? $issue : 'all';
-
-        $query = Tenant::query()->with(['domains']);
-        $this->withOperationalRelations($query);
-
-        $tenants = $query
-            ->when($status !== 'all', fn ($builder) => $builder->where('status', $status))
-            ->when($search !== '', function ($builder) use ($search): void {
-                $builder->where(function ($nested) use ($search): void {
-                    $nested
-                        ->where('id', 'like', '%'.$search.'%')
-                        ->orWhere('name', 'like', '%'.$search.'%')
-                        ->orWhereHas('domains', fn ($domains) => $domains->where('domain', 'like', '%'.$search.'%'));
-                });
-            })
-            ->limit(1000)
-            ->get();
-
-        $moduleMap = $this->moduleMap($tenants->pluck('id')->all());
-        $rows = $tenants
-            ->map(fn (Tenant $tenant): array => $this->mapTenant($tenant, $moduleMap->get($tenant->getKey(), collect())))
-            ->when($issue === 'active', fn (Collection $items) => $items->filter(fn (array $row): bool => $row['issue_count'] > 0))
-            ->when($issue === 'attention', fn (Collection $items) => $items->filter(fn (array $row): bool => in_array($row['highest_impact'], ['critical', 'high'], true)))
-            ->sort(function (array $a, array $b): int {
-                $impact = $b['impact_rank'] <=> $a['impact_rank'];
-
-                return $impact !== 0 ? $impact : strcasecmp($a['name'], $b['name']);
-            })
-            ->values();
-
-        $paginator = $this->paginate($rows, 12, $request);
-        $summary = [
-            'all' => Tenant::query()->count(),
-            'registered' => Tenant::query()->where('status', 'registered')->count(),
-            'active' => Tenant::query()->where('status', 'active')->count(),
-            'suspended' => Tenant::query()->where('status', 'suspended')->count(),
-            'inactive' => Tenant::query()->where('status', 'inactive')->count(),
-            'with_issues' => $rows->where('issue_count', '>', 0)->count(),
-        ];
-
-        return Inertia::render('Platform/Tenants', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('tenants'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'filters' => ['status' => $status, 'q' => $search, 'issue' => $issue],
-            'summary' => $summary,
-            'tenants' => $paginator,
-            'actions' => ['detail_base' => url('/platform/tenants')],
-        ]);
     }
 
-    public function show(Request $request, Tenant $tenant): Response|HttpResponse
+    public function show(Request $request, Tenant $tenant): HttpResponse
     {
         $user = $request->user();
         $this->guard($user);
         if (is_file(base_path('frontend/central/out/platform/tenant-detail/index.html'))) return $this->detailPage($request);
-        $tenant->load(['domains']);
-        $this->loadOperationalRelations($tenant);
-
-        $modules = TenantModule::query()
-            ->where('tenant_id', $tenant->getKey())
-            ->where('is_active', true)
-            ->orderBy('module_name')
-            ->get(['module_name', 'installed_at'])
-            ->map(fn (TenantModule $module): array => [
-                'name' => $module->module_name,
-                'installed_at' => $module->installed_at?->toIso8601String(),
-            ])
-            ->values();
-
-        $row = $this->mapTenant($tenant, $modules);
-        $overview = $this->tenantOverview($tenant, $modules);
-        $primaryAdmin = $this->primaryTenantAdmin($tenant);
-        $history = Schema::connection($this->centralConnection())->hasTable('platform_tenant_location_histories')
-            ? app(PlatformTenantLocationHistoryService::class)->historyLines($tenant)
-            : [];
-        $supportTickets = PlatformSupportTicket::query()
-            ->where('tenant_id', (string) $tenant->getKey())
-            ->whereIn('status', ['open', 'waiting'])
-            ->orderByDesc('last_reply_at')
-            ->orderByDesc('created_at')
-            ->limit(50)
-            ->get(['id', 'ticket_number', 'status', 'priority', 'category'])
-            ->map(fn (PlatformSupportTicket $ticket): array => [
-                'id' => $ticket->getKey(),
-                'ticket_number' => (string) $ticket->ticket_number,
-                'status' => (string) $ticket->status,
-                'priority' => (string) $ticket->priority,
-                'category' => (string) $ticket->category,
-            ])->values()->all();
-
-        return Inertia::render('Platform/TenantDetail', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('tenants'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'tenant' => [
-                ...$row,
-                'contact' => [
-                    'person' => $tenant->getAttribute('contact_person'),
-                    'email' => $tenant->getAttribute('contact_email'),
-                    'phone' => $tenant->getAttribute('contact_phone'),
-                    'address' => $tenant->getAttribute('contact_address') ?? $tenant->getAttribute('address'),
-                ],
-                'primary_admin' => $primaryAdmin,
-                'location' => [
-                    'coordinates' => TenantResource::locationCoordinates($tenant),
-                    'maps_url' => TenantResource::googleMapsUrl($tenant),
-                    'history' => $history,
-                ],
-                'modules' => $modules->all(),
-                'visits' => $this->mapVisits($tenant->visitSchedules ?? collect()),
-                'overview' => $overview,
-            ],
-            'credentials' => $this->pullTenantCredentials($request),
-            'domainChallenge' => $this->pullDomainChallenge($request),
-            'supportTickets' => $supportTickets,
-            'permissions' => ['manage' => TenantResource::canRecovery($user)],
-            'actions' => [
-                'list' => url('/platform/tenants'),
-                'status' => url('/platform/tenants/'.$tenant->getKey().'/status'),
-                'edit' => url('/platform/tenants/'.$tenant->getKey().'/edit'),
-                'modules' => url('/platform/tenants/'.$tenant->getKey().'/modules'),
-                'legacy_edit' => url('/platform/tenants/'.$tenant->getKey().'/edit'),
-                'support_access_start' => url('/platform/tenants/'.$tenant->getKey().'/support-access'),
-            ],
-        ]);
+        abort(404, 'Next tenant detail export is missing.');
     }
 
     /**
