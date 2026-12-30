@@ -371,6 +371,7 @@ Route::middleware([
         Route::get('/absensi', [KepegawaianController::class, 'absensi'])->name('absensi');
         Route::get('/absensi/data', [KepegawaianController::class, 'absensiData'])->name('absensi.data');
         Route::get('/slip', [KepegawaianController::class, 'slip'])->name('slip');
+        Route::get('/slip/data', [KepegawaianController::class, 'slipData'])->name('slip.data');
         Route::get('/cuti', [KepegawaianController::class, 'cuti'])->name('cuti');
     });
 

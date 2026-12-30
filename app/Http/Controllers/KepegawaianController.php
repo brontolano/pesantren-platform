@@ -188,7 +188,16 @@ class KepegawaianController extends Controller
         ]);
     }
 
-    public function slip(): Response
+    public function slip(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/kepegawaian-slip/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend slip gaji belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function slipData(): JsonResponse
     {
         $periode = SlipGaji::query()->max('periode');
 
@@ -207,13 +216,10 @@ class KepegawaianController extends Controller
             ])
             ->values();
 
-        return Inertia::render('Kepegawaian/Slip', [
-            'navigation' => $this->nav(),
-            // 'proses_payroll' menandai tersedianya tombol Proses Payroll (POST
-            // /keuangan/api/payroll/proses — permission sama, run_payroll).
+        return response()->json([
             'can' => ['proses_payroll' => (bool) Auth::user()?->can('run_payroll')],
             'periode' => $periode,
-            'slip' => $slip,
+            'slip' => $slip->values(),
         ]);
     }
 
