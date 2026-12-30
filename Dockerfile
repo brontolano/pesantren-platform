@@ -221,6 +221,7 @@ COPY --from=central /app/frontend/central/out/pengabdian-laporan/index.html fron
 COPY --from=central /app/frontend/central/out/pengabdian-profil/index.html frontend/central/out/pengabdian-profil/index.html
 COPY --from=central /app/frontend/central/out/pengasuhan/index.html frontend/central/out/pengasuhan/index.html
 COPY --from=central /app/frontend/central/out/pengasuhan-presensi/index.html frontend/central/out/pengasuhan-presensi/index.html
+COPY --from=central /app/frontend/central/out/pengasuhan-izin/index.html frontend/central/out/pengasuhan-izin/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html

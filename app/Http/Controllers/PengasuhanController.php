@@ -364,8 +364,9 @@ class PengasuhanController extends Controller
         return redirect()->route('tenant.pengasuhan.disiplin')->with('success', 'Pelanggaran tercatat, menunggu verifikasi.');
     }
 
-    public function izin(): Response
+    public function izin(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/pengasuhan-izin/index.html'));
         $daftar = IzinSantri::with('santri')
             ->orderByDesc('tanggal_mulai')
             ->limit(50)
@@ -382,7 +383,7 @@ class PengasuhanController extends Controller
                 'sudah_kembali' => (bool) $i->sudah_kembali,
             ]);
 
-        return Inertia::render('Pengasuhan/Izin', [
+        return response()->json([
             'navigation' => $this->nav(),
             'userName' => $this->userName(),
             'daftar' => $daftar,
