@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowUpRight, LogIn, Moon, Plus, Sun } from "lucide-react";
+import CentralChat from "../components/CentralChat";
 const benefits = [
     [
         "01",
@@ -408,11 +409,8 @@ export default function Home() {
                     </div>
                 </div>
             </footer>
-            <div
-                id="central-assistant"
-                suppressHydrationWarning
-                dangerouslySetInnerHTML={{ __html: "" }}
-            />
+            <div id="central-assistant" />
+            <CentralChat />
         </main>
     );
 }

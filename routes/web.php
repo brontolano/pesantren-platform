@@ -107,7 +107,7 @@ Route::get('/', function () {
             $html = strtr(file_get_contents($page), [
                 '</head>' => view('partials.central-head')->render().'</head>',
                 '<div id="central-news"></div>' => '<div id="central-news">'.view('partials.central-news', compact('landingArticles'))->render().'</div>',
-                '<div id="central-assistant"></div>' => '<div id="central-assistant">'.view('partials.central-chat')->render().'</div>',
+                '<div id="central-assistant"></div>' => '',
             ]);
 
             return response($html)->header('Cache-Control', 'private, no-store');

@@ -1,4 +1,5 @@
 <link rel="canonical" href="{{ url('/') }}">
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ url('/') }}">
 <meta property="og:title" content="pesantren.online · Platform digital untuk pesantren dan lembaga Islam">

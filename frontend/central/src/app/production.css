@@ -173,6 +173,22 @@ button {
 body:has(.home-shell) {
     background: #034642 !important;
 }
+.next-central-chat { position: fixed; right: 28px; bottom: 28px; z-index: 50; }
+.next-central-chat-toggle { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 14px 20px; background: #087f5b; color: #fff; font: inherit; font-weight: 800; box-shadow: 0 14px 30px rgb(8 127 91 / 28%); }
+.next-central-chat-panel { width: min(380px, calc(100vw - 32px)); margin-bottom: 12px; overflow: hidden; border: 1px solid rgb(20 33 61 / 12%); border-radius: 20px; background: #fff; color: #14213d; box-shadow: 0 24px 60px rgb(20 33 61 / 20%); }
+.next-central-chat-panel header { display: flex; align-items: flex-start; justify-content: space-between; padding: 18px 18px 12px; background: #eef8f3; }
+.next-central-chat-panel header small { color: #087f5b; font-weight: 800; }
+.next-central-chat-panel header h2 { margin: 4px 0 0; font-size: 18px; }
+.next-central-chat-panel header button { border: 0; background: transparent; color: inherit; font-size: 24px; line-height: 1; }
+.next-central-chat-note, .next-central-chat-empty { margin: 0; padding: 12px 18px; color: #667085; font-size: 12px; line-height: 1.5; }
+.next-central-chat-messages { display: grid; gap: 8px; max-height: 240px; overflow: auto; padding: 12px 18px; }
+.next-central-chat-message { max-width: 86%; margin: 0; padding: 9px 11px; border-radius: 12px; background: #f1f5f3; font-size: 13px; line-height: 1.45; }
+.next-central-chat-message.guest { justify-self: end; background: #e3f4ec; }
+.next-central-chat-error { margin: 0; padding: 0 18px 10px; color: #b42318; font-size: 12px; }
+.next-central-chat-panel form { display: flex; gap: 8px; padding: 12px 18px 18px; border-top: 1px solid #e8edf0; }
+.next-central-chat-panel textarea { min-width: 0; flex: 1; resize: vertical; border: 1px solid #d5dee3; border-radius: 10px; padding: 9px; font: inherit; font-size: 13px; }
+.next-central-chat-panel form button { align-self: end; border: 0; border-radius: 10px; padding: 10px 13px; background: #087f5b; color: #fff; font-weight: 700; }
+@media (max-width: 650px) { .next-central-chat { right: 14px; bottom: 14px; } }
 
 /* Accessibility link stays available to keyboard users without occupying the
    landing layout during normal browsing. */
