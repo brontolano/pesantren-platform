@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\PPDB\Database\Seeders\PesertaRoleSeeder;
 use Modules\PPDB\Models\CalonSantri;
 use Modules\PPDB\Models\UserOtp;
@@ -59,7 +59,7 @@ class PesertaAuthController extends Controller
     /**
      * GET /spmb/login — halaman masuk portal (F1.2.3).
      */
-    public function showLogin(Request $request): Response|RedirectResponse
+    public function showLogin(Request $request): Response|RedirectResponse|JsonResponse
     {
         if ($redirect = $this->redirectIfPeserta($request)) {
             return $redirect;
@@ -70,9 +70,8 @@ class PesertaAuthController extends Controller
         // form internal /ppdb.
         $external = trim((string) (Setting::getTenantStringValue('ppdb_external_url') ?? ''));
 
-        return Inertia::render('PPDB/Portal/Login', [
-            'ppdbUrl' => $external !== '' ? $external : '/ppdb',
-        ]);
+        $payload = ['ppdbUrl' => $external !== '' ? $external : '/ppdb'];
+        return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/spmb-login/index.html'));
     }
 
     /**
@@ -80,27 +79,26 @@ class PesertaAuthController extends Controller
      * Nomor pendaftaran bisa di-prefill via query string (?pendaftaran=…)
      * — dipakai redirect pasca-submit formulir publik.
      */
-    public function showAktivasi(Request $request): Response|RedirectResponse
+    public function showAktivasi(Request $request): Response|RedirectResponse|JsonResponse
     {
         if ($redirect = $this->redirectIfPeserta($request)) {
             return $redirect;
         }
 
-        return Inertia::render('PPDB/Portal/Aktivasi', [
-            'pendaftaran' => (string) $request->query('pendaftaran', ''),
-        ]);
+        $payload = ['pendaftaran' => (string) $request->query('pendaftaran', '')];
+        return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/spmb-aktivasi/index.html'));
     }
 
     /**
      * GET /spmb/lupa-password — halaman lupa password via OTP WA (F1.2.3).
      */
-    public function showLupaPassword(Request $request): Response|RedirectResponse
+    public function showLupaPassword(Request $request): Response|RedirectResponse|JsonResponse
     {
         if ($redirect = $this->redirectIfPeserta($request)) {
             return $redirect;
         }
 
-        return Inertia::render('PPDB/Portal/LupaPassword');
+        return $request->expectsJson() ? response()->json([]) : response()->file(base_path('frontend/central/out/spmb-lupa-password/index.html'));
     }
 
     /**

@@ -6,21 +6,21 @@ use App\Http\Controllers\Controller;
 use App\Support\PublicTenantDomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\PPDB\Services\PesertaAccountService;
 use Modules\PPDB\Services\PpdbRegistrationNumberService;
 use Modules\PPDB\Services\PpdbStatusTrackingService;
 
 class PublicPpdbController extends Controller
 {
-    public function create(Request $request): Response
+    public function create(Request $request): Response|JsonResponse
     {
         $this->assertPublicTenantDomain($request);
 
         // Form publik SENGAJA singkat: cukup untuk menerbitkan nomor + akun.
         // Biodata LENGKAP diisi peserta di portal /spmb setelah aktivasi.
-        return Inertia::render('PPDB/PublicForm', [
+        $payload = [
             'tenant' => [
                 'id' => tenant()?->getTenantKey(),
                 'name' => tenant()?->getAttribute('name') ?? 'Pesantren',
@@ -37,19 +37,19 @@ class PublicPpdbController extends Controller
                 'Pastikan nomor WhatsApp wali aktif — kode aktivasi & notifikasi dikirim ke sana.',
                 'Biodata lengkap & unggah dokumen dilakukan di portal SPMB setelah akun aktif.',
             ],
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/ppdb/index.html'));
     }
 
     public function tracking(
         Request $request,
         PpdbStatusTrackingService $trackingService
-    ): Response {
+    ): Response|JsonResponse {
         $this->assertPublicTenantDomain($request);
 
         $token = (string) $request->route('token');
         $snapshot = $trackingService->getStatusSnapshot($token);
 
-        return Inertia::render('PPDB/Portal/Tracking', [
+        $payload = [
             'tenant' => [
                 'id' => tenant()?->getTenantKey(),
                 'name' => tenant()?->getAttribute('name') ?? 'Pesantren',
@@ -71,7 +71,7 @@ class PublicPpdbController extends Controller
                 'loginUrl' => '/spmb/login',
                 'activationUrl' => '/spmb/aktivasi?pendaftaran='.urlencode((string) $snapshot['nomor_pendaftaran']),
             ],
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/ppdb-tracking/index.html'));
     }
 
     public function store(
