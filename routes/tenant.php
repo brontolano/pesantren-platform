@@ -496,6 +496,7 @@ Route::middleware([
 
     Route::middleware(['auth', 'can:manage_sarpras'])->prefix('sarpras')->name('tenant.sarpras.')->group(function () {
         Route::get('/', [SarprasController::class, 'beranda'])->name('beranda');
+        Route::get('/data', [SarprasController::class, 'berandaData'])->name('beranda.data');
         Route::get('/kerusakan', [SarprasController::class, 'kerusakan'])->name('kerusakan');
         Route::post('/kerusakan/{laporan}/status', [SarprasController::class, 'ubahStatus'])->name('kerusakan.status');
         Route::get('/piket', [SarprasController::class, 'piket'])->name('piket');

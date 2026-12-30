@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -15,6 +16,7 @@ use Modules\Pembiayaan\Models\CeklisPiket;
 use Modules\Pembiayaan\Models\LaporanKerusakan;
 use Modules\Pembiayaan\Services\SarprasService;
 use Throwable;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * PWA "Sarpras" — role `pengelola_sarpras` sebelumnya TIDAK PUNYA PWA sama
@@ -45,7 +47,16 @@ class SarprasController extends Controller
         return StafNav::items();
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/sarpras/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend Sarpras belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function berandaData(): JsonResponse
     {
         $masuk = LaporanKerusakan::query()->where('status', 'masuk')->count();
         $dikerjakan = LaporanKerusakan::query()->where('status', 'dikerjakan')->count();
@@ -65,8 +76,7 @@ class SarprasController extends Controller
                 'dibuat' => $l->created_at?->translatedFormat('d M Y H:i'),
             ]);
 
-        return Inertia::render('Sarpras/Beranda', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'userName' => Auth::user()?->name,
             'stats' => [
                 'masuk' => $masuk,
