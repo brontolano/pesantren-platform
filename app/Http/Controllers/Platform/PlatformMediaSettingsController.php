@@ -8,49 +8,20 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\CentralMediaQuotaService;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Inertia\Inertia;
-use Inertia\Response;
 use Throwable;
 
 final class PlatformMediaSettingsController extends Controller
 {
-    public function edit(Request $request, CentralMediaQuotaService $quota): Response
+    public function edit(Request $request, CentralMediaQuotaService $quota): \Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
         $page=base_path('frontend/central/out/platform/media-settings/index.html'); if(is_file($page)){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private, no-store'); }
         abort(404, 'Next media settings export is missing.');
-        $usage = $this->measureUsage($quota);
-        $quotaGb = $quota->quotaGb();
-        $quotaBytes = $quotaGb * 1073741824;
-
-        return Inertia::render('Platform/MediaSettings', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('blog'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'setting' => [
-                'quota_gb' => $quotaGb,
-                'quota_label' => $quotaGb.' GB',
-                'used_bytes' => $usage['bytes'],
-                'used_label' => $usage['label'],
-                'remaining_bytes' => $usage['bytes'] === null ? null : max(0, $quotaBytes - $usage['bytes']),
-                'remaining_label' => $usage['bytes'] === null ? 'Belum ada data' : $this->humanBytes(max(0, $quotaBytes - $usage['bytes'])),
-                'usage_percent' => $usage['bytes'] === null || $quotaBytes <= 0 ? null : min(100, round($usage['bytes'] / $quotaBytes * 100, 1)),
-                'measurement_status' => $usage['status'],
-                'measurement_message' => $usage['message'],
-                'max_file_mb' => (int) config('central_media.max_file_mb', 50),
-                'orphan_retention_days' => (int) config('central_media.orphan_retention_days', 30),
-            ],
-            'actions' => [
-                'update' => route('platform.media-settings.update'),
-                'media' => route('filament.admin.resources.central-media-files.index'),
-            ],
-        ]);
     }
 
     public function data(Request $request, CentralMediaQuotaService $quota): JsonResponse
