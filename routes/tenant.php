@@ -559,6 +559,7 @@ Route::middleware([
         Route::get('/', [SantriDemoController::class, 'beranda'])->name('beranda');
         Route::get('/data', [SantriDemoController::class, 'berandaData'])->name('beranda.data');
         Route::get('/jadwal', [SantriDemoController::class, 'jadwal'])->name('jadwal');
+        Route::get('/jadwal/data', [SantriDemoController::class, 'jadwalData'])->name('jadwal.data');
         Route::get('/hafalan', [SantriDemoController::class, 'hafalan'])->name('hafalan');
         Route::get('/keuangan', [SantriDemoController::class, 'keuangan'])->name('keuangan');
         Route::get('/izin', [SantriDemoController::class, 'izin'])->name('izin');

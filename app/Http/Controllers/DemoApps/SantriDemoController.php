@@ -83,9 +83,14 @@ class SantriDemoController extends Controller
         ]);
     }
 
-    public function jadwal()
+    public function jadwal(): SymfonyResponse
     {
-        return Inertia::render('SantriApp/Jadwal', [
+        return response()->file(base_path('frontend/central/out/santri-app-jadwal/index.html'));
+    }
+
+    public function jadwalData(): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
             'navigation' => $this->nav(),
             'hari' => [
                 ['value' => 'senin', 'label' => 'Senin'],
