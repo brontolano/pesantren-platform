@@ -132,16 +132,20 @@ class HumasController extends Controller
         ]);
     }
 
-    public function detailArtikel(int $artikel): Response
+    public function detailArtikel(int $artikel): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/humas-detail/index.html');
+        abort_unless(is_file($page), 503, 'Next.js humas-detail export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function detailArtikelData(int $artikel): JsonResponse
     {
         $tenantId = tenant('id');
 
         $data = Article::where('tenant_id', $tenantId)->find($artikel);
 
-        return Inertia::render('Humas/DetailArtikel', [
-            'navigation' => $this->nav(),
-            'artikel' => $data ? $this->mapArtikel($data) : null,
-        ]);
+        return response()->json(['artikel' => $data ? $this->mapArtikel($data) : null]);
     }
 
     public function galeri(): Response
