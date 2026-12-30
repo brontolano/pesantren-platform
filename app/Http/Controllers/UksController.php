@@ -226,7 +226,16 @@ class UksController extends Controller
         return redirect()->route('tenant.uks.kunjungan')->with('success', 'Kunjungan berhasil dicatat.');
     }
 
-    public function obat(): Response
+    public function obat(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/uks-obat/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend UKS obat belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function obatData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -242,10 +251,9 @@ class UksController extends Controller
                 'ambang_menipis' => $o->ambang_menipis,
             ]);
 
-        return Inertia::render('Uks/Obat', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'can' => $this->can(),
-            'obat' => $obat,
+            'obat' => $obat->values(),
         ]);
     }
 
