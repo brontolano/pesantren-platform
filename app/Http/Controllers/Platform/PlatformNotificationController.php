@@ -38,10 +38,16 @@ final class PlatformNotificationController extends Controller
 
     public function editorData(Request $request): JsonResponse
     {
-        $this->broadcastGuard($request);
-        $record = $request->filled('id') ? PlatformBroadcast::query()->findOrFail($request->integer('id')) : null;
-        abort_if($record && $record->status !== PlatformBroadcast::STATUS_DRAFT, 403);
-        return response()->json(['ok' => true, 'data' => ['record' => $record ? $this->mapEditorRecord($record, 'broadcasts') : null, 'tenants' => Tenant::query()->orderBy('name')->get(['id', 'name'])]])->header('Cache-Control', 'private, no-store');
+        $kind = $request->string('kind')->toString() === 'maintenance' ? 'maintenance' : 'broadcasts';
+        $kind === 'maintenance' ? $this->maintenanceGuard($request) : $this->broadcastGuard($request);
+        $record = null;
+        if ($request->filled('id')) {
+            $record = $kind === 'maintenance'
+                ? PlatformMaintenanceWindow::query()->findOrFail($request->integer('id'))
+                : PlatformBroadcast::query()->findOrFail($request->integer('id'));
+            abort_if($record->status !== ($kind === 'maintenance' ? PlatformMaintenanceWindow::STATUS_DRAFT : PlatformBroadcast::STATUS_DRAFT), 403);
+        }
+        return response()->json(['ok' => true, 'data' => ['kind' => $kind, 'record' => $record ? $this->mapEditorRecord($record, $kind) : null, 'tenants' => Tenant::query()->orderBy('name')->get(['id', 'name'])]])->header('Cache-Control', 'private, no-store');
     }
 
     public function createBroadcast(Request $request): Response|\Symfony\Component\HttpFoundation\Response
@@ -114,11 +120,15 @@ final class PlatformNotificationController extends Controller
 
     public function createMaintenance(Request $request): Response
     {
+        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?kind=maintenance'));
+        abort(404, 'Next notification editor export is missing.');
         return $this->editor($request, 'maintenance');
     }
 
     public function editMaintenance(Request $request, PlatformMaintenanceWindow $window): Response
     {
+        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?kind=maintenance&id='.$window->getKey()));
+        abort(404, 'Next notification editor export is missing.');
         $user = $this->maintenanceGuard($request);
         abort_unless(in_array($window->status, [PlatformMaintenanceWindow::STATUS_DRAFT, PlatformMaintenanceWindow::STATUS_SCHEDULED], true), 403);
 
