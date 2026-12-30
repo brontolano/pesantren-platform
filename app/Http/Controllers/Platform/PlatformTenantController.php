@@ -147,7 +147,7 @@ final class PlatformTenantController extends Controller
         $this->guard($user);
 
         $nextPage = base_path('frontend/central/out/platform/tenants/index.html');
-        if (is_file($nextPage) && ! $request->header('X-Inertia')) {
+        if (is_file($nextPage)) {
             $html = str_replace(
                 '</head>',
                 '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',
@@ -212,11 +212,11 @@ final class PlatformTenantController extends Controller
         ]);
     }
 
-    public function show(Request $request, Tenant $tenant): Response
+    public function show(Request $request, Tenant $tenant): Response|HttpResponse
     {
         $user = $request->user();
         $this->guard($user);
-        if (is_file(base_path('frontend/central/out/platform/tenant-detail/index.html')) && ! $request->header('X-Inertia')) return $this->detailPage($request);
+        if (is_file(base_path('frontend/central/out/platform/tenant-detail/index.html'))) return $this->detailPage($request);
         $tenant->load(['domains']);
         $this->loadOperationalRelations($tenant);
 
