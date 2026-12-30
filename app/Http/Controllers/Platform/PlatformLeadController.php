@@ -28,7 +28,7 @@ final class PlatformLeadController extends Controller
         $user = $request->user();
         $this->guard($user);
         $page = base_path('frontend/central/out/platform/leads/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
@@ -96,7 +96,7 @@ final class PlatformLeadController extends Controller
         $user = $request->user();
         $this->guard($user);
         $page = base_path('frontend/central/out/platform/leads/[id]/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
+        if (is_file($page)) {
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
