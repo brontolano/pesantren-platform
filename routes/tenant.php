@@ -331,6 +331,7 @@ Route::middleware([
         Route::get('/catat-surat', [TuController::class, 'catatSurat'])->name('catat-surat');
         Route::post('/catat-surat', [TuController::class, 'simpanSurat'])->name('catat-surat.store');
         Route::get('/arsip', [TuController::class, 'arsip'])->name('arsip');
+        Route::get('/arsip/data', [TuController::class, 'arsipData'])->name('arsip.data');
     });
 
     /*

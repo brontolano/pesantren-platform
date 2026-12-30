@@ -215,7 +215,14 @@ class TuController extends Controller
         return redirect()->route('tenant.tu.surat')->with('success', 'Surat berhasil dicatat.');
     }
 
-    public function arsip(Request $request): Response
+    public function arsip(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/tu-arsip/index.html');
+        abort_unless(is_file($page), 503, 'Next.js tu-arsip export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function arsipData(Request $request): JsonResponse
     {
         $kategori = (string) $request->query('kategori', 'semua');
 
@@ -243,8 +250,7 @@ class TuController extends Controller
             'tanggal' => $s->tanggal_surat->translatedFormat('d M Y'),
         ]);
 
-        return Inertia::render('Tu/Arsip', [
-            'userName' => Auth::user()?->name ?? 'Staf TU',
+        return response()->json([
             'kategoriOptions' => [
                 ['value' => 'semua', 'label' => 'Semua'],
                 ['value' => 'surat', 'label' => 'Surat'],
@@ -252,7 +258,6 @@ class TuController extends Controller
                 ['value' => 'sertifikat', 'label' => 'Sertifikat'],
             ],
             'dokumen' => $dokumen,
-            'navigation' => $this->nav(),
         ]);
     }
 }
