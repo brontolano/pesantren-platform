@@ -148,7 +148,14 @@ class HumasController extends Controller
         return response()->json(['artikel' => $data ? $this->mapArtikel($data) : null]);
     }
 
-    public function galeri(): Response
+    public function galeri(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/humas-galeri/index.html');
+        abort_unless(is_file($page), 503, 'Next.js humas-galeri export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function galeriData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -171,8 +178,7 @@ class HumasController extends Controller
                 ])->all(),
             ]);
 
-        return Inertia::render('Humas/Galeri', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'album' => $album,
         ]);
     }

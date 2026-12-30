@@ -349,6 +349,7 @@ Route::middleware([
         Route::get('/berita/{artikel}', [HumasController::class, 'detailArtikel'])->name('detail-artikel');
         Route::get('/berita/{artikel}/data', [HumasController::class, 'detailArtikelData'])->name('detail-artikel.data');
         Route::get('/galeri', [HumasController::class, 'galeri'])->name('galeri');
+        Route::get('/galeri/data', [HumasController::class, 'galeriData'])->name('galeri.data');
     });
 
     Route::middleware(['auth', 'can:run_payroll'])->prefix('kepegawaian')->name('tenant.kepegawaian.')->group(function () {
