@@ -91,6 +91,7 @@ COPY --from=central /app/frontend/central/out/platform/domain-website/index.html
 COPY --from=central /app/frontend/central/out/platform/support-desk/index.html frontend/central/out/platform/support-desk/index.html
 COPY --from=central /app/frontend/central/out/platform/visits/index.html frontend/central/out/platform/visits/index.html
 COPY --from=central /app/frontend/central/out/platform/ai-platform/index.html frontend/central/out/platform/ai-platform/index.html
+COPY --from=central /app/frontend/central/out/platform/platform-ai-provider-configs/index.html frontend/central/out/platform/platform-ai-provider-configs/index.html
 COPY --from=central /app/frontend/central/out/platform/notifications/index.html frontend/central/out/platform/notifications/index.html
 COPY --from=central /app/frontend/central/out/platform/module-activation/index.html frontend/central/out/platform/module-activation/index.html
 COPY --from=central /app/frontend/central/out/platform/sessions/index.html frontend/central/out/platform/sessions/index.html

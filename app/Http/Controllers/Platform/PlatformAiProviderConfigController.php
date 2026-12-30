@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AuditLogger;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -21,9 +22,34 @@ use App\Services\PlatformTenantAiProviderHealthService;
 
 final class PlatformAiProviderConfigController extends Controller
 {
-    public function index(Request $request): Response
+    public function view(Request $request): \Symfony\Component\HttpFoundation\Response
+    {
+        $this->guard($request);
+        $page = base_path('frontend/central/out/platform/platform-ai-provider-configs/index.html');
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $this->guard($request);
+        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
+        $configs = AiTenantProviderConfig::query()->with('tenant')
+            ->when($search !== '', fn ($query) => $query->whereHas('tenant', fn ($tenant) => $tenant->where('name', 'like', '%'.$search.'%')))
+            ->orderBy('tenant_id')->paginate(12)->withQueryString();
+        $configs->setCollection($configs->getCollection()->map(fn (AiTenantProviderConfig $config): array => $this->mapConfig($config)));
+        return response()->json(['ok' => true, 'data' => $configs])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
+        $page = base_path('frontend/central/out/platform/platform-ai-provider-configs/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
         $configs = AiTenantProviderConfig::query()
             ->with('tenant')
