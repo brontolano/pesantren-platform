@@ -278,6 +278,9 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/platform-institution-leads', [PlatformLeadController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.resources.platform-institution-leads.index');
+    Route::get('/platform/api/leads', [PlatformLeadController::class, 'data'])
+        ->middleware('auth')
+        ->name('platform.leads.data');
     Route::get('/platform/platform-institution-leads/{lead}', [PlatformLeadController::class, 'show'])
         ->middleware('auth')
         ->whereNumber('lead')

@@ -12,6 +12,7 @@ use App\Services\AuditLogger;
 use App\Services\PlatformInstitutionActivationService;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -22,10 +23,15 @@ use Throwable;
 
 final class PlatformLeadController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $request->user();
         $this->guard($user);
+        $page = base_path('frontend/central/out/platform/leads/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
 
         $status = $request->string('status')->toString();
         $status = in_array($status, ['new', 'processing', 'accepted', 'rejected'], true) ? $status : 'all';
@@ -70,6 +76,19 @@ final class PlatformLeadController extends Controller
             'permissions' => ['manage' => true],
             'actions' => ['detail_base' => url('/platform/platform-institution-leads')],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user = $request->user(); $this->guard($user);
+        $status = $request->string('status')->toString();
+        $status = in_array($status, ['new', 'processing', 'accepted', 'rejected'], true) ? $status : 'all';
+        $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
+        $base = PlatformInstitutionLead::query();
+        $leads = (clone $base)->select(['id','reference','organization','institution_type','contact_name','email','whatsapp','location','status','processed_by_user_id','previous_lead_id','created_at'])->with('processor:id,name')->when($status !== 'all', fn ($q) => $q->where('status', $status))->when($search !== '', fn ($q) => $q->search($search))->orderByRaw("CASE status WHEN 'new' THEN 0 WHEN 'processing' THEN 1 WHEN 'accepted' THEN 2 WHEN 'rejected' THEN 3 ELSE 4 END")->orderByDesc('created_at')->paginate(12);
+        $leads->setCollection($leads->getCollection()->map(fn (PlatformInstitutionLead $lead): array => $this->mapLead($lead)));
+        $summary = (clone $base)->selectRaw("COUNT(*) AS all_count, SUM(status = 'new') AS new_count, SUM(status = 'processing') AS processing_count, SUM(status = 'accepted') AS accepted_count, SUM(status = 'rejected') AS rejected_count")->first();
+        return response()->json(['ok' => true, 'data' => ['filters' => ['status' => $status, 'q' => $search], 'summary' => ['all' => (int) ($summary?->all_count ?? 0), 'new' => (int) ($summary?->new_count ?? 0), 'processing' => (int) ($summary?->processing_count ?? 0), 'accepted' => (int) ($summary?->accepted_count ?? 0), 'rejected' => (int) ($summary?->rejected_count ?? 0)], 'leads' => $leads]])->header('Cache-Control', 'private, no-store');
     }
 
     public function show(Request $request, PlatformInstitutionLead $lead): Response
