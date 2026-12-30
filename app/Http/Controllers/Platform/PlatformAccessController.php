@@ -63,6 +63,7 @@ final class PlatformAccessController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next users export is missing.');
         $query = User::withoutGlobalScopes()->whereNull('tenant_id')->with(['roles' => fn ($roles) => $roles->where('guard_name', 'web')]);
         if (! $actor->isPlatformSuperAdmin()) {
             $assignableRoleNames = $this->assignableRoles($actor)->pluck('name')->all();
@@ -100,12 +101,14 @@ final class PlatformAccessController extends Controller
     public function createUser(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=user'));
+        abort(404, 'Next access editor export is missing.');
         return $this->userEditor($request, null);
     }
 
     public function editUser(Request $request, int $user): Response|\Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=user&id='.$user));
+        abort(404, 'Next access editor export is missing.');
         $actor = $this->guard($request, 'manage_users');
         $record = User::withoutGlobalScopes()->whereNull('tenant_id')->findOrFail($user);
         $this->assertManageableUser($actor, $record);
@@ -203,6 +206,7 @@ final class PlatformAccessController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next roles export is missing.');
         $search = trim((string) $request->query('q', ''));
         $query = Role::query()->where('guard_name', 'web')->with(['permissions' => fn ($permissions) => $permissions->where('guard_name', 'web')])->withCount('users');
         if ($search !== '') {
@@ -232,12 +236,14 @@ final class PlatformAccessController extends Controller
     public function createRole(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=role'));
+        abort(404, 'Next access editor export is missing.');
         return $this->roleEditor($request, null);
     }
 
     public function editRole(Request $request, int $role): Response|\Symfony\Component\HttpFoundation\Response
     {
         if (is_file(base_path('frontend/central/out/platform/access-editor/index.html'))) return redirect()->to(url('/platform/access-editor?type=role&id='.$role));
+        abort(404, 'Next access editor export is missing.');
         $actor = $this->guard($request, 'manage_roles');
         $record = Role::query()->where('guard_name', 'web')->whereNotIn('name', self::HIDDEN_ROLE_NAMES)->findOrFail($role);
         $this->assertManageableRole($actor, $record);
