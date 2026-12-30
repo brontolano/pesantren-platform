@@ -16,11 +16,11 @@ import type { Dashboard } from "./api";
 const apps: [string, string, LucideIcon][] = [
     ["/platform/tenants", "Data dan status lembaga", Users],
     [
-        "/platform/platform-institution-leads",
+        "/platform/leads",
         "Pengajuan lembaga baru",
         ClipboardList,
     ],
-    ["/platform/katalog-modul", "Modul untuk mitra", Layers],
+    ["/platform/module-catalog", "Modul untuk mitra", Layers],
     [
         "/platform/chat",
         "Percakapan dengan mitra",
@@ -84,7 +84,7 @@ export default function Overview({ data }: { data: Dashboard }) {
             ok("registration") ? s.registration.new : null,
             "Pendaftaran baru",
             "Buka antrean",
-            "/platform/platform-institution-leads",
+            "/platform/leads",
         ],
         [
             s.support.available ? s.support.open : null,
@@ -162,7 +162,7 @@ export default function Overview({ data }: { data: Dashboard }) {
                     </div>
                     <a
                         className="dashboard-primary"
-                        href="/platform/tenants/create"
+                        href="/platform/tenant-installation"
                     >
                         + Tambah mitra
                     </a>
@@ -195,7 +195,7 @@ export default function Overview({ data }: { data: Dashboard }) {
                             <h2>Aplikasi terintegrasi</h2>
                             <p>Kelola layanan dan informasi mitra.</p>
                         </div>
-                        <a href="/platform/katalog-modul">Katalog modul ↗</a>
+                        <a href="/platform/module-catalog">Katalog modul ↗</a>
                     </div>
                     <div className="wire-app-list">
                         {apps.map(
