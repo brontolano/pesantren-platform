@@ -464,3 +464,12 @@ button {
         font-size: 26px;
     }
 }
+
+.dashboard-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; }
+.dashboard-form-grid label { display: grid; gap: 7px; color: var(--ink-muted, #64748b); font-size: 13px; font-weight: 700; }
+.dashboard-form-grid select { min-height: 42px; border: 1px solid #d8dee9; border-radius: 10px; padding: 0 12px; background: #fff; color: #172033; font: inherit; }
+.dashboard-button { min-height: 42px; border: 0; border-radius: 10px; padding: 0 16px; background: #4338ca; color: #fff; font-weight: 700; cursor: pointer; }
+.dashboard-button:disabled { opacity: .6; cursor: wait; }
+.dashboard-table tbody tr { cursor: pointer; }
+.dashboard-table tbody tr.is-selected { background: #eef2ff; }
+@media (max-width: 800px) { .dashboard-form-grid { grid-template-columns: 1fr; } }
