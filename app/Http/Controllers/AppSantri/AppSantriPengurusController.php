@@ -8,9 +8,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kegiatan\Models\Kegiatan;
 use Modules\Kegiatan\Models\PresensiKegiatan;
 use Modules\Kesantrian\Models\JenisPelanggaran;
@@ -36,26 +38,28 @@ use Modules\Kesantrian\Services\DisiplinService;
 class AppSantriPengurusController extends Controller
 {
     /** GET /app/pengurus — beranda mode pengurus. */
-    public function home(): Response
+    public function home(Request $request): SymfonyResponse|JsonResponse|Response
     {
         [$santri, $penugasan] = $this->gerbang();
 
-        return Inertia::render('AppSantri/Pengurus/Home', [
+        $props = [
             'nama' => $santri->nama,
             'penugasan' => $penugasan->map(fn (PengurusSantri $p) => [
                 'qism' => $p->qism,
                 'label' => $p->label ?? ('Pengurus '.ucfirst($p->qism)),
                 'periode_selesai' => $p->periode_selesai?->toDateString(),
             ])->values(),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/santri-app-pengurus/index.html'));
     }
 
     /** GET /app/pengurus/pelanggaran — form catat pelanggaran. */
-    public function formPelanggaran(): Response
+    public function formPelanggaran(Request $request): SymfonyResponse|JsonResponse|Response
     {
         [, $penugasan] = $this->gerbang();
 
-        return Inertia::render('AppSantri/Pengurus/CatatPelanggaran', [
+        $props = [
             'qisms' => $penugasan->pluck('qism')->unique()->values(),
             'santriList' => Santri::query()->where('status', 'aktif')
                 ->orderBy('nama')->get(['id', 'nama', 'nis'])
@@ -63,11 +67,13 @@ class AppSantriPengurusController extends Controller
             'jenisList' => JenisPelanggaran::query()->where('aktif', true)
                 ->orderBy('kategori')->orderBy('nama')
                 ->get(['id', 'nama', 'kategori', 'poin']),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/santri-app-pengurus-pelanggaran/index.html'));
     }
 
     /** POST /app/pengurus/pelanggaran — catat via DisiplinService, status PASTI 'dicatat'. */
-    public function simpanPelanggaran(Request $request, DisiplinService $disiplin): RedirectResponse
+    public function simpanPelanggaran(Request $request, DisiplinService $disiplin): RedirectResponse|JsonResponse
     {
         $this->gerbang();
 
@@ -88,16 +94,17 @@ class AppSantriPengurusController extends Controller
             'lokasi' => $data['lokasi'] ?? null,
         ], paksaVerifikasiManual: true);
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Laporan tercatat — menunggu verifikasi ustadz.'], 201);
         return back()->with('sukses', 'Laporan tercatat — menunggu verifikasi ustadz.');
     }
 
     /** GET /app/pengurus/kegiatan — daftar kegiatan domain qism pengurus. */
-    public function kegiatan(): Response
+    public function kegiatan(Request $request): SymfonyResponse|JsonResponse|Response
     {
         [, $penugasan] = $this->gerbang();
         $qisms = $penugasan->pluck('qism')->unique()->values();
 
-        return Inertia::render('AppSantri/Pengurus/PresensiKegiatan', [
+        $props = [
             'qisms' => $qisms,
             'kegiatanList' => Kegiatan::query()
                 ->whereIn('qism', $qisms->all())
@@ -107,11 +114,13 @@ class AppSantriPengurusController extends Controller
             'santriList' => Santri::query()->where('status', 'aktif')
                 ->orderBy('nama')->get(['id', 'nama', 'nis'])
                 ->map(fn (Santri $s) => ['id' => $s->id, 'nama' => $s->nama, 'nis' => $s->nis]),
-        ]);
+        ];
+        if ($request->expectsJson()) return response()->json($props);
+        return response()->file(base_path('frontend/central/out/santri-app-pengurus-kegiatan/index.html'));
     }
 
     /** POST /app/pengurus/kegiatan/{kegiatan}/presensi — isi presensi (hanya domain qism-nya). */
-    public function simpanPresensi(Request $request, int $kegiatan): RedirectResponse
+    public function simpanPresensi(Request $request, int $kegiatan): RedirectResponse|JsonResponse
     {
         [, $penugasan] = $this->gerbang();
 
@@ -134,6 +143,7 @@ class AppSantriPengurusController extends Controller
             ['status' => $data['status'], 'keterangan' => $data['keterangan'] ?? null],
         );
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Presensi tersimpan.'], 201);
         return back()->with('sukses', 'Presensi tersimpan.');
     }
 
