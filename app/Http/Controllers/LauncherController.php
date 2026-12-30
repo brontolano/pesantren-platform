@@ -13,7 +13,7 @@ use App\Support\TenantLoginDomain;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Inertia\Response as InertiaResponse;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\CMS\Http\Controllers\TenantLandingPageController;
 
 /**
@@ -27,7 +27,7 @@ use Modules\CMS\Http\Controllers\TenantLandingPageController;
  */
 class LauncherController extends Controller
 {
-    public function __invoke(): RedirectResponse|View|InertiaResponse
+    public function __invoke(): RedirectResponse|View|SymfonyResponse
     {
         TenantLoginDomain::resolve(request());
 
