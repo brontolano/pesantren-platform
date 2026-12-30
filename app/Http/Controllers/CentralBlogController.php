@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CentralArticle;
+use App\Services\CentralArticleContentRenderer;
 use App\Support\CentralBlogAccess;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -10,7 +11,7 @@ use Illuminate\View\View;
 
 class CentralBlogController extends Controller
 {
-    public function index(): View
+    public function index(): mixed
     {
         $this->ensureCentralHost();
 
@@ -60,6 +61,29 @@ class CentralBlogController extends Controller
             $articles = new LengthAwarePaginator([], 0, 9);
         }
 
+        if (request()->expectsJson()) {
+            return response()->json([
+                'articlesAvailable' => $articlesAvailable,
+                'categories' => $categories->values(),
+                'search' => $search,
+                'category' => $category,
+                'articles' => collect($articles->items())->map(fn (CentralArticle $article): array => [
+                    'slug' => $article->slug,
+                    'title' => $article->title,
+                    'excerpt' => $article->excerpt,
+                    'category' => $article->category,
+                    'publishedAt' => $article->published_at?->toIso8601String(),
+                    'coverUrl' => \App\Support\PublicBlogCover::url($article),
+                    'coverAlt' => \App\Support\PublicBlogCover::alt($article),
+                ])->values(),
+                'pagination' => [
+                    'currentPage' => $articles->currentPage(),
+                    'lastPage' => $articles->lastPage(),
+                    'total' => $articles->total(),
+                ],
+            ]);
+        }
+
         return view('public.blog.index', compact(
             'articles',
             'articlesAvailable',
@@ -69,14 +93,32 @@ class CentralBlogController extends Controller
         ));
     }
 
-    public function show(string $slug): View
+    public function show(string $slug): mixed
     {
         $this->ensureCentralHost();
 
         $article = CentralArticle::query()->published()->where('slug', $slug)->firstOrFail();
         $relatedArticles = $this->relatedArticles($article);
 
-        return view('public.blog.show', compact('article', 'relatedArticles'));
+        if (request()->expectsJson()) {
+            return response()->json([
+                'article' => [
+                    'slug' => $article->slug,
+                    'title' => $article->title,
+                    'excerpt' => $article->excerpt,
+                    'contentHtml' => CentralArticleContentRenderer::render($article, $article->content),
+                    'category' => $article->category,
+                    'publishedAt' => $article->published_at?->toIso8601String(),
+                ],
+                'relatedArticles' => $relatedArticles->map(fn (CentralArticle $related): array => [
+                    'slug' => $related->slug,
+                    'title' => $related->title,
+                    'excerpt' => $related->excerpt,
+                ])->values(),
+            ]);
+        }
+
+        return response()->file(base_path('frontend/central/out/artikel-detail/index.html'));
     }
 
     public function preview(int $id): View

@@ -634,7 +634,12 @@ Route::get('/chat', function () {
 
     return centralNextPage('chat');
 })->name('public.chat.central.full');
-Route::get('/blog', [CentralBlogController::class, 'index'])->name('public.blog.index');
+Route::get('/blog', function () {
+    abort_unless(in_array(request()->getHost(), config('tenancy.central_domains', []), true), 404);
+    return request()->expectsJson()
+        ? app(CentralBlogController::class)->index()
+        : centralNextPage('blog');
+})->name('public.blog.index');
 Route::get('/blog/preview/{id}', [CentralBlogController::class, 'preview'])
     ->whereNumber('id')
     ->middleware('auth')

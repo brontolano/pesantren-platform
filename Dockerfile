@@ -120,6 +120,7 @@ COPY --from=central /app/frontend/central/out/jelajahi-platform/index.html front
 COPY --from=central /app/frontend/central/out/daftar/index.html frontend/central/out/daftar/index.html
 COPY --from=central /app/frontend/central/out/aktivasi/index.html frontend/central/out/aktivasi/index.html
 COPY --from=central /app/frontend/central/out/chat/index.html frontend/central/out/chat/index.html
+COPY --from=central /app/frontend/central/out/blog/index.html frontend/central/out/blog/index.html
 COPY --from=central /app/frontend/central/out/santri-info/index.html frontend/central/out/santri-info/index.html
 COPY --from=central /app/frontend/central/out/notifikasi/index.html frontend/central/out/notifikasi/index.html
 COPY --from=central /app/frontend/central/out/akademik-alumni/index.html frontend/central/out/akademik-alumni/index.html
