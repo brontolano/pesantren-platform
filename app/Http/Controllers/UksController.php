@@ -285,7 +285,16 @@ class UksController extends Controller
         return back()->with('success', "Pemakaian {$obat->nama} dicatat.");
     }
 
-    public function rujukan(): Response
+    public function rujukan(): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/uks-rujukan/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend UKS rujukan belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function rujukanData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -305,10 +314,9 @@ class UksController extends Controller
                 'tanggal' => optional($k->tanggal)->translatedFormat('d M Y') ?? '-',
             ]);
 
-        return Inertia::render('Uks/Rujukan', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'can' => $this->can(),
-            'rujukan' => $rujukan,
+            'rujukan' => $rujukan->values(),
         ]);
     }
 

@@ -318,6 +318,7 @@ Route::middleware([
         Route::post('/obat/{obat}/pakai', [UksController::class, 'obatPakaiStore'])
             ->middleware('can:manage_kesehatan')->name('obat.pakai');
         Route::get('/rujukan', [UksController::class, 'rujukan'])->name('rujukan');
+        Route::get('/rujukan/data', [UksController::class, 'rujukanData'])->name('rujukan.data');
         Route::post('/rujukan/{kunjungan}', [UksController::class, 'rujukanUpdateStore'])
             ->middleware('can:manage_kesehatan')->name('rujukan.update');
         Route::get('/riwayat', [UksController::class, 'riwayat'])->name('riwayat');
