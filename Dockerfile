@@ -80,6 +80,7 @@ COPY --from=frontend /app/public/build public/build
 COPY --from=central /app/frontend/central/out/_next/static public/_next/static
 COPY --from=central /app/frontend/central/out/index.html frontend/central/out/index.html
 COPY --from=central /app/frontend/central/out/platform/index.html frontend/central/out/platform/index.html
+COPY --from=central /app/frontend/central/out/platform-login/index.html frontend/central/out/platform-login/index.html
 COPY --from=central /app/frontend/central/out/platform/tenants/index.html frontend/central/out/platform/tenants/index.html
 COPY --from=central /app/frontend/central/out/platform/tenant-detail/index.html frontend/central/out/platform/tenant-detail/index.html
 COPY --from=central /app/frontend/central/out/platform/tenant-editor/index.html frontend/central/out/platform/tenant-editor/index.html

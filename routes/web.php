@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\PpdbPublicApiController;
 use App\Http\Controllers\Api\PublicDirectoryApiController;
 use App\Http\Controllers\Api\TenantApiController;
 use App\Http\Controllers\Auth\StaffLoginController;
+use App\Http\Controllers\Auth\PlatformLoginController;
 use App\Http\Controllers\CentralBlogController;
 use App\Http\Controllers\CentralBlogMediaController;
 use App\Http\Controllers\DonasiPublikController;
@@ -132,6 +133,10 @@ Route::get('/', function () {
 // dilayani Filament selama migrasi per modul; root dashboard sudah dipisahkan
 // agar shell pusat tidak lagi bergantung pada layout Filament.
 // Shell pusat menyamakan invalidasi sesi setelah perubahan kata sandi dengan Filament.
+Route::get('/platform/login', [PlatformLoginController::class, 'show'])->name('platform.login');
+Route::post('/platform/login', [PlatformLoginController::class, 'authenticate'])
+    ->middleware('throttle:10,1')
+    ->name('platform.login.attempt');
 Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform', PlatformDashboardController::class)
         ->middleware('auth')
