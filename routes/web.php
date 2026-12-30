@@ -470,6 +470,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/domain-website', PlatformDomainWebsiteController::class)
         ->middleware('auth')
         ->name('filament.admin.pages.domain-website');
+    Route::get('/platform/api/domain-website', [PlatformDomainWebsiteController::class, 'data'])->middleware('auth')->name('platform.domain-website.data');
 
     // Kesehatan AI memakai shell Tema 1; gateway, resolver, dan snapshot lama tetap
     // menjadi sumber data agar halaman tidak menjalankan inferensi saat dibuka.
