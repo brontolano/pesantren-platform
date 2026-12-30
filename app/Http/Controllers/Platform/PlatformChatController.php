@@ -11,6 +11,7 @@ use App\Support\CentralChatAccess;
 use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,9 +21,14 @@ use Modules\AI\Services\CentralChatService;
 
 final class PlatformChatController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
+        $page = base_path('frontend/central/out/platform/chat/index.html');
+        if (is_file($page) && ! $request->header('X-Inertia')) {
+            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+            return response($html)->header('Cache-Control', 'private, no-store');
+        }
         $status = $request->string('status')->toString();
         $status = in_array($status, ['queue', 'ai', 'closed'], true) ? $status : 'all';
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
@@ -84,6 +90,12 @@ final class PlatformChatController extends Controller
                 'base' => url('/platform/central-chat-conversations'),
             ],
         ]);
+    }
+
+    public function data(Request $request): JsonResponse
+    {
+        $user=$this->guard($request); $base=CentralChatConversation::query(); $rows=(clone $base)->with(['user','assignedTo'])->withCount(['messages as unread_guest_messages_count'=>fn($q)=>$q->where('sender',CentralChatMessage::SENDER_GUEST)->whereNull('read_at')])->latest('last_activity_at')->limit(100)->get()->map(fn(CentralChatConversation $c):array=>$this->mapConversation($c))->values();
+        return response()->json(['ok'=>true,'data'=>['rows'=>$rows,'summary'=>['all'=>$base->count(),'queue'=>(clone $base)->where('status',CentralChatConversation::STATUS_HANDOFF)->count(),'ai'=>(clone $base)->where('status',CentralChatConversation::STATUS_AI)->count(),'closed'=>(clone $base)->where('status',CentralChatConversation::STATUS_CLOSED)->count()]]])->header('Cache-Control','private,no-store');
     }
 
     public function claim(Request $request, CentralChatConversation $conversation): RedirectResponse

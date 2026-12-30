@@ -97,6 +97,7 @@ COPY --from=central /app/frontend/central/out/platform/sessions/index.html front
 COPY --from=central /app/frontend/central/out/platform/users/index.html frontend/central/out/platform/users/index.html
 COPY --from=central /app/frontend/central/out/platform/roles/index.html frontend/central/out/platform/roles/index.html
 COPY --from=central /app/frontend/central/out/platform/menu-settings/index.html frontend/central/out/platform/menu-settings/index.html
+COPY --from=central /app/frontend/central/out/platform/chat/index.html frontend/central/out/platform/chat/index.html
 COPY --from=central /app/frontend/central/out/tentang/index.html frontend/central/out/tentang/index.html
 COPY --from=central /app/frontend/central/out/kontak/index.html frontend/central/out/kontak/index.html
 COPY --from=central /app/frontend/central/out/keamanan-privasi/index.html frontend/central/out/keamanan-privasi/index.html

@@ -428,6 +428,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/central-chat-conversations', [PlatformChatController::class, 'index'])
         ->middleware('auth')
         ->name('filament.admin.resources.central-chat-conversations.index');
+    Route::get('/platform/api/chat', [PlatformChatController::class, 'data'])->middleware('auth')->name('platform.chat.data');
     Route::post('/platform/central-chat-conversations/{conversation}/claim', [PlatformChatController::class, 'claim'])
         ->middleware('auth')->whereNumber('conversation')->name('platform.chat.claim');
     Route::post('/platform/central-chat-conversations/{conversation}/reply', [PlatformChatController::class, 'reply'])
