@@ -6,10 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Kesantrian\Models\Santri;
 use Modules\Kesehatan\Models\SesiKonseling;
 
@@ -31,7 +33,14 @@ class KonselorController extends Controller
         return StafNav::items();
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/konselor/index.html');
+        abort_unless(is_file($page), 503, 'Next.js konselor export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function berandaData(): JsonResponse
     {
         $terjadwal = SesiKonseling::query()->where('status', 'terjadwal')->count();
         $selesaiBulanIni = SesiKonseling::query()
@@ -52,9 +61,7 @@ class KonselorController extends Controller
                 'tanggal' => $s->tanggal?->translatedFormat('d M Y'),
             ]);
 
-        return Inertia::render('Konselor/Beranda', [
-            'navigation' => $this->nav(),
-            'userName' => Auth::user()?->name,
+        return response()->json([
             'stats' => [
                 'terjadwal' => $terjadwal,
                 'selesai_bulan_ini' => $selesaiBulanIni,
