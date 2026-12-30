@@ -331,6 +331,7 @@ Route::middleware([
         Route::get('/santri', [TuController::class, 'santri'])->name('santri');
         Route::get('/santri/data', [TuController::class, 'santriData'])->name('santri.data');
         Route::get('/santri/detail', [TuController::class, 'detailSantri'])->name('detail-santri');
+        Route::get('/santri/detail/data', [TuController::class, 'detailSantriData'])->name('detail-santri.data');
         Route::get('/surat', [TuController::class, 'surat'])->name('surat');
         Route::get('/surat/data', [TuController::class, 'suratData'])->name('surat.data');
         Route::get('/catat-surat', [TuController::class, 'catatSurat'])->name('catat-surat');

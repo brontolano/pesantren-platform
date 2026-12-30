@@ -137,6 +137,7 @@ COPY --from=central /app/frontend/central/out/humas-detail/index.html frontend/c
 COPY --from=central /app/frontend/central/out/humas-galeri/index.html frontend/central/out/humas-galeri/index.html
 COPY --from=central /app/frontend/central/out/tu/index.html frontend/central/out/tu/index.html
 COPY --from=central /app/frontend/central/out/tu-santri/index.html frontend/central/out/tu-santri/index.html
+COPY --from=central /app/frontend/central/out/tu-santri-detail/index.html frontend/central/out/tu-santri-detail/index.html
 COPY --from=central /app/frontend/central/out/tu-surat/index.html frontend/central/out/tu-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html

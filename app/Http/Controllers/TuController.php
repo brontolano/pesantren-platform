@@ -128,7 +128,12 @@ class TuController extends Controller
         ]);
     }
 
-    public function detailSantri(Request $request): Response
+    public function detailSantri(Request $request): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/tu-santri-detail/index.html'));
+    }
+
+    public function detailSantriData(Request $request): JsonResponse
     {
         $tenantId = tenant('id');
         $id = $request->query('id');
@@ -136,9 +141,7 @@ class TuController extends Controller
             ? Santri::where('tenant_id', $tenantId)->with('kelas')->find($id)
             : Santri::where('tenant_id', $tenantId)->where('status', 'aktif')->with('kelas')->orderBy('nama')->first();
 
-        return Inertia::render('Tu/DetailSantri', [
-            'userName' => Auth::user()?->name ?? 'Staf TU',
-            'santri' => $santri ? [
+        return response()->json(['userName' => Auth::user()?->name ?? 'Staf TU', 'santri' => $santri ? [
                 'id' => $santri->id,
                 'nama' => $santri->nama,
                 'nis' => $santri->nis,
@@ -148,9 +151,7 @@ class TuController extends Controller
                 'ayah' => $santri->nama_ayah ?? '—',
                 'ibu' => $santri->nama_ibu ?? '—',
                 'alamat' => $santri->alamat ?? '—',
-            ] : null,
-            'navigation' => $this->nav(),
-        ]);
+            ] : null]);
     }
 
     public function surat(): SymfonyResponse
