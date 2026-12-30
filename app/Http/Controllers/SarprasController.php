@@ -87,7 +87,16 @@ class SarprasController extends Controller
         ]);
     }
 
-    public function kerusakan(Request $request): Response
+    public function kerusakan(Request $request): SymfonyResponse
+    {
+        $path = base_path('frontend/central/out/sarpras-kerusakan/index.html');
+
+        abort_unless(is_file($path), 503, 'Frontend Sarpras kerusakan belum tersedia.');
+
+        return response()->file($path);
+    }
+
+    public function kerusakanData(Request $request): JsonResponse
     {
         $status = $request->query('status', 'semua');
 
@@ -108,8 +117,7 @@ class SarprasController extends Controller
             'dibuat' => $l->created_at?->translatedFormat('d M Y H:i'),
         ]);
 
-        return Inertia::render('Sarpras/Kerusakan', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'laporan' => $laporan,
             'statusAktif' => $status,
         ]);
