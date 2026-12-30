@@ -322,6 +322,7 @@ Route::middleware([
 
     Route::middleware(['auth', 'can:manage_santri'])->prefix('tu')->name('tenant.tu.')->group(function () {
         Route::get('/', [TuController::class, 'beranda'])->name('beranda');
+        Route::get('/data', [TuController::class, 'berandaData'])->name('beranda.data');
         Route::get('/santri', [TuController::class, 'santri'])->name('santri');
         Route::get('/santri/detail', [TuController::class, 'detailSantri'])->name('detail-santri');
         Route::get('/surat', [TuController::class, 'surat'])->name('surat');

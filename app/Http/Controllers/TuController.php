@@ -6,10 +6,12 @@ namespace App\Http\Controllers;
 
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Core\Models\Surat;
 use Modules\Core\Services\SuratService;
 use Modules\Kesantrian\Models\Kelas;
@@ -35,7 +37,14 @@ class TuController extends Controller
         return StafNav::items();
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/tu/index.html');
+        abort_unless(is_file($page), 503, 'Next.js tu export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function berandaData(): JsonResponse
     {
         $tenantId = tenant('id');
         $santriAktif = Santri::where('tenant_id', $tenantId)->where('status', 'aktif')->count();
@@ -61,7 +70,7 @@ class TuController extends Controller
                 'tanggal' => $s->tanggal_surat->translatedFormat('d M Y'),
             ]);
 
-        return Inertia::render('Tu/Beranda', [
+        return response()->json([
             'userName' => Auth::user()?->name ?? 'Staf TU',
             'stats' => [
                 ['key' => 'santri', 'label' => 'Santri Aktif', 'value' => (string) $santriAktif, 'icon' => 'book', 'tone' => 'emerald', 'hint' => 'Aktif saat ini'],
