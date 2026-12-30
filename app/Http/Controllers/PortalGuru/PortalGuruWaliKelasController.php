@@ -8,8 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Akademik\Models\PeriodeAkademik;
 use Modules\Akademik\Services\WaliKelasService;
 use Modules\Kesantrian\Models\Kelas;
@@ -26,8 +28,9 @@ class PortalGuruWaliKelasController extends Controller
 
     public function __construct(private readonly WaliKelasService $waliService) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-wali-kelas/index.html'));
         $guru = $this->currentGuru($request);
 
         $kelas = $this->waliService->kelasBinaan($guru)
@@ -39,20 +42,21 @@ class PortalGuruWaliKelasController extends Controller
             ])
             ->values();
 
-        return Inertia::render('PortalGuru/WaliKelasIndex', [
+        return response()->json([
             ...$this->sharedProps($request),
             'kelas' => $kelas,
         ]);
     }
 
-    public function show(Request $request, int $kelas): Response
+    public function show(Request $request, int $kelas): SymfonyResponse|JsonResponse|Response
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-wali-kelas-detail/index.html'));
         $guru = $this->currentGuru($request);
         $k = $this->resolveKelasBinaanku($kelas, $guru->id);
         $periode = $this->periodeAktif($k);
         abort_unless($periode !== null, 404, 'Belum ada periode akademik aktif.');
 
-        return Inertia::render('PortalGuru/WaliKelas', [
+        return response()->json([
             ...$this->sharedProps($request),
             'kelas' => ['id' => $k->id, 'nama' => $k->nama_kelas],
             'periode' => ['id' => $periode->id, 'nama' => $periode->nama],
@@ -62,7 +66,7 @@ class PortalGuruWaliKelasController extends Controller
         ]);
     }
 
-    public function simpanCatatan(Request $request, int $kelas): RedirectResponse
+    public function simpanCatatan(Request $request, int $kelas): RedirectResponse|JsonResponse
     {
         $guru = $this->currentGuru($request);
         $k = $this->resolveKelasBinaanku($kelas, $guru->id);
@@ -78,6 +82,7 @@ class PortalGuruWaliKelasController extends Controller
 
         $this->waliService->simpanCatatan($guru, $k, $santri, $periode, $data['catatan']);
 
+        if ($request->expectsJson()) return response()->json(['message' => 'Catatan wali kelas tersimpan.'], 201);
         return back()->with('success', 'Catatan wali kelas tersimpan.');
     }
 
