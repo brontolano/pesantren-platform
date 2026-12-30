@@ -13,8 +13,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 use Modules\Akademik\Models\SesiUjianAkademik;
 use Modules\Akademik\Services\NilaiService;
 use Modules\Akademik\Services\UjianAkademikService;
