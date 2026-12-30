@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,6 +16,7 @@ use Modules\PPDB\Models\CalonSantriDokumen;
 use Modules\PPDB\Models\HasilUjian;
 use Modules\PPDB\Models\JadwalUjian;
 use Modules\PPDB\Services\PpdbAdmissionDecisionService;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * PWA "PPDB Panitia" — persona panitia penerimaan santri baru. Menggantikan
@@ -40,7 +42,11 @@ class PpdbPanitiaController extends Controller
         return StafNav::items();
     }
 
-    public function beranda(): Response
+    public function beranda(): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/ppdb-panitia/index.html'));
+    }
+    public function berandaData(): JsonResponse
     {
         $gelombangList = CalonSantri::query()->distinct()->orderBy('gelombang')->pluck('gelombang')->filter()->values();
 
@@ -55,7 +61,7 @@ class PpdbPanitiaController extends Controller
             ]];
         });
 
-        return Inertia::render('PpdbPanitia/Beranda', [
+        return response()->json([
             'userName' => Auth::user()?->name,
             'gelombang' => $gelombangList->map(fn ($g): array => ['value' => $g, 'label' => "Gel. {$g}"])->values(),
             'statistik' => $statistik,
@@ -63,7 +69,11 @@ class PpdbPanitiaController extends Controller
         ]);
     }
 
-    public function pendaftar(Request $request): Response
+    public function pendaftar(Request $request): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/ppdb-panitia-pendaftar/index.html'));
+    }
+    public function pendaftarData(Request $request): JsonResponse
     {
         $gelombang = $request->query('gelombang');
 
@@ -83,7 +93,7 @@ class PpdbPanitiaController extends Controller
             'skor' => (float) $c->hasilUjian->avg('nilai'),
         ]);
 
-        return Inertia::render('PpdbPanitia/Pendaftar', [
+        return response()->json([
             'pendaftar' => $pendaftar,
             'navigation' => $this->nav(),
         ]);

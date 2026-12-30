@@ -379,7 +379,9 @@ Route::middleware([
 
     Route::middleware(['auth', 'can:manage_ppdb'])->prefix('ppdb-panitia')->name('tenant.ppdb-panitia.')->group(function () {
         Route::get('/', [PpdbPanitiaController::class, 'beranda'])->name('beranda');
+        Route::get('/data', [PpdbPanitiaController::class, 'berandaData'])->name('beranda.data');
         Route::get('/pendaftar', [PpdbPanitiaController::class, 'pendaftar'])->name('pendaftar');
+        Route::get('/pendaftar/data', [PpdbPanitiaController::class, 'pendaftarData'])->name('pendaftar.data');
         Route::get('/detail/{calonSantri}', [PpdbPanitiaController::class, 'detail'])->name('detail');
         Route::get('/verifikasi/{calonSantri}', [PpdbPanitiaController::class, 'verifikasi'])->name('verifikasi');
         Route::post('/verifikasi/dokumen/{dokumen}', [PpdbPanitiaController::class, 'verifikasiDokumen'])->name('verifikasi.dokumen');
