@@ -52,6 +52,7 @@ final class PlatformBlogController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next blog export is missing.');
 
         $status = $request->string('status')->toString();
         $search = trim($request->string('q')->toString());

@@ -54,6 +54,7 @@ final class PlatformAiProviderConfigController extends Controller
             $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
             return response($html)->header('Cache-Control', 'private, no-store');
         }
+        abort(404, 'Next AI provider export is missing.');
         $search = mb_substr(trim($request->string('q')->toString()), 0, 120);
         $configs = AiTenantProviderConfig::query()
             ->with('tenant')

@@ -75,6 +75,7 @@ final class PlatformTenantController extends Controller
         $user = $request->user();
         $this->guard($user);
         if (is_file(base_path('frontend/central/out/platform/tenant-editor/index.html'))) return redirect()->to(url('/platform/tenant-editor'));
+        abort(404, 'Next tenant editor export is missing.');
 
         return Inertia::render('Platform/TenantEditor', [
             ...$this->editorProps($user),
@@ -92,6 +93,7 @@ final class PlatformTenantController extends Controller
         $user = $request->user();
         $this->guard($user);
         if (is_file(base_path('frontend/central/out/platform/tenant-editor/index.html'))) return redirect()->to(url('/platform/tenant-editor?id='.$tenant->getKey()));
+        abort(404, 'Next tenant editor export is missing.');
         $tenant->load('domains');
 
         return Inertia::render('Platform/TenantEditor', [
