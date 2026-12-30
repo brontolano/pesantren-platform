@@ -7,8 +7,10 @@ namespace App\Http\Controllers\PortalGuru;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PortalGuru\Concerns\ResolvesPortalGuruContext;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Modules\Payroll\Models\SlipGaji;
 
 /**
@@ -22,7 +24,7 @@ class PortalGuruSlipController extends Controller
 {
     use ResolvesPortalGuruContext;
 
-    public function index(Request $request): Response
+    public function index(Request $request): SymfonyResponse|JsonResponse
     {
         $guru = $this->currentGuru($request);
 
@@ -49,10 +51,12 @@ class PortalGuruSlipController extends Controller
                 'print_url' => $s->status === 'final' ? "/admin/payroll/slip/{$s->id}/print" : null,
             ])->values();
 
-        return Inertia::render('PortalGuru/SlipSaya', [
+        $payload = [
             ...$this->sharedProps($request),
             'slip' => $slip,
             'bisaCetak' => $guru->can('view_slip_sendiri'),
-        ]);
+        ];
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/portal-guru-slip/index.html'));
+        return response()->json($payload);
     }
 }
