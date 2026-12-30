@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Support\StafNav;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,6 +15,7 @@ use Modules\Ledger\Models\Akun;
 use Modules\Ledger\Models\Jurnal;
 use Modules\Ledger\Services\BukuBesarService;
 use Modules\Ledger\Services\JurnalService;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Portal PWA "Akuntan" — role `akuntan` sebelumnya TIDAK PUNYA PWA sama
@@ -47,7 +49,11 @@ class AkuntanController extends Controller
         return ['balik_jurnal' => (bool) Auth::user()?->can('manage_ledger')];
     }
 
-    public function beranda(BukuBesarService $bukuBesar): Response
+    public function beranda(BukuBesarService $bukuBesar): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/akuntan/index.html'));
+    }
+    public function berandaData(BukuBesarService $bukuBesar): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -61,7 +67,7 @@ class AkuntanController extends Controller
         $totalDebit = $neraca->sum('debit');
         $totalKredit = $neraca->sum('kredit');
 
-        return Inertia::render('Akuntan/Beranda', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'userName' => Auth::user()?->name ?? 'Akuntan',
@@ -77,7 +83,11 @@ class AkuntanController extends Controller
         ]);
     }
 
-    public function jurnal(Request $request): Response
+    public function jurnal(Request $request): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/akuntan-jurnal/index.html'));
+    }
+    public function jurnalData(Request $request): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -110,7 +120,7 @@ class AkuntanController extends Controller
             ]),
         ]);
 
-        return Inertia::render('Akuntan/Jurnal', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'jurnal' => $jurnal->items(),
@@ -142,7 +152,11 @@ class AkuntanController extends Controller
         return back()->with('success', 'Jurnal dibalikkan.');
     }
 
-    public function akun(): Response
+    public function akun(): SymfonyResponse
+    {
+        return response()->file(base_path('frontend/central/out/akuntan-akun/index.html'));
+    }
+    public function akunData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -160,7 +174,7 @@ class AkuntanController extends Controller
                 'is_active' => $a->is_active,
             ]);
 
-        return Inertia::render('Akuntan/Akun', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'akun' => $akun,

@@ -517,10 +517,13 @@ Route::middleware([
     // manage_ledger terpisah di dalam (sama dgn JurnalResource admin).
     Route::middleware(['auth', 'can:view_ledger'])->prefix('akuntan')->name('tenant.akuntan.')->group(function () {
         Route::get('/', [AkuntanController::class, 'beranda'])->name('beranda');
+        Route::get('/data', [AkuntanController::class, 'berandaData'])->name('beranda.data');
         Route::get('/jurnal', [AkuntanController::class, 'jurnal'])->name('jurnal');
+        Route::get('/jurnal/data', [AkuntanController::class, 'jurnalData'])->name('jurnal.data');
         Route::post('/jurnal/{jurnal}/balik', [AkuntanController::class, 'balikJurnal'])
             ->middleware('can:manage_ledger')->name('jurnal.balik');
         Route::get('/akun', [AkuntanController::class, 'akun'])->name('akun');
+        Route::get('/akun/data', [AkuntanController::class, 'akunData'])->name('akun.data');
     });
 
     // Portal PWA Baitul Maal — Donasi/Program Donasi/Beasiswa sebelumnya
