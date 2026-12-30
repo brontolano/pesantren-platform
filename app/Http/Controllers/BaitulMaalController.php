@@ -130,8 +130,9 @@ class BaitulMaalController extends Controller
         return back()->with('success', 'Donasi ditolak.');
     }
 
-    public function program(): Response
+    public function program(): SymfonyResponse|JsonResponse
     {
+        if (! request()->expectsJson()) return response()->file(base_path('frontend/central/out/baitul-maal-program/index.html'));
         $tenantId = tenant('id');
 
         $program = ProgramDonasi::where('tenant_id', $tenantId)
@@ -148,7 +149,7 @@ class BaitulMaalController extends Controller
                 'jumlah_donasi' => $p->donasi_count,
             ]);
 
-        return Inertia::render('BaitulMaal/Program', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'program' => $program,
@@ -188,8 +189,9 @@ class BaitulMaalController extends Controller
         return back()->with('success', 'Program donasi diperbarui.');
     }
 
-    public function beasiswa(Request $request): Response
+    public function beasiswa(Request $request): SymfonyResponse|JsonResponse
     {
+        if (! $request->expectsJson()) return response()->file(base_path('frontend/central/out/baitul-maal-beasiswa/index.html'));
         $tenantId = tenant('id');
         $search = trim((string) $request->query('q', ''));
 
@@ -216,7 +218,7 @@ class BaitulMaalController extends Controller
             ->map(fn (Santri $s): array => ['value' => (string) $s->id, 'label' => trim($s->nama.' ('.($s->kelas?->nama_kelas ?? '-').')')])
             ->all();
 
-        return Inertia::render('BaitulMaal/Beasiswa', [
+        return response()->json([
             'navigation' => $this->nav(),
             'can' => $this->can(),
             'beasiswa' => $beasiswa,
