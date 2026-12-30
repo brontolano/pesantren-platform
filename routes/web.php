@@ -479,6 +479,7 @@ Route::middleware('auth.session')->group(function (): void {
     Route::get('/platform/ai-platform', PlatformAiController::class)
         ->middleware('auth')
         ->name('filament.admin.pages.ai-platform');
+    Route::get('/platform/api/ai-platform', [PlatformAiController::class, 'data'])->middleware('auth')->name('platform.ai.data');
 
     // Knowledge resmi memakai shell Tema 1, tetapi seluruh lifecycle approval tetap
     // melewati PlatformKnowledgeApprovalService dan gerbang akses central chat.
