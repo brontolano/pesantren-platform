@@ -267,6 +267,7 @@ COPY --from=central /app/frontend/central/out/spmb-kartu-ujian/index.html fronte
 COPY --from=central /app/frontend/central/out/spmb-daftar-ulang/index.html frontend/central/out/spmb-daftar-ulang/index.html
 COPY --from=central /app/frontend/central/out/spmb-ujian/index.html frontend/central/out/spmb-ujian/index.html
 COPY --from=central /app/frontend/central/out/spmb-ujian-kerjakan/index.html frontend/central/out/spmb-ujian-kerjakan/index.html
+COPY --from=central /app/frontend/central/out/artikel-detail/index.html frontend/central/out/artikel-detail/index.html
 COPY --from=central /app/frontend/central/out/tu-catat-surat/index.html frontend/central/out/tu-catat-surat/index.html
 COPY --from=central /app/frontend/central/out/tu-arsip/index.html frontend/central/out/tu-arsip/index.html
 COPY --from=central /app/frontend/central/out/konselor/index.html frontend/central/out/konselor/index.html

@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Support\PublicTenantDomain;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\CMS\Models\Article;
 use Modules\CMS\Models\Comment;
 use Modules\CMS\Services\TenantWebsiteService;
@@ -15,7 +15,7 @@ use Modules\CMS\Support\ArticleContentRenderer;
 
 class ArticleDetailController extends Controller
 {
-    public function __invoke(Request $request, string $slug, TenantWebsiteService $websiteService): Response
+    public function __invoke(Request $request, string $slug, TenantWebsiteService $websiteService): Response|JsonResponse
     {
         PublicTenantDomain::resolve($request);
 
@@ -28,7 +28,7 @@ class ArticleDetailController extends Controller
 
         $website = $websiteService->buildLandingPagePayload();
 
-        return Inertia::render('CMS/ArticleDetail', [
+        $payload = [
             'tenant' => tenant(),
             'website' => $website,
             'article' => [
@@ -71,6 +71,6 @@ class ArticleDetailController extends Controller
                 'storeUrl' => '/artikel/'.$article->slug.'/komentar',
                 'loginUrl' => '/jemaah/login',
             ],
-        ]);
+        ]; return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/artikel-detail/index.html'));
     }
 }

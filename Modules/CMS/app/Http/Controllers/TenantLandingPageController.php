@@ -9,15 +9,16 @@ use App\Services\QiblaService;
 use App\Support\TenantBranding;
 use App\Support\TenantCustomizationRegistry;
 use App\Support\PublicTenantDomain;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Modules\CMS\Models\Article;
 use Modules\CMS\Models\WebsiteSetting;
 use Modules\CMS\Services\TenantWebsiteService;
 
 class TenantLandingPageController extends Controller
 {
-    public function __invoke(TenantWebsiteService $websiteService): Response
+    public function __invoke(Request $request, TenantWebsiteService $websiteService): Response|JsonResponse
     {
         PublicTenantDomain::resolve(request());
 
@@ -28,7 +29,8 @@ class TenantLandingPageController extends Controller
         // tenant lain → default 'CMS/LandingPage'. Lihat config/tenant-customization.php.
         $component = TenantCustomizationRegistry::landingComponent();
 
-        return Inertia::render($component, $this->payload($websiteService));
+        $payload = $this->payload($websiteService);
+        return $request->expectsJson() ? response()->json($payload) : response()->file(base_path('frontend/central/out/index.html'));
     }
 
     public function preview(string $tenantKey, TenantWebsiteService $websiteService): Response
