@@ -46,13 +46,15 @@ final class PlatformNotificationController extends Controller
 
     public function createBroadcast(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/notification-editor'));
+        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor'));
+        abort(404, 'Next notification editor export is missing.');
         return $this->editor($request, 'broadcasts');
     }
 
     public function editBroadcast(Request $request, PlatformBroadcast $broadcast): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html')) && ! $request->header('X-Inertia')) return redirect()->to(url('/platform/notification-editor?id='.$broadcast->getKey()));
+        if (is_file(base_path('frontend/central/out/platform/notification-editor/index.html'))) return redirect()->to(url('/platform/notification-editor?id='.$broadcast->getKey()));
+        abort(404, 'Next notification editor export is missing.');
         $user = $this->broadcastGuard($request);
         abort_unless($broadcast->status === PlatformBroadcast::STATUS_DRAFT, 403);
 

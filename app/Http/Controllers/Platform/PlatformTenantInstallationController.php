@@ -45,7 +45,8 @@ final class PlatformTenantInstallationController extends Controller
 
     public function create(Request $request): Response|\Symfony\Component\HttpFoundation\Response
     {
-        if (is_file(base_path('frontend/central/out/platform/tenant-installation/index.html')) && ! $request->header('X-Inertia')) return $this->page($request);
+        if (is_file(base_path('frontend/central/out/platform/tenant-installation/index.html'))) return $this->page($request);
+        abort(404, 'Next tenant installation export is missing.');
         $user = $this->guard($request->user());
         $centralConnection = config('tenancy.database.central_connection', config('database.default'));
         $installationAttempts = Schema::connection($centralConnection)->hasTable('platform_tenant_installation_attempts')
