@@ -9,55 +9,20 @@ use App\Models\PlatformOperatorSession;
 use App\Models\User;
 use App\Services\AuditLogger;
 use App\Services\PlatformOperatorSessionService;
-use App\Support\PlatformNavigation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformOperatorSessionController extends Controller
 {
-    public function index(Request $request, PlatformOperatorSessionService $sessions, AuditLogger $auditLogger): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request, PlatformOperatorSessionService $sessions, AuditLogger $auditLogger): \Symfony\Component\HttpFoundation\Response
     {
         $operator = $this->guard($request);
         $page = base_path('frontend/central/out/platform/sessions/index.html');
-        if (is_file($page) && ! $request->header('X-Inertia')) {
-            $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
-            return response($html)->header('Cache-Control', 'private, no-store');
-        }
-        $available = $sessions->tableReady();
-        $currentHash = $sessions->currentHash($request);
-        $items = [];
-
-        if ($available) {
-            $items = PlatformOperatorSession::query()
-                ->where('operator_id', $operator->getKey())
-                ->whereNull('revoked_at')
-                ->where('started_at', '>=', now()->subHours(8))
-                ->where('last_activity_at', '>=', now()->subMinutes(30))
-                ->orderByDesc('last_activity_at')
-                ->limit(20)
-                ->get()
-                ->map(fn (PlatformOperatorSession $session): array => [
-                    'id' => $session->getKey(),
-                    'user_agent' => $auditLogger->redactSensitiveString((string) $session->user_agent) ?: 'Peramban tidak diketahui',
-                    'started_at' => $session->started_at?->toIso8601String(),
-                    'last_activity_at' => $session->last_activity_at?->toIso8601String(),
-                    'is_current' => hash_equals((string) $session->session_hash, $currentHash),
-                    'revoke_url' => url('/platform/security/sessions/'.$session->getKey().'/revoke'),
-                ])->values()->all();
-        }
-
-        return Inertia::render('Platform/OperatorSessions', [
-            'operator' => PlatformNavigation::operator($operator),
-            'navigation' => PlatformNavigation::items('sessions', $operator),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl($operator),
-            'available' => $available,
-            'sessions' => $items,
-            'actions' => ['revoke_others' => url('/platform/security/sessions/revoke-others')],
-        ]);
+        abort_unless(is_file($page), 404);
+        $html = str_replace('</head>', '<meta name="csrf-token" content="'.e(csrf_token()).'"></head>', file_get_contents($page));
+        return response($html)->header('Cache-Control', 'private, no-store');
     }
 
     public function data(Request $request, PlatformOperatorSessionService $sessions, AuditLogger $auditLogger): JsonResponse
