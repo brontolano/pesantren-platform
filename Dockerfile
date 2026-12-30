@@ -5,6 +5,18 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist \
     --no-interaction --ignore-platform-reqs
 
+# Compatibility stage for the still-legacy public/tenant Laravel assets. The
+# central/admin UI is built in the Next.js stage below.
+FROM node:22-alpine AS frontend
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY vite.config.js ./
+COPY resources/ resources/
+COPY app/ app/
+COPY --from=vendor /app/vendor vendor
+RUN npm run build && node -e "const manifest = require('./public/build/manifest.json'); for (const path of ['resources/css/public-home.css', 'resources/js/central-chat.js', 'resources/css/template-reference.css']) if (!manifest[path]) throw Error('Missing Vite entry ' + path)"
+
 # Next.js generates the central pages. Only its browser assets belong under public/.
 FROM node:22-alpine AS central
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -63,9 +75,7 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 
 COPY . .
-# Keep the checked-in legacy public asset bundle available to Laravel routes.
-# The central panel itself is built and served from Next.js below.
-COPY public/build public/build
+COPY --from=frontend /app/public/build public/build
 COPY --from=central /app/frontend/central/out/_next/static public/_next/static
 COPY --from=central /app/frontend/central/out/index.html frontend/central/out/index.html
 COPY --from=central /app/frontend/central/out/platform/index.html frontend/central/out/platform/index.html

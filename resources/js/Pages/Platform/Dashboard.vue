@@ -4,7 +4,6 @@ import { Head, Link } from '@inertiajs/vue3';
 import PlatformAppLayout from '@/Layouts/PlatformAppLayout.vue';
 import PlatformIcon from '@/Components/Platform/PlatformIcon.vue';
 import PlatformState from '@/Components/Platform/PlatformState.vue';
-import PlatformStatusBadge from '@/Components/Platform/PlatformStatusBadge.vue';
 
 const props = defineProps({
     operator: { type: Object, required: true },
@@ -245,7 +244,7 @@ function handleSectionKey(event) {
                                 <tbody>
                                     <tr v-for="tenant in displayedTenants.slice(0, 8)" :key="tenant.id">
                                         <td data-label="Mitra"><div class="platform-tenant-name"><span class="platform-avatar platform-avatar--tenant">{{ tenant.name?.slice(0, 1) }}</span><strong>{{ tenant.name }}</strong></div></td>
-                                        <td data-label="Status"><PlatformStatusBadge :status="tenant.status === 'active' ? 'active' : 'inactive'" :label="tenant.status_label" /></td>
+                                        <td data-label="Status"><span class="platform-status" :class="tenant.status === 'active' ? 'is-active' : 'is-inactive'"><i aria-hidden="true"></i>{{ tenant.status_label || (tenant.status === 'active' ? 'Aktif' : 'Nonaktif') }}</span></td>
                                         <td data-label="Domain"><span class="platform-domain">{{ tenant.primary_domain || 'Belum ada domain' }}</span></td>
                                         <td data-label="Kendala"><span v-if="tenant.issues?.length" class="platform-issue-summary"><strong>{{ tenant.issues.length }} kendala</strong><small>{{ issueLabel(tenant.issues[0]) }}</small></span><span v-else class="platform-muted">Tidak ada</span></td>
                                         <td data-label="Kunjungan"><span v-if="tenant.next_visit">{{ formatDate(tenant.next_visit.scheduled_at) }}</span><span v-else class="platform-muted">Belum dijadwalkan</span></td>
