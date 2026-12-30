@@ -29,7 +29,7 @@ class PublicPlatformController extends Controller
         return view('public.platform', compact('page'));
     }
 
-    public function register(Request $request): View|RedirectResponse
+    public function register(Request $request): mixed
     {
         if (! in_array($request->getHost(), config('tenancy.central_domains', []), true)) {
             // /daftar tenant tidak boleh menampilkan form konsultasi pusat.
@@ -43,7 +43,7 @@ class PublicPlatformController extends Controller
             );
         }
 
-        return view('public.register');
+        return centralNextPage('daftar');
     }
 
     public function store(Request $request): RedirectResponse
@@ -107,7 +107,7 @@ class PublicPlatformController extends Controller
             ->with('reference', $lead->reference);
     }
 
-    public function activation(Request $request): View
+    public function activation(Request $request): mixed
     {
         $this->ensureCentralHost($request);
         $token = trim((string) $request->query('token'));
@@ -121,7 +121,7 @@ class PublicPlatformController extends Controller
             }
         }
 
-        return view('public.activation', compact('state', 'token', 'workspaceLoginUrl'));
+        return centralNextPage('aktivasi');
     }
 
     public function activate(Request $request): RedirectResponse
