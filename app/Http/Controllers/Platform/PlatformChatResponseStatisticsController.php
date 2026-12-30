@@ -8,33 +8,16 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\CentralChatResponseStatistics;
 use App\Support\CentralChatAccess;
-use App\Support\PlatformNavigation;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
-use Inertia\Inertia;
-use Inertia\Response;
 
 final class PlatformChatResponseStatisticsController extends Controller
 {
-    public function index(Request $request): Response|\Symfony\Component\HttpFoundation\Response
+    public function index(Request $request): \Symfony\Component\HttpFoundation\Response
     {
         $user = $this->guard($request);
-        $page=base_path('frontend/central/out/platform/chat-statistics/index.html'); if(is_file($page)&&!$request->header('X-Inertia')){ $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private, no-store'); }
-        $month = $this->month($request->string('month')->toString());
-
-        return Inertia::render('Platform/ChatResponseStatistics', [
-            'operator' => PlatformNavigation::operator($user),
-            'navigation' => PlatformNavigation::items('chat'),
-            'legacyPanelUrl' => PlatformNavigation::legacyPanelUrl(),
-            'month' => $month->format('Y-m'),
-            'report' => app(CentralChatResponseStatistics::class)->forMonth($month),
-            'actions' => [
-                'index' => url('/platform/statistik-respons-cs'),
-                'csv' => url('/platform/statistik-respons-cs/export.csv'),
-                'pdf' => url('/platform/statistik-respons-cs/export.pdf'),
-            ],
-        ]);
+        $page=base_path('frontend/central/out/platform/chat-statistics/index.html'); abort_unless(is_file($page),404); $html=str_replace('</head>','<meta name="csrf-token" content="'.e(csrf_token()).'"></head>',file_get_contents($page)); return response($html)->header('Cache-Control','private, no-store');
     }
 
     public function data(Request $request): JsonResponse
