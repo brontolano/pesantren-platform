@@ -345,6 +345,7 @@ Route::middleware([
         Route::get('/', [HumasController::class, 'beranda'])->name('beranda');
         Route::get('/data', [HumasController::class, 'berandaData'])->name('beranda.data');
         Route::get('/berita', [HumasController::class, 'berita'])->name('berita');
+        Route::get('/berita/data', [HumasController::class, 'beritaData'])->name('berita.data');
         Route::get('/berita/{artikel}', [HumasController::class, 'detailArtikel'])->name('detail-artikel');
         Route::get('/galeri', [HumasController::class, 'galeri'])->name('galeri');
     });

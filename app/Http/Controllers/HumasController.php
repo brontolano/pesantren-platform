@@ -109,7 +109,14 @@ class HumasController extends Controller
         ]);
     }
 
-    public function berita(): Response
+    public function berita(): SymfonyResponse
+    {
+        $page = base_path('frontend/central/out/humas-berita/index.html');
+        abort_unless(is_file($page), 503, 'Next.js humas-berita export is missing.');
+        return response(file_get_contents($page))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function beritaData(): JsonResponse
     {
         $tenantId = tenant('id');
 
@@ -120,8 +127,7 @@ class HumasController extends Controller
             ->get()
             ->map(fn (Article $a): array => $this->mapArtikel($a));
 
-        return Inertia::render('Humas/Berita', [
-            'navigation' => $this->nav(),
+        return response()->json([
             'artikel' => $artikel,
         ]);
     }
